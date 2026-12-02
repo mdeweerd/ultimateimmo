@@ -466,6 +466,250 @@ their own: 503 `MCP Server Disabled` when the module or
 exist, 401 when the key does not match. The full round trip of the
 tools stays in the api smoke.
 
+## Fiscalité (specification recorded 2026-12-02, implementation pending)
+
+Purpose: capture in UltimateImmo every lessor charge of any type
+and produce, per owner and per fiscal year, the data the French
+tax declarations ask for. The module prepares and documents the
+figures, it never files and never decides: every rate, box and
+rule lives in a per-year profile file carrying its source
+reference, and every rendered figure cites the form and box it
+feeds. Every fiscal mechanism the code implements carries its
+legal reference (CGI article, loi) and a stable key, and runs
+only for the years the profile activates it, so a mechanism
+that appears or lapses never rewrites a past year. Two parts:
+the data capture (part 1) and the fiscalité menu with the
+year-parameterised report pages (part 2).
+
+### Part 1, lessor charges and their supporting data
+
+The charge objects stay the existing ImmoCost, ImmoCost_Detail
+and ImmoCost_Type: the fiscal lot extends them instead of adding
+a parallel accounting.
+
+- Charge type dictionary: the lessor categories join
+  c_ultimateimmo_immocost_type (fiscal stamps and taxes, taxe
+  foncière, TEOM, legal fees for the lease and litigation, PNO
+  insurance, diagnostics and leak search, works, property
+  management fees, loan interest, copropriety provisions and
+  regularisations). Each type carries the declaration line it
+  feeds, the binding itself lives in the year profile, so a
+  reclassification year is a data change.
+- ImmoCost line additions: the support (direct invoice, copro
+  call of funds, provision regularisation), the recovery flag
+  (bailleur, locataire, shared) with, for the contractual
+  recovery of the commercial leases, the clause reference of
+  the bail, and the attachments, the syndic invoices included.
+- Taxes and répartition: the taxe foncière is at the same time
+  a lessor charge and a répartition item. The répartition
+  engine splits the avis: only the TEOM line is recoverable
+  from the residential tenant, the frais de gestion of the
+  avis never are, with the prorata temporis of the entry and
+  exit dates of the tenant; the taxe foncière itself reaches
+  a tenant only through the convention clause of a commercial
+  lease, recorded on the bail. On the 2044 side the frais de
+  gestion are computed per local: the annual forfait the
+  art. 31 CGI sets (20 €) plus the real fees the year profile
+  keeps.
+- TVA: amount and recoverable flag per charge line, VAT on the
+  rent when the lease carries it, per-owner per-year VAT
+  summary; the module records and sums, it does not rule on
+  the assujettissement.
+- Loan: a new ImmoLoan object per property (capital, rate,
+  insurance, stored schedule) produces the yearly interest
+  total the 2044 deducts and keeps the principal flows out of
+  the charges; the schedule is stored, never recomputed.
+- Amortissement: a property-level register (acquisition price
+  net of fees, land and building split, start date, option
+  record, yearly deduction) driven by the year profile; the
+  option is irrevocable, and the works integrated in the
+  amortisation base are excluded from the charge deduction
+  (double-count guard).
+- Amortisation tables: every recurring computation is stored
+  as line objects and never recomputed: the loan schedule
+  (principal, interest, insurance per period) and the property
+  amortisation table (one line per year of the engagement).
+  The tables are editable and importable, and the fiscal pages
+  render them as data.
+- Works register: per property and per year, each work line
+  classified (repair deductible, improvement, energy
+  renovation) feeding the detailed works table the
+  declarations ask for.
+
+Copropriété:
+
+- New copropriété objects: the syndic call of funds (header and
+  lines) and the lot with its tantièmes per owner. The
+  répartition engine splits a call of funds over the owners
+  from the tantièmes.
+- Each imported line keeps, side by side, the syndic
+  classification (often wrong on the bailleur or locataire
+  split) and the definitive classification of the module: the
+  classification goes through an interface with a deterministic
+  rule engine as the default and an optional AI backend that
+  proposes only, the definitive column is always
+  human-validated.
+- Syndic error report: a printable message to the syndic
+  listing the relevant classification and arithmetic errors
+  of their table.
+- Syndic account verification: the syndic invoices are
+  imported as attachments and reconciled line by line against
+  the calls of funds.
+
+Sale and purchase:
+
+- A property transfer event (date, parties) splits the taxes,
+  provisions and charges between seller and buyer at the
+  settlement date (prorata), feeding the declarations of both
+  parties.
+
+Short-term furnished rental:
+
+- The lease types gain the meublé de tourisme: the lease
+  carries the platform (Airbnb and similar) and the
+  classement, and the imports carry the amounts collected,
+  the platform commissions and the taxe de séjour the
+  platform collects for the communes that tax at the real
+  rate; the annual statement of the platform reconciles
+  against the receipts the module records.
+- The taxes tied to the short-term rental (the taxe de
+  séjour the host collects and remits when the commune
+  taxes at the forfait, the contributions the law attaches
+  to the furnished tourism rental) follow the year profile:
+  the module records and reports them, it never recomputes
+  a threshold.
+- The owner fiscal class selects the régime (micro-BIC, LMNP
+  réel) and the report carries the comparison the profile
+  computes.
+
+SCPI:
+
+- The SCPI share is an asset of its own: a parts register
+  (society, quantity, purchase price and dates, mode of
+  détention), the yearly IFU import (quote-parts of revenus
+  fonciers and of financial income, deductible interest,
+  déficit), and the cessions with their frames. The module
+  records what the société de gestion declares, it never
+  recomputes a quote-part; the quote-parts join the foncier
+  report through the frames the profile lists.
+
+IFI and valuation:
+
+- A dated valuation record per property (value, date, method,
+  proof attachment: appraisal report, notary deed, agency
+  estimate, open data benchmark), the purchase price being
+  the first record; the series is the value history every
+  report and the graph read.
+- Return indicators per property and per portfolio: gross
+  yield, net yield and TRI computed from the dated flows the
+  module already records (acquisition, works, net rents,
+  loan flows, sale); the TRI is the internal rate of return
+  of the dated flows, stored and recomputed on demand, never
+  hand-edited without a trace.
+- A value evolution graph per property (the Dolibarr chart
+  rendering the module stats pages already use): the
+  valuation points and the remaining loan balance on the
+  same timeline.
+- The IFI snapshot freezes the valuations at the 1st of
+  January: per owner, the taxable base is the property
+  valuations of that date plus the immobilier fraction of
+  the SCI and SCPI share values, minus the debts existing at
+  that date and afférentes to taxable assets (the loan
+  balances the module tracks, interests included); the
+  30 % résidence principale abattement, the 60 % debt
+  ceiling above the 5 M€ assets and the part valuation
+  rules stay in the year profile with their text reference;
+  every figure cites its valuation record or loan line, and
+  the proofs attach to the valuation records.
+- External valuation sources: a registry of third-party
+  sources, each implemented as its own class declaring its
+  family, the countries it applies to and its URL builder
+  from the property address; every source is activated or
+  deactivated from the module setup, and the property card
+  shows automatically the sources usable for the country of
+  the property. The registry is data, the list extends
+  without a code change. Initial registry:
+  - open transactions data: DVF (France, data.gouv.fr,
+    five years of mutations, the explorer and the cadastre
+    sites), Statbel price statistics (Belgium), HM Land
+    Registry price paid data (United Kingdom), Eurostat
+    house price index (European Union);
+  - estimate services: MeilleursAgents (France),
+    immobilier.notaires.fr (France), Immoweb estimation
+    (Belgium);
+  - listings and market prices: SeLoger (France), LeBonCoin
+    (France), Immoweb (Belgium), Athome (Luxembourg),
+    ImmobilienScout24 (Germany), Immobiliare.it (Italy),
+    Idealista (Spain), Funda (Netherlands), Rightmove and
+    Zoopla (United Kingdom), Zillow (United States).
+
+Owner fiscal class:
+
+- Dictionary c_ultimateimmo_owner_fiscal_class loaded by
+  sql/data.sql at activation (personne physique micro-foncier,
+  réel, LMNP including the short-term furnished rental, SCI à
+  l'IR, SCI à l'IS, société, indivision), bound on the owner
+  card, selecting which report pages apply.
+
+Social levies and declaration mapping:
+
+- The CSG/CRDS and prélèvements sociaux computation on the
+  foncier result, deductible CSG share included, comes from the
+  year profile rates.
+- The automatic classification binds every charge category to
+  the declaration fields of the régime réel: the annexe 2044
+  (whose charge lines the categories mirror, art. 31 CGI), the
+  2042 zone 4 report of the 2044 result (case 4BA at the réel;
+  4BE is the micro-foncier the module sums as a comparison),
+  and the 2072-C-SD frames for the SCI, associés and
+  quote-parts of the résultat.
+
+Test fixtures:
+
+- Concrete scenarios asserted in the CI: one copropriété over
+  several owners, a commercial lease with the contractual
+  charge recovery, a taxe foncière split TEOM and bailleur
+  with a mid-year tenant change, a short-term furnished
+  rental through a platform with the taxe de séjour, a SCPI
+  portfolio with its IFU, an IFI snapshot with a loan
+  balance and a SCPI share, a mid-year sale with prorata, a
+  loan, a works mix (deductible, amortisable, energy), an
+  SCI with three associés.
+
+### Part 2, the fiscalité menu and the year-profile reports
+
+- A new fiscalité family in the module menu, pages under
+  fiscal/, one page family per declaration with tabs mirroring
+  the form structure (2044 lines, 2042 zone 4 sections
+  including the SCPI frames, 2072 frames, the 2725 or 2042
+  annex IFI frames, the furnished
+  rental and short-term frames the profile lists): never one
+  page dumping everything.
+- Every page carries a fiscal year selector (default: the
+  previous calendar year) and an owner (or SCI) selector; the
+  data shown is read-only derived data, the sources stay the
+  cards and the lists.
+- A base report generator class under class/fiscal/ takes the
+  year and the owner, assembles the figures from the part 1
+  data through the year profile, and renders the HTML page and
+  a PDF through the module pdf machinery. The annual amendment
+  is data: class/fiscal/profiles/ carries one file per year
+  listing the boxes (form, label), the rates with their source
+  reference, the category-to-box mapping and the active
+  mechanisms with their parameters: a mechanism runs for a year
+  only when the profile of that year lists its stable key, so
+  adding or sunsetting a mechanism is a profile change that
+  never touches the past years; a
+  missing year falls back to the closest lower profile with a
+  warning banner on the page, and without any profile the
+  generator refuses to render rather than inventing boxes.
+- Implementation conventions: new tables prefixed
+  llx_ultimateimmo_, dictionaries in sql/data.sql, every new
+  PHP file carries the same copyright header, the int and
+  decimal reads go through GETPOSTINT and GETPOSTFLOAT (see
+  the sweep below), phan and phpstan stay clean at the
+  committed baselines.
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -1715,3 +1959,25 @@ Update history:
   PhanUndeclaredClassMethod anymore (1960+ occurrences), 430 lines,
   and the argument mismatches at 210+ occurrences are the calls
   the analysers type-check for real now.
+
+- 2026-12-02: fiscalité lot recorded, implementation pending.
+  Part 1 captures the lessor charges (cost type dictionary
+  extension, taxe foncière répartition with only the TEOM
+  line recoverable from the residential tenant and the
+  per-local frais de gestion, loan, amortissement and works
+  registers with the schedules stored as lines, copropriété
+  calls of funds with the definitive bailleur or locataire
+  classification next to the syndic one, syndic error report
+  and account verification, short-term furnished rental
+  with the platform imports and the taxe de séjour, SCPI
+  parts with the IFU import, IFI and valuation: dated
+  valuation records with proofs, gross and net yield and TRI
+  from the dated flows, value evolution graph, IFI snapshot
+  at the 1st of January with the deductible debts, external
+  valuation source registry by family and country, sale
+  prorata, owner fiscal class dictionary, TVA, social
+  levies, the 2044, 2042 zone 4 and 2072-C-SD mapping) and
+  part 2 is the fiscalité menu with the year-profile report
+  generator class, every mechanism carrying its legal
+  reference and a stable key activated year by year; no code
+  yet, the CI state is unchanged.
