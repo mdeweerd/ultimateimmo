@@ -9,7 +9,7 @@ permissions:
 on:
   pull_request:
   push:
-    branches: [mdeweerd]
+    branches: [mdeweerd, fiscalite]
   workflow_dispatch:
 
 jobs:
