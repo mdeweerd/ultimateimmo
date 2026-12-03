@@ -1158,7 +1158,7 @@ makes it possible.
       with sources, category-to-box mapping, mechanisms with
       stable keys and legal references), loader with the closest
       lower fallback and the no-profile refusal.
-- [ ] Step 15, fiscalite reports: the report generator class, the
+- [x] Step 15, fiscalite reports: the report generator class, the
       fiscalite menu family, the fiscal/ pages (every declaration
       type the profile lists, the 2042SPE first, then the 2072-S of
       the SCI-IR and the 2072-C-SD, then 2044, 2042 zone 4, IFI,

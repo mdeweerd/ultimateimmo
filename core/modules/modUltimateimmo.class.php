@@ -759,6 +759,17 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'valuation';
 		$this->rights[$r][5] = 'delete';
 
+		// The fiscalite reports of the part 2 (SPECIFICATION.md, the
+		// fiscalite menu and the year-profile reports): read-only
+		// derived data through the year profile, the sources stay
+		// the cards and the lists of the part 1.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read the fiscalite reports';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'fiscal';
+		$this->rights[$r][5] = 'read';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1528,6 +1539,127 @@ class modUltimateimmo extends DolibarrModules
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The fiscalite family of the part 2 (SPECIFICATION.md,
+		// the fiscalite menu and the year-profile reports): the
+		// report pages under fiscal/, one page family per
+		// declaration in the recorded build order (the 2042SPE of
+		// the non-resident lessors first, then the 2072-S of the
+		// SCI a l impot sur le revenu and the 2072-C-SD of the SCI
+		// a l impot sur les societes, then the other families),
+		// every page carrying its fiscal year and owner selectors.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immoindex',
+			'url' => '/ultimateimmo/fiscal/immoindex.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal2042SPE',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immo2042spe.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal2072S',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immo2072s.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal2072CSD',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immo2072csd.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal2044',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immo2044.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal2042Zone4',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immo2042.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscalIFI',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immoifi_report.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscalMeuble',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immomeuble.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
 			'target' => '',
 			'user' => 2
 		);

@@ -64,6 +64,7 @@ return array(
 		'micro_foncier_abattement' => array('value' => 0.30, 'source' => 'Art. 32-1 du CGI'),
 		'micro_foncier_ceiling' => array('value' => 15000.0, 'source' => 'Art. 32-1 du CGI (recettes brutes)'),
 		'frais_gestion_forfait' => array('value' => 20.0, 'source' => 'Art. 31, I, 1 du CGI (forfait par local)'),
+		'deficit_imputable_ceiling' => array('value' => 10700.0, 'source' => 'Art. 156, I, 1 du CGI (plafond du deficit foncier imputable)'),
 		'ifi_seuil' => array('value' => 1300000.0, 'source' => 'Art. 965 du CGI'),
 	),
 
@@ -84,6 +85,24 @@ return array(
 		'micro_foncier' => array('form' => '2042', 'box' => '4BE', 'label' => 'Recettes brutes (micro-foncier)'),
 		'reel_foncier' => array('form' => '2042', 'box' => '4BA', 'label' => 'Revenus fonciers nets (regime reel)'),
 		'scpi_ifu_foncier' => array('form' => '2042', 'box' => '4BA', 'label' => 'Revenus fonciers nets (regime reel)'),
+	),
+
+	// The cost-type-to-category binding: the module charge types
+	// (COSTTYPE refs of sql/data.sql) join the profile categories,
+	// the binding living here so a reclassification year stays a
+	// data change. The loan interests come from the stored loan
+	// schedule, the COSTTYPE014 lines stay out of the binding to
+	// avoid the double count.
+	'cost_types' => array(
+		'COSTTYPE004' => 'teom',
+		'COSTTYPE006' => 'management_fees',
+		'COSTTYPE007' => 'pno_insurance',
+		'COSTTYPE008' => 'works',
+		'COSTTYPE011' => 'taxe_fonciere',
+		'COSTTYPE019' => 'legal',
+		'COSTTYPE020' => 'legal',
+		'COSTTYPE021' => 'diagnostics',
+		'COSTTYPE022' => 'pno_insurance',
 	),
 
 	// The active mechanisms of the year: a mechanism runs for a year

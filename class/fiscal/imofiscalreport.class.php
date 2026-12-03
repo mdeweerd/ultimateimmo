@@ -1,0 +1,462 @@
+<?php
+/* Copyright (C) 2026 MDW <mdeweerd@users.noreply.github.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file        class/fiscal/imofiscalreport.class.php
+ * \ingroup     ultimateimmo
+ * \brief       Report generator of the fiscalite menu: takes a year
+ *              and an owner, assembles the figures from the part 1
+ *              data through the year profile and feeds the read-only
+ *              report pages under fiscal/ (SPECIFICATION.md, part 2,
+ *              the fiscalite menu and the year-profile reports).
+ */
+
+/**
+ * Report generator of the fiscalite part 2.
+ *
+ * The pages under fiscal/ are read-only derived data: the sources
+ * stay the cards and the lists of the part 1. Every figure cites the
+ * form and the box it feeds, the boxes and the rates live in the
+ * year profile, and the module documents the figures, it never
+ * files and never decides.
+ */
+class ImoFiscalReport
+{
+	/**
+	 * @var DoliDB Database handler
+	 */
+	private $db;
+
+	/**
+	 * Constructor
+	 *
+	 * @param DoliDB $db Database handler
+	 */
+	public function __construct(DoliDB $db)
+	{
+		$this->db = $db;
+	}
+
+	/**
+	 * Read a float of a figures array: the pure helpers stay safe
+	 * against a missing or mistyped key.
+	 *
+	 * @param  array<string, mixed> $figures The figures of a year and owner
+	 * @param  string               $key     The figure key
+	 * @return float                The figure value, zero when absent
+	 */
+	private static function f(array $figures, string $key): float
+	{
+		if (!array_key_exists($key, $figures)) {
+			return 0.0;
+		}
+		/** @var mixed $value */
+		$value = $figures[$key];
+		return is_int($value) || is_float($value) ? (float) $value : 0.0;
+	}
+
+	/**
+	 * Read a category sum of a figures array.
+	 *
+	 * @param  array<string, mixed> $figures  The figures of a year and owner
+	 * @param  string               $category The category key
+	 * @return float                The category sum, zero when absent
+	 */
+	private static function category(array $figures, string $category): float
+	{
+		/** @var mixed $categories */
+		$categories = $figures['categories'] ?? null;
+		if (!is_array($categories) || !array_key_exists($category, $categories)) {
+			return 0.0;
+		}
+		/** @var mixed $value */
+		$value = $categories[$category];
+		return is_int($value) || is_float($value) ? (float) $value : 0.0;
+	}
+
+	/**
+	 * The foncier result of the year through the profile: the rents
+	 * and the SCPI quote-parts (when the profile activates the IFU
+	 * report) minus the charges of the categories, the frais de
+	 * gestion forfait per rented local and the stored loan
+	 * interests.
+	 *
+	 * @param  array<string, mixed> $profile The loaded year profile
+	 * @param  array<string, mixed> $figures  The figures of a year and owner
+	 * @return float                The foncier result, negative when a deficit
+	 */
+	public static function reelResult(array $profile, array $figures): float
+	{
+		$result = self::f($figures, 'rents');
+		if (ImoFiscalProfile::mechanismActive($profile, 'scpi_ifu_report')) {
+			$result += self::f($figures, 'scpi_foncier') - self::f($figures, 'scpi_interest');
+		}
+		$result -= self::f($figures, 'loan_interest');
+		$result -= self::f($figures, 'frais_gestion_forfait');
+		$result -= self::category($figures, 'management_fees');
+		$result -= self::category($figures, 'legal');
+		$result -= self::category($figures, 'diagnostics');
+		$result -= self::category($figures, 'pno_insurance');
+		$result -= self::category($figures, 'taxe_fonciere');
+		$result -= self::category($figures, 'teom');
+		$result -= self::category($figures, 'works');
+		return $result;
+	}
+
+	/**
+	 * The rows of a declaration form: every row carries the form
+	 * and the box it feeds, its label from the profile mapping, its
+	 * computed amount and an optional note key the page translates.
+	 *
+	 * @param  array<string, mixed>  $profile The loaded year profile
+	 * @param  array<string, mixed>  $figures The figures of a year and owner
+	 * @param  string                $form    The declaration form (2044, 2042, 2042SPE, 2072-S, 2072-C-SD)
+	 * @return array<int, array<string, mixed>> The rows of the form
+	 */
+	public static function formRows(array $profile, array $figures, string $form): array
+	{
+		$rows = array();
+		$rents = self::f($figures, 'rents');
+		$result = self::reelResult($profile, $figures);
+		$deficit = $result < 0.0 ? -$result : 0.0;
+		$imputable = 0.0;
+		$reportable = 0.0;
+		if ($deficit > 0.0) {
+			$cap = ImoFiscalProfile::rate($profile, 'deficit_imputable_ceiling');
+			$imputable = $cap !== null ? min($deficit, $cap) : $deficit;
+			$reportable = $deficit - $imputable;
+		}
+
+		// A row of the form, the profile mapping carrying the label
+		// and the box, a note key translated by the page.
+		$mappingRow = function (string $category, float $amount, string $notekey = '') use (&$rows, $profile, $form) {
+			$box = ImoFiscalProfile::boxForCategory($profile, $category);
+			$rows[] = array(
+				'form' => ($box !== null ? $box['form'] : $form),
+				'box' => ($box !== null ? $box['box'] : ''),
+				'label' => ($box !== null && array_key_exists('label', $box) && is_string($box['label']) ? $box['label'] : $category),
+				'labelkey' => '',
+				'amount' => $amount,
+				'notekey' => $notekey
+			);
+			return $box;
+		};
+
+		if ($form === '2044') {
+			$mappingRow('rents', $rents);
+			$mappingRow('management_fees', self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics'));
+			$mappingRow('pno_insurance', self::category($figures, 'pno_insurance'));
+			$mappingRow('taxe_fonciere', self::category($figures, 'taxe_fonciere') + self::category($figures, 'teom'));
+			$mappingRow('frais_gestion_forfait', self::f($figures, 'frais_gestion_forfait'), 'ImmoFiscalForfaitPerLocal');
+			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule');
+			$mappingRow('works', self::category($figures, 'works'));
+			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
+				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
+				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
+				+ self::category($figures, 'teom') + self::category($figures, 'works');
+			$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '');
+			if ($imputable > 0.0) {
+				$rows[] = array('form' => '2044', 'box' => '470', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote');
+			}
+			if ($reportable > 0.0) {
+				$rows[] = array('form' => '2044', 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '');
+			}
+			if ($result > 0.0) {
+				$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '');
+			}
+			return $rows;
+		}
+
+		if ($form === '2042' || $form === '2042SPE') {
+			$notekey = '';
+			if (ImoFiscalProfile::mechanismActive($profile, 'scpi_ifu_report') && (self::f($figures, 'scpi_foncier') - self::f($figures, 'scpi_interest')) != 0.0) {
+				$notekey = 'ImmoFiscalScpiNote';
+			}
+			if ($result > 0.0) {
+				$rows[] = array('form' => $form, 'box' => '4BA', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => $notekey);
+			}
+			if ($imputable > 0.0) {
+				$rows[] = array('form' => $form, 'box' => '4BB', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote');
+			}
+			if ($reportable > 0.0) {
+				$rows[] = array('form' => $form, 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '');
+			}
+			if (ImoFiscalProfile::mechanismActive($profile, 'micro_foncier') && $rents > 0.0) {
+				$rows[] = array('form' => $form, 'box' => '4BE', 'label' => '', 'labelkey' => 'ImmoFiscalRents', 'amount' => $rents, 'notekey' => 'ImmoFiscalMicroFoncierNote');
+			}
+			return $rows;
+		}
+
+		// The SCI forms: the aggregates of the SCI holdings, the
+		// pages composing the quote-parts of the associes.
+		if ($form === '2072-S' || $form === '2072-C-SD') {
+			$mappingRow('rents', $rents);
+			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
+				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
+				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
+				+ self::category($figures, 'teom') + self::category($figures, 'works');
+			$rows[] = array('form' => $form, 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '');
+			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule');
+			$rows[] = array('form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '');
+			return $rows;
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * The social levies on a positive foncier result from the
+	 * profile rates: the total, the deductible CSG share and the
+	 * net result after the levies. The module reads the rates, it
+	 * never decides.
+	 *
+	 * @param  array<string, mixed> $profile The loaded year profile
+	 * @param  float               $base    The positive foncier result the levies apply on
+	 * @return array<string, float>|null  The levies figures, null when the profile records no rate
+	 */
+	public static function socialLevies(array $profile, float $base): ?array
+	{
+		$totalrate = ImoFiscalProfile::rate($profile, 'prelevements_sociaux');
+		$csgrate = ImoFiscalProfile::rate($profile, 'csg_deductible');
+		if ($totalrate === null) {
+			return null;
+		}
+		$total = $base * $totalrate;
+		$deductible = $csgrate !== null ? $base * $csgrate : 0.0;
+		return array(
+			'total' => $total,
+			'csg_deductible' => $deductible,
+			'net' => $base - $total
+		);
+	}
+
+	/**
+	 * Split an amount over the associes from their tantiemes, the
+	 * shares rounded to the cent with the largest remainder rule so
+	 * the sum always equals the amount exactly.
+	 *
+	 * @param  array<int, array{name: string, tantiemes: int}> $associes The associes with their tantiemes
+	 * @param  float                                            $amount  The amount to split, negative allowed
+	 * @return array<int, array{name: string, fraction: float, amount: float}> The quote-parts
+	 */
+	public static function quoteParts(array $associes, float $amount): array
+	{
+		$out = array();
+		$totaltantiemes = 0;
+		foreach ($associes as $associe) {
+			$totaltantiemes += (int) $associe['tantiemes'];
+		}
+		if ($totaltantiemes <= 0) {
+			foreach ($associes as $associe) {
+				$out[] = array('name' => (string) $associe['name'], 'fraction' => 0.0, 'amount' => 0.0);
+			}
+			return $out;
+		}
+		$cents = (int) round($amount * 100);
+		$sign = $cents < 0 ? -1 : 1;
+		$abs = abs($cents);
+		$remainders = array();
+		$allocated = 0;
+		foreach ($associes as $index => $associe) {
+			$tantiemes = (int) $associe['tantiemes'];
+			$exact = $abs * $tantiemes / $totaltantiemes;
+			$floor = (int) floor($exact);
+			$allocated += $floor;
+			$remainders[$index] = $exact - $floor;
+		}
+		$missing = $abs - $allocated;
+		arsort($remainders);
+		foreach (array_keys($remainders) as $i => $index) {
+			if ($i < $missing) {
+				$remainders[$index] += 1.0;
+			}
+		}
+		foreach ($associes as $index => $associe) {
+			$tantiemes = (int) $associe['tantiemes'];
+			$share = $sign * (int) round($abs * $tantiemes / $totaltantiemes + ($remainders[$index] ?? 0.0));
+			$out[] = array(
+				'name' => (string) $associe['name'],
+				'fraction' => $tantiemes / $totaltantiemes,
+				'amount' => $share / 100.0
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * The associes of an owner: the owners of the copropriete lots
+	 * of its properties with their tantiemes, the SCI quote-parts
+	 * read from there.
+	 *
+	 * @param  int $ownerId The owner (the SCI) the associes belong to
+	 * @return array<int, array{name: string, tantiemes: int}> The associes
+	 */
+	public function associes(int $ownerId): array
+	{
+		$associes = array();
+		$sql = "SELECT TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS name, SUM(l.tantiemes) AS tantiemes";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot as l";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON l.fk_property = p.rowid";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o ON l.fk_owner = o.rowid";
+		$sql .= " WHERE p.fk_owner = " . (int) $ownerId;
+		$sql .= " GROUP BY o.rowid, o.firstname, o.lastname";
+		$sql .= " ORDER BY o.lastname, o.firstname";
+		$resql = $this->db->query($sql);
+		if ($resql) {
+			while ($obj = $this->db->fetch_object($resql)) {
+				$associes[] = array(
+					'name' => ((string) ($obj->name !== null ? $obj->name : '')),
+					'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0)
+				);
+			}
+			$this->db->free($resql);
+		}
+		return $associes;
+	}
+
+	/**
+	 * The figures of a year and an owner from the part 1 data: the
+	 * rents of the year, the charge sums per category through the
+	 * cost-type binding of the profile, the frais de gestion
+	 * forfait per rented local, the stored loan interests, the SCPI
+	 * quote-parts of the IFU and the furnished statements.
+	 *
+	 * @param  array<string, mixed> $profile The loaded year profile
+	 * @param  int                  $ownerId The owner the figures belong to
+	 * @param  int                  $year    The fiscal year
+	 * @return array<string, mixed>          The figures
+	 */
+	public function figures(array $profile, int $ownerId, int $year): array
+	{
+		$start = sprintf('%04d-01-01', $year);
+		$end = sprintf('%04d-01-01', $year + 1);
+
+		$figures = array(
+			'rents' => 0.0,
+			'rented_properties' => 0,
+			'categories' => array(),
+			'loan_interest' => 0.0,
+			'scpi_foncier' => 0.0,
+			'scpi_interest' => 0.0,
+			'meuble_collected' => 0.0,
+			'meuble_commission' => 0.0,
+			'meuble_taxe_sejour' => 0.0,
+			'frais_gestion_forfait' => 0.0
+		);
+
+		// The rents of the year and the rented locals.
+		$sql = "SELECT COUNT(DISTINCT r.fk_property) AS nprop, SUM(r.total_amount) AS rents";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as r";
+		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
+		$sql .= " AND r.date_echeance >= '" . $start . "' AND r.date_echeance < '" . $end . "'";
+		$resql = $this->db->query($sql);
+		if ($resql) {
+			$obj = $this->db->fetch_object($resql);
+			if ($obj) {
+				$figures['rents'] = (float) ($obj->rents !== null ? $obj->rents : 0);
+				$figures['rented_properties'] = (int) ($obj->nprop !== null ? $obj->nprop : 0);
+			}
+			$this->db->free($resql);
+		}
+
+		// The charge sums per cost type, the profile carrying the
+		// cost-type-to-category binding.
+		/** @var mixed $costtypes */
+		$costtypes = $profile['cost_types'] ?? null;
+		$sql = "SELECT t.ref AS costref, SUM(c.amount) AS total";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as c";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type as t ON c.fk_cost_type = t.rowid";
+		$sql .= " WHERE c.fk_owner = " . (int) $ownerId;
+		$sql .= " AND c.date_start >= '" . $start . "' AND c.date_start < '" . $end . "'";
+		$sql .= " GROUP BY t.ref";
+		$resql = $this->db->query($sql);
+		if ($resql) {
+			while ($obj = $this->db->fetch_object($resql)) {
+				if (is_array($costtypes) && array_key_exists((string) $obj->costref, $costtypes)) {
+					/** @var mixed $category */
+					$category = $costtypes[(string) $obj->costref];
+					if (is_string($category)) {
+						/** @var array<string, float> $categories */
+						$categories = $figures['categories'];
+						$current = array_key_exists($category, $categories) ? $categories[$category] : 0.0;
+						$categories[$category] = (float) ($current + (float) ($obj->total !== null ? $obj->total : 0));
+						$figures['categories'] = $categories;
+					}
+				}
+			}
+			$this->db->free($resql);
+		}
+
+		// The loan interests of the year from the stored schedule,
+		// never recomputed.
+		$sql = "SELECT SUM(s.interest) AS interest";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule as s";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoloan as l ON s.fk_loan = l.rowid";
+		$sql .= " WHERE l.fk_owner = " . (int) $ownerId;
+		$sql .= " AND s.date_payment >= '" . $start . "' AND s.date_payment < '" . $end . "'";
+		$resql = $this->db->query($sql);
+		if ($resql) {
+			$obj = $this->db->fetch_object($resql);
+			if ($obj) {
+				$figures['loan_interest'] = (float) ($obj->interest !== null ? $obj->interest : 0);
+			}
+			$this->db->free($resql);
+		}
+
+		// The SCPI quote-parts of the IFU, per SCPI of the owner.
+		$sql = "SELECT SUM(i.foncier_amount) AS foncier, SUM(i.deductible_interest) AS interest";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi_ifu as i";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi as s ON i.fk_scpi = s.rowid";
+		$sql .= " WHERE s.fk_owner = " . (int) $ownerId;
+		$sql .= " AND i.ifu_year = " . (int) $year;
+		$resql = $this->db->query($sql);
+		if ($resql) {
+			$obj = $this->db->fetch_object($resql);
+			if ($obj) {
+				$figures['scpi_foncier'] = (float) ($obj->foncier !== null ? $obj->foncier : 0);
+				$figures['scpi_interest'] = (float) ($obj->interest !== null ? $obj->interest : 0);
+			}
+			$this->db->free($resql);
+		}
+
+		// The furnished statements of the year.
+		$sql = "SELECT SUM(st.amount_collected) AS collected, SUM(st.amount_commission) AS commission, SUM(st.amount_taxe_sejour) AS sejour";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immomeuble_statement as st";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent as r ON st.fk_rent = r.rowid";
+		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
+		$sql .= " AND st.statement_year = " . (int) $year;
+		$resql = $this->db->query($sql);
+		if ($resql) {
+			$obj = $this->db->fetch_object($resql);
+			if ($obj) {
+				$figures['meuble_collected'] = (float) ($obj->collected !== null ? $obj->collected : 0);
+				$figures['meuble_commission'] = (float) ($obj->commission !== null ? $obj->commission : 0);
+				$figures['meuble_taxe_sejour'] = (float) ($obj->sejour !== null ? $obj->sejour : 0);
+			}
+			$this->db->free($resql);
+		}
+
+		// The frais de gestion forfait of the art. 31 CGI, one per
+		// rented local, the rate of the profile.
+		$forfait = ImoFiscalProfile::rate($profile, 'frais_gestion_forfait');
+		if ($forfait !== null && (int) $figures['rented_properties'] > 0) {
+			$figures['frais_gestion_forfait'] = $forfait * (int) $figures['rented_properties'];
+		}
+
+		return $figures;
+	}
+}

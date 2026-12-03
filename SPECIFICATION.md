@@ -761,6 +761,37 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 15, fiscalite reports: the pure report
+  generator class/fiscal/imofiscalreport builds the declaration
+  rows of a year and owner from the part 1 data (the rents of the
+  receipts, the charge sums per category through the cost-type
+  binding of the profile, the frais de gestion forfait per
+  rented local, the stored loan interests, the SCPI quote-parts
+  of the IFU and the furnished statements), every row citing the
+  form and the box it feeds with its note; the forms covered are
+  the 2044 (boxes 211, 223, 224, 227, 231, 250, 450, the charges
+  total, the deficit split 470/4BC under the ceiling of the
+  profile and the result), the 2042 zone 4 and the 2042SPE (4BA
+  with the SCPI note, 4BB, 4BC, the 4BE micro-foncier
+  comparison), the 2072-S of the SCI-IR (result box 204) and the
+  2072-C-SD of the SCI-IS; the social levies read the rates of
+  the profile with the deductible CSG share; the quote-parts of
+  the associes split the result along the tantiemes of the
+  copropriete lots, rounded to the cent with the largest
+  remainder rule; the fiscalite menu family (the index and the
+  seven pages) opens the pages fiscal/ in the recorded order:
+  the 2042SPE first, then the 2072-S, the 2072-C-SD, the 2044,
+  the 2042 zone 4, the IFI 2725 and the furnished 2042-C, every
+  page carrying its year and owner selectors, refusing to open
+  without a profile, warning on the fallback profile and reading
+  the new ultimateimmo fiscal read right; the year profiles
+  carry the cost-type binding (COSTTYPE011 to the taxe fonciere
+  and so on, COSTTYPE014 left out to avoid counting the loan
+  interests twice, the stored schedule being the source) and the
+  deficit_imputable_ceiling rate of 10 700 EUR (art. 156, I, 1 du
+  CGI); PHPUnit covers the pure rows, the levies, the
+  quote-parts and a SCI fixture with three associes on both jobs
+  of the matrix; the smoke run opens every new page.
 - 2026-12-03: PLAN step 14, the year profiles: one data file per
   year under class/fiscal/profiles/ (2024, 2025 and 2026) listing
   the boxes of the declarations (form, box, label: the 2044

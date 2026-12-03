@@ -122,6 +122,14 @@
 /custom/ultimateimmo/valuation/immovaluation_list.php
 /custom/ultimateimmo/valuation/immovaluation_graph.php
 /custom/ultimateimmo/ifi/imoifi_snapshot.php
+/custom/ultimateimmo/fiscal/immoindex.php
+/custom/ultimateimmo/fiscal/immo2042spe.php
+/custom/ultimateimmo/fiscal/immo2072s.php
+/custom/ultimateimmo/fiscal/immo2072csd.php
+/custom/ultimateimmo/fiscal/immo2044.php
+/custom/ultimateimmo/fiscal/immo2042.php
+/custom/ultimateimmo/fiscal/immoifi_report.php
+/custom/ultimateimmo/fiscal/immomeuble.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php

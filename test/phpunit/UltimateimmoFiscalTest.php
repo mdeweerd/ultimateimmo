@@ -72,6 +72,7 @@ dol_include_once('/ultimateimmo/class/immoifi.class.php');
 dol_include_once('/ultimateimmo/class/imoifiengine.class.php');
 dol_include_once('/ultimateimmo/class/imoindicators.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1743,5 +1744,289 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame('2044', $box['form'], 'The loan interest feeds the 2044');
 		$this->assertSame('250', $box['box'], 'The loan interest feeds the box 250');
 		$this->assertNull(ImoFiscalProfile::boxForCategory($p2026, 'unknown_category'), 'An unmapped category carries no box');
+	}
+
+	/**
+	 * Step 15, fiscalite reports (PLAN.md): the declaration rows
+	 * through the year profile, every row citing the form and the
+	 * box it feeds, the social levies from the profile rates, the
+	 * quote-parts of the associes along their tantiemes and the
+	 * figures of the SCI fixture read from the part 1 data.
+	 *
+	 * @return void
+	 */
+	public function testFiscalReportsThroughTheYearProfile()
+	{
+		// The pure rows first: the figures of a year through the
+		// 2025 profile.
+		$profile = ImoFiscalProfile::load(2025);
+		$this->assertIsArray($profile, 'The 2025 profile must load for the report rows');
+
+		$figures = array(
+			'rents' => 10000.0,
+			'rented_properties' => 2,
+			'categories' => array('taxe_fonciere' => 500.0, 'teom' => 100.0, 'management_fees' => 300.0, 'pno_insurance' => 200.0, 'works' => 1000.0),
+			'frais_gestion_forfait' => 40.0,
+			'loan_interest' => 500.0,
+			'scpi_foncier' => 300.0,
+			'scpi_interest' => 50.0
+		);
+		$result = ImoFiscalReport::reelResult($profile, $figures);
+		$this->assertSame(7610.0, $result, 'The foncier result carries the rents and the SCPI net quote-part, minus the charges, the forfait and the interests');
+
+		$rows = ImoFiscalReport::formRows($profile, $figures, '2044');
+		$this->assertCount(9, $rows, 'The 2044 carries its charge rows, its total and its result');
+		$bybox = array();
+		foreach ($rows as $row) {
+			$bybox[(string) $row['box']] = $row;
+		}
+		$this->assertSame(10000.0, (float) $bybox['211']['amount'], 'The box 211 carries the rents');
+		$this->assertSame(600.0, (float) $bybox['227']['amount'], 'The box 227 carries the taxe fonciere and the TEOM');
+		$this->assertSame(500.0, (float) $bybox['250']['amount'], 'The box 250 carries the stored loan interests');
+		$this->assertSame(40.0, (float) $bybox['231']['amount'], 'The box 231 carries the frais de gestion forfait');
+		$this->assertSame('ImmoFiscalTotalCharges', (string) $rows[7]['labelkey'], 'The charges total closes the charge rows of the 2044');
+		$this->assertSame('ImmoFiscalResult', (string) $bybox['']['labelkey'], 'The result row closes the 2044');
+		$this->assertSame(7610.0, (float) $bybox['']['amount'], 'The result row carries the foncier result');
+
+		$rows2042 = ImoFiscalReport::formRows($profile, $figures, '2042');
+		$this->assertCount(2, $rows2042, 'The 2042 zone 4 carries the 4BA result and the 4BE micro-foncier comparison');
+		$this->assertSame('4BA', (string) $rows2042[0]['box'], 'The foncier result feeds the 4BA');
+		$this->assertSame(7610.0, (float) $rows2042[0]['amount'], 'The 4BA carries the foncier result');
+		$this->assertSame('ImmoFiscalScpiNote', (string) $rows2042[0]['notekey'], 'The 4BA carries the SCPI note of the IFU quote-part');
+		$this->assertSame('4BE', (string) $rows2042[1]['box'], 'The micro-foncier comparison feeds the 4BE');
+		$this->assertSame(10000.0, (float) $rows2042[1]['amount'], 'The 4BE carries the gross rents of the comparison');
+
+		// The deficit split along the ceiling of the profile.
+		$deficitfigures = array('rents' => 1000.0, 'categories' => array('taxe_fonciere' => 2000.0));
+		$this->assertSame(-1000.0, ImoFiscalReport::reelResult($profile, $deficitfigures), 'The charges over the rents leave a deficit');
+		$rowsdeficit = ImoFiscalReport::formRows($profile, $deficitfigures, '2042');
+		$this->assertCount(2, $rowsdeficit, 'The deficit 2042 carries the 4BB and the 4BE comparison');
+		$this->assertSame('4BB', (string) $rowsdeficit[0]['box'], 'The deficit below the ceiling is fully imputable');
+		$this->assertSame(-1000.0, (float) $rowsdeficit[0]['amount'], 'The 4BB carries the imputable deficit');
+
+		// The social levies read the rates of the profile.
+		$levies = ImoFiscalReport::socialLevies($profile, 7610.0);
+		$this->assertIsArray($levies, 'The 2025 profile records the prelevements sociaux');
+		$this->assertEqualsWithDelta(1308.92, (float) $levies['total'], 0.001, 'The levies total carries the profile rate');
+		$this->assertEqualsWithDelta(517.48, (float) $levies['csg_deductible'], 0.001, 'The deductible CSG share carries the profile rate');
+		$this->assertEqualsWithDelta(6301.08, (float) $levies['net'], 0.001, 'The net result subtracts the levies');
+
+		// The quote-parts of the associes, the shares rounded to
+		// the cent with the largest remainder rule.
+		$associes = array(
+			array('name' => 'Associe A', 'tantiemes' => 5),
+			array('name' => 'Associe B', 'tantiemes' => 3),
+			array('name' => 'Associe C', 'tantiemes' => 1)
+		);
+		$parts = ImoFiscalReport::quoteParts($associes, 100.01);
+		$this->assertCount(3, $parts, 'The three associes of the fixture carry a quote-part each');
+		$this->assertEqualsWithDelta(55.56, (float) $parts[0]['amount'], 0.0001, 'The first associe carries five ninths');
+		$this->assertEqualsWithDelta(33.34, (float) $parts[1]['amount'], 0.0001, 'The second associe carries three ninths and the largest remainder');
+		$this->assertEqualsWithDelta(11.11, (float) $parts[2]['amount'], 0.0001, 'The third associe carries one ninth');
+		$this->assertEqualsWithDelta(100.01, (float) ($parts[0]['amount'] + $parts[1]['amount'] + $parts[2]['amount']), 0.0001, 'The quote-parts sum back to the amount');
+		$this->assertSame(array(), ImoFiscalReport::quoteParts(array(), 100.0), 'Without associes there is no quote-part');
+
+		// The DB side: the SCI of the IR regime, its property, its
+		// three associes and the figures of the year.
+		global $conf, $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the lines before
+		// the heads.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-SCI-LOT-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous lots must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-SCI-RECEIPT-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous receipts must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-SCI-COST-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous costs must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . "-SCI-IMMEUBLE%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-SCI-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// The SCI_IR regime of the fiscal classes, seeded by the
+		// activation or created right here for a company outside
+		// France (rolled back with the case).
+		$classes = array();
+		$sqlc = "SELECT rowid, ref FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class"
+			. " WHERE entity = " . (int) $conf->entity . " AND active = 1 AND ref IN ('SCI_IR')";
+		$resqlc = $db->query($sqlc);
+		$this->assertTrue((bool) $resqlc, 'The fiscal class query must run: ' . $db->lasterror());
+		while ($resqlc && ($obj = $db->fetch_object($resqlc))) {
+			$classes[$obj->ref] = (int) $obj->rowid;
+		}
+		if ($resqlc) {
+			$db->free($resqlc);
+		}
+		if (!isset($classes['SCI_IR'])) {
+			$sqli = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class (ref, entity, label, active)"
+				. " VALUES ('SCI_IR', " . (int) $conf->entity . ", 'SCI_IR (test)', 1)";
+			$this->assertTrue((bool) $db->query($sqli), 'The fixture row of the SCI_IR regime must insert: ' . $db->lasterror());
+			$classes['SCI_IR'] = (int) $db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class");
+		}
+
+		// The SCI owner of the IR regime.
+		$sci = new ImmoOwner($db);
+		$sci->ref = $marker . '-SCI-SOCIETE';
+		$sci->civility_id = 3;
+		$sci->firstname = 'SCI';
+		$sci->lastname = $marker . ' Civil Immo';
+		$sci->email = strtolower($marker) . '-sci@example.com';
+		$sci->address = '1 rue du Test';
+		$sci->zip = '75001';
+		$sci->town = 'Paris';
+		$sci->status = 1;
+		$sci->fk_fiscal_class = $classes['SCI_IR'];
+		$sciid = $sci->create($user);
+		$this->assertGreaterThan(0, $sciid, 'The SCI owner create must succeed: ' . $sci->error . join(',', $sci->errors));
+		$sciid = (int) $sciid;
+
+		// The three associes of the SCI.
+		$associeids = array();
+		foreach (array('A', 'B', 'C') as $suffix) {
+			$associe = new ImmoOwner($db);
+			$associe->ref = $marker . '-SCI-ASSOCIE-' . $suffix;
+			$associe->civility_id = 3;
+			$associe->firstname = 'Associe ' . $suffix;
+			$associe->lastname = $marker . ' Civil ' . $suffix;
+			$associe->email = strtolower($marker) . '-sci-associe-' . strtolower($suffix) . '@example.com';
+			$associe->address = '1 rue du Test';
+			$associe->zip = '75001';
+			$associe->town = 'Paris';
+			$associe->status = 1;
+			$associeid = $associe->create($user);
+			$this->assertGreaterThan(0, $associeid, 'The associe create must succeed: ' . $associe->error . join(',', $associe->errors));
+			$associeids[$suffix] = (int) $associeid;
+		}
+
+		// The property of the SCI, one local of the holding. The
+		// create of the module rewrites the ref to the rowid, the
+		// marker travels through the label.
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-SCI-IMMEUBLE';
+		$property->label = $marker . '-SCI-IMMEUBLE';
+		$property->fk_owner = $sciid;
+		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
+
+		// The three lots of the associes, 600, 250 and 150
+		// tantiemes of the copropriete.
+		foreach (array('A' => 600, 'B' => 250, 'C' => 150) as $suffix => $tantiemes) {
+			$lot = new ImmoCoprolot($db);
+			$lot->ref = $marker . '-SCI-LOT-' . $suffix;
+			$lot->label = $marker . ' Lot ' . $suffix;
+			$lot->fk_property = $propertyid;
+			$lot->fk_owner = $associeids[$suffix];
+			$lot->tantiemes = $tantiemes;
+			$lot->status = 1;
+			$lotid = $lot->create($user);
+			$this->assertGreaterThan(0, $lotid, 'The lot create must succeed: ' . $lot->error . join(',', $lot->errors));
+		}
+
+		// Two receipts of the SCI inside 2026, the civil year of a
+		// receipt its echeance date.
+		$receipt = new ImmoReceipt($db);
+		$receipt->ref = $marker . '-SCI-RECEIPT-1';
+		$receipt->label = $marker . ' Loyer janvier';
+		$receipt->fk_property = $propertyid;
+		$receipt->fk_owner = $sciid;
+		$receipt->date_echeance = dol_mktime(12, 0, 0, 1, 31, 2026);
+		$receipt->rentamount = 5000.0;
+		$receipt->chargesamount = 0.0;
+		$receipt->paye = 1;
+		$receiptid = $receipt->create($user);
+		$this->assertGreaterThan(0, $receiptid, 'The receipt create must succeed: ' . $receipt->error . join(',', $receipt->errors));
+
+		$receipt2 = new ImmoReceipt($db);
+		$receipt2->ref = $marker . '-SCI-RECEIPT-2';
+		$receipt2->label = $marker . ' Loyer avril';
+		$receipt2->fk_property = $propertyid;
+		$receipt2->fk_owner = $sciid;
+		$receipt2->date_echeance = dol_mktime(12, 0, 0, 4, 30, 2026);
+		$receipt2->rentamount = 3000.0;
+		$receipt2->chargesamount = 0.0;
+		$receipt2->paye = 1;
+		$receipt2id = $receipt2->create($user);
+		$this->assertGreaterThan(0, $receipt2id, 'The second receipt create must succeed: ' . $receipt2->error . join(',', $receipt2->errors));
+
+		// A taxe fonciere cost line of the year on the COSTTYPE011
+		// the profile binds.
+		$sqlct = "SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type WHERE ref = 'COSTTYPE011'";
+		$resqlct = $db->query($sqlct);
+		$this->assertTrue((bool) $resqlct, 'The cost type query must run: ' . $db->lasterror());
+		$costtypeid = 0;
+		if ($resqlct) {
+			$objct = $db->fetch_object($resqlct);
+			if ($objct) {
+				$costtypeid = (int) $objct->rowid;
+			}
+			$db->free($resqlct);
+		}
+		$this->assertGreaterThan(0, $costtypeid, 'The COSTTYPE011 of the taxe fonciere must exist');
+
+		$cost = new ImmoCost($db);
+		$cost->ref = $marker . '-SCI-COST-1';
+		$cost->label = $marker . ' Taxe fonciere';
+		$cost->fk_property = $propertyid;
+		$cost->fk_owner = $sciid;
+		$cost->fk_cost_type = $costtypeid;
+		$cost->amount = 1000.0;
+		$cost->support = 1;
+		$cost->recovery = 1;
+		$cost->vat_recoverable = 0;
+		$cost->date_start = dol_mktime(12, 0, 0, 10, 15, 2026);
+		$cost->date_end = dol_mktime(12, 0, 0, 10, 15, 2026);
+		$cost->status = 1;
+		$costid = $cost->create($user);
+		$this->assertGreaterThan(0, $costid, 'The cost create must succeed: ' . $cost->error . join(',', $cost->errors));
+
+		// The figures of the SCI for 2026 read from the part 1
+		// data, the report assembling the declaration rows.
+		$report = new ImoFiscalReport($db);
+		$figuresdb = $report->figures($profile, $sciid, 2026);
+		$this->assertSame(8000.0, (float) $figuresdb['rents'], 'The rents of the year sum the two receipts of the SCI');
+		$this->assertSame(1, (int) $figuresdb['rented_properties'], 'One rented local carries the receipts');
+		$this->assertSame(1000.0, (float) $figuresdb['categories']['taxe_fonciere'], 'The taxe fonciere category sums the cost line of the bound type');
+		$this->assertSame(20.0, (float) $figuresdb['frais_gestion_forfait'], 'The frais de gestion forfait covers one rented local at the profile rate');
+		$this->assertSame(6980.0, ImoFiscalReport::reelResult($profile, $figuresdb), 'The foncier result of the SCI carries the rents minus the taxe fonciere and the forfait');
+
+		// The associes of the SCI read from the lots of its
+		// property and the quote-parts of the result along their
+		// tantiemes.
+		$associesdb = $report->associes($sciid);
+		$this->assertCount(3, $associesdb, 'The three associes of the SCI read from the lots of its property');
+		$totaltantiemes = 0;
+		foreach ($associesdb as $associedb) {
+			$totaltantiemes += (int) $associedb['tantiemes'];
+		}
+		$this->assertSame(1000, $totaltantiemes, 'The lots of the associes carry 1000 tantiemes');
+		$partsdb = ImoFiscalReport::quoteParts($associesdb, 6980.0);
+		$this->assertCount(3, $partsdb, 'The three associes carry a quote-part of the result each');
+		$this->assertEqualsWithDelta(6980.0 * 600 / 1000, (float) $partsdb[0]['amount'], 0.01, 'The first associe carries six tenth of the result');
+		$this->assertEqualsWithDelta(6980.0 * 250 / 1000, (float) $partsdb[1]['amount'], 0.01, 'The second associe carries a quarter of the result');
+		$this->assertEqualsWithDelta(6980.0 * 150 / 1000, (float) $partsdb[2]['amount'], 0.01, 'The third associe carries the remainder of the result');
+		$this->assertEqualsWithDelta(6980.0, (float) ($partsdb[0]['amount'] + $partsdb[1]['amount'] + $partsdb[2]['amount']), 0.01, 'The quote-parts sum back to the result');
+
+		$db->rollback();
 	}
 }
