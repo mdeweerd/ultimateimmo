@@ -325,6 +325,22 @@ ImmoCostTypeFamilyDeductible = Abzugsfähige Kosten
 ImmoCostTypeFamilyNonDeductible = Nicht abzugsfähige Kosten
 ImmoCostTypeFamilyCoownership = WEG-Verwaltung
 
+# Fiskalfelder der Kostenposition (ultimateimmo_immocost)
+ImmoCostSupport = Herkunft der Kosten
+ImmoCostSupportInfo = Ursprung der Kosten: direkte Rechnung, Hausgeldbeschluss oder Abrechnung der Vorauszahlung
+ImmoCostSupportInvoice = Direkte Rechnung
+ImmoCostSupportCoproCall = Hausgeldbeschluss
+ImmoCostSupportProvision = Abrechnung der Vorauszahlung
+ImmoCostRecovery = Umlage
+ImmoCostRecoveryInfo = Träger der Kosten: Vermieter, Mieter oder zwischen beiden geteilt
+ImmoCostRecoveryLandlord = Vermieter
+ImmoCostRecoveryTenant = Mieter
+ImmoCostRecoveryShared = Geteilt
+ImmoCostRecoveryClause = Klausel im Mietvertrag
+ImmoCostRecoveryClauseInfo = Verweis auf die Klausel im Mietvertrag, die die vertragliche Umlage vorsieht (Gewerbemiete)
+ImmoCostVatRecoverable = Vorsteuer abziehbar
+ImmoCostVatRecoverableInfo = Die Umsatzsteuer der Kosten ist abziehbar; das Modul erfasst und summiert, es entscheidet nicht über die Steuerpflicht
+
 # Bei der Aktivierung vorbefüllte Zählerarten (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Kaltwasser
 ImmoCompteurTypeHotWater = Warmwasser

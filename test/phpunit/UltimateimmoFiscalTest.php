@@ -49,6 +49,7 @@ require_once $htdocs . '/master.inc.php';
 
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/class/immoowner_fiscal_class.class.php');
+dol_include_once('/ultimateimmo/class/immocost.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -209,6 +210,84 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame($classes['REEL'], (int) $check2->fk_fiscal_class, 'The fiscal class must be read back after update');
 
 		$this->assertGreaterThan(0, $check2->delete($user), 'The owner delete must succeed: ' . $check2->error . join(',', $check2->errors));
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 3, ImmoCost line additions (PLAN.md): the support of the
+	 * charge (direct invoice, copro call of funds, provision
+	 * regularisation), its recovery (bailleur, locataire, shared)
+	 * with the bail clause reference and the recoverable VAT flag
+	 * survive create, fetch, update and fetch again, so the fiscal
+	 * reports can read them from the cost line. The fields play no
+	 * country role: the case runs identically on the two jobs of the
+	 * matrix, the FR (24.0.4) and the IN (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testCostLineFiscalFieldsRoundTrip()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		$datestart = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$dateend = dol_mktime(0, 0, 0, 12, 31, 2026);
+
+		// A copro call of funds shared between the landlord and the
+		// tenant, its VAT recoverable, the recovery carried by a
+		// clause of the bail.
+		$cost = new ImmoCost($db);
+		$cost->ref = $marker . '-COST';
+		$cost->label = $marker . ' Charge copropriete';
+		$cost->amount = 240;
+		$cost->support = 2;
+		$cost->recovery = 3;
+		$cost->recovery_clause = 'Article 12 du bail';
+		$cost->vat_recoverable = 1;
+		$cost->date_start = $datestart;
+		$cost->date_end = $dateend;
+		$cost->status = 1;
+		$costid = $cost->create($user);
+		$this->assertGreaterThan(0, $costid, 'The cost create must succeed: ' . $cost->error . join(',', $cost->errors));
+
+		$check = new ImmoCost($db);
+		$this->assertGreaterThan(0, $check->fetch($costid), 'The cost must be fetched back');
+		$this->assertSame(2, (int) $check->support, 'The support must be read back after create');
+		$this->assertSame(3, (int) $check->recovery, 'The recovery must be read back after create');
+		$this->assertSame('Article 12 du bail', (string) $check->recovery_clause, 'The bail clause must be read back after create');
+		$this->assertSame(1, (int) $check->vat_recoverable, 'The recoverable VAT flag must be read back after create');
+
+		// Switch every fiscal field: a direct invoice borne by the
+		// landlord, no clause, a VAT the company does not recover.
+		$check->support = 1;
+		$check->recovery = 1;
+		$check->recovery_clause = '';
+		$check->vat_recoverable = 0;
+		$this->assertGreaterThan(0, $check->update($user), 'The cost update must succeed: ' . $check->error . join(',', $check->errors));
+
+		$check2 = new ImmoCost($db);
+		$this->assertGreaterThan(0, $check2->fetch($costid), 'The cost must be fetched back after update');
+		$this->assertSame(1, (int) $check2->support, 'The support must be read back after update');
+		$this->assertSame(1, (int) $check2->recovery, 'The recovery must be read back after update');
+		$this->assertSame('', (string) $check2->recovery_clause, 'The bail clause must be empty after update');
+		$this->assertSame(0, (int) $check2->vat_recoverable, 'The recoverable VAT flag must be read back after update');
+
+		$this->assertGreaterThan(0, $check2->delete($user), 'The cost delete must succeed: ' . $check2->error . join(',', $check2->errors));
 
 		$db->rollback();
 	}

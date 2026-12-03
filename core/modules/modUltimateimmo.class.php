@@ -1274,6 +1274,25 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA = 1;
 		}
 
+		// The fiscal lot extends the cost lines with the support of
+		// the charge (direct invoice, copro call of funds, provision
+		// regularisation), its recovery (bailleur, locataire, shared)
+		// with the bail clause reference of the contractual recovery,
+		// and the recoverable VAT flag. Same rule as the owner column
+		// above: the sql file carries the columns on a fresh
+		// installation, the migration adds them to an installation
+		// activated with an older version, guarded by its own const,
+		// and the duplicate column errors of a fresh installation are
+		// ignored.
+		if (empty($conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocost ADD COLUMN support smallint NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocost ADD COLUMN recovery smallint NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocost ADD COLUMN recovery_clause varchar(64) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocost ADD COLUMN vat_recoverable smallint NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST = 1;
+		}
+
 		$sql = array(
 			"INSERT IGNORE INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_immoreceipt_status (rowid, code, label, active) VALUES
 					(0, 'STATUS_DRAFT', '" . $langs->trans("Draft") . "', 1),

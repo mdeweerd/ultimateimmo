@@ -112,6 +112,16 @@ class ImmoCost extends CommonObject
 		'fk_cost_type'  => array('type'    => 'integer:ImmoCost_Type:ultimateimmo/class/immocost_type.class.php',
 								 'label'   => 'ImmoCostType', 'enabled' => 1, 'visible' => 1, 'position' => 50,
 								 'notnull' => -1, 'index' => 1, 'help' => "CostTypeFamilleInfo",),
+		'support'         => array('type' => 'integer', 'label' => 'ImmoCostSupport', 'enabled' => 1, 'visible' => 1,
+								 'position' => 51, 'notnull' => -1,
+								 'arrayofkeyval' => array('1' => 'ImmoCostSupportInvoice', '2' => 'ImmoCostSupportCoproCall', '3' => 'ImmoCostSupportProvision'),
+								 'help' => 'ImmoCostSupportInfo',),
+		'recovery'        => array('type' => 'integer', 'label' => 'ImmoCostRecovery', 'enabled' => 1, 'visible' => 1,
+								 'position' => 53, 'notnull' => -1,
+								 'arrayofkeyval' => array('1' => 'ImmoCostRecoveryLandlord', '2' => 'ImmoCostRecoveryTenant', '3' => 'ImmoCostRecoveryShared'),
+								 'help' => 'ImmoCostRecoveryInfo',),
+		'recovery_clause' => array('type' => 'varchar(64)', 'label' => 'ImmoCostRecoveryClause', 'enabled' => 1, 'visible' => 1,
+								 'position' => 56, 'notnull' => -1, 'help' => 'ImmoCostRecoveryClauseInfo',),
 		'note_public'   => array('type'     => 'html', 'label' => 'NotePublic', 'enabled' => 1, 'visible' => -1,
 								 'position' => 52, 'notnull' => -1,),
 		'note_private'  => array('type'     => 'html', 'label' => 'NotePrivate', 'enabled' => 1, 'visible' => -1,
@@ -125,6 +135,8 @@ class ImmoCost extends CommonObject
 		'amount_vat'    => array('type'     => 'price', 'label' => 'VatAmount', 'enabled' => 1, 'visible' => 1,
 								 'position' => 68, 'notnull' => -1, 'default' => 'null', 'isameasure' => 1,
 								 'help'     => 'ImmoCostAmountTaxInfo',),
+		'vat_recoverable' => array('type' => 'boolean', 'label' => 'ImmoCostVatRecoverable', 'enabled' => 1, 'visible' => 1,
+								 'position' => 69, 'notnull' => -1, 'help' => 'ImmoCostVatRecoverableInfo',),
 		'date_start'    => array('type'     => 'date', 'label' => 'DateStart', 'enabled' => 1, 'visible' => -1,
 								 'position' => 70, 'notnull' => 1,),
 		'date_end'      => array('type'     => 'date', 'label' => 'DateEnd', 'enabled' => 1, 'visible' => -1,
@@ -171,6 +183,22 @@ class ImmoCost extends CommonObject
 	 * @var int Cost type ID
 	 */
 	public $fk_cost_type;
+	/**
+	 * @var int|null Support of the charge (1 direct invoice, 2 copro call of funds, 3 provision regularisation)
+	 */
+	public $support;
+	/**
+	 * @var int|null Recovery of the charge (1 bailleur, 2 locataire, 3 shared)
+	 */
+	public $recovery;
+	/**
+	 * @var string|null Bail clause reference providing the contractual recovery (commercial lease)
+	 */
+	public $recovery_clause;
+	/**
+	 * @var int|bool|null Recoverable VAT flag
+	 */
+	public $vat_recoverable;
 	public $note_public;
 	public $note_private;
 	/**

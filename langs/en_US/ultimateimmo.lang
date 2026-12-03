@@ -419,6 +419,22 @@ ImmoCostTypeFamilyDeductible = Deductible expense
 ImmoCostTypeFamilyNonDeductible = Non-deductible expense
 ImmoCostTypeFamilyCoownership = Co-ownership management
 
+# Fiscal fields of the cost line (ultimateimmo_immocost)
+ImmoCostSupport = Charge support
+ImmoCostSupportInfo = Where the charge comes from: direct invoice, co-ownership call of funds or provision regularisation
+ImmoCostSupportInvoice = Direct invoice
+ImmoCostSupportCoproCall = Co-ownership call of funds
+ImmoCostSupportProvision = Provision regularisation
+ImmoCostRecovery = Recovery
+ImmoCostRecoveryInfo = Who bears the charge: landlord, tenant or shared between both
+ImmoCostRecoveryLandlord = Landlord
+ImmoCostRecoveryTenant = Tenant
+ImmoCostRecoveryShared = Shared
+ImmoCostRecoveryClause = Lease clause
+ImmoCostRecoveryClauseInfo = Reference of the lease clause providing the contractual recovery (commercial lease)
+ImmoCostVatRecoverable = Recoverable VAT
+ImmoCostVatRecoverableInfo = The VAT of the charge is recoverable; the module records and sums, it does not rule on the VAT liability
+
 # Meter types seeded on activation (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Cold water
 ImmoCompteurTypeHotWater = Hot water

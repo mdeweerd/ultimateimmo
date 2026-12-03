@@ -500,6 +500,22 @@ ImmoCostTypeFamilyDeductible = Charge déductible
 ImmoCostTypeFamilyNonDeductible = Charge non déductible
 ImmoCostTypeFamilyCoownership = Syndic de copropriété
 
+# Champs fiscaux de la ligne de charge (ultimateimmo_immocost)
+ImmoCostSupport = Support de la charge
+ImmoCostSupportInfo = Origine de la charge : facture directe, appel de fonds de copropriété ou régularisation de provision
+ImmoCostSupportInvoice = Facture directe
+ImmoCostSupportCoproCall = Appel de fonds copropriété
+ImmoCostSupportProvision = Régularisation de provision
+ImmoCostRecovery = Récupération
+ImmoCostRecoveryInfo = Porteur de la charge : bailleur, locataire ou répartie entre les deux
+ImmoCostRecoveryLandlord = Bailleur
+ImmoCostRecoveryTenant = Locataire
+ImmoCostRecoveryShared = Répartie
+ImmoCostRecoveryClause = Clause du bail
+ImmoCostRecoveryClauseInfo = Référence de la clause du bail prévoyant la récupération contractuelle (bail commercial)
+ImmoCostVatRecoverable = TVA récupérable
+ImmoCostVatRecoverableInfo = La TVA de la charge est récupérable ; le module enregistre et totalise, il ne se prononce pas sur l'assujettissement
+
 # Types de compteur préremplis à l'activation (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Eau froide
 ImmoCompteurTypeHotWater = Eau chaude

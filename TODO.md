@@ -1120,7 +1120,7 @@ makes it possible.
 - [x] Step 2, owner fiscal class: dictionary
       c_ultimateimmo_owner_fiscal_class seeded at activation,
       fk_fiscal_class on the owner, selector on the owner card.
-- [ ] Step 3, ImmoCost line additions: support (direct invoice,
+- [x] Step 3, ImmoCost line additions: support (direct invoice,
       copro call of funds, provision regularisation), recovery
       (bailleur, locataire, shared) with the bail clause
       reference, vat_recoverable flag; PHPUnit readback.

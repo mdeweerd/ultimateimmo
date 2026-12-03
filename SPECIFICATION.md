@@ -2020,3 +2020,16 @@ Update history:
   an owner carrying its fiscal class, the two regimes of the
   round trip being created by the case when the seed recorded
   none.
+
+- 2026-12-03: fiscal step 3, the ImmoCost line additions: the
+  support of the charge (direct invoice, copro call of funds,
+  provision regularisation), its recovery (bailleur, locataire,
+  shared) with the bail clause reference of the contractual
+  recovery and the vat_recoverable flag join the cost table and
+  descriptor, and the create and edit forms render them from
+  the common fields the way every module card does. The guarded
+  migration of init() adds the four columns to an installation
+  activated with an older version, under its own const. PHPUnit
+  runs the create, fetch, update, fetch, delete round trip of a
+  cost carrying every new field on both jobs of the matrix (FR
+  and IN demo dumps: the fields play no country role).
