@@ -761,6 +761,26 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 13, valuation, IFI and indicators: the
+  dated valuation records of the properties
+  (llx_ultimateimmo_immovaluation: date, value, method, proof),
+  the first record of a property being its purchase price; the
+  IFI snapshot (llx_ultimateimmo_immoifi: owner, year, property
+  part, SCPI part, debt part, taxable base) frozen at the 1st of
+  January from the valuations, the SCPI share values and the
+  tracked loan balances, interests included, through the pure
+  ImoIfiEngine; the gross and net yield and the TRI of the dated
+  flows through the pure ImoIndicators; the value evolution
+  graph of a property (valuations and loan balances on the same
+  timeline); the external valuation source registry
+  (llx_c_ultimateimmo_immoval_source: family, countries, URL
+  builder with address placeholders), seeded with the open
+  transactions data, the estimate services and the listings of
+  the SPEC, editable in the module dictionaries and shown per
+  country on the property card. Pages valuation/ card, list and
+  graph and ifi/imoifi_snapshot.php, the valuation rights and
+  the menus of the module, and the PHPUnit fixture of the IFI
+  snapshot with a loan balance and an SCPI share.
 - 2026-12-03: PLAN step 12, SCPI: the parts register
   (llx_ultimateimmo_immoscpi: SCPI, societe de gestion,
   quantity, purchase price and date, mode of detention), the

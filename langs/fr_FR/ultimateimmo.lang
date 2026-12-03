@@ -726,3 +726,46 @@ ImmoCompteurTypeElectricity = Électricité
 ImmoCompteurTypeGas = Gaz
 ImmoCompteurTypeHeating = Chauffage
 ImmoCompteurTypeOther = Autre
+# Fiscalite step 13 : les valorisations datees, la photographie IFI,
+# les indicateurs et le registre des sources de valorisation
+# (llx_ultimateimmo_immovaluation, llx_ultimateimmo_immoifi,
+# llx_c_ultimateimmo_immoval_source)
+ImmoValuation = Valorisation
+ImmoValuationList = Valorisations
+ImmoValuationDate = Date de valorisation
+ImmoValuationDateInfo = La valeur qui s applique a une date est la derniere valorisation datee au plus tard a cette date
+ImmoValuationValue = Valeur
+ImmoValuationValueInfo = Valeur du bien a la date de valorisation
+ImmoValuationMethod = Methode
+ImmoValuationMethodInfo = Prix d acquisition, rapport d expertise, acte notarie, estimation d agence ou referentiel open data
+ImmoValuationMethodPurchasePrice = Prix d acquisition
+ImmoValuationMethodAppraisal = Rapport d expertise
+ImmoValuationMethodNotary = Acte notarie
+ImmoValuationMethodAgency = Estimation d agence
+ImmoValuationMethodOpenData = Referentiel open data
+ImmoValuationProof = Justificatif
+ImmoValuationProofInfo = Piece jointe ou reference du justificatif de la valorisation
+ImmoIfi = IFI
+ImmoIfiSnapshot = Photographie IFI
+ImmoIfiYear = Annee IFI
+ImmoIfiYearInfo = Les valorisations sont figees au 1er janvier de l annee IFI
+ImmoIfiPropertyPart = Part immobilier
+ImmoIfiPropertyPartInfo = Somme des valorisations des biens au 1er janvier
+ImmoIfiScpiPart = Part SCPI
+ImmoIfiScpiPartInfo = Valeur des parts de SCPI detenues, la fraction immobiliere restant au profil de l annee
+ImmoIfiDebtPart = Part dettes
+ImmoIfiDebtPartInfo = Soldes des emprunts suivis par le module, interets inclus
+ImmoIfiTaxableBase = Base imposable
+ImmoIfiTaxableBaseInfo = Part immobilier plus part SCPI moins part dettes, jamais negative
+ImmoIfiGenerate = Generer la photographie
+ImmoIndicators = Indicateurs
+ImmoGrossYield = Rendement brut
+ImmoNetYield = Rendement net
+ImmoTri = TRI
+ImmoValueGraph = Evolution de la valeur
+ImmoValSource = Source de valorisation
+ImmoValSources = Sources de valorisation externes
+ImmoValSourceLink = Lien
+MenuImmoValuation = Valorisation
+MenuNewImmoValuation = Nouvelle valorisation
+MenuImmoIfiSnapshot = Photographie IFI

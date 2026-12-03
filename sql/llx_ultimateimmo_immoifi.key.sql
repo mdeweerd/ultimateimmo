@@ -1,0 +1,28 @@
+-- Copyright (C) 2026 MDW <mdeweerd@users.noreply.github.com>
+--
+-- This program is free software; you can redistribute it and/or
+-- modify it under the terms of the GNU General Public License as
+-- published by the Free Software Foundation, either version 3 of the
+-- License, or (at your option) any later version.
+--
+-- This program is distributed in the hope that it will be useful,
+-- but WITHOUT ANY WARRANTY; without even the implied warranty of
+-- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+-- GNU General Public License for more details.
+--
+-- You should have received a copy of the GNU General Public License
+-- along with this program. If not, see https://www.gnu.org/licenses/.
+--
+
+-- Fiscal lot of the module (SPECIFICATION.md, IFI and valuation
+-- section): the indexes of the IFI snapshot table.
+
+-- BEGIN MODULEBUILDER INDEXES
+ALTER TABLE llx_ultimateimmo_immoifi ADD INDEX idx_ultimateimmo_immoifi_rowid (rowid);
+ALTER TABLE llx_ultimateimmo_immoifi ADD INDEX idx_ultimateimmo_immoifi_ref (ref);
+ALTER TABLE llx_ultimateimmo_immoifi ADD INDEX idx_ultimateimmo_immoifi_entity (entity);
+ALTER TABLE llx_ultimateimmo_immoifi ADD CONSTRAINT llx_ultimateimmo_immoifi_fk_user_creat FOREIGN KEY (fk_user_creat) REFERENCES llx_user(rowid);
+ALTER TABLE llx_ultimateimmo_immoifi ADD INDEX idx_ultimateimmo_immoifi_status (status);
+ALTER TABLE llx_ultimateimmo_immoifi ADD INDEX idx_ultimateimmo_immoifi_fk_owner (fk_owner);
+ALTER TABLE llx_ultimateimmo_immoifi ADD INDEX idx_ultimateimmo_immoifi_ifi_year (ifi_year);
+-- END MODULEBUILDER INDEXES

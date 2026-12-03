@@ -485,6 +485,57 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 	print '<div class="clearboth"></div>';
 
+	// The external valuation sources of the fiscal lot
+	// (SPECIFICATION.md, IFI and valuation section): the
+	// active sources recorded for the country of the property,
+	// the URL builder carrying the address placeholders. The
+	// registry is data, the property card shows automatically
+	// the sources usable for the country of the property.
+	include_once(DOL_DOCUMENT_ROOT . '/core/lib/company.lib.php');
+	$sourcecountry = '';
+	if (!empty($object->country_id)) {
+		$tmparray = getCountry($object->country_id, 'all');
+		if (is_array($tmparray) && !empty($tmparray['code'])) {
+			$sourcecountry = $tmparray['code'];
+		}
+	}
+	$valuationsources = array();
+	$sqlsrc = "SELECT label, url_builder FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immoval_source"
+		. " WHERE active = 1";
+	if ($sourcecountry != '') {
+		$sqlsrc .= " AND (countries = '' OR countries LIKE '%" . $db->escape($sourcecountry) . "%')";
+	}
+	$sqlsrc .= " ORDER BY position, label";
+	$ressrc = $db->query($sqlsrc);
+	if ($ressrc) {
+		while ($objsrc = $db->fetch_object($ressrc)) {
+			$valuationsources[] = $objsrc;
+		}
+		$db->free($ressrc);
+	}
+	if (count($valuationsources) > 0) {
+		print load_fiche_titre($langs->transnoentitiesnoconv("ImmoValSources"), '', '');
+		print '<div class="div-table-responsive">';
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td class="titlefield">' . $langs->trans("Label") . '</td>';
+		print '<td>' . $langs->trans("ImmoValSourceLink") . '</td>';
+		print '</tr>';
+		foreach ($valuationsources as $objsrc) {
+			$urlsrc = str_replace(
+				array('{address}', '{postcode}', '{city}'),
+				array(rawurlencode((string) $object->address), rawurlencode((string) $object->zip), rawurlencode((string) $object->town)),
+				(string) $objsrc->url_builder
+			);
+			print '<tr class="oddeven">';
+			print '<td>' . dol_escape_htmltag($objsrc->label) . '</td>';
+			print '<td><a href="' . dol_escape_htmltag($urlsrc, 1) . '" target="_blank" rel="noopener">' . dol_escape_htmltag($urlsrc) . '</a></td>';
+			print '</tr>';
+		}
+		print '</table>';
+		print '</div>';
+	}
+
 	print dol_get_fiche_end();
 
 	/*

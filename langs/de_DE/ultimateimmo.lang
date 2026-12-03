@@ -552,3 +552,46 @@ ImmoCompteurTypeElectricity = Elektrizität
 ImmoCompteurTypeGas = Gas
 ImmoCompteurTypeHeating = Heizung
 ImmoCompteurTypeOther = Sonstige
+# Fiscalite step 13: die datierten Bewertungen, die IFI-Bestandsaufnahme,
+# die Kennzahlen und das Register der Bewertungsquellen
+# (llx_ultimateimmo_immovaluation, llx_ultimateimmo_immoifi,
+# llx_c_ultimateimmo_immoval_source)
+ImmoValuation = Bewertung
+ImmoValuationList = Bewertungen
+ImmoValuationDate = Bewertungsdatum
+ImmoValuationDateInfo = Der Wert zu einem Datum ist die spaeteste Bewertung mit einem Datum hoechstens diesem Tag
+ImmoValuationValue = Wert
+ImmoValuationValueInfo = Wert des Objekts zum Bewertungsdatum
+ImmoValuationMethod = Methode
+ImmoValuationMethodInfo = Kaufpreis, Gutachten, notarielle Urkunde, Agenturschaetzung oder Open-Data-Benchmark
+ImmoValuationMethodPurchasePrice = Kaufpreis
+ImmoValuationMethodAppraisal = Gutachten
+ImmoValuationMethodNotary = Notarielle Urkunde
+ImmoValuationMethodAgency = Agenturschaetzung
+ImmoValuationMethodOpenData = Open-Data-Benchmark
+ImmoValuationProof = Nachweis
+ImmoValuationProofInfo = Anhang oder Verweis auf den Nachweis der Bewertung
+ImmoIfi = IFI
+ImmoIfiSnapshot = IFI-Bestandsaufnahme
+ImmoIfiYear = IFI-Jahr
+ImmoIfiYearInfo = Die Bewertungen frieren am 1. Januar des IFI-Jahres ein
+ImmoIfiPropertyPart = Immobilienanteil
+ImmoIfiPropertyPartInfo = Summe der Immobilienbewertungen zum 1. Januar
+ImmoIfiScpiPart = SCPI-Anteil
+ImmoIfiScpiPartInfo = Wert der gehaltenen SCPI-Anteile, der Immobilienanteil bleibt im Jahresprofil
+ImmoIfiDebtPart = Schuldenanteil
+ImmoIfiDebtPartInfo = Salden der vom Modul erfassten Darlehen, Zinsen einbegriffen
+ImmoIfiTaxableBase = Bemessungsgrundlage
+ImmoIfiTaxableBaseInfo = Immobilienanteil plus SCPI-Anteil minus Schuldenanteil, nie unter null
+ImmoIfiGenerate = Bestandsaufnahme erstellen
+ImmoIndicators = Kennzahlen
+ImmoGrossYield = Bruttorendite
+ImmoNetYield = Nettorendite
+ImmoTri = TRI
+ImmoValueGraph = Wertentwicklung
+ImmoValSource = Bewertungsquelle
+ImmoValSources = Externe Bewertungsquellen
+ImmoValSourceLink = Link
+MenuImmoValuation = Bewertungen
+MenuNewImmoValuation = Neue Bewertung
+MenuImmoIfiSnapshot = IFI-Bestandsaufnahme

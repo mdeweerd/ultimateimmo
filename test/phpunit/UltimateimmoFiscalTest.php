@@ -67,6 +67,10 @@ dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 dol_include_once('/ultimateimmo/class/immoscpi.class.php');
 dol_include_once('/ultimateimmo/class/immoscpi_ifu.class.php');
 dol_include_once('/ultimateimmo/class/immoscpicession.class.php');
+dol_include_once('/ultimateimmo/class/immovaluation.class.php');
+dol_include_once('/ultimateimmo/class/immoifi.class.php');
+dol_include_once('/ultimateimmo/class/imoifiengine.class.php');
+dol_include_once('/ultimateimmo/class/imoindicators.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1462,6 +1466,228 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertGreaterThan(0, $stored->delete($user), 'The register line delete must succeed and take its lines: ' . $stored->error . join(',', $stored->errors));
 		$this->assertSame(array(), $ifuobj->fetchAllFromScpi($registerid), 'The IFU imports must be gone with the register line');
 		$this->assertSame(array(), $cessionobj->fetchAllFromScpi($registerid), 'The cessions must be gone with the register line');
+
+		$db->rollback();
+	}
+
+	/**
+	 * The valuation, IFI and indicator case of the fiscal lot: the
+	 * dated valuation records of a property (the purchase price
+	 * being the first record of its series), the IFI snapshot frozen
+	 * at the 1st of January from the valuations, the SCPI share
+	 * values and the tracked loan balances, interests included, the
+	 * gross and net yields and the TRI of the dated flows. The case
+	 * stores a valuation of 250000, a borrowing of 100000 over 120
+	 * months and a holding of 120 SCPI parts bought 24000, freezes
+	 * the snapshot of the 1st of January 2027 through the pure
+	 * engines and reads the stored parts back. The engine plays no
+	 * country role: the case runs identically on the two jobs of
+	 * the matrix, the FR (24.0.4) and the IN (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testValuationIfiAndIndicators()
+	{
+		global $db;
+
+		// The pure engines first, without any database round trip.
+		$this->assertSame(0.06, ImoIndicators::grossYield(12000.0, 200000.0), 'The gross yield must be the annual rent over the value');
+		$this->assertSame(0.048, ImoIndicators::netYield(9600.0, 200000.0), 'The net yield must be the net annual rent over the value');
+		$this->assertSame(0.0, ImoIndicators::netYield(100.0, 0.0), 'A value that is not positive carries no yield');
+
+		$t0 = 1700000000;
+		$flows = array(
+			array('date' => $t0, 'amount' => -1000.0),
+			array('date' => $t0 + (int) (365.25 * 86400), 'amount' => 1100.0),
+		);
+		$tri = ImoIndicators::irr($flows);
+		$this->assertNotNull($tri, 'The TRI of a flow that changes sign must exist');
+		$this->assertEqualsWithDelta(0.10, $tri, 1e-6, 'The TRI of minus 1000 then 1100 one year later must be 10 percent');
+		$this->assertNull(ImoIndicators::irr(array($flows[1], $flows[1])), 'The TRI of flows that never change sign must not exist');
+
+		$series = array(
+			array('date' => $t0, 'value' => 100.0),
+			array('date' => $t0 + 86400, 'value' => 200.0),
+		);
+		$this->assertSame(200.0, ImoIfiEngine::valuationAtDate($series, $t0 + 86400), 'The value at a date must be the latest valuation at or before it');
+		$this->assertSame(100.0, ImoIfiEngine::valuationAtDate($series, $t0 + 43200), 'The value between two valuations must be the earlier one');
+		$this->assertSame(0.0, ImoIfiEngine::valuationAtDate($series, $t0 - 1), 'A date before the first valuation carries the zero value');
+
+		$parts = ImoIfiEngine::snapshot(
+			array(array(array('date' => $t0, 'value' => 300000.0))),
+			array(array('value' => 20000.0)),
+			array(array('balance' => 50000.0)),
+			$t0 + 1
+		);
+		$this->assertSame(300000.0, $parts['property_part'], 'The property part must sum the valuations at the date');
+		$this->assertSame(20000.0, $parts['scpi_part'], 'The SCPI part must sum the share values');
+		$this->assertSame(50000.0, $parts['debt_part'], 'The debt part must sum the loan balances');
+		$this->assertSame(270000.0, $parts['taxable_base'], 'The taxable base must be the assets minus the debts');
+
+		$parts = ImoIfiEngine::snapshot(
+			array(),
+			array(array('value' => 20000.0)),
+			array(array('balance' => 50000.0)),
+			$t0 + 1,
+			0.5
+		);
+		$this->assertSame(10000.0, $parts['scpi_part'], 'The SCPI part must apply the fraction held');
+		$this->assertSame(0.0, $parts['taxable_base'], 'The taxable base must never go below zero');
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the IFI snapshots and
+		// the valuations first, then the schedule lines, the loans and
+		// the SCPI holdings of the marker.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoifi"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous IFI snapshots must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immovaluation"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous valuations must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
+			. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous schedule lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous loans must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous SCPI holdings must run: ' . $db->lasterror());
+
+		// The seeded valuation source registry: the activation of the
+		// module records the open data, estimate and listing sources
+		// of the SPEC when the dictionary table is still empty.
+		$sqlsrc = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immoval_source"
+			. " WHERE code = 'DVF_FRANCE' AND countries LIKE '%%FR%%'";
+		$ressrc = $db->query($sqlsrc);
+		$this->assertTrue((bool) $ressrc, 'The valuation source seed query must run: ' . $db->lasterror());
+		$objsrc = $db->fetch_object($ressrc);
+		$this->assertSame(1, (int) $objsrc->nb, 'The seeded registry must carry the DVF source of France');
+
+		// The first valuation record of the series: the purchase
+		// price, dated, with its method and its proof.
+		$valuation = new ImmoValuation($db);
+		$valuation->ref = $marker . '-VALUATION';
+		$valuation->label = $marker . ' Achat studio Bezons';
+		$valuation->valuation_date = dol_mktime(0, 0, 0, 1, 10, 2026);
+		$valuation->value = 250000.0;
+		$valuation->method = 'agency_estimate';
+		$valuation->proof = 'rapport-agence.pdf';
+		$valuation->status = 1;
+		$valuationid = $valuation->create($user);
+		$this->assertGreaterThan(0, $valuationid, 'The valuation create must succeed: ' . $valuation->error . join(',', $valuation->errors));
+
+		$storedvaluation = new ImmoValuation($db);
+		$this->assertGreaterThan(0, $storedvaluation->fetch($valuationid), 'The valuation fetch must succeed');
+		$this->assertSame(250000.0, (float) $storedvaluation->value, 'The value of the valuation must be read back');
+		$this->assertSame('agency_estimate', (string) $storedvaluation->method, 'The method of the valuation must be read back');
+		$this->assertSame('rapport-agence.pdf', (string) $storedvaluation->proof, 'The proof of the valuation must be read back');
+
+		// The borrowing the debt part reads: 100000 over 120 months
+		// started on 2026-01-01, the stored schedule of the loan test.
+		$loan = new ImmoLoan($db);
+		$loan->ref = $marker . '-LOAN';
+		$loan->label = $marker . ' Emprunt 100000 sur 120 mois';
+		$loan->capital = 100000;
+		$loan->annual_rate = 3.6;
+		$loan->insurance_rate = 0.12;
+		$loan->duration_months = 120;
+		$loan->date_start = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$loan->status = 1;
+		$loanid = $loan->create($user);
+		$this->assertGreaterThan(0, $loanid, 'The loan create must succeed: ' . $loan->error . join(',', $loan->errors));
+		$this->assertSame(120, $loan->generateSchedule($user), 'The schedule generation must store one line per month');
+
+		$scheduleobj = new ImmoLoan_Schedule($db);
+		$lines = $scheduleobj->fetchAllFromLoan($loanid);
+		$this->assertCount(120, $lines, 'The stored schedule lines must be fetched back');
+
+		// The balance at the 1st of January 2027: the remaining
+		// balance of the last stored payment at or before that date.
+		$ts = dol_mktime(0, 0, 0, 1, 1, 2027);
+		$balance = (float) $loan->capital;
+		$paidat = 0;
+		foreach ($lines as $line) {
+			$paymentts = (int) (is_numeric($line->date_payment) ? $line->date_payment : dol_stringtotime($line->date_payment, 1));
+			if ($paymentts <= $ts) {
+				$paidat++;
+				$balance = (float) $line->remaining_balance;
+			}
+		}
+		$this->assertSame(13, $paidat, 'The schedule must count the payments made at or before the 1st of January 2027');
+		$this->assertGreaterThan(0.0, $balance, 'The balance at the snapshot date must be positive');
+		$this->assertLessThan(100000.0, $balance, 'The balance at the snapshot date must be below the borrowed capital');
+
+		// The SCPI holding of the owner: 120 parts bought 24000.
+		$register = new ImmoScpi($db);
+		$register->ref = $marker . '-SCPI-REGISTER';
+		$register->label = $marker . ' SCPI parts register';
+		$register->societe = $marker . ' Societe de gestion';
+		$register->fk_owner = 1;
+		$register->quantity = 120.0;
+		$register->purchase_price = 24000.0;
+		$register->date_purchase = dol_mktime(0, 0, 0, 3, 10, 2024);
+		$register->detention_mode = 'pleine';
+		$register->status = 1;
+		$registerid = $register->create($user);
+		$this->assertGreaterThan(0, $registerid, 'The SCPI register line create must succeed: ' . $register->error . join(',', $register->errors));
+
+		// The snapshot freezes the parts of the 1st of January 2027
+		// through the pure engine, then stores them as data.
+		$valuationts = (int) (is_numeric($storedvaluation->valuation_date) ? $storedvaluation->valuation_date : dol_stringtotime($storedvaluation->valuation_date, 1));
+		$parts = ImoIfiEngine::snapshot(
+			array(array(array('date' => $valuationts, 'value' => (float) $storedvaluation->value))),
+			array(array('value' => (float) $register->purchase_price)),
+			array(array('balance' => $balance)),
+			$ts
+		);
+		$this->assertSame(250000.0, $parts['property_part'], 'The property part must be the stored valuation');
+		$this->assertSame(24000.0, $parts['scpi_part'], 'The SCPI part must be the stored purchase price');
+		$this->assertSame($balance, $parts['debt_part'], 'The debt part must be the stored loan balance');
+
+		$snapshot = new ImmoIfi($db);
+		$snapshot->ref = $marker . '-IFI-2027';
+		$snapshot->label = $marker . ' IFI 2027';
+		$snapshot->fk_owner = 1;
+		$snapshot->ifi_year = 2027;
+		$snapshot->property_part = $parts['property_part'];
+		$snapshot->scpi_part = $parts['scpi_part'];
+		$snapshot->debt_part = $parts['debt_part'];
+		$snapshot->taxable_base = $parts['taxable_base'];
+		$snapshot->status = 1;
+		$snapshotid = $snapshot->create($user);
+		$this->assertGreaterThan(0, $snapshotid, 'The IFI snapshot create must succeed: ' . $snapshot->error . join(',', $snapshot->errors));
+
+		$stored = new ImmoIfi($db);
+		$stored = $stored->fetchByOwnerYear(1, 2027);
+		$this->assertNotNull($stored, 'The stored IFI snapshot of the owner and year must be fetched back');
+		$this->assertSame(2027, (int) $stored->ifi_year, 'The year of the stored snapshot must be read back');
+		$this->assertSame(250000.0, (float) $stored->property_part, 'The property part of the stored snapshot must be read back');
+		$this->assertSame(24000.0, (float) $stored->scpi_part, 'The SCPI part of the stored snapshot must be read back');
+		$this->assertSame($balance, (float) $stored->debt_part, 'The debt part of the stored snapshot must be read back');
+		$this->assertSame(274000.0 - $balance, (float) $stored->taxable_base, 'The taxable base of the stored snapshot must be the assets minus the debt');
+
+		// The stored figures follow an edit, the module never
+		// recomputes them after the fact.
+		$stored->taxable_base = 100.0;
+		$this->assertGreaterThan(0, $stored->update($user), 'The IFI snapshot update must succeed: ' . $stored->error . join(',', $stored->errors));
+		$edited = new ImmoIfi($db);
+		$edited = $edited->fetchByOwnerYear(1, 2027);
+		$this->assertSame(100.0, (float) $edited->taxable_base, 'The edited taxable base must be read back');
+
+		$this->assertGreaterThan(0, $edited->delete($user), 'The IFI snapshot delete must succeed: ' . $edited->error . join(',', $edited->errors));
+		$deleted = new ImmoIfi($db);
+		$this->assertNull($deleted->fetchByOwnerYear(1, 2027), 'The IFI snapshot of the owner and year must be gone after the delete');
 
 		$db->rollback();
 	}

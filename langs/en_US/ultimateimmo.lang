@@ -645,3 +645,46 @@ ImmoCompteurTypeElectricity = Electricity
 ImmoCompteurTypeGas = Gas
 ImmoCompteurTypeHeating = Heating
 ImmoCompteurTypeOther = Other
+# Fiscalite step 13: the dated valuations, the IFI snapshot,
+# the indicators and the valuation source registry
+# (llx_ultimateimmo_immovaluation, llx_ultimateimmo_immoifi,
+# llx_c_ultimateimmo_immoval_source)
+ImmoValuation = Valuation
+ImmoValuationList = Valuations
+ImmoValuationDate = Valuation date
+ImmoValuationDateInfo = The value that applies at a date is the latest valuation dated at or before that date
+ImmoValuationValue = Value
+ImmoValuationValueInfo = Value of the property at the valuation date
+ImmoValuationMethod = Method
+ImmoValuationMethodInfo = Purchase price, appraisal report, notary deed, agency estimate or open data benchmark
+ImmoValuationMethodPurchasePrice = Purchase price
+ImmoValuationMethodAppraisal = Appraisal report
+ImmoValuationMethodNotary = Notary deed
+ImmoValuationMethodAgency = Agency estimate
+ImmoValuationMethodOpenData = Open data benchmark
+ImmoValuationProof = Proof
+ImmoValuationProofInfo = Attachment or reference of the proof of the valuation
+ImmoIfi = IFI
+ImmoIfiSnapshot = IFI snapshot
+ImmoIfiYear = IFI year
+ImmoIfiYearInfo = The valuations freeze at the 1st of January of the IFI year
+ImmoIfiPropertyPart = Property part
+ImmoIfiPropertyPartInfo = Sum of the property valuations at the 1st of January
+ImmoIfiScpiPart = SCPI part
+ImmoIfiScpiPartInfo = Value of the SCPI parts held, the immobilier fraction staying in the year profile
+ImmoIfiDebtPart = Debt part
+ImmoIfiDebtPartInfo = Balances of the loans the module tracks, interests included
+ImmoIfiTaxableBase = Taxable base
+ImmoIfiTaxableBaseInfo = Property part plus SCPI part minus debt part, never below zero
+ImmoIfiGenerate = Generate the snapshot
+ImmoIndicators = Indicators
+ImmoGrossYield = Gross yield
+ImmoNetYield = Net yield
+ImmoTri = TRI
+ImmoValueGraph = Value evolution
+ImmoValSource = Valuation source
+ImmoValSources = External valuation sources
+ImmoValSourceLink = Link
+MenuImmoValuation = Valuations
+MenuNewImmoValuation = New valuation
+MenuImmoIfiSnapshot = IFI snapshot

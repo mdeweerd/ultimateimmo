@@ -214,6 +214,7 @@ class modUltimateimmo extends DolibarrModules
 				MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type",
 				MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class",
 				MAIN_DB_PREFIX . "ultimateimmo_immoindice",
+				MAIN_DB_PREFIX . "c_ultimateimmo_immoval_source",
 			),
 			'tablib' => array(
 				"DiagnosticImmo",
@@ -225,6 +226,7 @@ class modUltimateimmo extends DolibarrModules
 				"ImmoCompteurType",
 				"ImmoOwnerFiscalClass",
 				"ImmoIndice",
+				"ImmoValSource",
 			),
 			'tabsql' => array(
 				'SELECT d.rowid as rowid, d.code, d.label, d.active FROM ' . MAIN_DB_PREFIX . 'c_ultimateimmo_diagnostic as d',
@@ -235,22 +237,23 @@ class modUltimateimmo extends DolibarrModules
 				'SELECT t.rowid as rowid, t.ref, t.label, t.famille, t.status FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immocost_type as t',
 				'SELECT t.rowid as rowid, t.ref, t.label, t.active FROM ' . MAIN_DB_PREFIX . 'c_ultimateimmo_immocompteur_type as t',
 				'SELECT t.rowid as rowid, t.ref, t.label, t.active FROM ' . MAIN_DB_PREFIX . 'c_ultimateimmo_owner_fiscal_class as t',
-				'SELECT t.rowid as rowid, t.date_start, t.date_end, t.type_indice,t.amount, t.active FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoindice as t'
+					'SELECT t.rowid as rowid, t.date_start, t.date_end, t.type_indice,t.amount, t.active FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoindice as t',
+				'SELECT t.rowid as rowid, t.code, t.label, t.family, t.countries, t.url_builder, t.active FROM ' . MAIN_DB_PREFIX . 'c_ultimateimmo_immoval_source as t'
 			),
 			'tabsqlsort' => array(
-				"label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "rowid ASC"
+				"label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "label ASC", "rowid ASC", "label ASC"
 			),
 			'tabfield' => array(
-				"code,label", "code,label", "code,label", "code,label", "code,label", "ref,label,famille,status", "ref,label", "ref,label", "date_start,date_end,type_indice,amount",
+				"code,label", "code,label", "code,label", "code,label", "code,label", "ref,label,famille,status", "ref,label", "ref,label", "date_start,date_end,type_indice,amount", "code,label,family,countries,url_builder",
 			),
 			'tabfieldvalue' => array(
-				"code,label", "code,label", "code,label", "code,label", "code,label", "ref,label,famille,status", "ref,label", "ref,label", "date_start,date_end,type_indice,amount"
+				"code,label", "code,label", "code,label", "code,label", "code,label", "ref,label,famille,status", "ref,label", "ref,label", "date_start,date_end,type_indice,amount", "code,label,family,countries,url_builder"
 			),
 			'tabfieldinsert' => array(
-				"code,label", "code,label", "code,label", "code,label", "code,label", "ref,label,famille,status", "ref,label", "ref,label", "date_start,date_end,type_indice,amount"
+				"code,label", "code,label", "code,label", "code,label", "code,label", "ref,label,famille,status", "ref,label", "ref,label", "date_start,date_end,type_indice,amount", "code,label,family,countries,url_builder"
 			),
 			'tabrowid' => array(
-				"rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid"
+				"rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid", "rowid"
 			),
 			'tabcond' => array(
 				(bool) $conf->ultimateimmo->enabled,
@@ -262,8 +265,10 @@ class modUltimateimmo extends DolibarrModules
 				(bool) $conf->ultimateimmo->enabled,
 				(bool) $conf->ultimateimmo->enabled,
 				(bool) $conf->ultimateimmo->enabled,
-			),
-			'tabhelp' => array(
+				(bool) $conf->ultimateimmo->enabled,
+		),
+		'tabhelp' => array(
+				array(),
 				array(),
 				array(),
 				array(),
@@ -729,6 +734,29 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][1] = 'Delete immoscpi';
 		$this->rights[$r][3] = 1;
 		$this->rights[$r][4] = 'scpi';
+		$this->rights[$r][5] = 'delete';
+
+		// The valuation records and the IFI snapshots of the fiscal
+		// lot (SPECIFICATION.md, IFI and valuation section): the
+		// dated valuations of the properties, the indicators they
+		// feed and the IFI snapshot per owner and year.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immovaluation';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'valuation';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immovaluation';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'valuation';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immovaluation';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'valuation';
 		$this->rights[$r][5] = 'delete';
 
 		// Main menu entries
@@ -1603,6 +1631,54 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
+		// The valuation records and the IFI snapshots of the fiscal
+		// lot (SPECIFICATION.md, IFI and valuation section): the
+		// value history of the properties, the create entry and the
+		// IFI snapshot page, under the properties main menu with the
+		// other objects.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoValuation',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immovaluation',
+			'url' => '/ultimateimmo/valuation/immovaluation_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immovaluation',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoValuation',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/valuation/immovaluation_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoIfiSnapshot',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immoifi',
+			'url' => '/ultimateimmo/ifi/imoifi_snapshot.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
 	}
 
 	/**
@@ -1925,6 +2001,55 @@ class modUltimateimmo extends DolibarrModules
 			$sql[] = $sqlcompteurtype . ";";
 		}
 
+		// The external valuation source registry of the fiscal lot
+		// (SPECIFICATION.md, IFI and valuation section): the
+		// dictionary table the property card reads to show the
+		// sources usable for the country of the property. The
+		// table stays empty on activation although the module setup
+		// and the property card read it, so the initial registry of
+		// the SPEC (open transactions data, estimate services,
+		// listings) is recorded here, only when the table is still
+		// empty, so a reactivation never duplicates nor overwrites
+		// what the users recorded themselves. The labels are brand
+		// names, they stay untranslated.
+		$resql = $this->db->query("SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immoval_source");
+		$nbvalsource = ($resql ? (int) $this->db->fetch_object($resql)->nb : 0);
+		if ($resql) {
+			$this->db->free($resql);
+		}
+		if ($nbvalsource == 0) {
+			$valsources = array(
+			// Open transactions data
+			array('DVF_FRANCE', 'open_data', 'FR', 'https://app.dvf.etalab.gouv.fr/', 10),
+			array('STATBEL_PRICES', 'open_data', 'BE', 'https://statbel.fgov.be/fr/themes/prix-vente-batiments-residentiels', 20),
+			array('HM_LAND_REGISTRY', 'open_data', 'GB', 'https://landregistry.data.gov.uk/app/ppd/', 30),
+			array('EUROSTAT_HPI', 'open_data', 'EU', 'https://ec.europa.eu/eurostat/databrowser/view/tpi190/default/table?lang=en', 40),
+			// Estimate services
+			array('MEILLEURSAGENTS', 'estimate', 'FR', 'https://www.meilleursagents.com/prix-immobilier/{city}/', 50),
+			array('NOTAIRES_FR', 'estimate', 'FR', 'https://www.immobilier.notaires.fr/fr/prix-de-l-immobilier', 60),
+			array('IMMOWEB_ESTIMATE', 'estimate', 'BE', 'https://www.immoweb.be/fr/estimation-gratuite?searchText={address}+{postcode}+{city}', 70),
+			// Listings and market prices
+			array('SELOGER', 'listings', 'FR', 'https://www.seloger.com/recherche.html?where={address}+{postcode}+{city}', 80),
+			array('LEBONCOIN', 'listings', 'FR', 'https://www.leboncoin.fr/recherche?category=10&text={address}+{postcode}+{city}', 90),
+			array('IMMOWEB_LISTINGS', 'listings', 'BE', 'https://www.immoweb.be/fr/recherche?searchText={address}+{postcode}+{city}', 100),
+			array('ATHOME', 'listings', 'LU', 'https://www.athome.lu/fr/acheter/?q={address}+{city}', 110),
+			array('IMMOBILIENSCOUT24', 'listings', 'DE', 'https://www.immobilienscout24.de/immobilien.html?searchstring={address}+{postcode}+{city}', 120),
+			array('IMMOBILIARE_IT', 'listings', 'IT', 'https://www.immobiliare.it/ricerca.html?qs={address}+{city}', 130),
+			array('IDEALISTA', 'listings', 'ES', 'https://www.idealista.com/en/venta-viviendas/{city}/', 140),
+			array('FUNDA', 'listings', 'NL', 'https://www.funda.nl/koop/{city}/', 150),
+			array('RIGHTMOVE', 'listings', 'GB', 'https://www.rightmove.co.uk/property-for-sale/{city}.html', 160),
+			array('ZOOPLA', 'listings', 'GB', 'https://www.zoopla.co.uk/for-sale/{city}/', 170),
+			array('ZILLOW', 'listings', 'US', 'https://www.zillow.com/homes/{address},-{city}_rb/', 180),
+			);
+
+			$sqlvalsource = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_immoval_source (code, entity, label, family, countries, url_builder, active, position) VALUES";
+			$i = 0;
+			foreach ($valsources as $valsource) {
+				$sqlvalsource .= ($i++ ? "," : "") . "
+('" . $this->db->escape($valsource[0]) . "', " . (int) $conf->entity . ", '" . $this->db->escape($valsource[0]) . "', '" . $this->db->escape($valsource[1]) . "', '" . $this->db->escape($valsource[2]) . "', '" . $this->db->escape($valsource[3]) . "', 1, " . (int) $valsource[4] . ")";
+			}
+			$sql[] = $sqlvalsource . ";";
+		}
 		// Document templates
 		$moduledir = 'ultimateimmo';
 		$myTmpObjects = array();

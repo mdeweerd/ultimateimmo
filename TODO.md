@@ -1150,7 +1150,7 @@ makes it possible.
       de sejour, statement reconciliation; the platform fixture.
 - [x] Step 12, SCPI: parts register, IFU import, cessions; the
       SCPI fixture.
-- [ ] Step 13, valuation, IFI and indicators: dated valuation
+- [x] Step 13, valuation, IFI and indicators: dated valuation
       records with proofs, IFI snapshot at the 1st of January,
       gross and net yield, TRI, value graph, valuation source
       registry; the IFI fixture.
