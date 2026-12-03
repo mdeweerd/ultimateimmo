@@ -68,7 +68,7 @@ class ImoFiscalProfile
 			return $years;
 		}
 		foreach ($items as $item) {
-			if (is_string($item) && preg_match('/^profile_([0-9]{4})\.php$/', $item, $matches) === 1) {
+			if (preg_match('/^profile_([0-9]{4})\.php$/', $item, $matches) === 1) {
 				$years[] = (int) $matches[1];
 			}
 		}
