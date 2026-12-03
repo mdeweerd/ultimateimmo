@@ -89,8 +89,8 @@ class ImmoSyndicClassification
 		if (!is_string($s)) {
 			return '';
 		}
-		$s = trim(preg_replace('/\s+/', ' ', $s));
-		return ($s === null) ? '' : $s;
+		$s = trim((string) preg_replace('/\s+/', ' ', $s));
+		return $s;
 	}
 
 	/**
@@ -143,12 +143,17 @@ class ImmoSyndicClassification
 		if ($s === '') {
 			return null;
 		}
+		foreach (array('non recuperable', 'non recuper', 'irrecuperable', 'non refacturable', 'charge proprietaire') as $kw) {
+			if (strpos($s, $kw) !== false) {
+				return self::CLASS_BAILLEUR;
+			}
+		}
 		foreach (array('locativ', 'locataire', 'recuperable', 'recuper', 'tenant', 'charge locataire') as $kw) {
 			if (strpos($s, $kw) !== false) {
 				return self::CLASS_LOCATAIRE;
 			}
 		}
-		foreach (array('bailleur', 'proprio', 'non recuperable', 'owner', 'landlord', 'charge proprietaire') as $kw) {
+		foreach (array('bailleur', 'proprio', 'owner', 'landlord') as $kw) {
 			if (strpos($s, $kw) !== false) {
 				return self::CLASS_BAILLEUR;
 			}
