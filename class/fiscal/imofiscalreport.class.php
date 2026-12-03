@@ -270,11 +270,14 @@ class ImoFiscalReport
 		$sign = $cents < 0 ? -1 : 1;
 		$abs = abs($cents);
 		$remainders = array();
+		/** @var array<int, int> $floors */
+		$floors = array();
 		$allocated = 0;
 		foreach ($associes as $index => $associe) {
 			$tantiemes = (int) $associe['tantiemes'];
 			$exact = $abs * $tantiemes / $totaltantiemes;
 			$floor = (int) floor($exact);
+			$floors[$index] = $floor;
 			$allocated += $floor;
 			$remainders[$index] = $exact - $floor;
 		}
@@ -282,16 +285,19 @@ class ImoFiscalReport
 		arsort($remainders);
 		foreach (array_keys($remainders) as $i => $index) {
 			if ($i < $missing) {
-				$remainders[$index] += 1.0;
+				// The largest remainders carry the missing cents,
+				// one each on the floor of their absolute share,
+				// the sign applied once at the end so the
+				// quote-parts sum back to the amount exactly.
+				$floors[$index] += 1;
 			}
 		}
 		foreach ($associes as $index => $associe) {
 			$tantiemes = (int) $associe['tantiemes'];
-			$share = $sign * (int) round($abs * $tantiemes / $totaltantiemes + ($remainders[$index] ?? 0.0));
 			$out[] = array(
 				'name' => (string) $associe['name'],
 				'fraction' => $tantiemes / $totaltantiemes,
-				'amount' => $share / 100.0
+				'amount' => ($sign * $floors[$index]) / 100.0
 			);
 		}
 		return $out;
