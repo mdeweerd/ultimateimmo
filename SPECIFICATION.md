@@ -750,6 +750,14 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN.md records the implementation plan of the
+  fiscalite lot: fifteen commit-sized steps, objects before pure
+  computation before reports, every SPEC test-fixture scenario
+  landing with the step that makes it possible, every new page
+  entering the smoke the same commit. TODO.md carries the step
+  checklist in its new "Fiscalite" section. No code change, the
+  CI state is unchanged.
+
 - 2026-12-01: document creation (CI matrix 20.0.4/24.0.4,
   bootstrap, smoke, functional rental test, initial upstream
   evaluation).

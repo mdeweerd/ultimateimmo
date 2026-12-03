@@ -1105,6 +1105,65 @@ upstream defect; the API requires the module level rights and is
 stricter than the page); the page fix travels as an upstream PR
 item when the API lands.
 
+## Fiscalite (backlog, specification in SPECIFICATION.md, plan in PLAN.md)
+
+Recorded 2026-12-02 in SPECIFICATION.md, planned 2026-12-03 in
+PLAN.md: the steps below mirror the PLAN.md steps, each one its own
+commit, every SPEC test-fixture scenario landing with the step that
+makes it possible.
+
+- [ ] Step 1, lessor charge categories: the missing French lessor
+      categories (fiscal stamps and taxes, lease and litigation
+      legal fees, diagnostics and leak search, PNO insurance) join
+      the activation seed of the cost types; PHPUnit asserts the
+      seeded codes.
+- [ ] Step 2, owner fiscal class: dictionary
+      c_ultimateimmo_owner_fiscal_class seeded at activation,
+      fk_fiscal_class on the owner, selector on the owner card.
+- [ ] Step 3, ImmoCost line additions: support (direct invoice,
+      copro call of funds, provision regularisation), recovery
+      (bailleur, locataire, shared) with the bail clause
+      reference, vat_recoverable flag; PHPUnit readback.
+- [ ] Step 4, loan: immoloan and the stored immoloan_schedule
+      lines, yearly interest total helper, pages under loan/; the
+      loan fixture.
+- [ ] Step 5, amortissement register: immoproperty_amort and the
+      yearly lines, double-count guard, pages under amort/.
+- [ ] Step 6, works register: works_class enum on the work cost
+      lines (repair deductible, improvement, energy renovation);
+      the works mix fixture.
+- [ ] Step 7, copropriete objects: syndic call of funds header and
+      lines, lot with the tantiemes per owner; the copropriete
+      fixture.
+- [ ] Step 8, repartition engine: pure computation of the tantieme
+      split and of the taxe fonciere (TEOM recoverable, frais de
+      gestion never, prorata temporis, commercial bail clause);
+      the split fixtures.
+- [ ] Step 9, syndic classification, error report and account
+      reconciliation: the definitive classification next to the
+      syndic one, rule engine default, AI proposal optional and
+      never definitive.
+- [ ] Step 10, property transfer: the sale prorata event; the
+      mid-year sale fixture.
+- [ ] Step 11, short-term furnished rental: meuble de tourisme
+      lease type, platform and classement, imports with the taxe
+      de sejour, statement reconciliation; the platform fixture.
+- [ ] Step 12, SCPI: parts register, IFU import, cessions; the
+      SCPI fixture.
+- [ ] Step 13, valuation, IFI and indicators: dated valuation
+      records with proofs, IFI snapshot at the 1st of January,
+      gross and net yield, TRI, value graph, valuation source
+      registry; the IFI fixture.
+- [ ] Step 14, year profiles: one data file per year (boxes, rates
+      with sources, category-to-box mapping, mechanisms with
+      stable keys and legal references), loader with the closest
+      lower fallback and the no-profile refusal.
+- [ ] Step 15, fiscalite reports: the report generator class, the
+      fiscalite menu family, the fiscal/ pages (2044, 2042 zone 4,
+      2072, IFI, furnished), social levies and declaration
+      mapping through the profile; the SCI three-associes fixture;
+      smoke of every new page.
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing

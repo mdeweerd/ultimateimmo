@@ -1,0 +1,154 @@
+# PLAN.md - implementation plan of the fiscalite lot (branch fiscalite)
+
+The specification is the contract: SPECIFICATION.md, section
+"Fiscalite (specification recorded 2026-12-02, implementation
+pending)". This file orders that lot into commit-sized steps. Every
+step lands as one or a few commits, CI green, with its TODO.md item
+ticked in the same commit, its SPECIFICATION.md update-history entry
+and, once it adds pages, its .ci/smoke-pages.txt lines.
+
+Ordering rule: the data a report needs exists before the report
+that renders it. Objects first, pure computation second, pages and
+reports last.
+
+Step 1. Lessor charge categories (SPEC: charge type dictionary).
+  The missing French lessor categories join the activation seed of
+  the cost types: fiscal stamps and taxes, lease and litigation
+  legal fees, diagnostics and leak search, PNO insurance. Lang keys
+  fr/en/de. The declaration line a category feeds lives in the year
+  profile (step 14), so a reclassification year stays a data change.
+  PHPUnit: the seeded codes exist on the CI instance.
+
+Step 2. Owner fiscal class (SPEC: owner fiscal class dictionary).
+  Dictionary c_ultimateimmo_owner_fiscal_class seeded at activation
+  (personne physique micro-foncier, reel, LMNP, SCI a l'IR, SCI a
+  l'IS, societe, indivision), fk_fiscal_class on
+  llx_ultimateimmo_immoowner, selector on the owner card. PHPUnit:
+  the dictionary rows and an owner update through the field.
+
+Step 3. ImmoCost line additions (SPEC: support, recovery, TVA).
+  Columns on llx_ultimateimmo_immocost: support (direct invoice,
+  copro call of funds, provision regularisation), recovery
+  (bailleur, locataire, shared) with the bail clause reference for
+  the contractual recovery of the commercial leases, vat_recoverable
+  flag. Class fields, card inputs. PHPUnit: create, update and
+  readback of a line carrying every new field.
+
+Step 4. Loan (SPEC: ImmoLoan, stored schedule).
+  Tables immoloan (per property: capital, annual rate, insurance,
+  start) and immoloan_schedule lines (period, date, principal,
+  interest, insurance): stored, never recomputed, editable and
+  importable. Yearly interest total helper for the 2044. Pages
+  under loan/. PHPUnit: the loan fixture of the SPEC, yearly
+  interest total asserted.
+
+Step 5. Amortissement register (SPEC: property-level register).
+  Tables immoproperty_amort (acquisition price net of fees, land
+  and building split, start date, option record) and
+  immoproperty_amort_line (one line per year of the engagement).
+  The works integrated in the amortisation base are excluded from
+  the charge deduction (double-count guard flag on the register).
+  Pages under amort/. PHPUnit: register and line fixtures.
+
+Step 6. Works register (SPEC: works classification).
+  Per property and per year, each work line classified repair
+  deductible, improvement, energy renovation: a works_class enum
+  on the ImmoCost lines of the works categories, feeding the
+  detailed works table the declarations ask for. PHPUnit: the
+  works mix fixture (deductible, amortisable, energy).
+
+Step 7. Copropriete objects (SPEC: syndic calls and lots).
+  Tables immosyndiccall (header) and immosyndiccall_line, and
+  immocoprolot with the tantiemes per owner. Pages under copro/.
+  PHPUnit: the copropriete fixture over several owners.
+
+Step 8. Repartition engine (SPEC: taxes and repartition).
+  Pure computation class: split of a syndic call of funds over the
+  owners from the tantiemes; the taxe fonciere split where only the
+  TEOM line is recoverable from the residential tenant, the frais
+  de gestion of the avis never are, with the prorata temporis of
+  the entry and exit dates of the tenant, and the taxe fonciere
+  itself reaching a tenant only through the convention clause of a
+  commercial bail. PHPUnit: the taxe fonciere split fixture with a
+  mid-year tenant change, the commercial lease clause fixture.
+
+Step 9. Syndic classification, error report, reconciliation (SPEC:
+  classification interface). Each imported line keeps the syndic
+  classification next to the definitive module one; a deterministic
+  rule engine proposes the default, an optional AI backend proposes
+  too, nothing is definitive until human-validated. Syndic error
+  report page (printable), account verification against the
+  imported syndic invoices. PHPUnit and smoke of the report page.
+
+Step 10. Property transfer (SPEC: sale and purchase prorata).
+  Transfer event object (date, parties) splitting the taxes,
+  provisions and charges between seller and buyer at the settlement
+  date. PHPUnit: the mid-year sale fixture.
+
+Step 11. Short-term furnished rental (SPEC: meuble de tourisme).
+  Lease type, platform and classement on the lease; import of the
+  amounts collected, the platform commissions and the taxe de
+  sejour the platform collects for the communes that tax at the
+  real rate; annual statement reconciliation against the recorded
+  receipts. PHPUnit: the platform fixture with the taxe de sejour.
+
+Step 12. SCPI (SPEC: SCPI).
+  Parts register (societe, quantity, purchase price and dates,
+  mode de detention), yearly IFU import (quote-parts of revenus
+  fonciers and of financial income, deductible interest, deficit),
+  cessions with their frames. The module records what the societe
+  de gestion declares, it never recomputes a quote-part. PHPUnit:
+  the SCPI fixture with its IFU.
+
+Step 13. Valuation, IFI and indicators (SPEC: IFI and valuation).
+  Dated valuation records per property with proof attachments, the
+  purchase price being the first record; IFI snapshot at the 1st of
+  January (property valuations plus the immobilier fraction of the
+  SCI and SCPI share values, minus the tracked loan balances,
+  interests included); gross and net yield and TRI computed from
+  the dated flows the module already records; value evolution graph;
+  external valuation source registry as data (family, countries,
+  URL builder), activated per module setup, shown per country on
+  the property card. PHPUnit: the IFI snapshot fixture with a loan
+  balance and an SCPI share.
+
+Step 14. Year profiles (SPEC: part 2 profile machinery).
+  class/fiscal/profiles/ carries one data file per year listing the
+  boxes (form, label), the rates with their source reference, the
+  category-to-box mapping and the active mechanisms with their
+  stable key, legal reference (CGI article, loi) and parameters: a
+  mechanism runs for a year only when the profile of that year
+  lists its key. Loader: exact year, closest lower profile with a
+  warning banner, refusal to render without any profile. PHPUnit:
+  the fallback rule, the per-year mechanism activation.
+
+Step 15. Fiscalite reports (SPEC: part 2 menu and reports).
+  Base report generator class under class/fiscal/ (year, owner)
+  assembling the figures from the part 1 data through the profile,
+  rendering the HTML page and a PDF through the module pdf
+  machinery; the fiscalite menu family, pages under fiscal/ (2044
+  lines, 2042 zone 4 sections including the SCPI frames, 2072
+  frames, IFI frames, furnished and short-term frames the profile
+  lists), each page with its fiscal year and owner selectors,
+  read-only derived data, every figure citing the form and box it
+  feeds; CSG/CRDS and prelevements sociaux from the profile rates
+  with the deductible CSG share, 4BA at the reel, 4BE as the
+  micro-foncier comparison, 2072-C-SD frames for the SCI. PHPUnit
+  and smoke of every page; the SCI fixture with three associes.
+
+Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
+case (or a functional test step) in the same commit as the step
+that makes it possible, never deferred to a batch.
+
+CI rule: every new page enters .ci/smoke-pages.txt in the same
+commit that ships it; a functional fiscal script joins the test.yml
+steps when the first fixture needs instance-level flows no PHPUnit
+file can cover.
+
+Naming rule (SPEC implementation conventions): new tables prefixed
+llx_ultimateimmo_, dictionaries in sql/data.sql and seeded at
+activation like the existing ones, every new PHP file carries the
+copyright header of the module, int and decimal reads go through
+GETPOSTINT and GETPOSTFLOAT, phan and phpstan stay clean at the
+committed baselines (no new baseline entry without a written TODO
+reason).
