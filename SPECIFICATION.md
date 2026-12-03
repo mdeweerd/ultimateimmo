@@ -2152,3 +2152,20 @@ Update history:
   and sees the stored total follow, deletes the call and sees its
   stored lines go with it, on both jobs of the matrix (the
   copropriete objects play no country role).
+
+- 2026-12-03: fiscal step 8, the repartition engine: the pure
+  computation class of the fiscal lot (class/immofiscalrepartition)
+  splits a syndic call of funds over the owners from the tantiemes
+  (the shares rounded to the cent with the largest remainder rule,
+  the sum always exactly the total) and splits the taxe fonciere
+  avis over a tenancy: the TEOM line recoverable from the
+  residential tenant, the frais de gestion never, the taxe fonciere
+  itself only through the convention clause of a commercial bail,
+  every recoverable line prorated on the days of the tenancy inside
+  the civil year, the dates clamped to the year; PHPUnit runs the
+  pure cases on both jobs of the matrix (the FR and the IN demo
+  dumps: the engine reads no database and plays no country role):
+  the 600/250/150 split and the cent-level split, the avis of the
+  mid-year tenant change (TEOM 400 prorated 181 and 184 days) and
+  the commercial clause (fonciere 1000 with and without the clause,
+  then prorated on 275 days).

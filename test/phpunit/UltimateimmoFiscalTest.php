@@ -57,6 +57,7 @@ dol_include_once('/ultimateimmo/class/immoproperty_amort_line.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
+dol_include_once('/ultimateimmo/class/immofiscalrepartition.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -754,4 +755,150 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		$db->rollback();
 	}
-}
+
+	/**
+	 * The repartition engine splits a syndic call of funds over the
+	 * owners from the tantiemes (SPECIFICATION.md, Fiscalite,
+	 * step 8): the exact shares of the copropriete fixture (600,
+	 * 250 and 150 tantiemes of a call of 1000), then the cent-level
+	 * case where the largest remainder rule gives the cent the
+	 * floor dropped to the first weight in order: the sum of the
+	 * shares is always exactly the total. The engine is pure
+	 * computation, the case runs identically on both jobs of the
+	 * matrix (the FR 24.0.4 and the IN 20.0.4 demo dumps).
+	 *
+	 * @return void
+	 */
+	public function testSyndicCallSplitByTantiemes()
+	{
+		$split = ImmoFiscalRepartition::splitByTantiemes(1000.0, array('a' => 600, 'b' => 250, 'c' => 150));
+		$this->assertSame(600.0, $split['a'], 'The lot of 600 tantiemes carries 600 of the call of 1000');
+		$this->assertSame(250.0, $split['b'], 'The lot of 250 tantiemes carries 250 of the call of 1000');
+		$this->assertSame(150.0, $split['c'], 'The lot of 150 tantiemes carries 150 of the call of 1000');
+		$this->assertSame(1000.0, array_sum($split), 'The shares sum back to the total of the call');
+
+		$split = ImmoFiscalRepartition::splitByTantiemes(100.0, array('x' => 1, 'y' => 1, 'z' => 1));
+		$this->assertSame(33.34, $split['x'], 'The largest remainder rule gives the dropped cent to the first weight');
+		$this->assertSame(33.33, $split['y'], 'The other weights keep the floored share');
+		$this->assertSame(33.33, $split['z'], 'The other weights keep the floored share');
+		$this->assertSame(100.0, array_sum($split), 'The cent-level split still sums to the total');
+
+		try {
+			ImmoFiscalRepartition::splitByTantiemes(100.0, array());
+			$this->fail('An empty set of tantiemes must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('at least one positive tantieme', $e->getMessage());
+		}
+		try {
+			ImmoFiscalRepartition::splitByTantiemes(-1.0, array('a' => 600));
+			$this->fail('A negative total must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('must not be negative', $e->getMessage());
+		}
+	}
+
+	/**
+	 * The repartition engine splits the taxe fonciere avis over a
+	 * year with a mid-year tenant change (SPECIFICATION.md,
+	 * Fiscalite, step 8): the avis carries the taxe fonciere
+	 * (1000), the TEOM (400) and the frais de gestion (50); the
+	 * residential tenant of the first half (a lease started the
+	 * year before, left on the 30th of June) and the residential
+	 * tenant of the second half (arrived the 1st of July, still in
+	 * place) each recover their prorata of the TEOM only, the taxe
+	 * fonciere and the frais de gestion stay at the bailleur. The
+	 * engine is pure computation, the case runs identically on
+	 * both jobs of the matrix (the FR 24.0.4 and the IN 20.0.4
+	 * demo dumps).
+	 *
+	 * @return void
+	 */
+	public function testTaxeFonciereSplitMidYearTenantChange()
+	{
+		$this->assertSame(ImmoFiscalRepartition::CATEG_TEOM, ImmoFiscalRepartition::refToCategory('COSTTYPE004'), 'The TEOM cost type ref maps onto the TEOM category');
+		$this->assertSame(ImmoFiscalRepartition::CATEG_FONCIERE, ImmoFiscalRepartition::refToCategory('COSTTYPE011'), 'The taxe fonciere cost type ref maps onto the fonciere category');
+		$this->assertSame(ImmoFiscalRepartition::CATEG_GESTION, ImmoFiscalRepartition::refToCategory('COSTTYPE006'), 'The admin fees cost type ref maps onto the gestion category');
+		$this->assertNull(ImmoFiscalRepartition::refToCategory('COSTTYPE001'), 'A maintenance cost type plays no role in the avis split');
+
+		$avis = array(
+			0 => array('category' => ImmoFiscalRepartition::CATEG_FONCIERE, 'amount' => 1000.0),
+			1 => array('category' => ImmoFiscalRepartition::CATEG_TEOM, 'amount' => 400.0),
+			2 => array('category' => ImmoFiscalRepartition::CATEG_GESTION, 'amount' => 50.0),
+		);
+
+		$first = ImmoFiscalRepartition::recoverableFromTenant($avis, array(
+			'start' => '2025-09-01',
+			'end' => '2026-06-30',
+			'commercial' => false,
+			'clause' => false,
+		), 2026);
+		$this->assertSame(181, $first['days'], 'The first tenancy counts its 181 days inside 2026');
+		$this->assertSame(0.0, $first['lines'][0], 'The taxe fonciere never reaches a residential tenant');
+		$this->assertSame(198.36, $first['lines'][1], 'The TEOM of the first tenancy is prorated on 181 of the 365 days');
+		$this->assertSame(0.0, $first['lines'][2], 'The frais de gestion of the avis are never recoverable');
+		$this->assertSame(198.36, $first['recoverable'], 'The first tenant recovers only its prorata of the TEOM');
+
+		$second = ImmoFiscalRepartition::recoverableFromTenant($avis, array(
+			'start' => '2026-07-01',
+			'end' => null,
+			'commercial' => false,
+			'clause' => false,
+		), 2026);
+		$this->assertSame(184, $second['days'], 'The second tenancy counts its 184 days inside 2026');
+		$this->assertSame(201.64, $second['lines'][1], 'The TEOM of the second tenancy is prorated on 184 of the 365 days');
+		$this->assertSame(201.64, $second['recoverable'], 'The second tenant recovers only its prorata of the TEOM');
+
+		$this->assertSame(400.0, $first['recoverable'] + $second['recoverable'], 'The two tenancies recover the TEOM of the avis between them, the rest stays at the bailleur');
+	}
+
+	/**
+	 * The repartition engine reaches a commercial tenant only
+	 * through the convention clause of the bail (SPECIFICATION.md,
+	 * Fiscalite, step 8): the same avis, a commercial tenant in
+	 * place the whole year with the clause recovers the taxe
+	 * fonciere (1000) and not the TEOM, without the clause the same
+	 * tenant recovers nothing, and a clause tenant arrived the 1st
+	 * of April recovers the prorata of the taxe fonciere. The engine
+	 * is pure computation, the case runs identically on both jobs
+	 * of the matrix (the FR 24.0.4 and the IN 20.0.4 demo dumps).
+	 *
+	 * @return void
+	 */
+	public function testTaxeFonciereCommercialClauseFixture()
+	{
+		$avis = array(
+			0 => array('category' => ImmoFiscalRepartition::CATEG_FONCIERE, 'amount' => 1000.0),
+			1 => array('category' => ImmoFiscalRepartition::CATEG_TEOM, 'amount' => 400.0),
+			2 => array('category' => ImmoFiscalRepartition::CATEG_GESTION, 'amount' => 50.0),
+		);
+
+		$with = ImmoFiscalRepartition::recoverableFromTenant($avis, array(
+			'start' => '2026-01-01',
+			'end' => null,
+			'commercial' => true,
+			'clause' => true,
+		), 2026);
+		$this->assertSame(365, $with['days'], 'The full-year tenancy counts the 365 days of 2026');
+		$this->assertSame(1000.0, $with['lines'][0], 'The convention clause takes the whole taxe fonciere to the commercial tenant');
+		$this->assertSame(0.0, $with['lines'][1], 'The TEOM is a residential charge, it never reaches the commercial tenant');
+		$this->assertSame(0.0, $with['lines'][2], 'The frais de gestion of the avis are never recoverable');
+		$this->assertSame(1000.0, $with['recoverable'], 'The clause tenant recovers the taxe fonciere only');
+
+		$without = ImmoFiscalRepartition::recoverableFromTenant($avis, array(
+			'start' => '2026-01-01',
+			'end' => null,
+			'commercial' => true,
+			'clause' => false,
+		), 2026);
+		$this->assertSame(0.0, $without['recoverable'], 'Without the clause the commercial tenant recovers nothing of the avis');
+
+		$arrived = ImmoFiscalRepartition::recoverableFromTenant($avis, array(
+			'start' => '2026-04-01',
+			'end' => null,
+			'commercial' => true,
+			'clause' => true,
+		), 2026);
+		$this->assertSame(275, $arrived['days'], 'The tenancy arrived the 1st of April counts its 275 days inside 2026');
+		$this->assertSame(753.42, $arrived['lines'][0], 'The clause takes the prorata of the taxe fonciere to the tenant');
+		$this->assertSame(753.42, $arrived['recoverable'], 'The recoverable of the clause tenancy is its prorata of the taxe fonciere');
+	}

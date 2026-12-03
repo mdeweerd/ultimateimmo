@@ -1135,7 +1135,7 @@ makes it possible.
 - [x] Step 7, copropriete objects: syndic call of funds header and
       lines, lot with the tantiemes per owner; the copropriete
       fixture.
-- [ ] Step 8, repartition engine: pure computation of the tantieme
+- [x] Step 8, repartition engine: pure computation of the tantieme
       split and of the taxe fonciere (TEOM recoverable, frais de
       gestion never, prorata temporis, commercial bail clause);
       the split fixtures.
