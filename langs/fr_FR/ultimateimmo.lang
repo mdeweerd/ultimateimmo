@@ -564,6 +564,24 @@ ImmoSyndicCallStoredTotal = Total stocké
 ImmoSyndicCallInvoiced = Total facturé
 ImmoSyndicCallLinesCount = Nombre de lignes
 
+# Lot fiscal, étape 10 : la cession de bien, la répartition de l'année
+# civile entre le vendeur et l'acquéreur à la date de l'acte
+ImmoPropertyTransfer = Cession de bien
+ImmoPropertyTransferList = Cessions de bien
+ImmoPropertyTransferSeller = Vendeur
+ImmoPropertyTransferBuyer = Acquéreur
+ImmoPropertyTransferDate = Date de l'acte
+ImmoPropertyTransferDateInfo = Date de l'acte de vente : le vendeur détient le bien jusqu'à la veille, l'acquéreur à partir de cette date
+ImmoPropertyTransferPrice = Prix de vente
+ImmoPropertyTransferPriceInfo = Prix de vente du bien, en euros
+MenuImmoPropertyTransfer = Cessions de bien
+MenuNewImmoPropertyTransfer = Nouvelle cession
+ImmoPropertyTransferSplit = Répartition des charges de l'année
+ImmoPropertyTransferSellerShare = Part vendeur
+ImmoPropertyTransferBuyerShare = Part acquéreur
+ImmoPropertyTransferNoSplit = Aucune charge à répartir pour cette année
+ImmoPropertyTransferSplitDays = %s jours au vendeur, %s jours à l'acquéreur
+
 # Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Emprunt

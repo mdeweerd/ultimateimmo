@@ -59,6 +59,7 @@ dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/class/immofiscalrepartition.class.php');
 dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty_transfer.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1043,6 +1044,149 @@ final class UltimateimmoFiscalTest extends TestCase
 		// The delete of the call takes its stored lines with it.
 		$this->assertGreaterThan(0, $call->delete($user), 'The call delete must succeed and take its stored lines: ' . $call->error . join(',', $call->errors));
 		$this->assertSame(array(), $lineobj->fetchAllFromCall($callid), 'The stored classified lines must be gone with the call');
+
+		$db->rollback();
+	}
+	/**
+	 * The property transfer of the fiscal lot (SPECIFICATION.md,
+	 * Fiscalite, step 10): the settlement date and the parties of
+	 * a sale are stored, the pure engine splitAtTransfer splits
+	 * the charges of the civil year between the seller (up to the
+	 * day before the deed) and the buyer (from the deed date), and
+	 * every line sums back to its amount exactly. The DB part round
+	 * trips a mid year transfer of the marker fixtures. The engine
+	 * is pure computation, the case runs identically on both jobs
+	 * of the matrix (the FR 24.0.4 and the IN 20.0.4 demo dumps).
+	 *
+	 * @return void
+	 */
+	public function testPropertyTransferSplitsTheYearCharges()
+	{
+		global $db;
+
+		// The pure engine first: a deed settled on the 1st of July
+		// of 2026 leaves the seller the 181 first days of the year
+		// and the buyer the 184 last ones.
+		$lines = array(
+			0 => array('ref' => 'TF2026', 'label' => 'Taxe fonciere 2026', 'amount' => 1000.0),
+			1 => array('ref' => 'TEOM2026', 'label' => 'TEOM 2026', 'amount' => 200.0)
+		);
+		$split = ImmoFiscalRepartition::splitAtTransfer($lines, '2026-07-01', 2026);
+		$this->assertSame(181, $split['seller_days'], 'The seller holds up to the 30th of June, 181 days');
+		$this->assertSame(184, $split['buyer_days'], 'The buyer holds from the 1st of July, 184 days');
+		$this->assertSame(495.89, $split['lines'][0]['seller'], 'The 1000 taxe fonciere gives the seller its 181 day share');
+		$this->assertSame(504.11, $split['lines'][0]['buyer'], 'The buyer takes the exact complement of the seller share');
+		$this->assertSame(99.18, $split['lines'][1]['seller'], 'The 200 TEOM gives the seller its 181 day share');
+		$this->assertSame(100.82, $split['lines'][1]['buyer'], 'The buyer takes the exact complement of the seller share');
+		$this->assertSame(595.07, $split['seller'], 'The seller total sums the per line shares');
+		$this->assertSame(604.93, $split['buyer'], 'The buyer total sums the per line shares');
+		$this->assertSame(1200.0, $split['seller'] + $split['buyer'], 'The two shares sum back to the total of the year charges');
+
+		// A deed on the 1st of January gives the seller nothing.
+		$split = ImmoFiscalRepartition::splitAtTransfer($lines, '2026-01-01', 2026);
+		$this->assertSame(0, $split['seller_days'], 'A deed on the 1st of January leaves the seller no day');
+		$this->assertSame(0.0, $split['lines'][0]['seller'], 'The seller share of a 1st of January deed is zero');
+		$this->assertSame(1000.0, $split['lines'][0]['buyer'], 'The buyer carries the whole charge of the year');
+
+		// A deed on the 31st of December leaves the buyer the
+		// single last day.
+		$split = ImmoFiscalRepartition::splitAtTransfer($lines, '2026-12-31', 2026);
+		$this->assertSame(1, $split['buyer_days'], 'A deed on the 31st of December leaves the buyer one day');
+
+		// A settlement date outside the year is refused.
+		try {
+			ImmoFiscalRepartition::splitAtTransfer($lines, '2025-12-31', 2026);
+			$this->fail('A settlement date outside the year must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('outside the year', $e->getMessage());
+		}
+
+		// A negative amount is refused.
+		try {
+			ImmoFiscalRepartition::splitAtTransfer(array(0 => array('ref' => 'NEG', 'label' => 'Negative', 'amount' => -1.0)), '2026-07-01', 2026);
+			$this->fail('A negative amount must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('must not be negative', $e->getMessage());
+		}
+
+		// The DB part: the transfer event of the marker fixtures.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the transfers
+		// first, then the parties of their deeds.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_transfer"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous transfers must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-TRANSFER-%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous transfer parties must run: ' . $db->lasterror());
+
+		// The two parties of the sale.
+		$ownerids = array();
+		foreach (array('seller', 'buyer') as $party) {
+			$owner = new ImmoOwner($db);
+			$owner->ref = $marker . '-TRANSFER-' . strtoupper($party);
+			$owner->civility_id = 3;
+			$owner->firstname = 'Transfer';
+			$owner->lastname = $marker . ' Party ' . $party;
+			$owner->email = strtolower($marker) . '-transfer-' . $party . '@example.com';
+			$owner->address = '1 rue du Test';
+			$owner->zip = '75001';
+			$owner->town = 'Paris';
+			$owner->status = 1;
+			$ownerid = $owner->create($user);
+			$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+			$ownerids[$party] = (int) $ownerid;
+		}
+
+		// A transfer settled in the middle of the year.
+		$transfer = new ImmoPropertyTransfer($db);
+		$transfer->ref = $marker . '-TRANSFER';
+		$transfer->label = $marker . ' Cession immeuble';
+		$transfer->fk_property = 0;
+		$transfer->fk_owner_seller = $ownerids['seller'];
+		$transfer->fk_owner_buyer = $ownerids['buyer'];
+		$transfer->date_transfer = dol_mktime(0, 0, 0, 7, 1, 2026);
+		$transfer->price = 250000.0;
+		$transfer->status = 1;
+		$transferid = $transfer->create($user);
+		$this->assertGreaterThan(0, $transferid, 'The transfer create must succeed: ' . $transfer->error . join(',', $transfer->errors));
+
+		// The readback of the transfer: the ref, the parties, the
+		// settlement date and the price of the deed.
+		$check = new ImmoPropertyTransfer($db);
+		$this->assertGreaterThan(0, $check->fetch((int) $transferid), 'The transfer must be fetched back');
+		$this->assertSame($marker . '-TRANSFER', $check->ref, 'The ref of the transfer must be read back');
+		$this->assertSame($ownerids['seller'], (int) $check->fk_owner_seller, 'The selling party must be read back after create');
+		$this->assertSame($ownerids['buyer'], (int) $check->fk_owner_buyer, 'The buying party must be read back after create');
+		$this->assertSame(dol_print_date(dol_mktime(0, 0, 0, 7, 1, 2026), 'dayinput', 'tzserver'), dol_print_date($check->date_transfer, 'dayinput', 'tzserver'), 'The settlement date must be read back after create');
+		$this->assertSame(250000.0, (float) $check->price, 'The sale price must be read back after create');
+
+		// A transfer without a property carries no year cost line.
+		$this->assertSame(array(), $check->getYearCostLines(2026), 'A transfer without property carries no year cost line');
+
+		// The price update of the deed: the stored data moves,
+		// nothing recomputes it.
+		$check->price = 260000.0;
+		$this->assertGreaterThan(0, $check->update($user), 'The transfer update must succeed: ' . $check->error . join(',', $check->errors));
+		$check2 = new ImmoPropertyTransfer($db);
+		$this->assertGreaterThan(0, $check2->fetch((int) $transferid), 'The updated transfer must be fetched back');
+		$this->assertSame(260000.0, (float) $check2->price, 'The updated sale price must be read back');
+
+		// The fetchAll of the marker transfers.
+		$listobj = new ImmoPropertyTransfer($db);
+		$records = $listobj->fetchAll('ASC', 't.ref', 0, 0, array('t.label' => $marker . '%'));
+		$this->assertIsArray($records, 'The transfer fetchAll must return an array');
+		$this->assertCount(1, $records, 'The fetchAll of the marker must find the one transfer');
+
+		// The delete of the transfer.
+		$this->assertGreaterThan(0, $check2->delete($user), 'The transfer delete must succeed: ' . $check2->error . join(',', $check2->errors));
 
 		$db->rollback();
 	}

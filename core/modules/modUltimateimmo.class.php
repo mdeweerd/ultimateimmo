@@ -664,6 +664,28 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'copro';
 		$this->rights[$r][5] = 'delete';
 
+		// The property transfer events of the fiscal lot
+		// (SPECIFICATION.md, Fiscalite section): the sale and
+		// purchase prorata between the seller and the buyer.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immopropertytransfer';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'transfer';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immopropertytransfer';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'transfer';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immopropertytransfer';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'transfer';
+		$this->rights[$r][5] = 'delete';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1429,6 +1451,39 @@ class modUltimateimmo extends DolibarrModules
 			'mainmenu' => 'properties',
 			'leftmenu' => 'ultimateimmo_immosyndiccall_report',
 			'url' => '/ultimateimmo/copro/immosyndiccall_report.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The property transfer events of the fiscal lot
+		// (SPECIFICATION.md, Fiscalite section): the list of the
+		// transfers and the create entry, under the properties main
+		// menu with the other objects.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoPropertyTransfer',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immopropertytransfer',
+			'url' => '/ultimateimmo/transfer/immoproperty_transfer_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immopropertytransfer',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoPropertyTransfer',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/transfer/immoproperty_transfer_card.php?action=create',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',

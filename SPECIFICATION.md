@@ -752,6 +752,26 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 10, property transfer: the transfer
+  object (class/immoproperty_transfer.class.php, table
+  llx_ultimateimmo_immoproperty_transfer) stores the settlement
+  date of the deed and its two parties (fk_owner_seller,
+  fk_owner_buyer) next to the property and the sale price; the pure
+  engine ImmoFiscalRepartition::splitAtTransfer splits the taxes,
+  the provisions and the charges of the civil year between the
+  seller (from the 1st of January up to the day before the deed)
+  and the buyer (from the deed date to the 31st of December), each
+  line sums back to its amount exactly, a settlement date outside
+  the year and a negative amount are refused; the
+  transfer/immoproperty_transfer_card.php page prints the split of
+  the year cost lines of the property (getYearCostLines) with the
+  day counts of both parties, the list and the two menus sit under
+  properties; PHPUnit asserts the pure split (181 days to the
+  seller on a 1st of July deed, exact per line complement, the two
+  edge dates, the refusals) and the stored transfer of the marker
+  fixtures with its readback, update and delete, on both Dolibarr
+  versions of the matrix.
+
 - 2026-12-03: PLAN step 9, syndic classification: each stored
   line of a call of funds keeps the classification carried by the
   syndic invoice (syndic_class) next to the definitive

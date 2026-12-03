@@ -390,6 +390,24 @@ ImmoSyndicCallStoredTotal = Gespeicherte Summe
 ImmoSyndicCallInvoiced = Abgerechnete Summe
 ImmoSyndicCallLinesCount = Anzahl Positionen
 
+# Fiscal lot, step 10: the property transfer, the split of the civil
+# year between the seller and the buyer at the settlement date
+ImmoPropertyTransfer = Eigentumsuebertragung
+ImmoPropertyTransferList = Eigentumsuebertragungen
+ImmoPropertyTransferSeller = Verkaeufer
+ImmoPropertyTransferBuyer = Kaeufer
+ImmoPropertyTransferDate = Uebergabedatum
+ImmoPropertyTransferDateInfo = Datum der Verkaufsurkunde: der Verkaeufer haelt das Objekt bis zum Vortag, der Kaeufer ab diesem Datum
+ImmoPropertyTransferPrice = Verkaufspreis
+ImmoPropertyTransferPriceInfo = Verkaufspreis des Objekts, in Euro
+MenuImmoPropertyTransfer = Eigentumsuebertragungen
+MenuNewImmoPropertyTransfer = Neue Eigentumsuebertragung
+ImmoPropertyTransferSplit = Aufteilung der Jahreslasten
+ImmoPropertyTransferSellerShare = Verkaeuferanteil
+ImmoPropertyTransferBuyerShare = Kaeuferanteil
+ImmoPropertyTransferNoSplit = Keine Last fuer dieses Jahr aufzuteilen
+ImmoPropertyTransferSplitDays = %s Tage an den Verkaeufer, %s Tage an den Kaeufer
+
 # Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
 # (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Darlehen

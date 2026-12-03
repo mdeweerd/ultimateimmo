@@ -483,6 +483,24 @@ ImmoSyndicCallStoredTotal = Stored total
 ImmoSyndicCallInvoiced = Invoiced total
 ImmoSyndicCallLinesCount = Lines count
 
+# Fiscal lot, step 10: the property transfer, the split of the civil
+# year between the seller and the buyer at the settlement date
+ImmoPropertyTransfer = Property transfer
+ImmoPropertyTransferList = Property transfers
+ImmoPropertyTransferSeller = Seller
+ImmoPropertyTransferBuyer = Buyer
+ImmoPropertyTransferDate = Settlement date
+ImmoPropertyTransferDateInfo = Date of the sale deed: the seller holds the property up to the day before, the buyer from that date
+ImmoPropertyTransferPrice = Sale price
+ImmoPropertyTransferPriceInfo = Sale price of the property, in euros
+MenuImmoPropertyTransfer = Property transfers
+MenuNewImmoPropertyTransfer = New property transfer
+ImmoPropertyTransferSplit = Split of the year charges
+ImmoPropertyTransferSellerShare = Seller share
+ImmoPropertyTransferBuyerShare = Buyer share
+ImmoPropertyTransferNoSplit = No charge to split for this year
+ImmoPropertyTransferSplitDays = %s days to the seller, %s days to the buyer
+
 # Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Loan

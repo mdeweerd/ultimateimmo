@@ -230,4 +230,58 @@ class ImmoFiscalRepartition
 
 		return array('recoverable' => round($recoverable, 2), 'days' => $days, 'lines' => $perline);
 	}
+
+	/**
+	 * Split the taxes, the provisions and the charges of a civil year
+	 * between the seller and the buyer of a property transfer.
+	 *
+	 * The convention of the specification: the seller holds the
+	 * property from the 1st of January up to the day before the
+	 * settlement date, the buyer holds it from the settlement date to
+	 * the 31st of December, both ends included, so the two shares of
+	 * a line always sum back to the exact amount: the seller share
+	 * is rounded to the cent, the buyer share takes what is left.
+	 *
+	 * @param  array<int, array{amount: float, ref?: string, label?: string}> $lines The yearly amounts to split, the cost lines of the property carry their ref and label
+	 * @param  string                          $date  The settlement date, YYYY-MM-DD
+	 * @param  int                             $year  The civil year of the split
+	 * @return array{seller: float, buyer: float, seller_days: int, buyer_days: int, lines: array<int, array{seller: float, buyer: float}>}
+	 * @throws InvalidArgumentException When the date is invalid or outside the year, or an amount is negative
+	 */
+	public static function splitAtTransfer(array $lines, string $date, int $year)
+	{
+		$yearstart = self::toTimestamp($year . '-01-01');
+		$yearend = self::toTimestamp($year . '-12-31');
+		$yeardays = (int) round(($yearend - $yearstart) / 86400) + 1;
+
+		$settlement = self::toTimestamp($date);
+		if ($settlement < $yearstart || $settlement > $yearend) {
+			throw new InvalidArgumentException('The settlement date ' . $date . ' is outside the year ' . (string) $year);
+		}
+
+		// The seller holds up to the day before the deed, the buyer
+		// from the deed date: a transfer on the 1st of January gives
+		// the seller nothing, one on the 31st of December leaves the
+		// buyer the single last day.
+		$sellerdays = (int) round(($settlement - $yearstart) / 86400);
+		$buyerdays = $yeardays - $sellerdays;
+
+		$perline = array();
+		$seller = 0.0;
+		$buyer = 0.0;
+		foreach ($lines as $i => $line) {
+			$amount = (float) $line['amount'];
+			if ($amount < 0.0) {
+				throw new InvalidArgumentException('The amount to split must not be negative');
+				}
+			$amount = round($amount, 2);
+			$sellershare = round($amount * $sellerdays / $yeardays, 2);
+			$buyershare = round($amount - $sellershare, 2);
+			$perline[$i] = array('seller' => $sellershare, 'buyer' => $buyershare);
+			$seller += $sellershare;
+			$buyer += $buyershare;
+		}
+
+		return array('seller' => round($seller, 2), 'buyer' => round($buyer, 2), 'seller_days' => $sellerdays, 'buyer_days' => $buyerdays, 'lines' => $perline);
+	}
 }

@@ -106,6 +106,9 @@
 /custom/ultimateimmo/copro/immocoprolot_card.php?action=create
 /custom/ultimateimmo/copro/immocoprolot_list.php
 /custom/ultimateimmo/copro/immosyndiccall_report.php
+/custom/ultimateimmo/transfer/immoproperty_transfer_card.php
+/custom/ultimateimmo/transfer/immoproperty_transfer_card.php?action=create
+/custom/ultimateimmo/transfer/immoproperty_transfer_list.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php

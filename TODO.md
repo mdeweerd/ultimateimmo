@@ -1143,7 +1143,7 @@ makes it possible.
       reconciliation: the definitive classification next to the
       syndic one, rule engine default, AI proposal optional and
       never definitive.
-- [ ] Step 10, property transfer: the sale prorata event; the
+- [x] Step 10, property transfer: the sale prorata event; the
       mid-year sale fixture.
 - [ ] Step 11, short-term furnished rental: meuble de tourisme
       lease type, platform and classement, imports with the taxe
