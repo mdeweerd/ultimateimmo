@@ -96,6 +96,15 @@
 /custom/ultimateimmo/amort/immoproperty_amort_card.php?action=create
 /custom/ultimateimmo/amort/immoproperty_amort_list.php
 /custom/ultimateimmo/amort/immoproperty_amort_table.php
+# Copropriete objects of the fiscal lot (SPECIFICATION.md,
+# Fiscalite section): the syndic call of funds (card, create,
+# list) and the lots (card, create, list).
+/custom/ultimateimmo/copro/immosyndiccall_card.php
+/custom/ultimateimmo/copro/immosyndiccall_card.php?action=create
+/custom/ultimateimmo/copro/immosyndiccall_list.php
+/custom/ultimateimmo/copro/immocoprolot_card.php
+/custom/ultimateimmo/copro/immocoprolot_card.php?action=create
+/custom/ultimateimmo/copro/immocoprolot_list.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php

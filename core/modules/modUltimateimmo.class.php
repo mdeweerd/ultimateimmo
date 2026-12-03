@@ -643,6 +643,27 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'amort';
 		$this->rights[$r][5] = 'delete';
 
+		// The copropriete objects of the fiscal lot (SPECIFICATION.md,
+		// Fiscalite section): the syndic call of funds and the lots.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immosyndiccall and immocoprolot';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'copro';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immosyndiccall and immocoprolot';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'copro';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immosyndiccall and immocoprolot';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'copro';
+		$this->rights[$r][5] = 'delete';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1334,6 +1355,66 @@ class modUltimateimmo extends DolibarrModules
 			'mainmenu' => 'properties',
 			'leftmenu' => '',
 			'url' => '/ultimateimmo/amort/immoproperty_amort_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The copropriete objects of the fiscal lot (SPECIFICATION.md,
+		// Fiscalite section): the syndic calls of funds and the lots,
+		// with their create entries.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoSyndicCall',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immosyndiccall',
+			'url' => '/ultimateimmo/copro/immosyndiccall_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immosyndiccall',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoSyndicCall',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/copro/immosyndiccall_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoCoproLot',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immocoprolot',
+			'url' => '/ultimateimmo/copro/immocoprolot_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocoprolot',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoCoproLot',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/copro/immocoprolot_card.php?action=create',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',

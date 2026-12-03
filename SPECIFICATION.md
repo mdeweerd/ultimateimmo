@@ -2139,3 +2139,16 @@ Update history:
   follow, the ordinary charge staying out of the works counts, on
   both jobs of the matrix (the classification plays no country
   role).
+
+- 2026-12-03: fiscal step 7, the copropriete objects: the syndic
+  call of funds (llx_ultimateimmo_immosyndiccall,
+  llx_ultimateimmo_immosyndiccall_line) and the lot with its owner
+  and its tantiemes (llx_ultimateimmo_immocoprolot) land with their
+  CRUD classes, the copro/ pages, the module rights and menus;
+  PHPUnit stores three marker owners and three lots of 600, 250 and
+  150 tantiemes, reads the lots back, stores a call of funds of
+  three lines (TEOM 400, ascenseur 300, provision 300), asserts the
+  line count and the stored total of 1000, edits one stored line
+  and sees the stored total follow, deletes the call and sees its
+  stored lines go with it, on both jobs of the matrix (the
+  copropriete objects play no country role).

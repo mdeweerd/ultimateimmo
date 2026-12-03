@@ -54,6 +54,9 @@ dol_include_once('/ultimateimmo/class/immoloan.class.php');
 dol_include_once('/ultimateimmo/class/immoloan_schedule.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_amort.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_amort_line.class.php');
+dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
+dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
+dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -599,6 +602,155 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertTrue((bool) $resql, 'The plain charge count must run: ' . $db->lasterror());
 		$obj = $db->fetch_object($resql);
 		$this->assertSame(1, (int) $obj->nb, 'The ordinary charge must be the only line without a works class');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 7, copropriete objects (PLAN.md): the syndic call of funds
+	 * stores its lines, the lots store the tantiemes per owner: the
+	 * stored data the repartition engine of the fiscal lot reads
+	 * (the engine itself is step 8). The case stores three marker
+	 * owners and three lots of 600, 250 and 150 tantiemes, reads
+	 * the lots back, stores a call of funds of three lines (TEOM
+	 * 400, ascenseur 300, provision 300), asserts the line count
+	 * and the stored total of 1000, edits one stored line and sees
+	 * the stored total follow, deletes the call and sees its
+	 * stored lines go with it. The copropriete objects play no
+	 * country role: the case runs identically on the two jobs of
+	 * the matrix, the FR (24.0.4) and the IN (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testCoproCallAndLotsAreStoredPerOwner()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the lines first:
+		// they point at the marker calls.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line"
+			. " WHERE fk_syndiccall IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous call lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous calls must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous lots must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// Three owners of the copropriete.
+		$ownerids = array();
+		foreach (array('A', 'B', 'C') as $suffix) {
+			$owner = new ImmoOwner($db);
+			$owner->ref = $marker . '-COPRO-OWNER-' . $suffix;
+			$owner->civility_id = 3;
+			$owner->firstname = 'Copropriete';
+			$owner->lastname = $marker . ' Proprietaire ' . $suffix;
+			$owner->email = strtolower($marker) . '-copro-owner-' . strtolower($suffix) . '@example.com';
+			$owner->address = '1 rue du Test';
+			$owner->zip = '75001';
+			$owner->town = 'Paris';
+			$owner->status = 1;
+			$ownerid = $owner->create($user);
+			$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+			$ownerids[$suffix] = (int) $ownerid;
+		}
+
+		// Three lots of the copropriete, 600, 250 and 150 tantiemes:
+		// the thousandths of the copropriete, the repartition key.
+		$shares = array('A' => 600, 'B' => 250, 'C' => 150);
+		$lotids = array();
+		foreach ($shares as $suffix => $tantiemes) {
+			$lot = new ImmoCoproLot($db);
+			$lot->ref = $marker . '-COPRO-LOT-' . $suffix;
+			$lot->label = $marker . ' Lot copropriete ' . $suffix;
+			$lot->fk_owner = $ownerids[$suffix];
+			$lot->tantiemes = $tantiemes;
+			$lot->status = 1;
+			$lotid = $lot->create($user);
+			$this->assertGreaterThan(0, $lotid, 'The lot create must succeed: ' . $lot->error . join(',', $lot->errors));
+			$lotids[$suffix] = (int) $lotid;
+		}
+
+		// The readback of the lots: the tantiemes and the owner of
+		// every stored lot.
+		foreach ($shares as $suffix => $tantiemes) {
+			$check = new ImmoCoproLot($db);
+			$this->assertGreaterThan(0, $check->fetch($lotids[$suffix]), 'The lot must be fetched back');
+			$this->assertSame($tantiemes, (int) $check->tantiemes, 'The tantiemes of the lot must be read back after create');
+			$this->assertSame($ownerids[$suffix], (int) $check->fk_owner, 'The owner of the lot must be read back after create');
+		}
+
+		$lotobj = new ImmoCoproLot($db);
+		$lots = $lotobj->fetchAll('ASC', 't.ref', 0, 0, array('t.label' => $marker . '%'));
+		$this->assertIsArray($lots, 'The lot fetchAll must return an array');
+		$this->assertCount(3, $lots, 'The fetchAll of the marker must find the three lots');
+		$sum = 0;
+		foreach ($lots as $lot) {
+			$sum += (int) $lot->tantiemes;
+		}
+		$this->assertSame(1000, $sum, 'The tantiemes of the copropriete must add up to the thousandths');
+
+		// One call of funds of the syndic.
+		$call = new ImmoSyndicCall($db);
+		$call->ref = $marker . '-COPRO-CALL';
+		$call->label = $marker . ' Appel de fonds';
+		$call->date_call = dol_mktime(0, 0, 0, 4, 1, 2026);
+		$call->status = 1;
+		$callid = $call->create($user);
+		$this->assertGreaterThan(0, $callid, 'The call of funds create must succeed: ' . $call->error . join(',', $call->errors));
+
+		// The three lines of the call: the TEOM, the ascenseur, the
+		// provision on charges, 1000 together.
+		$lineamounts = array('TEOM' => 400.0, 'Ascenseur' => 300.0, 'Provision charges' => 300.0);
+		$n = 0;
+		foreach ($lineamounts as $linelabel => $amount) {
+			$n++;
+			$line = new ImmoSyndicCall_Line($db);
+			$line->ref = $call->ref . '-' . $n;
+			$line->label = $marker . ' ' . $linelabel;
+			$line->fk_syndiccall = (int) $callid;
+			$line->amount = $amount;
+			$line->status = 1;
+			$lineid = $line->create($user);
+			$this->assertGreaterThan(0, $lineid, 'The call line create must succeed: ' . $line->error . join(',', $line->errors));
+		}
+
+		$this->assertSame(3, $call->countLines(), 'The call of funds must count its three stored lines');
+		$this->assertSame(1000.0, $call->getLinesTotal(), 'The stored total of the call must be the sum of the three lines');
+
+		$lineobj = new ImmoSyndicCall_Line($db);
+		$storedlines = $lineobj->fetchAllFromCall($callid);
+		$this->assertCount(3, $storedlines, 'The stored lines of the call must be fetched back');
+		$this->assertSame(400.0, (float) $storedlines[0]->amount, 'The TEOM line must be read back first');
+		$this->assertSame(300.0, (float) $storedlines[1]->amount, 'The ascenseur line must be read back second');
+		$this->assertSame(300.0, (float) $storedlines[2]->amount, 'The provision line must be read back third');
+		$this->assertSame($marker . ' TEOM', $storedlines[0]->label, 'The label of the stored line must be read back');
+
+		// The proof the lines are stored data: an edit of one line
+		// moves the stored total, nothing recomputes it.
+		$storedlines[1]->amount = 350.0;
+		$this->assertGreaterThan(0, $storedlines[1]->update($user), 'The stored line update must succeed: ' . $storedlines[1]->error . join(',', $storedlines[1]->errors));
+		$this->assertSame(1050.0, $call->getLinesTotal(), 'The stored total must follow the edited line');
+
+		// The delete of the call takes its stored lines with it.
+		$this->assertGreaterThan(0, $call->delete($user), 'The call delete must succeed and take its stored lines: ' . $call->error . join(',', $call->errors));
+		$this->assertSame(array(), $lineobj->fetchAllFromCall($callid), 'The stored lines must be gone with the call');
+		$this->assertSame(0, $call->countLines(), 'The deleted call must count no stored line');
 
 		$db->rollback();
 	}

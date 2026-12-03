@@ -524,6 +524,25 @@ ImmoCostWorksImprovementInfo = Travaux d'amélioration constitutifs de la base a
 ImmoCostWorksEnergy = Rénovation énergétique
 ImmoCostWorksEnergyInfo = Travaux de rénovation énergétique, suivis à part pour les dispositifs dédiés
 
+# Lot fiscal, étape 7 : les objets de copropriété (llx_ultimateimmo_immosyndiccall,
+# llx_ultimateimmo_immosyndiccall_line, llx_ultimateimmo_immocoprolot)
+ImmoSyndicCall = Appel de fonds du syndic
+ImmoSyndicCallList = Appels de fonds du syndic
+ImmoSyndicCallDate = Date de l'appel de fonds
+ImmoSyndicCallDateInfo = Date de l'appel de fonds émis par le syndic de la copropriété
+ImmoSyndicCallLines = Lignes de l'appel de fonds
+ImmoSyndicCallLinesTotal = Total des lignes de l'appel
+MenuImmoSyndicCall = Appels de fonds du syndic
+MenuNewImmoSyndicCall = Nouvel appel de fonds
+ImmoSyndicCallLine = Ligne d'appel de fonds
+ImmoSyndicCallLineAmount = Montant
+ImmoCoproLot = Lot de copropriété
+ImmoCoproLotList = Lots de copropriété
+ImmoCoproLotTantiemes = Tantièmes
+ImmoCoproLotTantiemesInfo = Tantièmes du lot dans la copropriété, la clé de répartition des appels de fonds entre les propriétaires
+MenuImmoCoproLot = Lots de copropriété
+MenuNewImmoCoproLot = Nouveau lot
+
 # Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Emprunt

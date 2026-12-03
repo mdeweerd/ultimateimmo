@@ -349,6 +349,26 @@ ImmoCostWorksImprovementInfo = Verbesserungsarbeiten, die in die Abschreibungsba
 ImmoCostWorksEnergy = Energiesanierung
 ImmoCostWorksEnergyInfo = Energiesanierungsarbeiten, getrennt für die eigenen Förderprogramme erfasst
 
+# Fiscal-Lot, Schritt 7: die Objekte der Wohnungseigentümergemeinschaft
+# (llx_ultimateimmo_immosyndiccall, llx_ultimateimmo_immosyndiccall_line,
+# llx_ultimateimmo_immocoprolot)
+ImmoSyndicCall = Hausgeldabruf
+ImmoSyndicCallList = Hausgeldabrufe
+ImmoSyndicCallDate = Datum des Abrufs
+ImmoSyndicCallDateInfo = Datum des von der Verwaltung der Wohnungseigentümergemeinschaft ausgehenden Hausgeldabrufs
+ImmoSyndicCallLines = Zeilen des Abrufs
+ImmoSyndicCallLinesTotal = Summe der Zeilen des Abrufs
+MenuImmoSyndicCall = Hausgeldabrufe
+MenuNewImmoSyndicCall = Neuer Hausgeldabruf
+ImmoSyndicCallLine = Abrufzeile
+ImmoSyndicCallLineAmount = Betrag
+ImmoCoproLot = Einheit der Wohnungseigentümergemeinschaft
+ImmoCoproLotList = Einheiten der Wohnungseigentümergemeinschaft
+ImmoCoproLotTantiemes = Miteigentumsanteile
+ImmoCoproLotTantiemesInfo = Miteigentumsanteile der Einheit, der Schlüssel für die Aufteilung der Hausgeldabrufe auf die Eigentümer
+MenuImmoCoproLot = Einheiten der Wohnungseigentümergemeinschaft
+MenuNewImmoCoproLot = Neue Einheit
+
 # Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
 # (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Darlehen

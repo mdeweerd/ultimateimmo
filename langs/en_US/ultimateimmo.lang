@@ -443,6 +443,25 @@ ImmoCostWorksImprovementInfo = Improvement works constituting the amortisable ba
 ImmoCostWorksEnergy = Energy renovation
 ImmoCostWorksEnergyInfo = Energy renovation works, tracked apart for the dedicated schemes
 
+# Fiscal lot, step 7: the copropriete objects (llx_ultimateimmo_immosyndiccall,
+# llx_ultimateimmo_immosyndiccall_line, llx_ultimateimmo_immocoprolot)
+ImmoSyndicCall = Syndic call of funds
+ImmoSyndicCallList = Syndic calls of funds
+ImmoSyndicCallDate = Date of the call of funds
+ImmoSyndicCallDateInfo = Date of the call of funds issued by the syndic of the copropriete
+ImmoSyndicCallLines = Lines of the call of funds
+ImmoSyndicCallLinesTotal = Total of the lines of the call
+MenuImmoSyndicCall = Syndic calls of funds
+MenuNewImmoSyndicCall = New syndic call of funds
+ImmoSyndicCallLine = Call of funds line
+ImmoSyndicCallLineAmount = Amount
+ImmoCoproLot = Copropriete lot
+ImmoCoproLotList = Copropriete lots
+ImmoCoproLotTantiemes = Tantiemes
+ImmoCoproLotTantiemesInfo = Tantiemes of the lot in the copropriete, the repartition key of the calls of funds over the owners
+MenuImmoCoproLot = Copropriete lots
+MenuNewImmoCoproLot = New copropriete lot
+
 # Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Loan

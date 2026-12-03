@@ -1132,7 +1132,7 @@ makes it possible.
 - [x] Step 6, works register: works_class enum on the work cost
       lines (repair deductible, improvement, energy renovation);
       the works mix fixture.
-- [ ] Step 7, copropriete objects: syndic call of funds header and
+- [x] Step 7, copropriete objects: syndic call of funds header and
       lines, lot with the tantiemes per owner; the copropriete
       fixture.
 - [ ] Step 8, repartition engine: pure computation of the tantieme
