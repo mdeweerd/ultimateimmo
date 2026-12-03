@@ -130,7 +130,7 @@ class ImoDemoFiscal
 		// The SCI owner of the IR regime.
 		$sci = new ImmoOwner($this->db);
 		$sci->ref = 'ULTIMATEIMMO-DEMO-SCI-SOCIETE';
-		$sci->civility_id = 3;
+		$sci->civility_id = '3';
 		$sci->firstname = 'SCI';
 		$sci->lastname = 'Demo Civil Immo';
 		$sci->email = 'demo-sci@example.com';
@@ -154,7 +154,7 @@ class ImoDemoFiscal
 		foreach (array('A', 'B', 'C') as $suffix) {
 			$associe = new ImmoOwner($this->db);
 			$associe->ref = 'ULTIMATEIMMO-DEMO-SCI-ASSOCIE-' . $suffix;
-			$associe->civility_id = 3;
+			$associe->civility_id = '3';
 			$associe->firstname = 'Associe ' . $suffix;
 			$associe->lastname = 'Demo Civil ' . $suffix;
 			$associe->email = 'demo-sci-associe-' . strtolower($suffix) . '@example.com';
@@ -198,7 +198,7 @@ class ImoDemoFiscal
 		// The three lots of the associes, 600, 250 and 150 tantiemes
 		// of the copropriete.
 		foreach (array('A' => 600, 'B' => 250, 'C' => 150) as $suffix => $tantiemes) {
-			$lot = new ImmoCoprolot($this->db);
+			$lot = new ImmoCoproLot($this->db);
 			$lot->ref = 'ULTIMATEIMMO-DEMO-SCI-LOT-' . $suffix;
 			$lot->label = 'ULTIMATEIMMO-DEMO Lot ' . $suffix;
 			$lot->fk_property = $propertyid;
@@ -215,8 +215,8 @@ class ImoDemoFiscal
 		// The two receipts of the SCI inside the fiscal year, the
 		// civil year of a receipt its echeance date.
 		$receipts = array(
-			array('1', 'Loyer janvier', 1, 31, 5000.0),
-			array('2', 'Loyer avril', 4, 30, 3000.0)
+			array('1', 'Loyer janvier', 1, 31, '5000'),
+			array('2', 'Loyer avril', 4, 30, '3000')
 		);
 		foreach ($receipts as $receiptspec) {
 			$receipt = new ImmoReceipt($this->db);
@@ -226,7 +226,7 @@ class ImoDemoFiscal
 			$receipt->fk_owner = $sciid;
 			$receipt->date_echeance = dol_mktime(12, 0, 0, $receiptspec[2], $receiptspec[3], $year);
 			$receipt->rentamount = $receiptspec[4];
-			$receipt->chargesamount = 0.0;
+			$receipt->chargesamount = '0';
 			$receipt->paye = 1;
 			$receiptid = $receipt->create($user);
 			if (!$receiptid || $receiptid < 0) {
@@ -246,7 +246,7 @@ class ImoDemoFiscal
 		$cost->fk_property = $propertyid;
 		$cost->fk_owner = $sciid;
 		$cost->fk_cost_type = $costtypeid;
-		$cost->amount = 1000.0;
+		$cost->amount = '1000';
 		$cost->support = 1;
 		$cost->recovery = 1;
 		$cost->vat_recoverable = 0;
