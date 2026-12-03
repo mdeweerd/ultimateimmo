@@ -14,11 +14,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-\file        copro/immosyndiccall_list.php
-\ingroup     ultimateimmo
-\brief       List of the syndic calls of funds of the copropriete
-              of the fiscal lot (SPECIFICATION.md, Fiscalite section)
-*/
+
+/**
+ * \file        copro/immosyndiccall_list.php
+ * \ingroup     ultimateimmo
+ * \brief       List of the syndic calls of funds of the copropriete
+ *              of the fiscal lot (SPECIFICATION.md, Fiscalite section)
+ */
 
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';

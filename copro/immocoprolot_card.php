@@ -14,13 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-\file        copro/immocoprolot_card.php
-\ingroup     ultimateimmo
-\brief       Page to create/edit/view a lot of a copropriete of the
-              fiscal lot (SPECIFICATION.md, Fiscalite section): the
-              lot with its owner and its tantiemes, the share the
-              repartition engine splits a syndic call of funds over.
-*/
+
+/**
+ * \file        copro/immocoprolot_card.php
+ * \ingroup     ultimateimmo
+ * \brief       Page to create/edit/view a lot of a copropriete of the
+ *              fiscal lot (SPECIFICATION.md, Fiscalite section): the
+ *              lot with its owner and its tantiemes, the share the
+ *              repartition engine splits a syndic call of funds over.
+ */
 
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';

@@ -14,16 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-\file        copro/immosyndiccall_card.php
-\ingroup     ultimateimmo
-\brief       Page to create/edit/view a syndic call of funds of the
-              copropriete of the fiscal lot (SPECIFICATION.md,
-              Fiscalite section): the header of the call, and its
-              stored lines edited in place the way the stored table
-              of the amortissement register is. The total of the
-              stored lines is the amount the repartition engine of
-              the fiscal lot splits over the owners.
-*/
+
+/**
+ * \file        copro/immosyndiccall_card.php
+ * \ingroup     ultimateimmo
+ * \brief       Page to create/edit/view a syndic call of funds of the
+ *              copropriete of the fiscal lot (SPECIFICATION.md,
+ *              Fiscalite section): the header of the call, and its
+ *              stored lines edited in place the way the stored table
+ *              of the amortissement register is. The total of the
+ *              stored lines is the amount the repartition engine of
+ *              the fiscal lot splits over the owners.
+ */
 
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';
