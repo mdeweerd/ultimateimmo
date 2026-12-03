@@ -33,6 +33,7 @@ require_once __DIR__ . '/../core/bootstrap.php';
 require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
+dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -105,6 +106,13 @@ if (empty($reshook)) {
 		$line->label = GETPOST('linelabel', 'alphanohtml');
 		$line->fk_syndiccall = $object->id;
 		$line->amount = GETPOSTFLOAT('lineamount');
+		$line->syndic_class = GETPOST('linesyndicclass', 'alphanohtml');
+		$moduleclass = GETPOST('linemoduleclass', 'aZ09');
+		if ($moduleclass !== ImmoSyndicClassification::CLASS_BAILLEUR && $moduleclass !== ImmoSyndicClassification::CLASS_LOCATAIRE) {
+			$moduleclass = ImmoSyndicClassification::proposeDefaultClass($line->label);
+		}
+		$line->module_class = $moduleclass;
+		$line->validated = (GETPOSTINT('linevalidated')) ? 1 : 0;
 		$line->status = 1;
 		$result = $line->create($user);
 		if ($result > 0) {
@@ -120,6 +128,13 @@ if (empty($reshook)) {
 		if ($line->fetch($lineid) > 0 && (int) $line->fk_syndiccall == (int) $object->id) {
 			$line->label = GETPOST('linelabel', 'alphanohtml');
 			$line->amount = GETPOSTFLOAT('lineamount');
+			$line->syndic_class = GETPOST('linesyndicclass', 'alphanohtml');
+			$moduleclass = GETPOST('linemoduleclass', 'aZ09');
+			if ($moduleclass !== ImmoSyndicClassification::CLASS_BAILLEUR && $moduleclass !== ImmoSyndicClassification::CLASS_LOCATAIRE) {
+				$moduleclass = ImmoSyndicClassification::proposeDefaultClass($line->label);
+			}
+			$line->module_class = $moduleclass;
+			$line->validated = (GETPOSTINT('linevalidated')) ? 1 : 0;
 			$result = $line->update($user);
 			if ($result > 0) {
 				setEventMessages($langs->trans("RecordSaved"), null, 'mesgs');
@@ -260,6 +275,10 @@ if ($action != 'create' && $action != 'edit' && $object->id > 0) {
 	print '<tr class="liste_titre">';
 	print '<td class="titlefield">' . $langs->trans("Label") . '</td>';
 	print '<td class="right">' . $langs->trans("ImmoSyndicCallLineAmount") . '</td>';
+	print '<td>' . $langs->trans("ImmoSyndicCallSyndicClass") . '</td>';
+	print '<td>' . $langs->trans("ImmoSyndicCallModuleClass") . '</td>';
+	print '<td>' . $langs->trans("ImmoSyndicCallAiProposal") . '</td>';
+	print '<td class="center">' . $langs->trans("ImmoSyndicCallLineValidated") . '</td>';
 	print '<td></td>';
 	print '</tr>';
 
@@ -274,6 +293,13 @@ if ($action != 'create' && $action != 'edit' && $object->id > 0) {
 			print '<input type="hidden" name="lineid" value="' . $line->id . '">';
 			print '<td><input type="text" name="linelabel" class="quarterwidth" value="' . dol_escape_htmltag($line->label) . '"></td>';
 			print '<td class="right"><input type="text" name="lineamount" class="width75 right" value="' . price2num($line->amount) . '"></td>';
+			print '<td><input type="text" name="linesyndicclass" class="quarterwidth" value="' . dol_escape_htmltag($line->syndic_class) . '"></td>';
+			print '<td><select name="linemoduleclass" class="flat">';
+			print '<option value="' . ImmoSyndicClassification::CLASS_BAILLEUR . '"' . ((string) $line->module_class === ImmoSyndicClassification::CLASS_BAILLEUR ? ' selected' : '') . '>' . $langs->trans("ImmoSyndicCallClassBailleur") . '</option>';
+			print '<option value="' . ImmoSyndicClassification::CLASS_LOCATAIRE . '"' . ((string) $line->module_class === ImmoSyndicClassification::CLASS_LOCATAIRE ? ' selected' : '') . '>' . $langs->trans("ImmoSyndicCallClassLocataire") . '</option>';
+			print '</select></td>';
+			print '<td>' . dol_escape_htmltag($line->ai_proposal) . '</td>';
+			print '<td class="center"><input type="checkbox" name="linevalidated" value="1"' . (!empty($line->validated) ? ' checked' : '') . '></td>';
 			print '<td class="right"><input type="submit" class="button small" value="' . $langs->trans("Save") . '">';
 			print ' <a class="butAction" href="' . $_SERVER["PHP_SELF"] . '?id=' . $object->id . '">' . $langs->trans("Cancel") . '</a>';
 			print '</td>';
@@ -281,6 +307,10 @@ if ($action != 'create' && $action != 'edit' && $object->id > 0) {
 		} else {
 			print '<td>' . dol_escape_htmltag($line->label) . '</td>';
 			print '<td class="right">' . price($line->amount) . '</td>';
+			print '<td>' . dol_escape_htmltag($line->syndic_class) . '</td>';
+			print '<td>' . ($line->module_class === ImmoSyndicClassification::CLASS_LOCATAIRE ? $langs->trans("ImmoSyndicCallClassLocataire") : $langs->trans("ImmoSyndicCallClassBailleur")) . '</td>';
+			print '<td>' . dol_escape_htmltag($line->ai_proposal) . '</td>';
+			print '<td class="center">' . (!empty($line->validated) ? img_picto($langs->trans("ImmoSyndicCallLineValidated"), 'tick') : '') . '</td>';
 			print '<td class="right">';
 			if ($permissiontoadd) {
 				print '<a class="editfielda" href="' . $_SERVER["PHP_SELF"] . '?id=' . $object->id . '&amp;lineid=' . $line->id . '&amp;action=editline&amp;token=' . newToken() . '">' . img_edit() . '</a> ';
@@ -295,6 +325,10 @@ if ($action != 'create' && $action != 'edit' && $object->id > 0) {
 	print '<td class="right">' . $langs->trans("ImmoSyndicCallLinesTotal") . '</td>';
 	print '<td class="right">' . price($object->getLinesTotal()) . '</td>';
 	print '<td></td>';
+	print '<td></td>';
+	print '<td></td>';
+	print '<td></td>';
+	print '<td></td>';
 	print '</tr>';
 
 	// The add line form.
@@ -305,6 +339,14 @@ if ($action != 'create' && $action != 'edit' && $object->id > 0) {
 		print '<tr class="oddeven">';
 		print '<td><input type="text" name="linelabel" class="quarterwidth"></td>';
 		print '<td class="right"><input type="text" name="lineamount" class="width75 right" value=""></td>';
+		print '<td><input type="text" name="linesyndicclass" class="quarterwidth"></td>';
+		print '<td><select name="linemoduleclass" class="flat">';
+		print '<option value="">' . $langs->trans("ImmoSyndicCallClassDefault") . '</option>';
+		print '<option value="' . ImmoSyndicClassification::CLASS_BAILLEUR . '">' . $langs->trans("ImmoSyndicCallClassBailleur") . '</option>';
+		print '<option value="' . ImmoSyndicClassification::CLASS_LOCATAIRE . '">' . $langs->trans("ImmoSyndicCallClassLocataire") . '</option>';
+		print '</select></td>';
+		print '<td></td>';
+		print '<td class="center"><input type="checkbox" name="linevalidated" value="1"></td>';
 		print '<td class="right"><input type="submit" class="button small" value="' . $langs->trans("Add") . '"></td>';
 		print '</tr>';
 		print '</form>';
@@ -317,6 +359,9 @@ if ($action != 'create' && $action != 'edit' && $object->id > 0) {
 
 	// Buttons
 	print '<div class="tabsAction">';
+	if ($permissiontoread) {
+		print '<a class="butAction" href="immosyndiccall_report.php?id=' . $object->id . '">' . $langs->trans("ImmoSyndicCallErrorReport") . '</a>';
+	}
 	if ($permissiontoadd) {
 		print '<a class="butAction" href="' . $_SERVER["PHP_SELF"] . '?id=' . $object->id . '&amp;action=edit&amp;token=' . newToken() . '">' . $langs->trans("Modify") . '</a>';
 	}

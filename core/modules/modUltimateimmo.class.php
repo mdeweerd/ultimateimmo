@@ -1422,6 +1422,20 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoSyndicCallReport',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immosyndiccall_report',
+			'url' => '/ultimateimmo/copro/immosyndiccall_report.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
 
 	}
 
@@ -1494,6 +1508,25 @@ class modUltimateimmo extends DolibarrModules
 			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocost ADD COLUMN works_class smallint NULL");
 			dolibarr_set_const($this->db, 'ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS', 1, 'chaine', 0, '', $conf->entity);
 			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS = 1;
+		}
+
+		// The syndic classification of the fiscal lot (SPECIFICATION.md,
+		// Fiscalite section): the invoiced total read on the syndic
+		// invoice on the call of funds, and on each line the
+		// classification carried by the syndic, the definitive
+		// classification of the module and its human validation. The
+		// sql files carry the columns on a fresh installation, the
+		// migration adds them to an older one, guarded by its own
+		// const, and the duplicate column error of a fresh
+		// installation is ignored.
+		if (empty($conf->global->ULTIMATEIMMO_SYNDIC_CLASS)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall ADD COLUMN amount_invoiced double(24,8) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line ADD COLUMN syndic_class varchar(80) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line ADD COLUMN module_class varchar(20) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line ADD COLUMN ai_proposal varchar(80) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line ADD COLUMN validated tinyint DEFAULT 0 NOT NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_SYNDIC_CLASS', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_SYNDIC_CLASS = 1;
 		}
 
 		$sql = array(

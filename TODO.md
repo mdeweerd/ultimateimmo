@@ -1139,7 +1139,7 @@ makes it possible.
       split and of the taxe fonciere (TEOM recoverable, frais de
       gestion never, prorata temporis, commercial bail clause);
       the split fixtures.
-- [ ] Step 9, syndic classification, error report and account
+- [x] Step 9, syndic classification, error report and account
       reconciliation: the definitive classification next to the
       syndic one, rule engine default, AI proposal optional and
       never definitive.

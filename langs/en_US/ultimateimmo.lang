@@ -462,6 +462,27 @@ ImmoCoproLotTantiemesInfo = Tantiemes of the lot in the copropriete, the reparti
 MenuImmoCoproLot = Copropriete lots
 MenuNewImmoCoproLot = New copropriete lot
 
+# Fiscal lot, step 9: the syndic classification of the lines, the error
+# report and the reconciliation against the syndic invoice
+ImmoSyndicCallAmountInvoiced = Total invoiced by the syndic
+ImmoSyndicCallAmountInvoicedInfo = Total invoiced by the syndic, read on the imported invoice, compared with the total of the stored lines
+ImmoSyndicCallSyndicClass = Syndic classification
+ImmoSyndicCallSyndicClassInfo = Classification of the charge carried by the syndic invoice, kept next to the definitive classification of the module
+ImmoSyndicCallModuleClass = Definitive classification
+ImmoSyndicCallModuleClassInfo = Definitive classification of the charge: bailleur or locataire
+ImmoSyndicCallAiProposal = AI proposal
+ImmoSyndicCallLineValidated = Validated
+ImmoSyndicCallClassBailleur = Bailleur
+ImmoSyndicCallClassLocataire = Locataire
+ImmoSyndicCallClassDefault = Module default
+MenuImmoSyndicCallReport = Syndic error report
+ImmoSyndicCallErrorReport = Error report
+ImmoSyndicCallErrors = Errors
+ImmoSyndicCallNoErrors = No error detected
+ImmoSyndicCallStoredTotal = Stored total
+ImmoSyndicCallInvoiced = Invoiced total
+ImmoSyndicCallLinesCount = Lines count
+
 # Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Loan

@@ -67,6 +67,7 @@ class ImmoSyndicCall extends CommonObject
 		'fk_property' => array('type' => 'integer:ImmoProperty:ultimateimmo/class/immoproperty.class.php', 'label' => 'ImmoProperty', 'enabled' => 1, 'visible' => 1, 'notnull' => -1, 'position' => 30),
 		'fk_soc' => array('type' => 'integer:Societe:societe/class/societe.class.php', 'label' => 'ThirdParty', 'enabled' => 1, 'visible' => 1, 'notnull' => -1, 'position' => 35),
 		'date_call' => array('type' => 'date', 'label' => 'ImmoSyndicCallDate', 'enabled' => 1, 'visible' => 1, 'notnull' => 1, 'position' => 40, 'help' => 'ImmoSyndicCallDateInfo'),
+		'amount_invoiced' => array('type' => 'real', 'label' => 'ImmoSyndicCallAmountInvoiced', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 45, 'isameasure' => 1, 'help' => 'ImmoSyndicCallAmountInvoicedInfo'),
 		'note_public' => array('type' => 'html', 'label' => 'NotePublic', 'enabled' => 1, 'visible' => -1, 'position' => 61, 'notnull' => -1),
 		'note_private' => array('type' => 'html', 'label' => 'NotePrivate', 'enabled' => 1, 'visible' => -1, 'position' => 62, 'notnull' => -1),
 		'date_creation' => array('type' => 'datetime', 'label' => 'DateCreation', 'enabled' => 1, 'visible' => -2, 'notnull' => 1, 'position' => 500),
@@ -104,6 +105,10 @@ class ImmoSyndicCall extends CommonObject
 	 * @var int|string Date of the call of funds
 	 */
 	public $date_call;
+	/**
+	 * @var float|null Total invoiced by the syndic, read on the imported syndic invoice
+	 */
+	public $amount_invoiced;
 	/**
 	 * @var string|null Public note
 	 */

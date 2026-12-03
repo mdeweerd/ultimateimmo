@@ -29,6 +29,7 @@ CREATE TABLE llx_ultimateimmo_immosyndiccall(
 	fk_property integer,
 	fk_soc integer,
 	date_call date NOT NULL,
+	amount_invoiced double(24,8) DEFAULT NULL,
 	note_public text,
 	note_private text,
 	date_creation datetime NOT NULL,

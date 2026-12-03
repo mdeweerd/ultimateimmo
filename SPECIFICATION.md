@@ -752,6 +752,26 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 9, syndic classification: each stored
+  line of a call of funds keeps the classification carried by the
+  syndic invoice (syndic_class) next to the definitive
+  classification of the module (module_class, bailleur or
+  locataire) and its human validation (validated); the
+  deterministic rule engine class/imosyndicclassification.class.php
+  proposes the default classification from the designation of the
+  line, the optional AI backend of the later steps will only
+  propose (ai_proposal), nothing is definitive without the human
+  validation. The call carries the total invoiced by the syndic
+  (amount_invoiced) read on the imported invoice, the
+  copro/immosyndiccall_report.php page prints per call the lines
+  with their two classifications, the error list of the engine
+  (conflict between the two classifications, duplicate
+  designation and amount, unknown classification, reconciliation
+  of the stored total against the invoiced total). PHPUnit
+  asserts the engine (proposals, sides, error report) and the
+  stored classifications with the validated filter of the line
+  fetch, on both Dolibarr versions of the matrix.
+
 - 2026-12-03: PLAN step 1, lessor charge categories: the
   activation seed of the cost types records the four lessor
   categories of the fiscal lot (fiscal stamps and taxes, lease and

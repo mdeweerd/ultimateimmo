@@ -66,6 +66,10 @@ class ImmoSyndicCall_Line extends CommonObject
 		'label' => array('type' => 'varchar(255)', 'label' => 'Label', 'enabled' => 1, 'visible' => 1, 'searchall' => 1, 'position' => 25),
 		'fk_syndiccall' => array('type' => 'integer:ImmoSyndicCall:ultimateimmo/class/immosyndiccall.class.php', 'label' => 'ImmoSyndicCall', 'enabled' => 1, 'visible' => -1, 'notnull' => 1, 'position' => 30),
 		'amount' => array('type' => 'real', 'label' => 'ImmoSyndicCallLineAmount', 'enabled' => 1, 'visible' => 1, 'notnull' => -1, 'isameasure' => 1, 'position' => 40),
+		'syndic_class' => array('type' => 'varchar(80)', 'label' => 'ImmoSyndicCallSyndicClass', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 45, 'help' => 'ImmoSyndicCallSyndicClassInfo'),
+		'module_class' => array('type' => 'varchar(20)', 'label' => 'ImmoSyndicCallModuleClass', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 50, 'help' => 'ImmoSyndicCallModuleClassInfo'),
+		'ai_proposal' => array('type' => 'varchar(80)', 'label' => 'ImmoSyndicCallAiProposal', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 55),
+		'validated' => array('type' => 'boolean', 'label' => 'ImmoSyndicCallLineValidated', 'enabled' => 1, 'visible' => 1, 'notnull' => 1, 'default' => 0, 'position' => 60),
 		'note_public' => array('type' => 'html', 'label' => 'NotePublic', 'enabled' => 1, 'visible' => -1, 'position' => 61, 'notnull' => -1),
 		'note_private' => array('type' => 'html', 'label' => 'NotePrivate', 'enabled' => 1, 'visible' => -1, 'position' => 62, 'notnull' => -1),
 		'date_creation' => array('type' => 'datetime', 'label' => 'DateCreation', 'enabled' => 1, 'visible' => -2, 'notnull' => 1, 'position' => 500),
@@ -99,6 +103,22 @@ class ImmoSyndicCall_Line extends CommonObject
 	 * @var float|null Amount of the line
 	 */
 	public $amount;
+	/**
+	 * @var string|null Classification carried by the syndic invoice
+	 */
+	public $syndic_class;
+	/**
+	 * @var string|null Definitive classification of the module ('bailleur' or 'locataire')
+	 */
+	public $module_class;
+	/**
+	 * @var string|null Optional proposal of the AI backend, proposal only, never definitive
+	 */
+	public $ai_proposal;
+	/**
+	 * @var bool|int Line classification validated by a human
+	 */
+	public $validated = 0;
 	/**
 	 * @var string|null Public note
 	 */
@@ -287,10 +307,11 @@ class ImmoSyndicCall_Line extends CommonObject
 	/**
 	 * Load the stored lines of a call of funds, ordered by rowid.
 	 *
-	 * @param  int    $callid Call of funds ID
+	 * @param  int    $callid        Call of funds ID
+	 * @param  bool   $onlyvalidated Filter on the lines validated by a human when true
 	 * @return array<int, ImmoSyndicCall_Line>  Lines of the call, ordered, empty array if the query fails
 	 */
-	public function fetchAllFromCall($callid)
+	public function fetchAllFromCall($callid, $onlyvalidated = false)
 	{
 		$records = array();
 
@@ -298,6 +319,9 @@ class ImmoSyndicCall_Line extends CommonObject
 		$sql .= $this->getFieldList('t');
 		$sql .= " FROM " . $this->db->prefix() . $this->table_element . " as t";
 		$sql .= " WHERE t.fk_syndiccall = " . ((int) $callid);
+		if ($onlyvalidated) {
+			$sql .= " AND t.validated = 1";
+		}
 		$sql .= " ORDER BY t.rowid ASC";
 
 		$resql = $this->db->query($sql);

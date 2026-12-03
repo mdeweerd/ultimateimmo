@@ -58,6 +58,7 @@ dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/class/immofiscalrepartition.class.php');
+dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -901,5 +902,148 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(275, $arrived['days'], 'The tenancy arrived the 1st of April counts its 275 days inside 2026');
 		$this->assertSame(753.42, $arrived['lines'][0], 'The clause takes the prorata of the taxe fonciere to the tenant');
 		$this->assertSame(753.42, $arrived['recoverable'], 'The recoverable of the clause tenancy is its prorata of the taxe fonciere');
+	}
+
+	/**
+	 * The syndic classification of the fiscal lot (SPECIFICATION.md,
+	 * Fiscalite, step 9): the deterministic engine proposes the
+	 * default definitive classification from the designation, the
+	 * classification carried by the syndic invoice stays next to it,
+	 * and the error report lists the lines that need a human decision
+	 * together with the reconciliation against the invoiced total.
+	 * The stored lines carry their two classifications and their
+	 * human validation, the validated filter of the fetch reads the
+	 * validated lines only. The pure part runs identically on both
+	 * jobs of the matrix, the stored part follows the copro fixture.
+	 *
+	 * @return void
+	 */
+	public function testSyndicClassificationValidatedAndErrorReport()
+	{
+		global $db;
+
+		// The pure engine first: the default classification of the
+		// designations, the side the syndic text carries.
+		$this->assertSame(ImmoSyndicClassification::CLASS_LOCATAIRE, ImmoSyndicClassification::proposeDefaultClass('TEOM ordures menageres'), 'The TEOM designation defaults to the locataire side');
+		$this->assertSame(ImmoSyndicClassification::CLASS_BAILLEUR, ImmoSyndicClassification::proposeDefaultClass('Travaux ravalement facade'), 'The works designation defaults to the bailleur side');
+		$this->assertSame(ImmoSyndicClassification::CLASS_BAILLEUR, ImmoSyndicClassification::proposeDefaultClass('Quote-part divers'), 'An unknown designation safely defaults to the bailleur side');
+		$this->assertSame(ImmoSyndicClassification::CLASS_LOCATAIRE, ImmoSyndicClassification::syndicClassSide('Charge locative recuperable'), 'The syndic text of the locataire side reads back');
+		$this->assertSame(ImmoSyndicClassification::CLASS_BAILLEUR, ImmoSyndicClassification::syndicClassSide('Non recuperable proprietaire'), 'The syndic text of the bailleur side reads back');
+		$this->assertSame(null, ImmoSyndicClassification::syndicClassSide(''), 'An empty syndic text carries no side');
+
+		// The error report of a dirty call: the conflict between the
+		// syndic classification and the designation, the duplicate
+		// designation and amount, the unknown definitive
+		// classification, and the reconciliation against the
+		// invoiced total.
+		$dirty = ImmoSyndicClassification::errors(array(
+			array('label' => 'TEOM', 'amount' => 400.0, 'syndic_class' => 'charge bailleur', 'module_class' => 'locataire'),
+			array('label' => 'TEOM', 'amount' => 400.0),
+			array('label' => 'Ascenseur', 'amount' => 300.0, 'module_class' => 'inconnu')
+		), 800.0);
+		$this->assertNotEmpty($dirty, 'The dirty call must report its errors');
+		$joined = join(' | ', $dirty);
+		$this->assertStringContainsString('conflicts with the designation', $joined, 'The conflict between the syndic classification and the designation is reported');
+		$this->assertStringContainsString('duplicate designation and amount', $joined, 'The duplicate designation and amount is reported');
+		$this->assertStringContainsString('unknown definitive classification', $joined, 'The unknown definitive classification is reported');
+		$this->assertStringContainsString('differs from the invoiced total', $joined, 'The reconciliation of the stored total against the invoiced total is reported');
+
+		// A clean call reports no error.
+		$clean = ImmoSyndicClassification::errors(array(
+			array('label' => 'TEOM', 'amount' => 400.0, 'syndic_class' => 'charge locative', 'module_class' => 'locataire', 'validated' => 1),
+			array('label' => 'Travaux ravalement', 'amount' => 600.0, 'syndic_class' => 'non recuperable', 'module_class' => 'bailleur', 'validated' => 1)
+		), 1000.0);
+		$this->assertSame(array(), $clean, 'A clean call with both classifications in agreement reports no error');
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the lines first:
+		// they point at the marker calls.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line"
+			. " WHERE fk_syndiccall IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous call lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous calls must run: ' . $db->lasterror());
+
+		// One call of funds carrying the total invoiced by the
+		// syndic, the value the reconciliation compares against.
+		$call = new ImmoSyndicCall($db);
+		$call->ref = $marker . '-SYNDIC-CLASS-CALL';
+		$call->label = $marker . ' Appel classement syndic';
+		$call->date_call = dol_mktime(0, 0, 0, 4, 1, 2026);
+		$call->amount_invoiced = 1000.0;
+		$call->status = 1;
+		$callid = $call->create($user);
+		$this->assertGreaterThan(0, $callid, 'The call of funds create must succeed: ' . $call->error . join(',', $call->errors));
+
+		// Three classified lines: the TEOM carries the locataire
+		// side of both classifications and the human validation, the
+		// works carry the bailleur side without the validation yet,
+		// the ascenseur provision keeps the module default.
+		$fixtures = array(
+			array('ref' => '-TEOM', 'label' => ' TEOM', 'amount' => 400.0, 'syndic_class' => 'Charge locative', 'module_class' => 'locataire', 'validated' => 1),
+			array('ref' => '-TRAVAUX', 'label' => ' Travaux ravalement', 'amount' => 300.0, 'syndic_class' => 'Non recuperable', 'module_class' => 'bailleur', 'validated' => 0),
+			array('ref' => '-ASCENSEUR', 'label' => ' Provision ascenseur', 'amount' => 300.0, 'syndic_class' => '', 'module_class' => '', 'validated' => 0)
+		);
+		foreach ($fixtures as $fixture) {
+			$line = new ImmoSyndicCall_Line($db);
+			$line->ref = $call->ref . $fixture['ref'];
+			$line->label = $marker . $fixture['label'];
+			$line->fk_syndiccall = (int) $callid;
+			$line->amount = $fixture['amount'];
+			$line->syndic_class = $fixture['syndic_class'];
+			$line->module_class = $fixture['module_class'];
+			$line->validated = $fixture['validated'];
+			$line->status = 1;
+			$lineid = $line->create($user);
+			$this->assertGreaterThan(0, $lineid, 'The classified line create must succeed: ' . $line->error . join(',', $line->errors));
+		}
+
+		// The classifications of the stored lines read back.
+		$lineobj = new ImmoSyndicCall_Line($db);
+		$storedlines = $lineobj->fetchAllFromCall($callid);
+		$this->assertCount(3, $storedlines, 'The classified lines of the call must be fetched back');
+		$this->assertSame('Charge locative', (string) $storedlines[0]->syndic_class, 'The syndic classification of the TEOM line must be read back');
+		$this->assertSame('locataire', (string) $storedlines[0]->module_class, 'The definitive classification of the TEOM line must be read back');
+		$this->assertSame(1, (int) $storedlines[0]->validated, 'The human validation of the TEOM line must be read back');
+		$this->assertSame(1000.0, $call->getLinesTotal(), 'The stored total of the call must be the sum of the three classified lines');
+
+		// The validated filter reads the validated lines only, then
+		// the validation of the works line makes it two.
+		$this->assertCount(1, $lineobj->fetchAllFromCall($callid, true), 'Only the TEOM line is validated yet');
+		$storedlines[1]->validated = 1;
+		$this->assertGreaterThan(0, $storedlines[1]->update($user), 'The works line update must succeed: ' . $storedlines[1]->error . join(',', $storedlines[1]->errors));
+		$this->assertCount(2, $lineobj->fetchAllFromCall($callid, true), 'The TEOM line and the works line are validated after the update');
+
+		// The error report of the stored call, the way the report
+		// page feeds the engine: a clean call, the reconciliation
+		// holds against the invoiced total.
+		$engineLines = array();
+		foreach ($lineobj->fetchAllFromCall($callid) as $storedline) {
+			$engineLines[] = array(
+				'label' => (string) $storedline->label,
+				'amount' => (float) $storedline->amount,
+				'syndic_class' => (string) $storedline->syndic_class,
+				'module_class' => (string) $storedline->module_class,
+				'validated' => !empty($storedline->validated)
+			);
+		}
+		$this->assertSame(array(), ImmoSyndicClassification::errors($engineLines, 1000.0), 'The stored call is clean and reconciles with the invoiced total');
+
+		// The delete of the call takes its stored lines with it.
+		$this->assertGreaterThan(0, $call->delete($user), 'The call delete must succeed and take its stored lines: ' . $call->error . join(',', $call->errors));
+		$this->assertSame(array(), $lineobj->fetchAllFromCall($callid), 'The stored classified lines must be gone with the call');
+
+		$db->rollback();
 	}
 }

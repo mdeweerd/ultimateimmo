@@ -543,6 +543,27 @@ ImmoCoproLotTantiemesInfo = Tantièmes du lot dans la copropriété, la clé de 
 MenuImmoCoproLot = Lots de copropriété
 MenuNewImmoCoproLot = Nouveau lot
 
+# Lot fiscal, étape 9 : le classement syndic des lignes, le rapport d'erreurs
+# et la réconciliation contre la facture du syndic
+ImmoSyndicCallAmountInvoiced = Total facturé par le syndic
+ImmoSyndicCallAmountInvoicedInfo = Total facturé par le syndic, lu sur la facture importée, comparé au total des lignes stockées
+ImmoSyndicCallSyndicClass = Classement syndic
+ImmoSyndicCallSyndicClassInfo = Classement de la charge porté par la facture du syndic, conservé à côté du classement définitif du module
+ImmoSyndicCallModuleClass = Classement définitif
+ImmoSyndicCallModuleClassInfo = Classement définitif de la charge : bailleur ou locataire
+ImmoSyndicCallAiProposal = Proposition IA
+ImmoSyndicCallLineValidated = Validé
+ImmoSyndicCallClassBailleur = Bailleur
+ImmoSyndicCallClassLocataire = Locataire
+ImmoSyndicCallClassDefault = Défaut du module
+MenuImmoSyndicCallReport = Rapport d'erreurs du syndic
+ImmoSyndicCallErrorReport = Rapport d'erreurs
+ImmoSyndicCallErrors = Erreurs
+ImmoSyndicCallNoErrors = Aucune erreur détectée
+ImmoSyndicCallStoredTotal = Total stocké
+ImmoSyndicCallInvoiced = Total facturé
+ImmoSyndicCallLinesCount = Nombre de lignes
+
 # Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Emprunt

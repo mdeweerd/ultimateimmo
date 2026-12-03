@@ -369,6 +369,27 @@ ImmoCoproLotTantiemesInfo = Miteigentumsanteile der Einheit, der Schlüssel für
 MenuImmoCoproLot = Einheiten der Wohnungseigentümergemeinschaft
 MenuNewImmoCoproLot = Neue Einheit
 
+# Fiscal lot, step 9: the syndic classification of the lines, the error
+# report and the reconciliation against the syndic invoice
+ImmoSyndicCallAmountInvoiced = Vom Verwalter abgerechneter Gesamtbetrag
+ImmoSyndicCallAmountInvoicedInfo = Vom Verwalter abgerechneter Gesamtbetrag, der importierten Rechnung entnommen, mit der Summe der gespeicherten Positionen verglichen
+ImmoSyndicCallSyndicClass = Verwalter-Klassifizierung
+ImmoSyndicCallSyndicClassInfo = Klassifizierung der Position laut Verwalterrechnung, neben der endgültigen Klassifizierung des Moduls gespeichert
+ImmoSyndicCallModuleClass = Endgültige Klassifizierung
+ImmoSyndicCallModuleClassInfo = Endgültige Klassifizierung der Position: Bailleur oder Locataire
+ImmoSyndicCallAiProposal = KI-Vorschlag
+ImmoSyndicCallLineValidated = Bestätigt
+ImmoSyndicCallClassBailleur = Bailleur
+ImmoSyndicCallClassLocataire = Locataire
+ImmoSyndicCallClassDefault = Modulstandard
+MenuImmoSyndicCallReport = Fehlerbericht des Verwalters
+ImmoSyndicCallErrorReport = Fehlerbericht
+ImmoSyndicCallErrors = Fehler
+ImmoSyndicCallNoErrors = Kein Fehler erkannt
+ImmoSyndicCallStoredTotal = Gespeicherte Summe
+ImmoSyndicCallInvoiced = Abgerechnete Summe
+ImmoSyndicCallLinesCount = Anzahl Positionen
+
 # Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
 # (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Darlehen
