@@ -902,3 +902,4 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(753.42, $arrived['lines'][0], 'The clause takes the prorata of the taxe fonciere to the tenant');
 		$this->assertSame(753.42, $arrived['recoverable'], 'The recoverable of the clause tenancy is its prorata of the taxe fonciere');
 	}
+}
