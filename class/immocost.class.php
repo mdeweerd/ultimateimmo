@@ -137,6 +137,10 @@ class ImmoCost extends CommonObject
 								 'help'     => 'ImmoCostAmountTaxInfo',),
 		'vat_recoverable' => array('type' => 'boolean', 'label' => 'ImmoCostVatRecoverable', 'enabled' => 1, 'visible' => 1,
 								 'position' => 69, 'notnull' => -1, 'help' => 'ImmoCostVatRecoverableInfo',),
+		'works_class'   => array('type' => 'integer', 'label' => 'ImmoCostWorksClass', 'enabled' => 1, 'visible' => 1,
+								 'position' => 71, 'notnull' => -1,
+								 'arrayofkeyval' => array('1' => 'ImmoCostWorksRepair', '2' => 'ImmoCostWorksImprovement', '3' => 'ImmoCostWorksEnergy'),
+								 'help' => 'ImmoCostWorksClassInfo',),
 		'date_start'    => array('type'     => 'date', 'label' => 'DateStart', 'enabled' => 1, 'visible' => -1,
 								 'position' => 70, 'notnull' => 1,),
 		'date_end'      => array('type'     => 'date', 'label' => 'DateEnd', 'enabled' => 1, 'visible' => -1,
@@ -199,6 +203,11 @@ class ImmoCost extends CommonObject
 	 * @var int|bool|null Recoverable VAT flag
 	 */
 	public $vat_recoverable;
+
+	/**
+	 * @var int|null Works class of the cost line (1 repair deductible, 2 improvement, 3 energy renovation)
+	 */
+	public $works_class;
 	public $note_public;
 	public $note_private;
 	/**

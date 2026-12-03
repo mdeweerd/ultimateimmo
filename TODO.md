@@ -1129,7 +1129,7 @@ makes it possible.
       loan fixture.
 - [x] Step 5, amortissement register: immoproperty_amort and the
       yearly lines, double-count guard, pages under amort/.
-- [ ] Step 6, works register: works_class enum on the work cost
+- [x] Step 6, works register: works_class enum on the work cost
       lines (repair deductible, improvement, energy renovation);
       the works mix fixture.
 - [ ] Step 7, copropriete objects: syndic call of funds header and

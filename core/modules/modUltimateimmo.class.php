@@ -1401,6 +1401,20 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST = 1;
 		}
 
+		// The works classification of the fiscal lot (SPECIFICATION.md,
+		// Fiscalite section): a works_class enum on the cost lines
+		// (repair deductible, improvement, energy renovation), the
+		// field the detailed works table of the declarations reads.
+		// Same rule as above: the sql file carries the column on a
+		// fresh installation, the migration adds it to an older one,
+		// guarded by its own const, and the duplicate column error of
+		// a fresh installation is ignored.
+		if (empty($conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocost ADD COLUMN works_class smallint NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS = 1;
+		}
+
 		$sql = array(
 			"INSERT IGNORE INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_immoreceipt_status (rowid, code, label, active) VALUES
 					(0, 'STATUS_DRAFT', '" . $langs->trans("Draft") . "', 1),

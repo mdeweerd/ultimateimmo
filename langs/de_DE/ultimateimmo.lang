@@ -340,6 +340,14 @@ ImmoCostRecoveryClause = Klausel im Mietvertrag
 ImmoCostRecoveryClauseInfo = Verweis auf die Klausel im Mietvertrag, die die vertragliche Umlage vorsieht (Gewerbemiete)
 ImmoCostVatRecoverable = Vorsteuer abziehbar
 ImmoCostVatRecoverableInfo = Die Umsatzsteuer der Kosten ist abziehbar; das Modul erfasst und summiert, es entscheidet nicht über die Steuerpflicht
+ImmoCostWorksClass = Arbeitenklasse
+ImmoCostWorksClassInfo = Einordnung der Arbeit auf der Kostenzeile: absetzbare Reparatur, Verbesserung, Energiesanierung; die Einordnung speist die detaillierte Arbeitstabelle der Erklärungen
+ImmoCostWorksRepair = Absetzbare Reparatur
+ImmoCostWorksRepairInfo = Laufende Erhaltungsreparatur, im Jahr der Mieteinkünfte absetzbar
+ImmoCostWorksImprovement = Verbesserung
+ImmoCostWorksImprovementInfo = Verbesserungsarbeiten, die in die Abschreibungsbasis eingehen, nicht als Aufwand abgezogen
+ImmoCostWorksEnergy = Energiesanierung
+ImmoCostWorksEnergyInfo = Energiesanierungsarbeiten, getrennt für die eigenen Förderprogramme erfasst
 
 # Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
 # (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)

@@ -2124,3 +2124,18 @@ Update history:
   edits one stored line and sees the yearly total follow, then
   deletes the register and finds the stored table empty, on both
   jobs of the matrix (the register plays no country role).
+
+- 2026-12-03: fiscal step 6, the works classification: every cost
+  line carries a works_class enum (1 repair deductible, 2
+  improvement, 3 energy renovation), the field the detailed works
+  table of the declarations reads per property and per year. The
+  column lands in the sql file of a fresh installation and in a
+  migration guarded by its own const for an older one. PHPUnit
+  stores the works mix of the SPEC (a deductible repair of 1200,
+  an amortisable improvement of 25000, an energy renovation of
+  8000 and an ordinary charge of 300 without a class), asserts the
+  class of every stored line, reclassifies the repair as an
+  improvement and sees the stored class and the class counts
+  follow, the ordinary charge staying out of the works counts, on
+  both jobs of the matrix (the classification plays no country
+  role).

@@ -29,6 +29,7 @@ CREATE TABLE llx_ultimateimmo_immocost(
 	recovery smallint,
 	recovery_clause varchar(64),
 	vat_recoverable smallint,
+	works_class smallint,
 	note_private text, 
 	amount double(24,8) DEFAULT NULL, 
 	amount_ht double(24,8) DEFAULT NULL,

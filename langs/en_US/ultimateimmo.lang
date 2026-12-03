@@ -434,6 +434,14 @@ ImmoCostRecoveryClause = Lease clause
 ImmoCostRecoveryClauseInfo = Reference of the lease clause providing the contractual recovery (commercial lease)
 ImmoCostVatRecoverable = Recoverable VAT
 ImmoCostVatRecoverableInfo = The VAT of the charge is recoverable; the module records and sums, it does not rule on the VAT liability
+ImmoCostWorksClass = Works class
+ImmoCostWorksClassInfo = Classification of the work on the cost line: repair deductible, improvement, energy renovation; the classification feeds the detailed works table of the declarations
+ImmoCostWorksRepair = Repair deductible
+ImmoCostWorksRepairInfo = Current maintenance repair, deductible from the rental income of the year
+ImmoCostWorksImprovement = Improvement
+ImmoCostWorksImprovementInfo = Improvement works constituting the amortisable base, not deducted as charges
+ImmoCostWorksEnergy = Energy renovation
+ImmoCostWorksEnergyInfo = Energy renovation works, tracked apart for the dedicated schemes
 
 # Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)

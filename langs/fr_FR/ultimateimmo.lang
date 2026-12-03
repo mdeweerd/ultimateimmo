@@ -515,6 +515,14 @@ ImmoCostRecoveryClause = Clause du bail
 ImmoCostRecoveryClauseInfo = Référence de la clause du bail prévoyant la récupération contractuelle (bail commercial)
 ImmoCostVatRecoverable = TVA récupérable
 ImmoCostVatRecoverableInfo = La TVA de la charge est récupérable ; le module enregistre et totalise, il ne se prononce pas sur l'assujettissement
+ImmoCostWorksClass = Classe de travaux
+ImmoCostWorksClassInfo = Classement du travail sur la ligne de charge : réparation déductible, amélioration, rénovation énergétique ; le classement alimente le tableau détaillé des travaux des déclarations
+ImmoCostWorksRepair = Réparation déductible
+ImmoCostWorksRepairInfo = Réparation d'entretien courant, déductible des revenus fonciers de l'année
+ImmoCostWorksImprovement = Amélioration
+ImmoCostWorksImprovementInfo = Travaux d'amélioration constitutifs de la base amortissable, non déduits comme charges
+ImmoCostWorksEnergy = Rénovation énergétique
+ImmoCostWorksEnergyInfo = Travaux de rénovation énergétique, suivis à part pour les dispositifs dédiés
 
 # Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)

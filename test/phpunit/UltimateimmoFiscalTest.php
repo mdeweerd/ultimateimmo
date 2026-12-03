@@ -487,4 +487,119 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		$db->rollback();
 	}
+
+	/**
+	 * The works classification of the fiscal lot: each cost line
+	 * carries its works class (1 repair deductible, 2 improvement,
+	 * 3 energy renovation), the classification is data on the line,
+	 * the field the detailed works table of the declarations reads.
+	 * The case stores the works mix of the SPEC: a deductible repair
+	 * of 1200, an amortisable improvement of 25000, an energy
+	 * renovation of 8000, and an ordinary charge of 300 that carries
+	 * no works class. The readback asserts the class of every line,
+	 * a reclassification moves the class of the stored line, and the
+	 * ordinary charge stays without a class. The classification
+	 * plays no country role: the case runs identically on the two
+	 * jobs of the matrix, the FR (24.0.4) and the IN (20.0.4) demo
+	 * dumps.
+	 *
+	 * @return void
+	 */
+	public function testWorksClassMixIsStoredPerCostLine()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		$datestart = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$dateend = dol_mktime(0, 0, 0, 12, 31, 2026);
+
+		// The works mix: the deductible repair, the amortisable
+		// improvement, the energy renovation, and the ordinary
+		// charge of the same year without any works class.
+		$mix = array(
+			array('ref' => $marker . '-WORKS-REPAIR', 'label' => $marker . ' Reparation deductible', 'amount' => 1200, 'works_class' => 1),
+			array('ref' => $marker . '-WORKS-IMPROVE', 'label' => $marker . ' Amelioration', 'amount' => 25000, 'works_class' => 2),
+			array('ref' => $marker . '-WORKS-ENERGY', 'label' => $marker . ' Renovation energetique', 'amount' => 8000, 'works_class' => 3),
+			array('ref' => $marker . '-WORKS-PLAIN', 'label' => $marker . ' Charge ordinaire', 'amount' => 300, 'works_class' => null),
+		);
+
+		$ids = array();
+		foreach ($mix as $entry) {
+			$cost = new ImmoCost($db);
+			$cost->ref = $entry['ref'];
+			$cost->label = $entry['label'];
+			$cost->amount = $entry['amount'];
+			if ($entry['works_class'] !== null) {
+				$cost->works_class = $entry['works_class'];
+			}
+			$cost->date_start = $datestart;
+			$cost->date_end = $dateend;
+			$cost->status = 1;
+			$costid = $cost->create($user);
+			$this->assertGreaterThan(0, $costid, 'The works cost create must succeed: ' . $cost->error . join(',', $cost->errors));
+			$ids[] = $costid;
+		}
+
+		// The readback: the works class of every stored line is the
+		// one the mix gave it, and the ordinary charge carries none.
+		foreach ($mix as $i => $entry) {
+			$check = new ImmoCost($db);
+			$this->assertGreaterThan(0, $check->fetch($ids[$i]), 'The works cost must be fetched back');
+			if ($entry['works_class'] !== null) {
+				$this->assertSame($entry['works_class'], (int) $check->works_class, 'The stored works class must be the class of the mix');
+			} else {
+				$this->assertNull($check->works_class, 'An ordinary charge must stay without a works class');
+			}
+		}
+
+		// The classification is data: a reclassification of the
+		// repair as an improvement moves the stored line, the way
+		// the reports will read the class back.
+		$reclass = new ImmoCost($db);
+		$this->assertGreaterThan(0, $reclass->fetch($ids[0]), 'The repair cost must be fetched back for the reclassification');
+		$reclass->works_class = 2;
+		$this->assertGreaterThan(0, $reclass->update($user), 'The works cost reclassification must succeed: ' . $reclass->error . join(',', $reclass->errors));
+		$check = new ImmoCost($db);
+		$this->assertGreaterThan(0, $check->fetch($ids[0]), 'The reclassified cost must be fetched back');
+		$this->assertSame(2, (int) $check->works_class, 'The stored works class must follow the reclassification');
+
+		// The counts the detailed works table of the declarations
+		// reads: two improvements now, one energy renovation, no
+		// repair left, over the costs of the marker alone.
+		$sqlc = "SELECT works_class, COUNT(*) as nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%' AND works_class IS NOT NULL GROUP BY works_class";
+		$resql = $db->query($sqlc);
+		$this->assertTrue((bool) $resql, 'The works class count must run: ' . $db->lasterror());
+		$counts = array();
+		while ($obj = $db->fetch_object($resql)) {
+			$counts[(int) $obj->works_class] = (int) $obj->nb;
+		}
+		$this->assertSame(2, $counts[2], 'The improvement class must count the stored improvement and the reclassified repair');
+		$this->assertSame(1, $counts[3], 'The energy renovation class must count its stored line');
+		$this->assertArrayNotHasKey(1, $counts, 'No repair deductible line must remain after the reclassification');
+
+		// The ordinary charge never appears in the works counts.
+		$sqlp = "SELECT COUNT(*) as nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%' AND works_class IS NULL";
+		$resql = $db->query($sqlp);
+		$this->assertTrue((bool) $resql, 'The plain charge count must run: ' . $db->lasterror());
+		$obj = $db->fetch_object($resql);
+		$this->assertSame(1, (int) $obj->nb, 'The ordinary charge must be the only line without a works class');
+
+		$db->rollback();
+	}
 }
