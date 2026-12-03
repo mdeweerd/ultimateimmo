@@ -397,7 +397,11 @@ class ImmoMeubleStatement extends CommonObject
 	/**
 	 * Total of the receipts the module records for the lease of the
 	 * statement over its civil year: the second side of the annual
-	 * reconciliation, read from the stored receipts only.
+	 * reconciliation, read from the stored receipts only. The civil
+	 * year of a receipt is its echeance date, the date the receipt
+	 * create of the module writes (the legacy date_rent column of
+	 * the receipt table is never written by the module create, so
+	 * nothing real ever hangs on it).
 	 *
 	 * @return float Sum of the recorded receipts of the year, 0.0 if none or on query error
 	 */
@@ -410,8 +414,8 @@ class ImmoMeubleStatement extends CommonObject
 		$sql = "SELECT SUM(t.total_amount) as total FROM " . $this->db->prefix() . "ultimateimmo_immoreceipt as t"
 			. " WHERE t.fk_rent = " . ((int) $this->fk_rent)
 			. " AND t.entity IN (" . getEntity('immoreceipt') . ")"
-			. " AND t.date_rent >= '" . $this->db->escape((string) $year) . "-01-01 00:00:00'"
-			. " AND t.date_rent <= '" . $this->db->escape((string) $year) . "-12-31 23:59:59'";
+			. " AND t.date_echeance >= '" . $this->db->escape((string) $year) . "-01-01'"
+			. " AND t.date_echeance <= '" . $this->db->escape((string) $year) . "-12-31'";
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->errors[] = 'Error ' . $this->db->lasterror();

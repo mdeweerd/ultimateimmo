@@ -1246,7 +1246,9 @@ final class UltimateimmoFiscalTest extends TestCase
 		$receipt->ref = $marker . '-RECEIPT';
 		$receipt->label = $marker . ' Quittance juin';
 		$receipt->fk_rent = $rentid;
-		$receipt->date_rent = dol_mktime(12, 0, 0, 6, 15, 2026);
+		// The civil year of a receipt is its echeance date, the
+		// date the receipt create of the module writes.
+		$receipt->date_echeance = dol_mktime(12, 0, 0, 6, 15, 2026);
 		$receipt->rentamount = 1000.0;
 		$receipt->chargesamount = 0.0;
 		$receipt->paye = 1;
