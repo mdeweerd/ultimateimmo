@@ -52,6 +52,8 @@ dol_include_once('/ultimateimmo/class/immoowner_fiscal_class.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
 dol_include_once('/ultimateimmo/class/immoloan.class.php');
 dol_include_once('/ultimateimmo/class/immoloan_schedule.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty_amort.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty_amort_line.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -388,6 +390,100 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertEqualsWithDelta($suminterest2026 + 10.0, $loan->getYearlyInterestTotal(2026), 0.005, 'The yearly interest total must follow the edited stored line');
 
 		$this->assertGreaterThan(0, $loan->delete($user), 'The loan delete must succeed and remove its schedule: ' . $loan->error . join(',', $loan->errors));
+
+		$db->rollback();
+	}
+
+	/**
+	 * The amortissement register of the fiscal lot: the table of the
+	 * yearly deductions is stored as line objects, generated once
+	 * from the parameters of the register, then read as data by the
+	 * reports. The case builds a register of 200000 acquired net of
+	 * fees with a land share of 50000 and 30000 of integrated works:
+	 * the amortisable base is 180000 over 30 years from 2026, the
+	 * stored table holds one line per year, the first opens at
+	 * 180000, deducts 6000 and closes at 174000, the last (2055)
+	 * closes the base at zero. The proof the table is stored, never
+	 * recomputed: an edit of one stored line moves the yearly
+	 * deduction total, and the delete of the register removes the
+	 * stored lines. The register plays no country role: the case
+	 * runs identically on the two jobs of the matrix, the FR
+	 * (24.0.4) and the IN (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testPropertyAmortTableIsStoredAndSummedAsData()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the table lines
+		// first: they point at the registers of the marker.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort_line"
+			. " WHERE fk_property_amort IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous table lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		// A register of a property acquired 200000 net of fees, with
+		// a land share of 50000 and 30000 of integrated works carried
+		// by the double-count guard: the base is 180000, the linear
+		// yearly share over 30 years is exactly 6000.
+		$register = new ImmoPropertyAmort($db);
+		$register->ref = $marker . '-AMORT';
+		$register->label = $marker . ' Amortissement 180000 sur 30 ans';
+		$register->price_acquisition = 200000;
+		$register->land_share = 50000;
+		$register->duration_years = 30;
+		$register->date_start = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$register->integrated_amount = 30000;
+		$register->double_count_guard = 1;
+		$register->option_date = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$register->status = 1;
+		$registerid = $register->create($user);
+		$this->assertGreaterThan(0, $registerid, 'The register create must succeed: ' . $register->error . join(',', $register->errors));
+
+		$this->assertSame(180000.0, $register->getAmortisableBase(), 'The amortisable base must be the price net of fees minus the land share plus the integrated works');
+
+		$nb = $register->generateTable($user);
+		$this->assertSame(30, $nb, 'The table generation must store one line per year: ' . $register->error . join(',', $register->errors));
+		$this->assertSame(30, $register->countTableLines(), 'The stored table must count 30 lines');
+
+		$lineobj = new ImmoPropertyAmortLine($db);
+		$lines = $lineobj->fetchAllFromAmort($registerid);
+		$this->assertCount(30, $lines, 'The stored table lines must be fetched back');
+
+		$this->assertSame(2026, (int) $lines[0]->period_year, 'The first stored line must fall on the start year');
+		$this->assertSame(180000.0, (float) $lines[0]->opening_base, 'The first stored line must open at the amortisable base');
+		$this->assertSame(6000.0, (float) $lines[0]->deduction, 'The first stored line must carry the linear yearly share of the base');
+		$this->assertSame(174000.0, (float) $lines[0]->closing_base, 'The first stored line must close at the base minus the yearly share');
+		$this->assertSame(2055, (int) $lines[29]->period_year, 'The last stored line must be the last year of the engagement');
+		$this->assertSame(0.0, (float) $lines[29]->closing_base, 'The last stored line must close the base at zero');
+
+		// The yearly total reads the stored lines as data.
+		$this->assertSame(6000.0, $register->getYearlyDeductionTotal(2027), 'The yearly deduction total must be the stored share of 2027');
+
+		// The proof the table is stored, never recomputed: an edit
+		// of one stored line moves the yearly total by the edited
+		// amount, nothing recomputes the annuity.
+		$stored = $lines[0];
+		$stored->deduction = 6010.0;
+		$this->assertGreaterThan(0, $stored->update($user), 'The stored table line update must succeed: ' . $stored->error . join(',', $stored->errors));
+		$this->assertSame(6010.0, $register->getYearlyDeductionTotal(2026), 'The yearly deduction total must follow the edited stored line');
+
+		$this->assertGreaterThan(0, $register->delete($user), 'The register delete must succeed and remove its stored table: ' . $register->error . join(',', $register->errors));
+		$this->assertSame(array(), $lineobj->fetchAllFromAmort($registerid), 'The stored table must be empty after the register delete');
 
 		$db->rollback();
 	}

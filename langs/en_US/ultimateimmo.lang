@@ -463,6 +463,35 @@ ImmoLoanScheduleGenerated = Schedule generated
 MenuImmoLoan = Loans
 MenuNewImmoLoan = New loan
 
+ImmoPropertyAmort = Depreciation register
+ImmoPropertyAmortList = Depreciation registers
+ImmoPropertyAmortPrice = Acquisition price net of fees
+ImmoPropertyAmortPriceInfo = Acquisition price of the property, net of the acquisition fees
+ImmoPropertyAmortLandShare = Land share
+ImmoPropertyAmortLandShareInfo = Share of the price allocated to the land, excluded from the amortisable base
+ImmoPropertyAmortDurationYears = Duration in years
+ImmoPropertyAmortDurationYearsInfo = Depreciation duration of the property, in years
+ImmoPropertyAmortDateStart = Start date
+ImmoPropertyAmortIntegratedAmount = Integrated works
+ImmoPropertyAmortIntegratedAmountInfo = Amount of the works integrated in the amortisable base
+ImmoPropertyAmortDoubleCountGuard = Double-count guard
+ImmoPropertyAmortDoubleCountGuardInfo = The works integrated in the amortisable base are not deducted a second time as charges
+ImmoPropertyAmortOptionDate = Option date
+ImmoPropertyAmortOptionDateInfo = Date of the option for the taxation regime of the income
+ImmoPropertyAmortBase = Amortisable base
+ImmoPropertyAmortBaseInfo = Acquisition price net of fees, minus the land share, plus the integrated works
+ImmoPropertyAmortTable = Depreciation table
+ImmoPropertyAmortTableLines = Table lines
+ImmoPropertyAmortTableGenerated = Table generated
+ImmoPropertyAmortYear = Fiscal year
+ImmoPropertyAmortOpeningBase = Opening base
+ImmoPropertyAmortDeduction = Yearly deductible annuity
+ImmoPropertyAmortClosingBase = Closing base
+ImmoPropertyAmortYearlyDeductionTotal = Total of the annuities of the year
+ImmoPropertyAmortGenerateTable = Generate the table
+MenuImmoPropertyAmort = Depreciation registers
+MenuNewImmoPropertyAmort = New depreciation register
+
 # Meter types seeded on activation (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Cold water
 ImmoCompteurTypeHotWater = Hot water

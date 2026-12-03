@@ -544,6 +544,35 @@ ImmoLoanScheduleGenerated = Échéancier généré
 MenuImmoLoan = Emprunts
 MenuNewImmoLoan = Nouvel emprunt
 
+ImmoPropertyAmort = Amortissement
+ImmoPropertyAmortList = Amortissements
+ImmoPropertyAmortPrice = Prix d'acquisition net de frais
+ImmoPropertyAmortPriceInfo = Prix d'acquisition du bien, net des frais d'acquisition
+ImmoPropertyAmortLandShare = Quote-part terrain
+ImmoPropertyAmortLandShareInfo = Quote-part du prix affectée au terrain, exclue de la base amortissable
+ImmoPropertyAmortDurationYears = Durée en années
+ImmoPropertyAmortDurationYearsInfo = Durée d'amortissement du bien, en années
+ImmoPropertyAmortDateStart = Date de départ
+ImmoPropertyAmortIntegratedAmount = Travaux intégrés
+ImmoPropertyAmortIntegratedAmountInfo = Montant des travaux intégrés à la base amortissable
+ImmoPropertyAmortDoubleCountGuard = Garde anti-double-compte
+ImmoPropertyAmortDoubleCountGuardInfo = Les travaux intégrés à la base amortissable ne sont pas déduits une seconde fois comme charges
+ImmoPropertyAmortOptionDate = Date de l'option
+ImmoPropertyAmortOptionDateInfo = Date de l'option pour le régime d'imposition des revenus
+ImmoPropertyAmortBase = Base amortissable
+ImmoPropertyAmortBaseInfo = Prix d'acquisition net de frais, moins la quote-part terrain, plus les travaux intégrés
+ImmoPropertyAmortTable = Tableau d'amortissement
+ImmoPropertyAmortTableLines = Lignes du tableau
+ImmoPropertyAmortTableGenerated = Tableau généré
+ImmoPropertyAmortYear = Exercice
+ImmoPropertyAmortOpeningBase = Base début d'exercice
+ImmoPropertyAmortDeduction = Annuité déductible
+ImmoPropertyAmortClosingBase = Base fin d'exercice
+ImmoPropertyAmortYearlyDeductionTotal = Total des annuités de l'année
+ImmoPropertyAmortGenerateTable = Générer le tableau
+MenuImmoPropertyAmort = Amortissements
+MenuNewImmoPropertyAmort = Nouvel amortissement
+
 # Types de compteur préremplis à l'activation (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Eau froide
 ImmoCompteurTypeHotWater = Eau chaude

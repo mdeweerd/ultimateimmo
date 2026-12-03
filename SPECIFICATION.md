@@ -2108,3 +2108,19 @@ Update history:
   month of the start date, so twelve stored lines fall in the start
   year, the count the step 4 case sums as the yearly insurance
   total.
+
+- 2026-12-03: fiscal step 5, the amortissement register: one
+  ImmoPropertyAmort per property holds the acquisition price net of
+  fees, the land share excluded from the base, the duration in
+  years, the start date, the integrated works with the double-count
+  guard flag and the option date. The amortisation table is stored
+  as ImmoPropertyAmortLine objects, one per year, generated once
+  from the parameters then data: the reports read the stored lines,
+  an edit of one line moves the yearly deduction total, nothing
+  recomputes. PHPUnit builds a register of 200000 with a land share
+  of 50000 and 30000 of integrated works, checks the base of 180000
+  behind the thirty stored lines (first year 2026, opening 180000,
+  deduction 6000, closing 174000, last year 2055 closed at zero),
+  edits one stored line and sees the yearly total follow, then
+  deletes the register and finds the stored table empty, on both
+  jobs of the matrix (the register plays no country role).

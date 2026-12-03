@@ -369,6 +369,35 @@ ImmoLoanScheduleGenerated = Tilgungsplan erzeugt
 MenuImmoLoan = Darlehen
 MenuNewImmoLoan = Neues Darlehen
 
+ImmoPropertyAmort = Abschreibung
+ImmoPropertyAmortList = Abschreibungen
+ImmoPropertyAmortPrice = Anschaffungspreis ohne Gebühren
+ImmoPropertyAmortPriceInfo = Anschaffungspreis der Immobilie ohne Anschaffungsgebühren
+ImmoPropertyAmortLandShare = Grundstücksanteil
+ImmoPropertyAmortLandShareInfo = Auf das Grundstück entfallender Anteil des Preises, von der Abschreibungsbasis ausgeschlossen
+ImmoPropertyAmortDurationYears = Dauer in Jahren
+ImmoPropertyAmortDurationYearsInfo = Abschreibungsdauer der Immobilie in Jahren
+ImmoPropertyAmortDateStart = Startdatum
+ImmoPropertyAmortIntegratedAmount = Integrierte Arbeiten
+ImmoPropertyAmortIntegratedAmountInfo = Betrag der in die Abschreibungsbasis einbezogenen Arbeiten
+ImmoPropertyAmortDoubleCountGuard = Schutz vor Doppelerfassung
+ImmoPropertyAmortDoubleCountGuardInfo = Die in die Abschreibungsbasis einbezogenen Arbeiten werden nicht ein zweites Mal als Aufwand abgezogen
+ImmoPropertyAmortOptionDate = Optionsdatum
+ImmoPropertyAmortOptionDateInfo = Datum der Option für die Besteuerung der Einkünfte
+ImmoPropertyAmortBase = Abschreibungsbasis
+ImmoPropertyAmortBaseInfo = Anschaffungspreis ohne Gebühren, abzüglich des Grundstücksanteils, zuzüglich der integrierten Arbeiten
+ImmoPropertyAmortTable = Abschreibungstabelle
+ImmoPropertyAmortTableLines = Tabellenzeilen
+ImmoPropertyAmortTableGenerated = Tabelle erzeugt
+ImmoPropertyAmortYear = Geschäftsjahr
+ImmoPropertyAmortOpeningBase = Basis am Jahresanfang
+ImmoPropertyAmortDeduction = Jährlich absetzbare Annuität
+ImmoPropertyAmortClosingBase = Basis am Jahresende
+ImmoPropertyAmortYearlyDeductionTotal = Annuitätengesamtbetrag des Jahres
+ImmoPropertyAmortGenerateTable = Tabelle erzeugen
+MenuImmoPropertyAmort = Abschreibungen
+MenuNewImmoPropertyAmort = Neue Abschreibung
+
 # Bei der Aktivierung vorbefüllte Zählerarten (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Kaltwasser
 ImmoCompteurTypeHotWater = Warmwasser

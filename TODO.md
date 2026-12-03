@@ -1127,7 +1127,7 @@ makes it possible.
 - [x] Step 4, loan: immoloan and the stored immoloan_schedule
       lines, yearly interest total helper, pages under loan/; the
       loan fixture.
-- [ ] Step 5, amortissement register: immoproperty_amort and the
+- [x] Step 5, amortissement register: immoproperty_amort and the
       yearly lines, double-count guard, pages under amort/.
 - [ ] Step 6, works register: works_class enum on the work cost
       lines (repair deductible, improvement, energy renovation);

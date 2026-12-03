@@ -621,6 +621,28 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'loan';
 		$this->rights[$r][5] = 'delete';
 
+		// The amortissement register of the fiscal lot (SPECIFICATION.md,
+		// Fiscalite section): read, write and delete on the registers
+		// and their stored table.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immopropertyamort';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'amort';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immopropertyamort';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'amort';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immopropertyamort';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'amort';
+		$this->rights[$r][5] = 'delete';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1280,6 +1302,38 @@ class modUltimateimmo extends DolibarrModules
 			'mainmenu' => 'properties',
 			'leftmenu' => '',
 			'url' => '/ultimateimmo/loan/immoloan_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The amortissement register of the fiscal lot (SPECIFICATION.md,
+		// Fiscalite section): the list of the registers and the create
+		// entry, under the properties main menu with the other objects.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoPropertyAmort',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immopropertyamort',
+			'url' => '/ultimateimmo/amort/immoproperty_amort_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immopropertyamort',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoPropertyAmort',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/amort/immoproperty_amort_card.php?action=create',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',
