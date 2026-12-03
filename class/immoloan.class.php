@@ -472,8 +472,17 @@ class ImmoLoan extends CommonObject
 
 			$lineresult = $line->create($user);
 			if ($lineresult <= 0) {
-				$this->errors[] = $line->error;
-				$this->error = (empty($line->error) ? 'A schedule line failed to save' : $line->error);
+				// createCommon() and updateCommon() report the database
+				// side of a failure into ->errors and leave ->error
+				// empty, so both are merged here: the caller of the
+				// generation reads the database error of the failing
+				// line instead of a generic sentence.
+				$lineerrors = array_merge((empty($line->error) ? array() : array($line->error)), (is_array($line->errors) ? $line->errors : array()));
+				if (empty($lineerrors)) {
+					$lineerrors = array('A schedule line failed to save');
+				}
+				$this->errors = array_merge($this->errors, $lineerrors);
+				$this->error = join(', ', $lineerrors);
 				return -1;
 			}
 			$nb++;

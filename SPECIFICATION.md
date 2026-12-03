@@ -2082,3 +2082,13 @@ Update history:
   their property phpdoc on entity, date_creation and tms: level 10
   phpstan reads them against the CommonObject property types, and
   the modulebuilder classes of the module keep those properties bare.
+
+- 2026-12-03: fiscal step 4 followup, the failure of the schedule
+  generation was a blind spot of the CI: the assertion annotations
+  of the test workflow carry the assertion lines only, and
+  generateSchedule kept the error of the failing line out of its own
+  report. The annotation step of the PHPUnit run now surfaces the
+  custom messages of the assertions, and generateSchedule merges the
+  error and errors of the failing line into its own, so the database
+  error of the first failing stored line lands in the failure the CI
+  displays.
