@@ -599,6 +599,28 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'immocost';                // In php code, permission will be checked by test if ($user->rights->ultimateimmo->level1->level2)
 		$this->rights[$r][5] = 'delete';
 
+		// The loan of the fiscal lot (SPECIFICATION.md, Fiscalite
+		// section): read, write and delete on the borrowing objects
+		// and their stored schedule.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immoloan';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'loan';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immoloan';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'loan';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immoloan';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'loan';
+		$this->rights[$r][5] = 'delete';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1233,6 +1255,38 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
+		// The loan of the fiscal lot (SPECIFICATION.md, Fiscalite
+		// section): the list of the borrowings and the create entry,
+		// under the properties main menu with the other objects.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoLoan',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immoloan',
+			'url' => '/ultimateimmo/loan/immoloan_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoloan',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoLoan',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/loan/immoloan_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
 
 	}
 

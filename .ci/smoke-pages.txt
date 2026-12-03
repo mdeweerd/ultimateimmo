@@ -92,6 +92,12 @@
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php
+# Loan of the fiscal lot (SPECIFICATION.md, Fiscalite section):
+# the list, the card, its create form and the stored schedule page.
+/custom/ultimateimmo/loan/immoloan_card.php
+/custom/ultimateimmo/loan/immoloan_card.php?action=create
+/custom/ultimateimmo/loan/immoloan_list.php
+/custom/ultimateimmo/loan/immoloan_schedule.php
 /custom/ultimateimmo/owner/immoowner_card.php
 /custom/ultimateimmo/owner/immoowner_document.php
 /custom/ultimateimmo/owner/immoowner_list.php

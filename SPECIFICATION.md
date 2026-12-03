@@ -2058,3 +2058,19 @@ Update history:
   first cold-cache push run of the fiscalite branch answered the
   stale line with a 404 on both jobs of the matrix; the line is
   gone and the note in the inventory records the reason.
+
+- 2026-12-03: fiscal step 4, the loan and its stored schedule: the
+  module gains immoloan (one borrowing per property: capital, annual
+  rate, insurance rate, duration, start date) and
+  immoloan_schedule, one stored line per period carrying principal,
+  interest, insurance and remaining balance, generated once from
+  the parameters by an explicit action, then data: the yearly
+  interest and insurance totals read the stored lines and never
+  run the annuity again, an edit of a stored line moves the totals.
+  Pages under loan/ (list, card, schedule), menus and rights of the
+  loan family. PHPUnit generates the schedule of a 100000 loan over
+  120 months at 3.6 percent, checks the first interest, the closed
+  balance, the yearly totals against the stored lines and that an
+  edit of one stored line moves the yearly total: the case runs
+  identically on both jobs of the matrix (FR and IN demo dumps: the
+  loan plays no country role).

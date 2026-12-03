@@ -50,6 +50,8 @@ require_once $htdocs . '/master.inc.php';
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/class/immoowner_fiscal_class.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
+dol_include_once('/ultimateimmo/class/immoloan.class.php');
+dol_include_once('/ultimateimmo/class/immoloan_schedule.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -288,6 +290,104 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(0, (int) $check2->vat_recoverable, 'The recoverable VAT flag must be read back after update');
 
 		$this->assertGreaterThan(0, $check2->delete($user), 'The cost delete must succeed: ' . $check2->error . join(',', $check2->errors));
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 4, ImmoLoan and its stored schedule (PLAN.md): the
+	 * generation writes one line per month of the annuity, the
+	 * stored lines close the capital at zero, and the yearly
+	 * totals of interest and insurance read the stored lines
+	 * only: an edit of one stored line moves the yearly total,
+	 * the schedule is never recomputed by the reports. The loan
+	 * plays no country role: the case runs identically on the
+	 * two jobs of the matrix, the FR (24.0.4) and the IN
+	 * (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testLoanScheduleIsStoredAndSummedAsData()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the schedule
+		// lines first: they point at the loans of the marker.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
+			. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan
+			WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous schedule lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		// A borrowing of 100000 over 120 months at 3.6 percent
+		// yearly, insured at 0.12 percent of the capital per year,
+		// started on 2026-01-01: the monthly rate is exactly
+		// 0.003, the first interest is exactly 300.00 and every
+		// 2026 line carries exactly 10.00 of insurance.
+		$loan = new ImmoLoan($db);
+		$loan->ref = $marker . '-LOAN';
+		$loan->label = $marker . ' Emprunt 100000 sur 120 mois';
+		$loan->capital = 100000;
+		$loan->annual_rate = 3.6;
+		$loan->insurance_rate = 0.12;
+		$loan->duration_months = 120;
+		$loan->date_start = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$loan->status = 1;
+		$loanid = $loan->create($user);
+		$this->assertGreaterThan(0, $loanid, 'The loan create must succeed: ' . $loan->error . join(',', $loan->errors));
+
+		$nb = $loan->generateSchedule($user);
+		$this->assertSame(120, $nb, 'The schedule generation must store one line per month: ' . $loan->error . join(',', $loan->errors));
+		$this->assertSame(120, $loan->countScheduleLines(), 'The stored schedule must count 120 lines');
+
+		$lineobj = new ImmoLoan_Schedule($db);
+		$lines = $lineobj->fetchAllFromLoan($loanid);
+		$this->assertCount(120, $lines, 'The stored schedule lines must be fetched back');
+
+		$sumprincipal = 0.0;
+		$suminterest2026 = 0.0;
+		foreach ($lines as $line) {
+			$sumprincipal += (float) $line->principal;
+			if (dol_print_date($line->date_payment, '%Y') == '2026') {
+				$suminterest2026 += (float) $line->interest;
+				$this->assertSame(10.0, (float) $line->insurance, 'Every 2026 line must carry the monthly insurance of the capital');
+			}
+		}
+		// The stored lines are rounded to two decimals: the sum of
+		// the stored principal closes the capital within the rounding
+		// of one hundred and twenty lines (the exact schedule of this
+		// loan lands at 99999.95).
+		$this->assertEqualsWithDelta(100000.0, $sumprincipal, 1.0, 'The stored principal lines must close the borrowed capital');
+		$this->assertSame(300.0, (float) $lines[0]->interest, 'The first stored interest must be the capital times the monthly rate');
+		$this->assertEqualsWithDelta(0.0, (float) $lines[119]->remaining_balance, 0.05, 'The last stored line must close the balance at zero');
+		$this->assertSame(120, (int) $lines[119]->period, 'The last stored line must be the last period');
+
+		// The yearly totals read the stored lines as data.
+		$this->assertEqualsWithDelta($suminterest2026, $loan->getYearlyInterestTotal(2026), 0.005, 'The yearly interest total must be the sum of the stored 2026 lines');
+		$this->assertEqualsWithDelta(120.0, $loan->getYearlyInsuranceTotal(2026), 0.005, 'The yearly insurance total must sum the twelve stored 2026 lines');
+
+		// The proof the schedule is stored, never recomputed: an
+		// edit of one stored line moves the yearly total by the
+		// edited amount, nothing recomputes the annuity.
+		$stored = $lines[0];
+		$before = (float) $stored->interest;
+		$stored->interest = $before + 10.0;
+		$this->assertGreaterThan(0, $stored->update($user), 'The stored schedule line update must succeed: ' . $stored->error . join(',', $stored->errors));
+		$this->assertEqualsWithDelta($suminterest2026 + 10.0, $loan->getYearlyInterestTotal(2026), 0.005, 'The yearly interest total must follow the edited stored line');
+
+		$this->assertGreaterThan(0, $loan->delete($user), 'The loan delete must succeed and remove its schedule: ' . $loan->error . join(',', $loan->errors));
 
 		$db->rollback();
 	}

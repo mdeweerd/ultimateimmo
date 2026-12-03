@@ -516,6 +516,34 @@ ImmoCostRecoveryClauseInfo = Référence de la clause du bail prévoyant la réc
 ImmoCostVatRecoverable = TVA récupérable
 ImmoCostVatRecoverableInfo = La TVA de la charge est récupérable ; le module enregistre et totalise, il ne se prononce pas sur l'assujettissement
 
+# Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
+# llx_ultimateimmo_immoloan_schedule)
+ImmoLoan = Emprunt
+ImmoLoanList = Emprunts
+ImmoLoanCapital = Capital emprunté
+ImmoLoanCapitalInfo = Montant du capital emprunté, en euros
+ImmoLoanAnnualRate = Taux annuel
+ImmoLoanAnnualRateInfo = Taux d'intérêt annuel de l'emprunt, en pourcentage
+ImmoLoanInsuranceRate = Taux d'assurance annuel
+ImmoLoanInsuranceRateInfo = Taux annuel de l'assurance emprunteur, en pourcentage du capital
+ImmoLoanDurationMonths = Durée en mois
+ImmoLoanDurationMonthsInfo = Durée de remboursement de l'emprunt, en mois
+ImmoLoanDateStart = Date de départ
+ImmoLoanSchedule = Échéancier
+ImmoLoanScheduleLines = Lignes de l'échéancier
+ImmoLoanPeriod = Échéance
+ImmoLoanDatePayment = Date de paiement
+ImmoLoanPrincipal = Capital remboursé
+ImmoLoanInterest = Intérêts
+ImmoLoanInsurance = Assurance
+ImmoLoanRemainingBalance = Capital restant dû
+ImmoLoanYearlyInterestTotal = Total des intérêts de l'année
+ImmoLoanYearlyInsuranceTotal = Total de l'assurance de l'année
+ImmoLoanGenerateSchedule = Générer l'échéancier
+ImmoLoanScheduleGenerated = Échéancier généré
+MenuImmoLoan = Emprunts
+MenuNewImmoLoan = Nouvel emprunt
+
 # Types de compteur préremplis à l'activation (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Eau froide
 ImmoCompteurTypeHotWater = Eau chaude

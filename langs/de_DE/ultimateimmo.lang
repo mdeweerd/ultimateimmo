@@ -341,6 +341,34 @@ ImmoCostRecoveryClauseInfo = Verweis auf die Klausel im Mietvertrag, die die ver
 ImmoCostVatRecoverable = Vorsteuer abziehbar
 ImmoCostVatRecoverableInfo = Die Umsatzsteuer der Kosten ist abziehbar; das Modul erfasst und summiert, es entscheidet nicht über die Steuerpflicht
 
+# Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
+# (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)
+ImmoLoan = Darlehen
+ImmoLoanList = Darlehen
+ImmoLoanCapital = Darlehenskapital
+ImmoLoanCapitalInfo = Betrag des Darlehenskapitals in Euro
+ImmoLoanAnnualRate = Jahreszinssatz
+ImmoLoanAnnualRateInfo = Jährlicher Zinssatz des Darlehens in Prozent
+ImmoLoanInsuranceRate = Jährlicher Versicherungsbeitragssatz
+ImmoLoanInsuranceRateInfo = Jährlicher Satz der Restschuldversicherung, in Prozent des Kapitals
+ImmoLoanDurationMonths = Laufzeit in Monaten
+ImmoLoanDurationMonthsInfo = Tilgungsdauer des Darlehens in Monaten
+ImmoLoanDateStart = Startdatum
+ImmoLoanSchedule = Tilgungsplan
+ImmoLoanScheduleLines = Tilgungsplanzeilen
+ImmoLoanPeriod = Rate
+ImmoLoanDatePayment = Zahlungsdatum
+ImmoLoanPrincipal = Getilgtes Kapital
+ImmoLoanInterest = Zinsen
+ImmoLoanInsurance = Versicherung
+ImmoLoanRemainingBalance = Restschuld
+ImmoLoanYearlyInterestTotal = Zinsgesamtbetrag des Jahres
+ImmoLoanYearlyInsuranceTotal = Versicherungsgesamtbetrag des Jahres
+ImmoLoanGenerateSchedule = Tilgungsplan erzeugen
+ImmoLoanScheduleGenerated = Tilgungsplan erzeugt
+MenuImmoLoan = Darlehen
+MenuNewImmoLoan = Neues Darlehen
+
 # Bei der Aktivierung vorbefüllte Zählerarten (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Kaltwasser
 ImmoCompteurTypeHotWater = Warmwasser

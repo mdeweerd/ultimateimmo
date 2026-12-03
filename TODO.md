@@ -1124,7 +1124,7 @@ makes it possible.
       copro call of funds, provision regularisation), recovery
       (bailleur, locataire, shared) with the bail clause
       reference, vat_recoverable flag; PHPUnit readback.
-- [ ] Step 4, loan: immoloan and the stored immoloan_schedule
+- [x] Step 4, loan: immoloan and the stored immoloan_schedule
       lines, yearly interest total helper, pages under loan/; the
       loan fixture.
 - [ ] Step 5, amortissement register: immoproperty_amort and the

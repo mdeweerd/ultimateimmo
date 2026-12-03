@@ -435,6 +435,34 @@ ImmoCostRecoveryClauseInfo = Reference of the lease clause providing the contrac
 ImmoCostVatRecoverable = Recoverable VAT
 ImmoCostVatRecoverableInfo = The VAT of the charge is recoverable; the module records and sums, it does not rule on the VAT liability
 
+# Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
+# llx_ultimateimmo_immoloan_schedule)
+ImmoLoan = Loan
+ImmoLoanList = Loans
+ImmoLoanCapital = Borrowed capital
+ImmoLoanCapitalInfo = Amount of the borrowed capital, in euros
+ImmoLoanAnnualRate = Annual rate
+ImmoLoanAnnualRateInfo = Annual interest rate of the loan, in percent
+ImmoLoanInsuranceRate = Annual insurance rate
+ImmoLoanInsuranceRateInfo = Annual rate of the borrower insurance, in percent of the capital
+ImmoLoanDurationMonths = Duration in months
+ImmoLoanDurationMonthsInfo = Repayment duration of the loan, in months
+ImmoLoanDateStart = Start date
+ImmoLoanSchedule = Schedule
+ImmoLoanScheduleLines = Schedule lines
+ImmoLoanPeriod = Instalment
+ImmoLoanDatePayment = Payment date
+ImmoLoanPrincipal = Repaid capital
+ImmoLoanInterest = Interest
+ImmoLoanInsurance = Insurance
+ImmoLoanRemainingBalance = Remaining balance
+ImmoLoanYearlyInterestTotal = Total interest of the year
+ImmoLoanYearlyInsuranceTotal = Total insurance of the year
+ImmoLoanGenerateSchedule = Generate the schedule
+ImmoLoanScheduleGenerated = Schedule generated
+MenuImmoLoan = Loans
+MenuNewImmoLoan = New loan
+
 # Meter types seeded on activation (c_ultimateimmo_immocompteur_type)
 ImmoCompteurTypeColdWater = Cold water
 ImmoCompteurTypeHotWater = Hot water
