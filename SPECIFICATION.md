@@ -661,8 +661,9 @@ Social levies and declaration mapping:
   (whose charge lines the categories mirror, art. 31 CGI), the
   2042 zone 4 report of the 2044 result (case 4BA at the réel;
   4BE is the micro-foncier the module sums as a comparison),
-  and the 2072-C-SD frames for the SCI, associés and
-  quote-parts of the résultat.
+  and the 2072-S frames of the SCI à l'impôt sur le revenu with
+  the 2072-C-SD frames of the SCI à l'impôt sur les sociétés,
+  associés and quote-parts of the résultat.
 
 Test fixtures:
 
@@ -683,10 +684,18 @@ Test fixtures:
   the form structure (2044 lines, 2042 zone 4 sections
   including the SCPI frames, the 2042SPE sections of the
   non-resident lessors carrying the same foncier boxes as the
-  2042 zone 4, 2072 frames, the 2725 or 2042
-  annex IFI frames, the furnished
+  2042 zone 4, the 2072-S of the SCI à l'impôt sur le
+  revenu and the 2072-C-SD of the SCI à l'impôt sur les
+  sociétés, the 2725 or 2042 annex IFI frames, the furnished
   rental and short-term frames the profile lists): never one
   page dumping everything.
+- Every declaration type the owners file is covered, in a
+  recorded build order: the 2042SPE of the non-resident
+  lessors first, then the 2072-S of the SCI à l'impôt sur le
+  revenu, then the other families (2042 zone 4, 2044,
+  2072-C-SD, IFI, furnished and short term) in the order the
+  profile lists them; a family the profile of the year does
+  not list stays out of the menu rather than half-rendered.
 - Every page carries a fiscal year selector (default: the
   previous calendar year) and an owner (or SCI) selector; the
   data shown is read-only derived data, the sources stay the
@@ -752,6 +761,15 @@ same commit:
 
 Update history:
 
+- 2026-12-03: declaration coverage of the part 2 reports:
+  every declaration type the owners file is covered, in a
+  recorded build order: the 2042SPE of the non-resident
+  lessors first, then the 2072-S of the SCI à l'impôt sur le
+  revenu, then the other families (2042 zone 4, 2044,
+  2072-C-SD, IFI, furnished and short term) in the order the
+  profile lists them. The part 2 page family and the step 15
+  line of TODO.md carry it, and the automatic classification
+  of part 1 names the 2072-S beside the 2072-C-SD.
 - 2026-12-03: PLAN step 11, short-term furnished rental: the
   meuble de tourisme lease type joins the rent type dictionary
   (code TOURISM_FURNISHED, seeded by init for every country through
