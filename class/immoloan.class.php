@@ -491,11 +491,12 @@ class ImmoLoan extends CommonObject
 	}
 
 	/**
-	 * Payment date of a period: the start date of the loan shifted by
-	 * the number of months of the period, the day clamped to the last
-	 * day of the target month when the start day does not exist there.
+	 * Payment date of a period: the start date of the loan moved to
+	 * the month of the period (the first period pays in the month of
+	 * the start date), the day clamped to the last day of the target
+	 * month when the start day does not exist there.
 	 *
-	 * @param  int $periods Number of months to add to the start date
+	 * @param  int $periods Period of the payment, 1 is the first month
 	 * @return int           Timestamp of the payment date
 	 */
 	protected function loanDatePlusMonths($periods)
@@ -505,9 +506,15 @@ class ImmoLoan extends CommonObject
 		$year = (int) $datearray['year'];
 		$month = (int) $datearray['mon'] + $periods - 1;
 		$day = (int) $datearray['mday'];
-		$year += intdiv($month, 12);
-		$month = $month % 12 + 1;
-		$maxday = (int) dol_print_date(dol_mktime(0, 0, 0, $month + 1, 0, $year), '%d');
+		$year += intdiv($month - 1, 12);
+		$month = ($month - 1) % 12 + 1;
+		// The length of the target month: dol_mktime() refuses an
+		// empty day and answers the empty string (the empty date
+		// Dolibarr means by an unset date), and an empty payment
+		// date would then die on the mandatory check of the insert,
+		// so the day count of the month comes from PHP itself, not
+		// from a day zero call.
+		$maxday = (int) date('t', (int) dol_mktime(0, 0, 0, $month, 1, $year));
 		if ($day > $maxday) {
 			$day = $maxday;
 		}

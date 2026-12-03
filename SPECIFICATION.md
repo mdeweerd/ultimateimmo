@@ -2092,3 +2092,19 @@ Update history:
   error and errors of the failing line into its own, so the database
   error of the first failing stored line lands in the failure the CI
   displays.
+
+- 2026-12-03: fiscal step 4 followup, the failure of the schedule
+  generation is found: loanDatePlusMonths asked the last day of the
+  target month from a dol_mktime call on day zero, but dol_mktime
+  refuses an empty day and answers the empty string, the empty date
+  Dolibarr means by an unset date, so every payment date of the
+  generated schedule was empty and the insert of the first line
+  died on the mandatory check of the not null payment date, on both
+  jobs of the matrix (ErrorFieldRequired, made visible by the error
+  propagation and the annotation followup). The day count of the
+  target month now comes from the length of the month itself (PHP
+  answers it, no day zero call), and the payment date of a period
+  moves to the month of the period: the first period pays in the
+  month of the start date, so twelve stored lines fall in the start
+  year, the count the step 4 case sums as the yearly insurance
+  total.
