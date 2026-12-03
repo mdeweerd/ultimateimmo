@@ -114,7 +114,7 @@ print '<td>&nbsp;</td>';
 print '</tr>';
 print '<tr class="oddeven">';
 print '<td><select name="year">';
-foreach (ImmoFiscalProfile::availableYears() as $profileyear) {
+foreach (ImoFiscalProfile::availableYears() as $profileyear) {
 	print '<option value="' . $profileyear . '"' . ($profileyear == $year ? ' selected' : '') . '>' . $profileyear . '</option>';
 }
 print '</select></td>';

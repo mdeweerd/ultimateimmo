@@ -486,7 +486,7 @@ class ImoFiscalReport
 		$tabs[] = array('key' => '2044', 'form' => '2044', 'titlekey' => 'ImmoFiscalTitle2044', 'active' => true);
 		$tabs[] = array('key' => '2042', 'form' => '2042', 'titlekey' => 'ImmoFiscalTitle2042Zone4', 'active' => true);
 		$tabs[] = array('key' => 'IFI', 'form' => '', 'titlekey' => 'ImmoFiscalTitleIFI', 'active' => ImoFiscalProfile::mechanismActive($profile, 'ifi_annual'));
-		$tabs[] = array('key' => 'MEUBLE', 'form' => '', 'titlekey' => 'ImmoFiscalTitleMeuble', 'active' => ImmoFiscalProfile::mechanismActive($profile, 'amortissement_lmnp') || ImoFiscalProfile::mechanismActive($profile, 'meuble_tourisme_classe_micro'));
+		$tabs[] = array('key' => 'MEUBLE', 'form' => '', 'titlekey' => 'ImmoFiscalTitleMeuble', 'active' => ImoFiscalProfile::mechanismActive($profile, 'amortissement_lmnp') || ImoFiscalProfile::mechanismActive($profile, 'meuble_tourisme_classe_micro'));
 		return $tabs;
 	}
 }
