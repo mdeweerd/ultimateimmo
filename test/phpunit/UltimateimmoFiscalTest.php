@@ -52,6 +52,7 @@ dol_include_once('/ultimateimmo/class/immoowner_fiscal_class.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
 dol_include_once('/ultimateimmo/class/immoloan.class.php');
 dol_include_once('/ultimateimmo/class/immoloan_schedule.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_amort.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_amort_line.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
