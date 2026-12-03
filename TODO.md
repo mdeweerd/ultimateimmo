@@ -1145,7 +1145,7 @@ makes it possible.
       never definitive.
 - [x] Step 10, property transfer: the sale prorata event; the
       mid-year sale fixture.
-- [ ] Step 11, short-term furnished rental: meuble de tourisme
+- [x] Step 11, short-term furnished rental: meuble de tourisme
       lease type, platform and classement, imports with the taxe
       de sejour, statement reconciliation; the platform fixture.
 - [ ] Step 12, SCPI: parts register, IFU import, cessions; the

@@ -111,7 +111,12 @@ class ImmoRent extends CommonObject
 									'foreignkey' => 'societe.rowid',),
 		'location_type_id' => array('type'          => 'integer', 'label' => 'ImmorentType', 'enabled' => 1,
 									'visible'       => 1, 'position' => 44, 'notnull' => -1,
-									'arrayofkeyval' => array('1' => 'EmptyHousing', '2' => 'FurnishedApartment')),
+									'arrayofkeyval' => array('1' => 'EmptyHousing', '2' => 'FurnishedApartment', '3' => 'ImmorentTypeTourismFurnished')),
+		'platform'        => array('type'      => 'varchar(64)', 'label' => 'ImmorentPlatform', 'visible' => 1, 'enabled' => 1,
+									'position' => 46, 'notnull' => -1, 'help' => 'ImmorentPlatformInfo'),
+		'classement'      => array('type'        => 'integer', 'label' => 'ImmorentClassement', 'visible' => 1, 'enabled' => 1,
+									'position' => 47, 'notnull' => -1, 'help' => 'ImmorentClassementInfo',
+									'arrayofkeyval' => array('0' => 'ImmorentClassementNone', '1' => 'ImmorentClassement1Star', '2' => 'ImmorentClassement2Stars', '3' => 'ImmorentClassement3Stars', '4' => 'ImmorentClassement4Stars', '5' => 'ImmorentClassement5Stars')),
 		'vat'              => array('type'          => 'integer', 'label' => 'VAT', 'visible' => -1, 'enabled' => 1,
 									'position'      => 45, 'notnull' => -1, 'index' => 1,
 									'arrayofkeyval' => array('0' => 'No', '1' => 'Yes')),
@@ -185,9 +190,17 @@ class ImmoRent extends CommonObject
 	 */
 	public $fk_soc;
 	/**
-	 * @var int Location type ID
+	 * @var int|null Location type ID
 	 */
 	public $location_type_id;
+	/**
+	 * @var string|null Platform of the short-term furnished rental (Airbnb and similar)
+	 */
+	public $platform;
+	/**
+	 * @var int|null Classement of the meuble de tourisme, 0 to 5 stars
+	 */
+	public $classement;
 	/**
 	 * @var string Renter name
 	 */
@@ -312,7 +325,7 @@ class ImmoRent extends CommonObject
 
 		// Translate some data
 		$this->fields['vat']['arrayofkeyval'] = array(1 => $langs->trans('No'), 2 => $langs->trans('Yes'));
-		$this->fields['location_type_id']['arrayofkeyval'] = array(1 => $langs->trans('EmptyHousing'), 2 => $langs->trans('FurnishedApartment'));
+		$this->fields['location_type_id']['arrayofkeyval'] = array(1 => $langs->trans('EmptyHousing'), 2 => $langs->trans('FurnishedApartment'), 3 => $langs->trans('ImmorentTypeTourismFurnished'));
 	}
 
 	/**

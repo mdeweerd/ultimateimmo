@@ -407,6 +407,44 @@ ImmoPropertyTransferSellerShare = Verkaeuferanteil
 ImmoPropertyTransferBuyerShare = Kaeuferanteil
 ImmoPropertyTransferNoSplit = Keine Last fuer dieses Jahr aufzuteilen
 ImmoPropertyTransferSplitDays = %s Tage an den Verkaeufer, %s Tage an den Kaeufer
+# Fiscalite step 11: short-term furnished rental (meuble de tourisme)
+ImmorentTypeTourismFurnished = Moebliertes Ferienobjekt
+ImmorentPlatform = Plattform
+ImmorentPlatformInfo = Kurzzeitvermietungsplattform (Airbnb, Booking und aehnliche)
+ImmorentClassement = Einstufung
+ImmorentClassementInfo = Einstufung als moebliertes Ferienobjekt, 1 bis 5 Sterne, 0 ohne Einstufung
+ImmorentClassementNone = Ohne Einstufung
+ImmorentClassement1Star = 1 Stern
+ImmorentClassement2Stars = 2 Sterne
+ImmorentClassement3Stars = 3 Sterne
+ImmorentClassement4Stars = 4 Sterne
+ImmorentClassement5Stars = 5 Sterne
+ImmoMeubleStatement = Plattformabrechnung
+ImmoMeubleStatementList = Plattformabrechnungen
+ImmoMeubleStatementYear = Abgedecktes Jahr
+ImmoMeubleStatementDate = Datum der Abrechnung
+ImmoMeublePlatform = Plattform
+ImmoMeublePlatformInfo = Plattform, die die Abrechnung ausgestellt hat (Airbnb, Booking und aehnliche)
+ImmoMeubleStatementCollected = Eingenommene Betraege
+ImmoMeubleStatementCollectedInfo = Jährlicher Gesamtbetrag, den die Plattform für dieses Mietverhältnis eingezogen hat
+ImmoMeubleStatementCommission = Provisionen
+ImmoMeubleStatementCommissionInfo = Jahressumme der von der Plattform einbehaltenen Provisionen
+ImmoMeubleStatementTaxeSejour = Kurtaxe
+ImmoMeubleStatementTaxeSejourInfo = Von der Plattform für die Gemeinden eingezogene Kurtaxe, zum realen Satz
+ImmoMeubleStatementLineDate = Datum
+ImmoMeubleStatementLineAmount = Betrag
+ImmoMeubleStatementLineCommission = Provision
+ImmoMeubleStatementLineTaxeSejour = Kurtaxe
+ImmoMeubleStatementLines = Abrechnungszeilen
+ImmoMeubleStatementLinesTotal = Zeilensumme
+ImmoMeubleStatementReconciliation = Jahresabgleich
+ImmoMeubleStatementColumn = Spalte
+ImmoMeubleStatementStoredLines = Gespeicherte Zeilen
+ImmoMeubleStatementDeclared = Von der Plattform erklaert
+ImmoMeubleStatementDiff = Differenz
+ImmoMeubleStatementReceipts = Erfasste Quittungen
+MenuImmoMeubleStatement = Plattformabrechnungen
+MenuNewImmoMeubleStatement = Neue Plattformabrechnung
 
 # Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
 # (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)

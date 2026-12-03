@@ -686,6 +686,29 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'transfer';
 		$this->rights[$r][5] = 'delete';
 
+		// The platform statements of the short-term furnished
+		// rentals of the fiscal lot (SPECIFICATION.md, Fiscalite
+		// section): the amounts collected, the platform commissions
+		// and the taxe de sejour, with their reconciliation.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immomeublestatement';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'meuble';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immomeublestatement';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'meuble';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immomeublestatement';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'meuble';
+		$this->rights[$r][5] = 'delete';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1492,6 +1515,39 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
+		// The platform statements of the short-term furnished
+		// rentals of the fiscal lot (SPECIFICATION.md, Fiscalite
+		// section): the list of the statements and the create entry,
+		// under the properties main menu with the other objects.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoMeubleStatement',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immomeublestatement',
+			'url' => '/ultimateimmo/meuble/immo_meuble_statement_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immomeublestatement',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoMeubleStatement',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/meuble/immo_meuble_statement_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
 	}
 
 	/**
@@ -1582,6 +1638,43 @@ class modUltimateimmo extends DolibarrModules
 			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line ADD COLUMN validated tinyint DEFAULT 0 NOT NULL");
 			dolibarr_set_const($this->db, 'ULTIMATEIMMO_SYNDIC_CLASS', 1, 'chaine', 0, '', $conf->entity);
 			$conf->global->ULTIMATEIMMO_SYNDIC_CLASS = 1;
+		}
+
+		// The short-term furnished rental of the fiscal lot
+		// (SPECIFICATION.md, Fiscalite section): the meuble de
+		// tourisme lease carries the platform (Airbnb and similar)
+		// and its classement, 0 to 5 stars. Same rule as the columns
+		// above: the sql file carries them on a fresh installation,
+		// the migration adds them to an installation activated with
+		// an older version, guarded by its own const, and the
+		// duplicate column errors of a fresh installation are
+		// ignored.
+		if (empty($conf->global->ULTIMATEIMMO_MEUBLE_RENT)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immorent ADD COLUMN platform varchar(64) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immorent ADD COLUMN classement integer NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_MEUBLE_RENT', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_MEUBLE_RENT = 1;
+		}
+
+		// The meuble de tourisme joins the dictionary of the lease
+		// types (llx_c_ultimateimmo_immorent_type, the location_type
+		// column of the rent table): the type exists in every
+		// country, its label travels through the module lang files
+		// the way the core dictionaries do. The row is inserted only
+		// when the code is still missing, so a reactivation never
+		// duplicates nor overwrites what the users recorded
+		// themselves, and the data.sql rows of a fresh installation
+		// stay untouched.
+		$langs->load("ultimateimmo@ultimateimmo");
+		$resql = $this->db->query("SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type WHERE code = 'TOURISM_FURNISHED'");
+		$nbtourism = ($resql ? (int) $this->db->fetch_object($resql)->nb : 0);
+		if ($resql) {
+			$this->db->free($resql);
+		}
+		if ($nbtourism == 0) {
+			$sqlt = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type (code, entity, label, active) VALUES"
+				. " ('TOURISM_FURNISHED', " . (int) $conf->entity . ", '" . $this->db->escape($langs->transnoentitiesnoconv("ImmorentTypeTourismFurnished")) . "', 1)";
+			$this->db->query($sqlt);
 		}
 
 		$sql = array(

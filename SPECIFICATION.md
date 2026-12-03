@@ -752,6 +752,37 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 11, short-term furnished rental: the
+  meuble de tourisme lease type joins the rent type dictionary
+  (code TOURISM_FURNISHED, seeded by init for every country through
+  the module lang files, never duplicated nor overwritten on
+  reactivation) and the rent table carries the platform
+  (platform) and the classement of the furnished tourist
+  accommodation (classement, 0 to 5 stars) through the
+  ULTIMATEIMMO_MEUBLE_RENT migration and the sql file of a fresh
+  installation; the annual platform statement object
+  (class/immomeuble_statement.class.php, table
+  llx_ultimateimmo_immomeuble_statement) records per lease, per
+  platform and per civil year the totals the platform declares
+  (amount_collected, amount_commission, amount_taxe_sejour, the
+  taxe de sejour at the real rate the platform collects for the
+  communes) and its lines (class/immomeuble_statement_line.class.php)
+  store the real amounts, commissions and taxe de sejour line by
+  line, the way the platform reports them; the reconciliation
+  (getReconciliation) computes the difference between the stored
+  line sums and the declared totals column by column and
+  getYearReceiptsTotal reads the receipts the module records for
+  the lease over the same civil year, the second side of the
+  annual reconciliation, nothing recomputes the stored data; the
+  meuble/immo_meuble_statement_card.php page edits the header and
+  the lines in place and prints the reconciliation table, the list
+  and the two menus sit under properties with the meuble rights;
+  PHPUnit asserts the stored statement of the marker fixtures with
+  its two lines, the column sums, the closed reconciliation, the
+  receipts of the year, the line edit that moves the sums, the
+  ordered line readback and the delete that takes the lines with
+  it, on both Dolibarr versions of the matrix.
+
 - 2026-12-03: PLAN step 10, property transfer: the transfer
   object (class/immoproperty_transfer.class.php, table
   llx_ultimateimmo_immoproperty_transfer) stores the settlement

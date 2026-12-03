@@ -581,6 +581,44 @@ ImmoPropertyTransferSellerShare = Part vendeur
 ImmoPropertyTransferBuyerShare = Part acquéreur
 ImmoPropertyTransferNoSplit = Aucune charge à répartir pour cette année
 ImmoPropertyTransferSplitDays = %s jours au vendeur, %s jours à l'acquéreur
+# Fiscalite step 11: short-term furnished rental (meuble de tourisme)
+ImmorentTypeTourismFurnished = Meublé de tourisme
+ImmorentPlatform = Plateforme
+ImmorentPlatformInfo = Plateforme de location courte durée (Airbnb, Booking et similaires)
+ImmorentClassement = Classement
+ImmorentClassementInfo = Classement en meublé de tourisme, 1 à 5 étoiles, 0 sans classement
+ImmorentClassementNone = Sans classement
+ImmorentClassement1Star = 1 étoile
+ImmorentClassement2Stars = 2 étoiles
+ImmorentClassement3Stars = 3 étoiles
+ImmorentClassement4Stars = 4 étoiles
+ImmorentClassement5Stars = 5 étoiles
+ImmoMeubleStatement = Relevé de plateforme
+ImmoMeubleStatementList = Relevés de plateforme
+ImmoMeubleStatementYear = Année couverte
+ImmoMeubleStatementDate = Date du relevé
+ImmoMeublePlatform = Plateforme
+ImmoMeublePlatformInfo = Plateforme qui a émis le relevé (Airbnb, Booking et similaires)
+ImmoMeubleStatementCollected = Montants encaissés
+ImmoMeubleStatementCollectedInfo = Total annuel encaissé par la plateforme pour ce bail
+ImmoMeubleStatementCommission = Commissions
+ImmoMeubleStatementCommissionInfo = Total annuel des commissions prélevées par la plateforme
+ImmoMeubleStatementTaxeSejour = Taxe de séjour
+ImmoMeubleStatementTaxeSejourInfo = Taxe de séjour collectée par la plateforme pour les communes, au taux réel
+ImmoMeubleStatementLineDate = Date
+ImmoMeubleStatementLineAmount = Montant
+ImmoMeubleStatementLineCommission = Commission
+ImmoMeubleStatementLineTaxeSejour = Taxe de séjour
+ImmoMeubleStatementLines = Lignes du relevé
+ImmoMeubleStatementLinesTotal = Total des lignes
+ImmoMeubleStatementReconciliation = Réconciliation annuelle
+ImmoMeubleStatementColumn = Colonne
+ImmoMeubleStatementStoredLines = Lignes stockées
+ImmoMeubleStatementDeclared = Déclaré par la plateforme
+ImmoMeubleStatementDiff = Écart
+ImmoMeubleStatementReceipts = Quittances enregistrées
+MenuImmoMeubleStatement = Relevés de plateforme
+MenuNewImmoMeubleStatement = Nouveau relevé de plateforme
 
 # Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)

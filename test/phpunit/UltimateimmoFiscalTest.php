@@ -60,6 +60,10 @@ dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/class/immofiscalrepartition.class.php');
 dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_transfer.class.php');
+dol_include_once('/ultimateimmo/class/immomeuble_statement.class.php');
+dol_include_once('/ultimateimmo/class/immomeuble_statement_line.class.php');
+dol_include_once('/ultimateimmo/class/immorent.class.php');
+dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1187,6 +1191,148 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The delete of the transfer.
 		$this->assertGreaterThan(0, $check2->delete($user), 'The transfer delete must succeed: ' . $check2->error . join(',', $check2->errors));
+
+		$db->rollback();
+	}
+
+	public function testMeublePlatformStatementCarriesTheTaxeSejour()
+	{
+		global $db;
+
+		// The DB part: the platform statement of the marker
+		// fixtures, a meuble de tourisme lease, its annual
+		// statement, the real lines of the platform and the
+		// receipt the module records for the same year.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the statement
+		// lines first, then their statements, then the receipts
+		// and the lease of the marker fixtures.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immomeuble_statement_line"
+			. " WHERE fk_statement IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immomeuble_statement"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous statement lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immomeuble_statement"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous statements must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous receipts must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous leases must run: ' . $db->lasterror());
+
+		// The lease of the meuble de tourisme the platform
+		// statements and the receipts hang on.
+		$rent = new ImmoRent($db);
+		$rent->label = $marker . ' Meuble de tourisme';
+		$rent->status = 1;
+		$rentid = $rent->create($user);
+		$this->assertGreaterThan(0, $rentid, 'The rent create must succeed: ' . $rent->error . join(',', $rent->errors));
+		$rentid = (int) $rentid;
+
+		// A receipt the module records for the lease, inside the
+		// year of the statement: the second side of the annual
+		// reconciliation.
+		$receipt = new ImmoReceipt($db);
+		$receipt->ref = $marker . '-RECEIPT';
+		$receipt->label = $marker . ' Quittance juin';
+		$receipt->fk_rent = $rentid;
+		$receipt->date_rent = dol_mktime(12, 0, 0, 6, 15, 2026);
+		$receipt->rentamount = 1000.0;
+		$receipt->chargesamount = 0.0;
+		$receipt->paye = 1;
+		$receiptid = $receipt->create($user);
+		$this->assertGreaterThan(0, $receiptid, 'The receipt create must succeed: ' . $receipt->error . join(',', $receipt->errors));
+		$this->assertSame(1000.0, (float) $receipt->total_amount, 'The receipt create computes its total from the rent and the charges');
+
+		// The annual statement the platform declares for the
+		// lease: the amounts collected, the commissions kept by
+		// the platform and the taxe de sejour it collects for the
+		// communes at the real rate.
+		$statement = new ImmoMeubleStatement($db);
+		$statement->ref = $marker . '-STATEMENT';
+		$statement->label = $marker . ' Releve plateforme';
+		$statement->fk_rent = $rentid;
+		$statement->platform = 'Airbnb';
+		$statement->statement_year = 2026;
+		$statement->date_statement = dol_mktime(12, 0, 0, 7, 1, 2026);
+		$statement->amount_collected = 1000.0;
+		$statement->amount_commission = 150.0;
+		$statement->amount_taxe_sejour = 80.0;
+		$statement->status = 1;
+		$statementid = $statement->create($user);
+		$this->assertGreaterThan(0, $statementid, 'The statement create must succeed: ' . $statement->error . join(',', $statement->errors));
+		$statementid = (int) $statementid;
+
+		// Two real lines of the statement, June and July: the
+		// amounts, the commissions and the taxe de sejour travel
+		// at their real rate, the way the platform reports them.
+		$line1 = new ImmoMeubleStatement_Line($db);
+		$line1->label = $marker . ' Ligne juin';
+		$line1->fk_statement = $statementid;
+		$line1->date_line = dol_mktime(12, 0, 0, 6, 15, 2026);
+		$line1->amount = 600.0;
+		$line1->commission = 90.0;
+		$line1->taxe_sejour = 48.0;
+		$line1id = $line1->create($user);
+		$this->assertGreaterThan(0, $line1id, 'The first statement line create must succeed: ' . $line1->error . join(',', $line1->errors));
+		$line2 = new ImmoMeubleStatement_Line($db);
+		$line2->label = $marker . ' Ligne juillet';
+		$line2->fk_statement = $statementid;
+		$line2->date_line = dol_mktime(12, 0, 0, 7, 1, 2026);
+		$line2->amount = 400.0;
+		$line2->commission = 60.0;
+		$line2->taxe_sejour = 32.0;
+		$line2id = $line2->create($user);
+		$this->assertGreaterThan(0, $line2id, 'The second statement line create must succeed: ' . $line2->error . join(',', $line2->errors));
+
+		// The stored lines sum column by column, and an unknown
+		// column sums nothing.
+		$this->assertSame(2, $statement->countLines(), 'The statement counts its two stored lines');
+		$this->assertSame(1000.0, $statement->getLinesTotal('amount'), 'The stored lines sum the collected amounts');
+		$this->assertSame(150.0, $statement->getLinesTotal('commission'), 'The stored lines sum the platform commissions');
+		$this->assertSame(80.0, $statement->getLinesTotal('taxe_sejour'), 'The stored lines sum the taxe de sejour');
+		$this->assertSame(0.0, $statement->getLinesTotal('bogus'), 'An unknown column sums nothing');
+
+		// The reconciliation: the declared totals of the header
+		// against the stored line sums, column by column.
+		$reco = $statement->getReconciliation();
+		$this->assertSame(2, $reco['nb_lines'], 'The reconciliation counts the stored lines');
+		$this->assertSame(1000.0, $reco['collected'], 'The reconciliation sums the stored collected amounts');
+		$this->assertSame(1000.0, $reco['declared_collected'], 'The reconciliation reads the declared collected total');
+		$this->assertSame(150.0, $reco['declared_commission'], 'The reconciliation reads the declared commission total');
+		$this->assertSame(80.0, $reco['declared_taxe_sejour'], 'The reconciliation reads the declared taxe de sejour total');
+		$this->assertSame(0.0, $reco['diff_collected'], 'The collected reconciliation closes on the marker statement');
+		$this->assertSame(0.0, $reco['diff_commission'], 'The commission reconciliation closes on the marker statement');
+		$this->assertSame(0.0, $reco['diff_taxe_sejour'], 'The taxe de sejour reconciliation closes on the marker statement');
+		$this->assertSame(1000.0, $statement->getYearReceiptsTotal(), 'The receipts of the year of the lease sum to the recorded receipt');
+		$bare = new ImmoMeubleStatement($db);
+		$this->assertSame(0.0, $bare->getYearReceiptsTotal(), 'A statement without lease or year reads no receipt');
+
+		// The stored lines are data: an edit of a line moves the
+		// sums, nothing recomputes them.
+		$editline = new ImmoMeubleStatement_Line($db);
+		$this->assertGreaterThan(0, $editline->fetch((int) $line2id), 'The second statement line must be fetched back');
+		$editline->amount = 450.0;
+		$this->assertGreaterThan(0, $editline->update($user), 'The statement line update must succeed: ' . $editline->error . join(',', $editline->errors));
+		$this->assertSame(1050.0, $statement->getLinesTotal('amount'), 'The edit of a stored line moves the sum of its column');
+
+		// The lines read back ordered by date, June before July.
+		$lines = $editline->fetchAllFromStatement($statementid);
+		$this->assertCount(2, $lines, 'The fetchAllFromStatement returns the two stored lines');
+		$this->assertSame($marker . ' Ligne juin', $lines[0]->label, 'The fetchAllFromStatement orders the lines by date, June first');
+		$this->assertSame($marker . ' Ligne juillet', $lines[1]->label, 'The fetchAllFromStatement orders the lines by date, July after June');
+
+		// The delete of the statement takes its lines with it.
+		$this->assertGreaterThan(0, $statement->delete($user), 'The statement delete must succeed: ' . $statement->error . join(',', $statement->errors));
+		$this->assertSame(array(), $editline->fetchAllFromStatement($statementid), 'The delete of the statement empties its lines');
 
 		$db->rollback();
 	}

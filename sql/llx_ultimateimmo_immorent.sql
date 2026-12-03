@@ -28,6 +28,12 @@ CREATE TABLE llx_ultimateimmo_immorent(
 	vat varchar(4), 
 	fk_owner integer,
 	location_type_id integer,	
+	-- The short-term furnished rental (meuble de tourisme) of the
+	-- fiscal lot (SPECIFICATION.md, Fiscalite section): the platform
+	-- of the lease and the classement of the furnished tourism
+	-- rental, 0 to 5 stars.
+	platform varchar(64),
+	classement integer,
 	note_public text, 
 	note_private text,
 	rentamount integer, 

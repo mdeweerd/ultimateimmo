@@ -500,6 +500,44 @@ ImmoPropertyTransferSellerShare = Seller share
 ImmoPropertyTransferBuyerShare = Buyer share
 ImmoPropertyTransferNoSplit = No charge to split for this year
 ImmoPropertyTransferSplitDays = %s days to the seller, %s days to the buyer
+# Fiscalite step 11: short-term furnished rental (meuble de tourisme)
+ImmorentTypeTourismFurnished = Short-term furnished rental
+ImmorentPlatform = Platform
+ImmorentPlatformInfo = Short-term rental platform (Airbnb, Booking and similar)
+ImmorentClassement = Rating
+ImmorentClassementInfo = Furnished tourist accommodation rating, 1 to 5 stars, 0 unrated
+ImmorentClassementNone = Not classified
+ImmorentClassement1Star = 1 star
+ImmorentClassement2Stars = 2 stars
+ImmorentClassement3Stars = 3 stars
+ImmorentClassement4Stars = 4 stars
+ImmorentClassement5Stars = 5 stars
+ImmoMeubleStatement = Platform statement
+ImmoMeubleStatementList = Platform statements
+ImmoMeubleStatementYear = Covered year
+ImmoMeubleStatementDate = Statement date
+ImmoMeublePlatform = Platform
+ImmoMeublePlatformInfo = Platform that issued the statement (Airbnb, Booking and similar)
+ImmoMeubleStatementCollected = Amounts collected
+ImmoMeubleStatementCollectedInfo = Annual total collected by the platform for this lease
+ImmoMeubleStatementCommission = Commissions
+ImmoMeubleStatementCommissionInfo = Annual total of the commissions kept by the platform
+ImmoMeubleStatementTaxeSejour = Tourist tax
+ImmoMeubleStatementTaxeSejourInfo = Tourist tax collected by the platform for the municipalities, at the real rate
+ImmoMeubleStatementLineDate = Date
+ImmoMeubleStatementLineAmount = Amount
+ImmoMeubleStatementLineCommission = Commission
+ImmoMeubleStatementLineTaxeSejour = Tourist tax
+ImmoMeubleStatementLines = Statement lines
+ImmoMeubleStatementLinesTotal = Lines total
+ImmoMeubleStatementReconciliation = Annual reconciliation
+ImmoMeubleStatementColumn = Column
+ImmoMeubleStatementStoredLines = Stored lines
+ImmoMeubleStatementDeclared = Declared by the platform
+ImmoMeubleStatementDiff = Difference
+ImmoMeubleStatementReceipts = Recorded receipts
+MenuImmoMeubleStatement = Platform statements
+MenuNewImmoMeubleStatement = New platform statement
 
 # Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)

@@ -109,6 +109,9 @@
 /custom/ultimateimmo/transfer/immoproperty_transfer_card.php
 /custom/ultimateimmo/transfer/immoproperty_transfer_card.php?action=create
 /custom/ultimateimmo/transfer/immoproperty_transfer_list.php
+/custom/ultimateimmo/meuble/immo_meuble_statement_card.php
+/custom/ultimateimmo/meuble/immo_meuble_statement_card.php?action=create
+/custom/ultimateimmo/meuble/immo_meuble_statement_list.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php
