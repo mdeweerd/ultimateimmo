@@ -709,6 +709,28 @@ class modUltimateimmo extends DolibarrModules
 		$this->rights[$r][4] = 'meuble';
 		$this->rights[$r][5] = 'delete';
 
+		// The SCPI parts register of the fiscal lot
+		// (SPECIFICATION.md, Fiscalite section): the holdings of
+		// parts, their yearly IFU imports and their cessions.
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Read immoscpi';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'scpi';
+		$this->rights[$r][5] = 'read';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Create/Update immoscpi';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'scpi';
+		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero + $r;
+		$this->rights[$r][1] = 'Delete immoscpi';
+		$this->rights[$r][3] = 1;
+		$this->rights[$r][4] = 'scpi';
+		$this->rights[$r][5] = 'delete';
+
 		// Main menu entries
 		$this->menu = array();            // List of menus to add
 		$r = 0;
@@ -1540,6 +1562,39 @@ class modUltimateimmo extends DolibarrModules
 			'mainmenu' => 'properties',
 			'leftmenu' => '',
 			'url' => '/ultimateimmo/meuble/immo_meuble_statement_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The SCPI parts register of the fiscal lot
+		// (SPECIFICATION.md, Fiscalite section): the list of the
+		// holdings and the create entry, under the properties main
+		// menu with the other objects.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoScpi',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immoscpi',
+			'url' => '/ultimateimmo/scpi/immoscpi_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoscpi',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoScpi',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/scpi/immoscpi_card.php?action=create',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',

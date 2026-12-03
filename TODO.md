@@ -1148,7 +1148,7 @@ makes it possible.
 - [x] Step 11, short-term furnished rental: meuble de tourisme
       lease type, platform and classement, imports with the taxe
       de sejour, statement reconciliation; the platform fixture.
-- [ ] Step 12, SCPI: parts register, IFU import, cessions; the
+- [x] Step 12, SCPI: parts register, IFU import, cessions; the
       SCPI fixture.
 - [ ] Step 13, valuation, IFI and indicators: dated valuation
       records with proofs, IFI snapshot at the 1st of January,

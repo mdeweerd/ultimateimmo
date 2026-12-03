@@ -446,6 +446,48 @@ ImmoMeubleStatementReceipts = Erfasste Quittungen
 MenuImmoMeubleStatement = Plattformabrechnungen
 MenuNewImmoMeubleStatement = Neue Plattformabrechnung
 
+# Fiscalite step 12: das SCPI-Anteilsregister, die jährliche IFU
+# und die Anteilsverkäufe (llx_ultimateimmo_immoscpi, llx_ultimateimmo_immoscpi_ifu,
+# llx_ultimateimmo_immoscpi_cession)
+ImmoScpi = SCPI-Anteile
+ImmoScpiList = SCPI-Anteile
+ImmoScpiSociete = Verwaltungsgesellschaft
+ImmoScpiSocieteInfo = Verwaltungsgesellschaft der SCPI, Aussteller der IFU
+ImmoScpiQuantity = Anzahl der Anteile
+ImmoScpiQuantityInfo = Anzahl der gehaltenen Anteile
+ImmoScpiPurchasePrice = Kaufpreis
+ImmoScpiPurchasePriceInfo = Kaufpreis der Anteile in Euro
+ImmoScpiDatePurchase = Kaufdatum
+ImmoScpiDatePurchaseInfo = Kaufdatum der Anteile
+ImmoScpiDetentionMode = Eigentumsmodus
+ImmoScpiDetentionModeInfo = Eigentumsmodus der Anteile: pleine, usufruit oder nuepropriete
+MenuImmoScpi = SCPI-Anteile
+MenuNewImmoScpi = Neue SCPI-Anteile
+ImmoScpiIfu = IFU
+ImmoScpiIfus = IFU (imprime fiscal unique)
+ImmoScpiIfuYear = Jahr
+ImmoScpiIfuYearInfo = Jahr, das die IFU abdeckt
+ImmoScpiIfuFoncier = Quote-part Mieteinnahmen
+ImmoScpiIfuFoncierInfo = Von der Verwaltungsgesellschaft erklärte Quote-part der Mieteinnahmen, wie erklärt erfasst
+ImmoScpiIfuFinancial = Quote-part Kapitalerträge
+ImmoScpiIfuFinancialInfo = Von der Verwaltungsgesellschaft erklärte Quote-part der Kapitalerträge, wie erklärt erfasst
+ImmoScpiIfuInterest = Abziehbare Zinsen
+ImmoScpiIfuInterestInfo = Von der Verwaltungsgesellschaft erklärte abziehbare Zinsen
+ImmoScpiIfuDeficit = Defizit
+ImmoScpiIfuDeficitInfo = Von der Verwaltungsgesellschaft erklärtes Defizit, wie erklärt erfasst
+ImmoScpiCession = Anteilsverkauf
+ImmoScpiCessions = Anteilsverkäufe
+ImmoScpiCessionDate = Verkaufsdatum
+ImmoScpiCessionDateInfo = Datum des Anteilsverkaufs
+ImmoScpiCessionQuantity = Verkaufte Anteile
+ImmoScpiCessionQuantityInfo = Anzahl der verkauften Anteile
+ImmoScpiCessionPrice = Verkaufspreis
+ImmoScpiCessionPriceInfo = Verkaufspreis der Anteile in Euro
+ImmoScpiCessionFees = Verkaufsgebühren
+ImmoScpiCessionFeesInfo = Gebühren des Verkaufs in Euro
+ImmoScpiCessionGain = Erklärter Gewinn
+ImmoScpiCessionGainInfo = Von der Verwaltungsgesellschaft erklärter Gewinn, das Modul berechnet ihn nie neu
+
 # Fiscal lot, step 4: das Darlehen und sein gespeicherter Tilgungsplan
 # (llx_ultimateimmo_immoloan, llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Darlehen

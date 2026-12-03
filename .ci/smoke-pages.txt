@@ -112,6 +112,11 @@
 /custom/ultimateimmo/meuble/immo_meuble_statement_card.php
 /custom/ultimateimmo/meuble/immo_meuble_statement_card.php?action=create
 /custom/ultimateimmo/meuble/immo_meuble_statement_list.php
+# SCPI parts register of the fiscal lot (SPECIFICATION.md,
+# Fiscalite section): the card, its create form and the list.
+/custom/ultimateimmo/scpi/immoscpi_card.php
+/custom/ultimateimmo/scpi/immoscpi_card.php?action=create
+/custom/ultimateimmo/scpi/immoscpi_list.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php

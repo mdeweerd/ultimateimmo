@@ -620,6 +620,48 @@ ImmoMeubleStatementReceipts = Quittances enregistrées
 MenuImmoMeubleStatement = Relevés de plateforme
 MenuNewImmoMeubleStatement = Nouveau relevé de plateforme
 
+# Fiscalite step 12 : le registre de parts de SCPI, l'IFU annuel
+# et les cessions (llx_ultimateimmo_immoscpi, llx_ultimateimmo_immoscpi_ifu,
+# llx_ultimateimmo_immoscpi_cession)
+ImmoScpi = Parts de SCPI
+ImmoScpiList = Parts de SCPI
+ImmoScpiSociete = Société de gestion
+ImmoScpiSocieteInfo = Société de gestion de la SCPI, l'émetteur des IFU
+ImmoScpiQuantity = Nombre de parts
+ImmoScpiQuantityInfo = Nombre de parts détenues
+ImmoScpiPurchasePrice = Prix d'acquisition
+ImmoScpiPurchasePriceInfo = Prix d'acquisition des parts, en euros
+ImmoScpiDatePurchase = Date d'acquisition
+ImmoScpiDatePurchaseInfo = Date d'acquisition des parts
+ImmoScpiDetentionMode = Mode de détention
+ImmoScpiDetentionModeInfo = Mode de détention des parts : pleine, usufruit ou nuepropriete
+MenuImmoScpi = Parts de SCPI
+MenuNewImmoScpi = Nouvelles parts de SCPI
+ImmoScpiIfu = IFU
+ImmoScpiIfus = IFU (imprimés fiscaux uniques)
+ImmoScpiIfuYear = Année
+ImmoScpiIfuYearInfo = Année couverte par l'IFU
+ImmoScpiIfuFoncier = Quote-part revenus fonciers
+ImmoScpiIfuFoncierInfo = Quote-part des revenus fonciers déclarée par la société de gestion, enregistrée telle que déclarée
+ImmoScpiIfuFinancial = Quote-part revenus financiers
+ImmoScpiIfuFinancialInfo = Quote-part des revenus financiers déclarée par la société de gestion, enregistrée telle que déclarée
+ImmoScpiIfuInterest = Intérêts déductibles
+ImmoScpiIfuInterestInfo = Intérêts déductibles déclarés par la société de gestion
+ImmoScpiIfuDeficit = Déficit
+ImmoScpiIfuDeficitInfo = Déficit déclaré par la société de gestion, enregistré tel que déclaré
+ImmoScpiCession = Cession de parts
+ImmoScpiCessions = Cessions de parts
+ImmoScpiCessionDate = Date de cession
+ImmoScpiCessionDateInfo = Date de la cession de parts
+ImmoScpiCessionQuantity = Parts cédées
+ImmoScpiCessionQuantityInfo = Nombre de parts cédées
+ImmoScpiCessionPrice = Prix de cession
+ImmoScpiCessionPriceInfo = Prix de cession des parts, en euros
+ImmoScpiCessionFees = Frais de cession
+ImmoScpiCessionFeesInfo = Frais de la cession, en euros
+ImmoScpiCessionGain = Plus ou moins-value déclarée
+ImmoScpiCessionGainInfo = Plus ou moins-value déclarée par la société de gestion, le module ne la recalcule pas
+
 # Lot fiscal, étape 4 : l'emprunt et son échéancier stocké (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Emprunt

@@ -539,6 +539,48 @@ ImmoMeubleStatementReceipts = Recorded receipts
 MenuImmoMeubleStatement = Platform statements
 MenuNewImmoMeubleStatement = New platform statement
 
+# Fiscalite step 12: the SCPI parts register, the yearly IFU
+# and the cessions (llx_ultimateimmo_immoscpi, llx_ultimateimmo_immoscpi_ifu,
+# llx_ultimateimmo_immoscpi_cession)
+ImmoScpi = SCPI parts
+ImmoScpiList = SCPI parts
+ImmoScpiSociete = Management company
+ImmoScpiSocieteInfo = Management company of the SCPI, the issuer of the IFU
+ImmoScpiQuantity = Number of parts
+ImmoScpiQuantityInfo = Number of parts held
+ImmoScpiPurchasePrice = Purchase price
+ImmoScpiPurchasePriceInfo = Purchase price of the parts, in euros
+ImmoScpiDatePurchase = Purchase date
+ImmoScpiDatePurchaseInfo = Purchase date of the parts
+ImmoScpiDetentionMode = Mode of detention
+ImmoScpiDetentionModeInfo = Mode of detention of the parts: pleine, usufruit or nuepropriete
+MenuImmoScpi = SCPI parts
+MenuNewImmoScpi = New SCPI parts
+ImmoScpiIfu = IFU
+ImmoScpiIfus = IFU (imprime fiscal unique)
+ImmoScpiIfuYear = Year
+ImmoScpiIfuYearInfo = Year the IFU covers
+ImmoScpiIfuFoncier = Quote-part revenus fonciers
+ImmoScpiIfuFoncierInfo = Quote-part of the revenus fonciers declared by the management company, recorded as declared
+ImmoScpiIfuFinancial = Quote-part financial income
+ImmoScpiIfuFinancialInfo = Quote-part of the financial income declared by the management company, recorded as declared
+ImmoScpiIfuInterest = Deductible interest
+ImmoScpiIfuInterestInfo = Deductible interest declared by the management company
+ImmoScpiIfuDeficit = Deficit
+ImmoScpiIfuDeficitInfo = Deficit declared by the management company, recorded as declared
+ImmoScpiCession = Cession of parts
+ImmoScpiCessions = Cessions of parts
+ImmoScpiCessionDate = Cession date
+ImmoScpiCessionDateInfo = Date of the cession of parts
+ImmoScpiCessionQuantity = Parts sold
+ImmoScpiCessionQuantityInfo = Number of parts sold
+ImmoScpiCessionPrice = Sale price
+ImmoScpiCessionPriceInfo = Sale price of the parts, in euros
+ImmoScpiCessionFees = Cession fees
+ImmoScpiCessionFeesInfo = Fees of the cession, in euros
+ImmoScpiCessionGain = Declared gain
+ImmoScpiCessionGainInfo = Gain declared by the management company, the module never recomputes it
+
 # Fiscal lot, step 4: the loan and its stored schedule (llx_ultimateimmo_immoloan,
 # llx_ultimateimmo_immoloan_schedule)
 ImmoLoan = Loan

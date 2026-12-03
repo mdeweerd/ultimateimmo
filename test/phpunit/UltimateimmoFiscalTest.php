@@ -64,6 +64,9 @@ dol_include_once('/ultimateimmo/class/immomeuble_statement.class.php');
 dol_include_once('/ultimateimmo/class/immomeuble_statement_line.class.php');
 dol_include_once('/ultimateimmo/class/immorent.class.php');
 dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
+dol_include_once('/ultimateimmo/class/immoscpi.class.php');
+dol_include_once('/ultimateimmo/class/immoscpi_ifu.class.php');
+dol_include_once('/ultimateimmo/class/immoscpicession.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1337,6 +1340,128 @@ final class UltimateimmoFiscalTest extends TestCase
 		// The delete of the statement takes its lines with it.
 		$this->assertGreaterThan(0, $statement->delete($user), 'The statement delete must succeed: ' . $statement->error . join(',', $statement->errors));
 		$this->assertSame(array(), $editline->fetchAllFromStatement($statementid), 'The delete of the statement empties its lines');
+
+		$db->rollback();
+	}
+
+	/**
+	 * The SCPI parts register of the fiscal lot (SPECIFICATION.md,
+	 * Fiscalite, step 12): the register line of a holding stores the
+	 * SCPI, the societe de gestion, the quantity, the purchase price
+	 * and date and the mode of detention; the yearly IFU import and
+	 * the cession record what the societe de gestion declares, the
+	 * module never recomputes a quote-part nor a gain. The DB part
+	 * round trips the marker fixtures of both line families and the
+	 * delete cascade of the register line.
+	 *
+	 * @return void
+	 */
+	public function testScpiRegisterIfuAndCessionsAreRecordedAsData()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the lines first:
+		// they point at the marker register lines.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi_ifu"
+			. " WHERE fk_scpi IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous IFU imports must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi_cession"
+			. " WHERE fk_scpi IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous cessions must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous register lines must run: ' . $db->lasterror());
+
+		// One holding of parts: the SCPI, its societe de gestion,
+		// the quantity, the purchase price and date, the mode of
+		// detention.
+		$register = new ImmoScpi($db);
+		$register->ref = $marker . '-SCPI-REGISTER';
+		$register->label = $marker . ' SCPI parts register';
+		$register->societe = $marker . ' Societe de gestion';
+		$register->quantity = 120.0;
+		$register->purchase_price = 24000.0;
+		$register->date_purchase = dol_mktime(0, 0, 0, 3, 10, 2024);
+		$register->detention_mode = 'pleine';
+		$register->status = 1;
+		$registerid = $register->create($user);
+		$this->assertGreaterThan(0, $registerid, 'The register line create must succeed: ' . $register->error . join(',', $register->errors));
+
+		// The register line reads back with its stored fields.
+		$stored = new ImmoScpi($db);
+		$this->assertGreaterThan(0, $stored->fetch($registerid), 'The register line fetch must succeed');
+		$this->assertSame(120.0, (float) $stored->quantity, 'The quantity of the register line must be read back');
+		$this->assertSame(24000.0, (float) $stored->purchase_price, 'The purchase price of the register line must be read back');
+		$this->assertSame('pleine', (string) $stored->detention_mode, 'The mode of detention of the register line must be read back');
+
+		// The yearly IFU of 2025: the quote-parts the societe de
+		// gestion declares, recorded as declared.
+		$ifu = new ImmoScpiIfu($db);
+		$ifu->ref = $register->ref . '-IFU-2025';
+		$ifu->label = $marker . ' IFU 2025';
+		$ifu->fk_scpi = (int) $registerid;
+		$ifu->ifu_year = 2025;
+		$ifu->foncier_amount = 1234.5;
+		$ifu->financial_amount = 78.25;
+		$ifu->deductible_interest = 100.0;
+		$ifu->deficit_amount = 0.0;
+		$ifu->status = 1;
+		$ifuid = $ifu->create($user);
+		$this->assertGreaterThan(0, $ifuid, 'The IFU create must succeed: ' . $ifu->error . join(',', $ifu->errors));
+
+		// The cession of parts: the frames the societe de gestion
+		// declares, the gain recorded as declared, never recomputed.
+		$cession = new ImmoScpiCession($db);
+		$cession->ref = $register->ref . '-CES-1';
+		$cession->label = $marker . ' Cession 2026';
+		$cession->fk_scpi = (int) $registerid;
+		$cession->cession_date = dol_mktime(0, 0, 0, 6, 15, 2026);
+		$cession->quantity = 20.0;
+		$cession->sale_price = 4200.0;
+		$cession->fees = 210.0;
+		$cession->declared_gain = 350.0;
+		$cession->status = 1;
+		$cessionid = $cession->create($user);
+		$this->assertGreaterThan(0, $cessionid, 'The cession create must succeed: ' . $cession->error . join(',', $cession->errors));
+
+		// Both line families read back from the register line, the
+		// figures exactly as declared.
+		$ifuobj = new ImmoScpiIfu($db);
+		$storedifus = $ifuobj->fetchAllFromScpi($registerid);
+		$this->assertCount(1, $storedifus, 'The IFU of the register line must be fetched back');
+		$this->assertSame(2025, (int) $storedifus[0]->ifu_year, 'The year of the IFU must be read back');
+		$this->assertSame(1234.5, (float) $storedifus[0]->foncier_amount, 'The quote-part of revenus fonciers must be read back as declared');
+		$this->assertSame(78.25, (float) $storedifus[0]->financial_amount, 'The quote-part of financial income must be read back as declared');
+		$cessionobj = new ImmoScpiCession($db);
+		$storedcessions = $cessionobj->fetchAllFromScpi($registerid);
+		$this->assertCount(1, $storedcessions, 'The cession of the register line must be fetched back');
+		$this->assertSame(20.0, (float) $storedcessions[0]->quantity, 'The quantity of the cession must be read back');
+		$this->assertSame(350.0, (float) $storedcessions[0]->declared_gain, 'The declared gain must be read back as declared, never recomputed');
+
+		// The update of the cession sale price reads back.
+		$storedcessions[0]->sale_price = 4300.0;
+		$this->assertGreaterThan(0, $storedcessions[0]->update($user), 'The cession update must succeed: ' . $storedcessions[0]->error . join(',', $storedcessions[0]->errors));
+		$updated = new ImmoScpiCession($db);
+		$this->assertGreaterThan(0, $updated->fetch($cessionid), 'The cession fetch must succeed');
+		$this->assertSame(4300.0, (float) $updated->sale_price, 'The updated sale price must be read back');
+
+		// The delete of the register line takes its IFU imports and
+		// its cessions with it.
+		$this->assertGreaterThan(0, $stored->delete($user), 'The register line delete must succeed and take its lines: ' . $stored->error . join(',', $stored->errors));
+		$this->assertSame(array(), $ifuobj->fetchAllFromScpi($registerid), 'The IFU imports must be gone with the register line');
+		$this->assertSame(array(), $cessionobj->fetchAllFromScpi($registerid), 'The cessions must be gone with the register line');
 
 		$db->rollback();
 	}

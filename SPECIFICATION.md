@@ -761,6 +761,19 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 12, SCPI: the parts register
+  (llx_ultimateimmo_immoscpi: SCPI, societe de gestion,
+  quantity, purchase price and date, mode of detention), the
+  yearly IFU import (llx_ultimateimmo_immoscpi_ifu: quote-parts
+  of revenus fonciers and of financial income, deductible
+  interest, deficit) and the cessions
+  (llx_ultimateimmo_immoscpi_cession: date, quantity, sale
+  price, fees, declared gain). The module records what the
+  societe de gestion declares, it never recomputes a quote-part
+  nor a gain; the quote-parts join the foncier report through
+  the frames the profile of the year lists (step 14). Pages
+  scpi/ card and list, the rights and the menus of the module,
+  and the PHPUnit fixture of the SCPI with its IFU.
 - 2026-12-03: declaration coverage of the part 2 reports:
   every declaration type the owners file is covered, in a
   recorded build order: the 2042SPE of the non-resident
