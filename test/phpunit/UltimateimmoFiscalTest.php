@@ -71,6 +71,7 @@ dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 dol_include_once('/ultimateimmo/class/immoifi.class.php');
 dol_include_once('/ultimateimmo/class/imoifiengine.class.php');
 dol_include_once('/ultimateimmo/class/imoindicators.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1690,5 +1691,57 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertNull($deleted->fetchByOwnerYear(1, 2027), 'The IFI snapshot of the owner and year must be gone after the delete');
 
 		$db->rollback();
+	}
+
+	/**
+	 * The year profiles of the part 2 (SPECIFICATION, the
+	 * year-profile reports): the loader resolves the exact year,
+	 * falls back to the closest lower profile with a warning
+	 * flag and refuses to render without any profile, and a
+	 * mechanism runs only for the years the profile of the year
+	 * lists its stable key.
+	 *
+	 * @return void
+	 */
+	public function testYearProfilesFallbackAndMechanismActivation()
+	{
+		$this->assertSame(array(2024, 2025, 2026), ImoFiscalProfile::availableYears(), 'The shipped profile years list ascending');
+
+		$p2026 = ImoFiscalProfile::load(2026);
+		$this->assertIsArray($p2026, 'The profile of an exact year loads');
+		$this->assertSame(2026, $p2026['effective_year'], 'The exact year is the effective year');
+		$this->assertFalse($p2026['fallback'], 'An exact year carries no fallback flag');
+
+		$p2027 = ImoFiscalProfile::load(2027);
+		$this->assertIsArray($p2027, 'A missing year falls back to the closest lower profile');
+		$this->assertSame(2027, $p2027['requested_year'], 'The requested year stays the asked one');
+		$this->assertSame(2026, $p2027['effective_year'], 'The fallback resolves to the closest lower year');
+		$this->assertTrue($p2027['fallback'], 'The fallback carries the warning flag');
+
+		$this->assertNull(ImoFiscalProfile::load(2023), 'Without any profile at or below the year the loader refuses');
+
+		$p2025 = ImoFiscalProfile::load(2025);
+		$this->assertIsArray($p2025, 'The profile of 2025 loads');
+		$p2024 = ImoFiscalProfile::load(2024);
+		$this->assertIsArray($p2024, 'The profile of 2024 loads');
+
+		$this->assertTrue(ImoFiscalProfile::mechanismActive($p2025, 'meuble_tourisme_classe_micro'), 'The furnished-tourism mechanism runs for 2025');
+		$this->assertTrue(ImoFiscalProfile::mechanismActive($p2026, 'meuble_tourisme_classe_micro'), 'The furnished-tourism mechanism runs for 2026');
+		$this->assertFalse(ImoFiscalProfile::mechanismActive($p2024, 'meuble_tourisme_classe_micro'), 'The 2024 profile does not list the furnished-tourism mechanism');
+		$this->assertNull(ImoFiscalProfile::mechanism($p2024, 'meuble_tourisme_classe_micro'), 'A mechanism the year does not list carries no entry');
+		$mechanism = ImoFiscalProfile::mechanism($p2026, 'meuble_tourisme_classe_micro');
+		$this->assertIsArray($mechanism, 'The mechanism entry of 2026 reads back');
+		$this->assertSame(0.50, $mechanism['parameters']['abattement'], 'The mechanism parameters carry the abattement');
+
+		$this->assertSame(0.172, ImoFiscalProfile::rate($p2024, 'prelevements_sociaux'), 'The social levies rate reads from the 2024 profile');
+		$this->assertNull(ImoFiscalProfile::rate($p2024, 'meuble_tourisme_classe_abattement'), 'The 2024 profile records no furnished-tourism rate');
+		$this->assertSame(0.50, ImoFiscalProfile::rate($p2025, 'meuble_tourisme_classe_abattement'), 'The 2025 profile records the furnished-tourism abattement of the loi n 2024-1039');
+		$this->assertNotNull(ImoFiscalProfile::rateSource($p2024, 'prelevements_sociaux'), 'Every rate carries its source reference');
+
+		$box = ImoFiscalProfile::boxForCategory($p2026, 'loan_interest');
+		$this->assertIsArray($box, 'The loan interest category maps to a declaration box');
+		$this->assertSame('2044', $box['form'], 'The loan interest feeds the 2044');
+		$this->assertSame('250', $box['box'], 'The loan interest feeds the box 250');
+		$this->assertNull(ImoFiscalProfile::boxForCategory($p2026, 'unknown_category'), 'An unmapped category carries no box');
 	}
 }

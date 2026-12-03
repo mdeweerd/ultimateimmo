@@ -761,6 +761,25 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 14, the year profiles: one data file per
+  year under class/fiscal/profiles/ (2024, 2025 and 2026) listing
+  the boxes of the declarations (form, box, label: the 2044
+  charge lines, the 2042 zone 4 and 2042SPE foncier boxes, the
+  2042-C furnished boxes 5NG, 5NH, 5NI and 5NA, the 2072-S
+  associes frame and the 2725 IFI frame), the rates with their
+  source reference (prelevements sociaux 17.2, CSG 9.2, CRDS
+  0.5, deductible CSG 6.8, micro-foncier abattement 30 under the
+  15 000 EUR ceiling, frais de gestion forfait 20, IFI seuil
+  1 300 000, and from 2025 the furnished-tourism thresholds of
+  the loi n 2024-1039: classe 50 pct under 77 700 EUR, non
+  classe 30 pct under 15 000 EUR), the category-to-box mapping
+  of the charge categories and the active mechanisms with their
+  stable key, legal reference and parameters; the pure loader
+  (class/fiscal/imoifiscalprofile) resolves the exact year,
+  falls back to the closest lower profile with a warning flag
+  and refuses to load without any profile; PHPUnit runs the
+  fallback rule and the per-year mechanism activation on both
+  jobs of the matrix.
 - 2026-12-03: PLAN step 13, valuation, IFI and indicators: the
   dated valuation records of the properties
   (llx_ultimateimmo_immovaluation: date, value, method, proof),

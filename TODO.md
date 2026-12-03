@@ -1154,7 +1154,7 @@ makes it possible.
       records with proofs, IFI snapshot at the 1st of January,
       gross and net yield, TRI, value graph, valuation source
       registry; the IFI fixture.
-- [ ] Step 14, year profiles: one data file per year (boxes, rates
+- [x] Step 14, year profiles: one data file per year (boxes, rates
       with sources, category-to-box mapping, mechanisms with
       stable keys and legal references), loader with the closest
       lower fallback and the no-profile refusal.
