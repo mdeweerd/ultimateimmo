@@ -111,7 +111,7 @@ print '</table>';
 print '</div>';
 print '</form>';
 
-if (!ImmoFiscalProfile::mechanismActive($profile, 'amortissement_lmnp') && !ImmoFiscalProfile::mechanismActive($profile, 'meuble_tourisme_classe_micro')) {
+if (!ImoFiscalProfile::mechanismActive($profile, 'amortissement_lmnp') && !ImoFiscalProfile::mechanismActive($profile, 'meuble_tourisme_classe_micro')) {
 	print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalFamilyInactive") . '</div>';
 	llxFooter();
 	$db->close();

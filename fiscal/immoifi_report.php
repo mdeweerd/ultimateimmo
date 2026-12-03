@@ -71,7 +71,7 @@ if (!empty($profile['fallback'])) {
 
 // A family the profile of the year does not list stays out of the
 // menu rather than half-rendered.
-if (!ImmoFiscalProfile::mechanismActive($profile, 'ifi_annual')) {
+if (!ImoFiscalProfile::mechanismActive($profile, 'ifi_annual')) {
 	print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalFamilyInactive") . '</div>';
 	llxFooter();
 	$db->close();
