@@ -134,6 +134,16 @@ done
 # dictionary INSERT targets a table that does not exist, and
 # the cost types have their own management pages (TODO.md,
 # known limitations).
+# The fiscal lot then inserted the owner fiscal class
+# dictionary at tab 8, in front of the indice tab, which
+# moved to 9: the tab ids are the position in the
+# dictionaries arrays of the module descriptor, so a
+# dictionary added in the middle shifts every tab behind
+# it, and this walk and .ci/smoke-pages.txt follow the
+# shift. The fiscal class activation seed runs on the FR
+# demo only (the 24.0.4 job); on the IN demo of the 20.0.4
+# job the tab starts empty, and the walk must pass from
+# both states.
 dict_marker='CISMDICT'
 base="http://127.0.0.1:${port}"
 
@@ -265,7 +275,8 @@ dict_workflow 3 code="${dict_marker}" 'label=CI smoke dict row' -- code="${dict_
 dict_workflow 4 code="${dict_marker}" 'label=CI smoke dict row' -- code="${dict_marker}" 'label=CI smoke dict row 2'
 dict_workflow 5 code="${dict_marker}" 'label=CI smoke dict row' -- code="${dict_marker}" 'label=CI smoke dict row 2'
 dict_workflow 7 ref="${dict_marker}" 'label=CI smoke dict row' -- ref="${dict_marker}" 'label=CI smoke dict row 2'
-dict_workflow 8 "type_indice=${dict_marker}" 'amount=1.25' date_start_addday=1 date_start_addmonth=1 date_start_addyear=2026 date_end_addday=31 date_end_addmonth=12 date_end_addyear=2026 \
+dict_workflow 8 ref="${dict_marker}" 'label=CI smoke dict row' -- ref="${dict_marker}" 'label=CI smoke dict row 2'
+dict_workflow 9 "type_indice=${dict_marker}" 'amount=1.25' date_start_addday=1 date_start_addmonth=1 date_start_addyear=2026 date_end_addday=31 date_end_addmonth=12 date_end_addyear=2026 \
 	-- "type_indice=${dict_marker}" 'amount=1.5' date_start_editday=2 date_start_editmonth=2 date_start_edityear=2026 date_end_editday=30 date_end_editmonth=11 date_end_edityear=2026
 
 # The left menu opens the two generation pages with plain GETs:

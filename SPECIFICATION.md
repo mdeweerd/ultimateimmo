@@ -2033,3 +2033,17 @@ Update history:
   runs the create, fetch, update, fetch, delete round trip of a
   cost carrying every new field on both jobs of the matrix (FR
   and IN demo dumps: the fields play no country role).
+
+- 2026-12-03: fiscal step 2 followup, the dictionary smoke
+  follows the tab shift: the fiscal class dictionary entered
+  the module descriptor in front of the indice dictionary, so
+  tab 8 is now the fiscal class table and the indice tab
+  moved to 9. The page smoke was still walking the indice
+  fields on tab 8 and the INSERT of the add died on the not
+  null ref of the fiscal class table on both jobs of the
+  matrix. The dict walk and the page inventory now follow the
+  tab order of the descriptor (the fiscal class walk on 8
+  with its ref and label fields, the indice walk on 9), and
+  the walk passes from the two states the activation seed
+  leaves the fiscal class tab in: seeded on the FR demo of
+  the 24.0.4 job, empty on the IN demo of the 20.0.4 job.
