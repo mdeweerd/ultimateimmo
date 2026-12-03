@@ -1159,7 +1159,7 @@ makes it possible.
       stable keys and legal references), loader with the closest
       lower fallback and the no-profile refusal.
 - [ ] Step 15, fiscalite reports: the report generator class, the
-      fiscalite menu family, the fiscal/ pages (2044, 2042 zone 4,
+      fiscalite menu family, the fiscal/ pages (2044, 2042 zone 4, 2042SPE,
       2072, IFI, furnished), social levies and declaration
       mapping through the profile; the SCI three-associes fixture;
       smoke of every new page.

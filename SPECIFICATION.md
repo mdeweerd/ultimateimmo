@@ -681,7 +681,9 @@ Test fixtures:
 - A new fiscalité family in the module menu, pages under
   fiscal/, one page family per declaration with tabs mirroring
   the form structure (2044 lines, 2042 zone 4 sections
-  including the SCPI frames, 2072 frames, the 2725 or 2042
+  including the SCPI frames, the 2042SPE sections of the
+  non-resident lessors carrying the same foncier boxes as the
+  2042 zone 4, 2072 frames, the 2725 or 2042
   annex IFI frames, the furnished
   rental and short-term frames the profile lists): never one
   page dumping everything.
@@ -2169,3 +2171,9 @@ Update history:
   mid-year tenant change (TEOM 400 prorated 181 and 184 days) and
   the commercial clause (fonciere 1000 with and without the clause,
   then prorated on 275 days).
+
+- 2026-12-03: the report family of the fiscalite part 2 gains
+  the 2042SPE: a non-resident lessor reports the foncier boxes
+  on the 2042SPE the way a resident does on the 2042 zone 4, so
+  the step 15 pages under fiscal/ mirror the 2042SPE sections
+  too, and TODO.md follows.
