@@ -2074,3 +2074,11 @@ Update history:
   edit of one stored line moves the yearly total: the case runs
   identically on both jobs of the matrix (FR and IN demo dumps: the
   loan plays no country role).
+
+- 2026-12-03: fiscal step 4 followup: the schedule wipe of the
+  PHPUnit case lost the closing paren of its IN subquery to a quote
+  mishap of the edit that wrote it, so the DELETE failed on both
+  jobs of the matrix; the paren is back. The loan classes also drop
+  their property phpdoc on entity, date_creation and tms: level 10
+  phpstan reads them against the CommonObject property types, and
+  the modulebuilder classes of the module keep those properties bare.

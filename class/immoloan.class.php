@@ -94,9 +94,6 @@ class ImmoLoan extends CommonObject
 	 */
 	public $ref;
 
-	/**
-	 * @var int Entity
-	 */
 	public $entity;
 
 	/**
@@ -149,14 +146,8 @@ class ImmoLoan extends CommonObject
 	 */
 	public $note_private;
 
-	/**
-	 * @var int|string Creation date
-	 */
 	public $date_creation;
 
-	/**
-	 * @var int|string Modification date
-	 */
 	public $tms;
 
 	/**

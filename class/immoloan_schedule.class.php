@@ -145,14 +145,8 @@ class ImmoLoan_Schedule extends CommonObject
 	 */
 	public $note_private;
 
-	/**
-	 * @var int|string Creation date
-	 */
 	public $date_creation;
 
-	/**
-	 * @var int|string Modification date
-	 */
 	public $tms;
 
 	/**

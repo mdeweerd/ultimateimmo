@@ -325,7 +325,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		// lines first: they point at the loans of the marker.
 		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
 			. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan
-			WHERE ref LIKE '" . $db->escape($marker) . "%'";
+			WHERE ref LIKE '" . $db->escape($marker) . "%')";
 		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous schedule lines must run: ' . $db->lasterror());
 		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
 			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
