@@ -393,7 +393,7 @@ class ImmoPropertyAmort extends CommonObject
 	 */
 	public function getAmortisableBase()
 	{
-		$price = (isset($this->price_acquisition) ? (float) $this->price_acquisition : 0.0);
+		$price = (float) $this->price_acquisition;
 		$land = (isset($this->land_share) ? (float) $this->land_share : 0.0);
 		$works = (isset($this->integrated_amount) ? (float) $this->integrated_amount : 0.0);
 		return $price - $land + $works;
