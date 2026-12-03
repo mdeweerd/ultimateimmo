@@ -17,7 +17,14 @@
 /custom/ultimateimmo/admin/rent_extrafields.php
 /custom/ultimateimmo/admin/renter_extrafields.php
 /custom/ultimateimmo/ajax/addtype.php
-/custom/ultimateimmo/ajax/ajax_get_vis_link_datas.php
+# Removed: ajax_get_vis_link_datas.php, the dead gestionparc vis link
+# endpoint (getNodesAndEdgesFromEquipment defined nowhere) was deleted
+# from the module without its inventory line, and every green run
+# since read a leftover copy of the deleted file inside the CI cache:
+# the deploy step overlays the module on the cached htdocs and never
+# removes a file the module dropped. The first cold-cache push run of
+# the fiscalite branch answered the stale line with a 404 on both
+# jobs of the matrix.
 /custom/ultimateimmo/ajax/box.php
 # Excluded: ajax endpoint of the renter portal; it answers 500 when
 # the session holds no renter link (real defect, case 6 of TODO.md).

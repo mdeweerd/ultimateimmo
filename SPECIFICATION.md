@@ -2047,3 +2047,14 @@ Update history:
   the walk passes from the two states the activation seed
   leaves the fiscal class tab in: seeded on the FR demo of
   the 24.0.4 job, empty on the IN demo of the 20.0.4 job.
+
+- 2026-12-03: CI followup, the page smoke inventory drops the line
+  of the ajax endpoint the module deleted earlier (the dead
+  gestionparc vis link, getNodesAndEdgesFromEquipment defined
+  nowhere): the deletion commit kept the inventory line, and every
+  green run after it read a leftover copy of the deleted file inside
+  the CI cache, because the deploy step overlays the module on the
+  cached htdocs and never removes a file the module dropped. The
+  first cold-cache push run of the fiscalite branch answered the
+  stale line with a 404 on both jobs of the matrix; the line is
+  gone and the note in the inventory records the reason.
