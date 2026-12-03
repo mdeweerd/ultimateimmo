@@ -130,6 +130,7 @@
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=2042
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=IFI
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=MEUBLE
+/custom/ultimateimmo/fiscal/immodemo.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
 /custom/ultimateimmo/js/ultimateimmo.js.php

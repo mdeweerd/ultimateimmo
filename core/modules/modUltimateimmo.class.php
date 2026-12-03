@@ -1768,6 +1768,22 @@ class modUltimateimmo extends DolibarrModules
 		//$result4=$extrafields->addExtraField('myattr4', "New Attr 4 label", 'select',  1,  3, 'thirdparty',   0, 1, '', array('options'=>array('code1'=>'Val1','code2'=>'Val2','code3'=>'Val3')), 1 '', 0, 0, '', '', 'ultimateimmo@ultimateimmo', '$conf->ultimateimmo->enabled');
 		//$result5=$extrafields->addExtraField('myattr5', "New Attr 5 label", 'text',    1, 10, 'user',         0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo', '$conf->ultimateimmo->enabled');
 
+		// The demo test case of the fiscalite part 2 (SPECIFICATION.md,
+		// Fiscalite section): a boolean extrafield marks the records the
+		// demo page creates on the owners, the properties, the receipts
+		// and the costs, and the owner card reads it to show the removal
+		// button of the record and its dependencies. addExtraField is
+		// idempotent, so a reactivation never duplicates the registry
+		// row, and the guard keeps the block readable as one unit.
+		if (empty($conf->global->ULTIMATEIMMO_DEMO_EXTRAFIELDS)) {
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immoowner', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immoproperty', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immoreceipt', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immocost', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_DEMO_EXTRAFIELDS', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_DEMO_EXTRAFIELDS = 1;
+		}
+
 		// The fiscal lot reads the tax regime of a lessor from a
 		// fk_fiscal_class column of the owner table. The sql file
 		// of a fresh installation already carries the column, but

@@ -761,6 +761,25 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 17, the demo test case of the bo: the
+  fiscalite index links the demo page (fiscal/immodemo.php), a
+  concrete SCI test case the create button builds with every
+  identifier dynamic (the SCI of the SCI_IR regime, its three
+  associes with 600, 250 and 150 tantiemes, the property, two
+  receipts of 5000 and 3000 and the 1000 taxe fonciere of the
+  previous civil year), the dictionary rows (SCI_IR, COSTTYPE011)
+  read at the creation and recorded for a company outside France
+  the way the activation seeds a French company. A boolean demo
+  extrafield created at the activation on the owners, the
+  properties, the receipts and the costs marks every record of the
+  case, the demo page lists the marked owners with the removal of
+  one entry and of every entry, and the owner card shows the same
+  removal button on a marked entry: the removal deletes the
+  record with its dependencies (costs, receipts, copropriete lots,
+  properties, owner) and never touches the records of the users.
+  PHPUnit covers the creation, the figures of the case through the
+  year profile, the single removal and the removal of the whole
+  case; the smoke run opens the demo page.
 - 2026-12-03: PLAN step 16, fiscalite menu regrouping: everything
   fiscalite groups under the Fiscalite menu family as two entries.
   The Declarations page (fiscal/immodeclarations.php) carries the

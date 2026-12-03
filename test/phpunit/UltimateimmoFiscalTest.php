@@ -74,6 +74,7 @@ dol_include_once('/ultimateimmo/class/imoifiengine.class.php');
 dol_include_once('/ultimateimmo/class/imoindicators.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/imodemofiscal.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -2094,5 +2095,145 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertTrue((bool) $formsbare[0]['active'], 'The foncier tabs stay active');
 		$this->assertFalse((bool) $formsbare[5]['active'], 'Without the IFI mechanism the IFI tab carries its flag down');
 		$this->assertFalse((bool) $formsbare[6]['active'], 'Without a furnished mechanism the furnished tab carries its flag down');
+	}
+
+	/**
+	 * Step 17, the demo test case of the bo (PLAN.md): the button of
+	 * the demo page creates the concrete SCI case, every identifier
+	 * dynamic and every record carrying the demo extrafield, and the
+	 * removals delete one entry then the whole case with their
+	 * dependencies.
+	 */
+	public function testDemoFiscalCaseCreateAndDelete()
+	{
+		global $conf, $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, everything the demo
+		// flag marks.
+		$democase = new ImoDemoFiscal($db);
+		$this->assertGreaterThanOrEqual(0, $democase->deleteAll(), 'The cleanup of the previous demo cases must run: ' . $democase->error);
+
+		// The case lands through the class the page button calls:
+		// the SCI, its three associes, the lots, the property, the
+		// two receipts and the taxe fonciere, the identifiers all
+		// dynamic.
+		$sciid = $democase->createCase($user);
+		$this->assertGreaterThan(0, $sciid, 'The demo case create must succeed: ' . $democase->error);
+
+		// The demo markers: the four owners, the property, the two
+		// receipts and the cost line.
+		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immoowner'), 'The demo case marks the SCI and its three associes');
+		$this->assertSame(1, $this->countDemoRows('ultimateimmo_immoproperty'), 'The demo case marks one property');
+		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its two receipts');
+		$this->assertSame(1, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its taxe fonciere');
+
+		// The figures of the demo SCI for the previous civil year
+		// through the year profile, the closest lower applying.
+		$nowarray = dol_getdate(dol_now());
+		$demoyear = (int) $nowarray['year'] - 1;
+		$profile = ImoFiscalProfile::load($demoyear);
+		$this->assertNotNull($profile, 'A year profile must cover the previous civil year of the demo case');
+		$report = new ImoFiscalReport($db);
+		$figuresdb = $report->figures($profile, (int) $sciid, $demoyear);
+		$this->assertSame(8000.0, (float) $figuresdb['rents'], 'The rents of the demo year sum the two receipts of the SCI');
+		$this->assertSame(1, (int) $figuresdb['rented_properties'], 'One rented local carries the demo receipts');
+		$this->assertSame(1000.0, (float) $figuresdb['categories']['taxe_fonciere'], 'The taxe fonciere category sums the demo cost line');
+		$this->assertSame(20.0, (float) $figuresdb['frais_gestion_forfait'], 'The frais de gestion forfait covers the one rented local of the case');
+		$this->assertSame(6980.0, ImoFiscalReport::reelResult($profile, $figuresdb), 'The foncier result of the demo SCI carries the rents minus the taxe fonciere and the forfait');
+
+		// The associes of the SCI read from the lots of its
+		// property, the demo lots carrying 1000 tantiemes.
+		$associesdb = $report->associes((int) $sciid);
+		$this->assertCount(3, $associesdb, 'The three associes of the demo SCI read from the lots of its property');
+		$totaltantiemes = 0;
+		foreach ($associesdb as $associedb) {
+			$totaltantiemes += (int) $associedb['tantiemes'];
+		}
+		$this->assertSame(1000, $totaltantiemes, 'The demo lots carry 1000 tantiemes');
+
+		// The removal of one associe from the owner card button: the
+		// owner and its lot go, the rest of the case stays.
+		$associeid = 0;
+		$sqla = "SELECT o.rowid AS rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner AS o"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_extrafields AS e ON e.fk_object = o.rowid"
+			. " WHERE e.demo = 1 AND o.firstname = 'Associe A'";
+		$resqla = $db->query($sqla);
+		$this->assertTrue((bool) $resqla, 'The associe query must run: ' . $db->lasterror());
+		if ($resqla) {
+			$obja = $db->fetch_object($resqla);
+			if ($obja) {
+				$associeid = (int) $obja->rowid;
+			}
+			$db->free($resqla);
+		}
+		$this->assertGreaterThan(0, $associeid, 'The first associe of the demo case must read through its demo flag');
+		$this->assertSame(1, $democase->deleteOwner($associeid), 'The removal of the associe must succeed: ' . $democase->error);
+		$this->assertSame(3, $this->countDemoRows('ultimateimmo_immoowner'), 'The removal of the associe leaves the SCI and the two other associes');
+		$associesdb = $report->associes((int) $sciid);
+		$this->assertCount(2, $associesdb, 'The removal of the associe takes its lot away from the quote-parts');
+		$totaltantiemes = 0;
+		foreach ($associesdb as $associedb) {
+			$totaltantiemes += (int) $associedb['tantiemes'];
+		}
+		$this->assertSame(400, $totaltantiemes, 'The two remaining lots carry 400 tantiemes');
+
+		// The removal of everything the case leaves, the delete all
+		// button of the demo page.
+		$this->assertSame(3, $democase->deleteAll(), 'The removal of the remaining demo entries must delete the SCI and the two associes');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoowner'), 'No demo owner stays after the removal of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoproperty'), 'No demo property stays after the removal of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoreceipt'), 'No demo receipt stays after the removal of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immocost'), 'No demo cost stays after the removal of the case');
+
+		// The lots hang on the property of the case: none stays.
+		$sqll = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot AS l"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty AS p ON l.fk_property = p.rowid"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_extrafields AS pe ON pe.fk_object = p.rowid"
+			. " WHERE pe.demo = 1";
+		$resqll = $db->query($sqll);
+		$this->assertTrue((bool) $resqll, 'The lot query must run: ' . $db->lasterror());
+		$nblots = 0;
+		if ($resqll) {
+			$objl = $db->fetch_object($resqll);
+			if ($objl) {
+				$nblots = (int) $objl->nb;
+			}
+			$db->free($resqll);
+		}
+		$this->assertSame(0, $nblots, 'No lot of the demo case stays after the removal');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Count the rows of a table the demo extrafield marks.
+	 *
+	 * @param  string $table The table element to count
+	 * @return int           The number of demo rows
+	 */
+	private function countDemoRows($table)
+	{
+		global $db;
+		$sql = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . $table . " AS t"
+			. " INNER JOIN " . MAIN_DB_PREFIX . $table . "_extrafields AS e ON e.fk_object = t.rowid"
+			. " WHERE e.demo = 1";
+		$resql = $db->query($sql);
+		$nb = 0;
+		if ($resql) {
+			$obj = $db->fetch_object($resql);
+			if ($obj) {
+				$nb = (int) $obj->nb;
+			}
+			$db->free($resql);
+		}
+		return $nb;
 	}
 }

@@ -650,3 +650,21 @@ ImmoFiscalTitleMeuble = Moeblierte Vermietungen (2042-C)
 MenuImmoFiscal = Fiscalia
 MenuImmoFiscalDeclarations = Erklaerungen
 
+
+# Fiscalite part 2: the demo test case
+ImmoFiscalDemoTitle = Demo-Testfall
+ImmoFiscalDemoIntro = Konkreter Testfall der Fiscalia-Gruppe: eine SCI mit Einkommensteuer, ihre drei Gesellschafter und ihre Lose, zwei Mietquitungen und die Grundsteuer des vorherigen Kalenderjahres, jede Kennung abhaengig von der Installation
+ImmoFiscalDemoCreate = Demo-Fall anlegen
+ImmoFiscalDemoCreated = Demo-Fall angelegt, die SCI traegt die Nummer %s
+ImmoFiscalDemoEntries = Vorhandene Demo-Eintraege
+ImmoFiscalDemoNone = Kein Demo-Eintrag
+ImmoFiscalDemoDelete = Demo-Fall loeschen
+ImmoFiscalDemoDeleteAll = Alle Demo-Eintraege loeschen
+ImmoFiscalDemoDeleteConfirm = Diesen Demo-Eintrag und seine Abhaengigkeiten (Lose, Objekte, Mietquitungen, Kosten) loeschen?
+ImmoFiscalDemoDeleteAllConfirm = Alle Demo-Eintraege und ihre Abhaengigkeiten loeschen?
+ImmoFiscalDemoDeleted = Demo-Eintrag und Abhaengigkeiten geloescht
+ImmoFiscalDemoAllDeleted = Alle Demo-Eintraege sind geloescht
+ImmoFiscalDemoNotDemo = Dieser Eintrag traegt nicht das Demo-Merkmal
+ImmoFiscalDemoNoFiscalClass = Keine SCI_IR-Steuerklasse erfasst
+ImmoFiscalDemoNoCostType = Kein Grundsteuer-Kostenart erfasst
+ImmoFiscalDemoError = Der Vorgang am Demo-Fall ist fehlgeschlagen

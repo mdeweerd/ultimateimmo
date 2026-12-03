@@ -62,7 +62,8 @@ if (count($profileyears) == 0) {
 print load_fiche_titre($langs->trans("ImmoFiscalFamilies"), '', '');
 $familyarray = array(
 	array('ImmoFiscalTitleDeclarations', '/ultimateimmo/fiscal/immodeclarations.php'),
-	array('MenuImmoIfiSnapshot', '/ultimateimmo/ifi/imoifi_snapshot.php')
+	array('MenuImmoIfiSnapshot', '/ultimateimmo/ifi/imoifi_snapshot.php'),
+	array('ImmoFiscalDemoTitle', '/ultimateimmo/fiscal/immodemo.php')
 );
 print '<div class="div-table-responsive">';
 print '<table class="noborder centpercent">';

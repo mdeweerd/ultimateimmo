@@ -355,6 +355,14 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 			print dolGetButtonAction($langs->trans('Delete'), '', 'delete', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=delete&token='.newToken(), '', $permissiontodelete || ($object->status == $object::STATUS_DRAFT && $permissiontoadd));
 
+			// The demo entries of the fiscalite part 2: the demo
+			// extrafield marks the records of the demo test case,
+			// and activates here the removal of the record and
+			// its dependencies on the demo page.
+			if (!empty($object->array_options['options_demo'])) {
+				print dolGetButtonAction($langs->trans('ImmoFiscalDemoDelete'), '', 'delete', dol_buildpath('/ultimateimmo/fiscal/immodemo.php', 1).'?id='.$object->id.'&action=deletedemo&token='.newToken(), '', $permissiontodelete);
+			}
+
 		}
 		print '</div>' . "\n";
 	}

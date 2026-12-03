@@ -1174,6 +1174,15 @@ makes it possible.
       fiscal/ report pages redirect to their tab; the tab list and
       the active flags covered by PHPUnit; the smoke run opens the
       page and every tab.
+- [x] Step 17, the demo test case of the bo: the demo page
+      (fiscal/immodemo.php, linked from the fiscalite index) with
+      its create button, the demo boolean extrafield on the owners,
+      the properties, the receipts and the costs (created at the
+      activation), the owner card removal button on the marked
+      entries, the cascade removal of one entry and of the whole
+      case with its dependencies, every identifier dynamic; the
+      PHPUnit case creates and removes the case; the smoke run
+      opens the demo page.
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
