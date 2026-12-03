@@ -55,6 +55,10 @@ INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_c
 INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (16, 'COSTTYPE016', 'Arrêté des comptes : Charges récupérables/locatives', 'Syndic de copropriété', 1, 1, NOW());
 INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (17, 'COSTTYPE017', 'Arrêté des comptes : Charges déductibles', 'Syndic de copropriété', 1, 1, NOW());
 INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (18, 'COSTTYPE018', 'Arrêté des comptes : Charges non déductibles', 'Syndic de copropriété', 1, 1, NOW());
+INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (19, 'COSTTYPE019', 'Droits et timbres fiscaux', 'Charge déductible', 1, 1, NOW());
+INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (20, 'COSTTYPE020', 'Honoraires juridiques (bail, contentieux)', 'Charge déductible', 1, 1, NOW());
+INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (21, 'COSTTYPE021', 'Diagnostics et recherche de fuite', 'Charge déductible', 1, 1, NOW());
+INSERT INTO llx_ultimateimmo_immocost_type(rowid, ref, label, famille, fk_user_create, status, date_creation) VALUES (22, 'COSTTYPE022', 'Assurance propriétaire non occupant (PNO)', 'Charge déductible', 1, 1, NOW());
 
 INSERT INTO llx_c_gestionparc_boxes_def VALUES (1, 'widgetNbRent.php@ultimateimmo', '1', now());
 INSERT INTO llx_c_gestionparc_boxes_def VALUES (2, 'widgetNbRenter.php@ultimateimmo', '1', now());

@@ -1112,7 +1112,7 @@ PLAN.md: the steps below mirror the PLAN.md steps, each one its own
 commit, every SPEC test-fixture scenario landing with the step that
 makes it possible.
 
-- [ ] Step 1, lessor charge categories: the missing French lessor
+- [x] Step 1, lessor charge categories: the missing French lessor
       categories (fiscal stamps and taxes, lease and litigation
       legal fees, diagnostics and leak search, PNO insurance) join
       the activation seed of the cost types; PHPUnit asserts the

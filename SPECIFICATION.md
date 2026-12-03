@@ -750,6 +750,16 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 1, lessor charge categories: the
+  activation seed of the cost types records the four lessor
+  categories of the fiscal lot (fiscal stamps and taxes, lease and
+  litigation legal fees, diagnostics and leak search, PNO
+  insurance) for every country through the module lang files
+  (fr/en/de), sql/data.sql rows 19 to 22 kept as the reference;
+  test/phpunit/UltimateimmoFiscalTest.php opens the fiscal
+  fixture file and asserts the seeded codes on the CI instance,
+  on both Dolibarr versions of the matrix.
+
 - 2026-12-03: PLAN.md records the implementation plan of the
   fiscalite lot: fifteen commit-sized steps, objects before pure
   computation before reports, every SPEC test-fixture scenario

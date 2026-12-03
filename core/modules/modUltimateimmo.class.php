@@ -1355,6 +1355,13 @@ class modUltimateimmo extends DolibarrModules
 				array('COSTTYPE007', 'ImmoCostTypeInsurance', 'Insurance premiums', $famdeductible),
 				array('COSTTYPE008', 'ImmoCostTypeRepairs', 'Repair, upkeep and improvement works', $famdeductible),
 				array('COSTTYPE014', 'ImmoCostTypeLoanInterest', 'Loan interest', $famdeductible),
+				// Lessor categories of the fiscal lot (SPECIFICATION,
+				// Fiscalite): they feed the declaration lines of the
+				// year profiles.
+				array('COSTTYPE019', 'ImmoCostTypeFiscalStamps', 'Fiscal stamps and taxes', $famdeductible),
+				array('COSTTYPE020', 'ImmoCostTypeLegalFees', 'Legal fees (lease, litigation)', $famdeductible),
+				array('COSTTYPE021', 'ImmoCostTypeDiagnostics', 'Diagnostics and leak search', $famdeductible),
+				array('COSTTYPE022', 'ImmoCostTypePNOInsurance', 'Owner non-occupant insurance (PNO)', $famdeductible),
 			);
 
 			if (is_object($mysoc) && $mysoc->country_code == 'FR') {
