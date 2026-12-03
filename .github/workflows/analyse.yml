@@ -42,7 +42,6 @@ permissions:
 on:
   pull_request:
   push:
-    branches: [mdeweerd, fiscalite]
   workflow_dispatch:
     inputs:
       mode:
@@ -61,6 +60,7 @@ env:
 jobs:
   phpstan:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     # The baseline bootstrap of the first run pushes to the branch.
     permissions:
       contents: write
@@ -147,7 +147,7 @@ jobs:
     needs: phpstan
     # Findings mode runs the advisory Phan report even when the guard
     # PHPStan run failed: the two analyses are independent reports.
-    if: ${{ !cancelled() && (needs.phpstan.result == 'success' || inputs.mode == 'findings') }}
+    if: ${{ (github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && !cancelled() && (needs.phpstan.result == 'success' || inputs.mode == 'findings') }}
     runs-on: ubuntu-latest
     # The baseline bootstrap of the first run pushes to the branch.
     permissions:

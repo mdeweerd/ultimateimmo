@@ -19,7 +19,6 @@ permissions:
 on:
   pull_request:
   push:
-    branches: [mdeweerd, fiscalite]
   workflow_dispatch:
 
 env:
@@ -42,6 +41,7 @@ env:
 jobs:
   phpunit-smoke:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     strategy:
       fail-fast: false
       matrix:
