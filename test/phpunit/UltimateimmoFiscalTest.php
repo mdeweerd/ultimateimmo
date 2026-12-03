@@ -1225,13 +1225,15 @@ final class UltimateimmoFiscalTest extends TestCase
 			. " WHERE ref LIKE '" . $db->escape($marker) . "-%%'";
 		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous receipts must run: ' . $db->lasterror());
 		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent"
-			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+			. " WHERE note_private LIKE '" . $db->escape($marker) . "%%'";
 		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous leases must run: ' . $db->lasterror());
 
 		// The lease of the meuble de tourisme the platform
 		// statements and the receipts hang on.
 		$rent = new ImmoRent($db);
-		$rent->label = $marker . ' Meuble de tourisme';
+		// The rent table carries no label column, the marker of
+		// the fixture travels through its private note instead.
+		$rent->note_private = $marker . ' Meuble de tourisme';
 		$rent->status = 1;
 		$rentid = $rent->create($user);
 		$this->assertGreaterThan(0, $rentid, 'The rent create must succeed: ' . $rent->error . join(',', $rent->errors));
