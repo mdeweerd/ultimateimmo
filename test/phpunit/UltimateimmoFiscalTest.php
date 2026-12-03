@@ -1983,6 +1983,17 @@ final class UltimateimmoFiscalTest extends TestCase
 			}
 			$db->free($resqlct);
 		}
+		if ($costtypeid <= 0) {
+			// A company outside France receives no French cost
+			// type on activation: the fixture row is created
+			// right here, rolled back with the case.
+			$sqlcti = "INSERT INTO " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type"
+				. " (entity, ref, label, famille, fk_user_create, status, date_creation, tms)"
+				. " VALUES (" . (int) $conf->entity . ", 'COSTTYPE011', '" . $db->escape($marker) . " Taxe fonciere (test)',"
+				. " 'Deductible expense', 1, 1, NOW(), NOW())";
+			$this->assertTrue((bool) $db->query($sqlcti), 'The fixture row of the COSTTYPE011 must insert: ' . $db->lasterror());
+			$costtypeid = (int) $db->last_insert_id(MAIN_DB_PREFIX . "ultimateimmo_immocost_type");
+		}
 		$this->assertGreaterThan(0, $costtypeid, 'The COSTTYPE011 of the taxe fonciere must exist');
 
 		$cost = new ImmoCost($db);
