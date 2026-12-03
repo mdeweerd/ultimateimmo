@@ -2010,7 +2010,13 @@ Update history:
   lessor regimes (micro-foncier, réel, LMNP, SCI à l'IR, SCI à
   l'IS, société IS, indivision) for a company that declares
   France, with their French labels, only when the dictionary
-  is still empty; the fr/en/de lang files carry the field
-  label and its help. PHPUnit asserts the seven seeded codes
+  is still empty, and nothing for a company outside France
+  (its users record their own regimes through the dict.php
+  tab); the fr/en/de lang files carry the field label and
+  its help. PHPUnit asserts the seeded codes on the FR job
+  of the matrix, the empty dictionary on the other one (the
+  demo dumps declare France on 24.0.4, India on 20.0.4),
   and the create, fetch, update, fetch, delete round trip of
-  an owner carrying its fiscal class.
+  an owner carrying its fiscal class, the two regimes of the
+  round trip being created by the case when the seed recorded
+  none.

@@ -88,19 +88,23 @@ final class UltimateimmoFiscalTest extends TestCase
 
 	/**
 	 * Step 2, owner fiscal class (PLAN.md): the activation seed
-	 * records the seven French lessor regimes of the
-	 * ImmoOwnerFiscalClass dictionary for a company that declares
-	 * France, and the owner table carries the fk_fiscal_class
-	 * column the migration of init() adds to an existing
-	 * installation.
+	 * of the ImmoOwnerFiscalClass dictionary is French by design,
+	 * so a company that declares France receives the seven lessor
+	 * regimes and a company of another country receives none
+	 * (its users record their own regimes through the dict.php
+	 * tab). The CI matrix covers both cases: the demo dump of the
+	 * 24.0.4 job declares France, the one of the 20.0.4 job
+	 * declares India, and the migration of init() adds the
+	 * fk_fiscal_class column to the owner table of an existing
+	 * installation on both.
 	 *
 	 * @return void
 	 */
-	public function testOwnerFiscalClassDictionarySeeded()
+	public function testOwnerFiscalClassDictionarySeedFollowsCountry()
 	{
-		global $conf, $db;
+		global $conf, $db, $mysoc;
 
-		$expected = array('MICRO_FONCIER', 'REEL', 'LMNP', 'SCI_IR', 'SCI_IS', 'SOCIETE', 'INDIVISION');
+		$expected = array('INDIVISION', 'LMNP', 'MICRO_FONCIER', 'REEL', 'SCI_IR', 'SCI_IS', 'SOCIETE');
 		$found = array();
 		$sql = "SELECT ref FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class"
 			. " WHERE entity = " . (int) $conf->entity
@@ -114,14 +118,23 @@ final class UltimateimmoFiscalTest extends TestCase
 			$db->free($resql);
 		}
 		sort($found);
-		$this->assertSame($expected, $found, 'The seven French lessor regimes must be seeded at activation');
+
+		if (is_object($mysoc) && $mysoc->country_code == 'FR') {
+			$this->assertSame($expected, $found, 'A company that declares France must receive the seven lessor regimes at activation');
+		} else {
+			$this->assertSame(array(), $found, 'The French regimes must not be seeded for a company outside France');
+		}
 	}
 
 	/**
 	 * Step 2, owner fiscal class (PLAN.md): the fk_fiscal_class
 	 * value of an owner survives create, fetch and update, so the
 	 * fiscal reports can read the regime of a lessor from the
-	 * owner record. The rows of a previous run are wiped first.
+	 * owner record. The two regimes the round trip switches
+	 * between are created first when the activation seed recorded
+	 * none (a company outside France receives none), inside the
+	 * transaction the case rolls back at the end, and the rows of
+	 * a previous run are wiped before.
 	 *
 	 * @return void
 	 */
@@ -139,7 +152,9 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		$db->begin();
 
-		// Pick two active fiscal classes (LMNP then REEL).
+		// Pick the two regimes of the round trip, seeded by the
+		// activation or created right here for a company outside
+		// France (rolled back with the case).
 		$classes = array();
 		$sqlc = "SELECT rowid, ref FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class"
 			. " WHERE entity = " . (int) $conf->entity . " AND active = 1 AND ref IN ('LMNP', 'REEL')"
@@ -152,7 +167,16 @@ final class UltimateimmoFiscalTest extends TestCase
 		if ($resqlc) {
 			$db->free($resqlc);
 		}
-		$this->assertCount(2, $classes, 'The seeded LMNP and REEL fiscal classes must exist');
+		foreach (array('LMNP', 'REEL') as $regime) {
+			if (isset($classes[$regime])) {
+				continue;
+			}
+			$sqli = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class (ref, entity, label, active)"
+				. " VALUES ('" . $regime . "', " . (int) $conf->entity . ", '" . $regime . " (test)', 1)";
+			$this->assertTrue((bool) $db->query($sqli), 'The fixture row of the ' . $regime . ' regime must insert: ' . $db->lasterror());
+			$classes[$regime] = (int) $db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class");
+		}
+		$this->assertCount(2, $classes, 'The LMNP and REEL regimes must exist for the round trip');
 
 		// Wipe the leftovers of a previous run.
 		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
