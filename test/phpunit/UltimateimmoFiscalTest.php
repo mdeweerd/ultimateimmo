@@ -2041,4 +2041,58 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		$db->rollback();
 	}
+
+	/**
+	 * Step 16, fiscalite menu regrouping (PLAN.md): the declaration
+	 * forms of a year as ordered tabs of one declarations page, the
+	 * 2042SPE of the non-resident lessors first, a tab the profile
+	 * does not activate staying listed with its flag down so the
+	 * page carries the inactive message in its body.
+	 *
+	 * @return void
+	 */
+	public function testFiscalDeclarationTabsThroughTheYearProfile()
+	{
+		$profile = ImoFiscalProfile::load(2025);
+		$this->assertIsArray($profile, 'The 2025 profile must load for the declaration tabs');
+
+		$forms = ImoFiscalReport::declarationForms($profile);
+		$this->assertCount(7, $forms, 'The declarations page carries one tab per declaration family');
+		$keys = array();
+		$titlekeys = array();
+		$formnames = array();
+		foreach ($forms as $tab) {
+			$keys[] = (string) $tab['key'];
+			$titlekeys[] = (string) $tab['titlekey'];
+			$formnames[] = (string) $tab['form'];
+		}
+		$this->assertSame(array('2042SPE', '2072S', '2072CSD', '2044', '2042', 'IFI', 'MEUBLE'), $keys, 'The tabs follow the recorded build order, the 2042SPE first');
+		$this->assertSame(array('2042SPE', '2072-S', '2072-C-SD', '2044', '2042', '', ''), $formnames, 'Each foncier tab carries the form its rows feed');
+		$this->assertSame('ImmoFiscalTitle2042SPE', $titlekeys[0], 'The first tab is the 2042SPE of the non-resident lessors');
+		$this->assertSame('ImmoFiscalTitleIFI', $titlekeys[5], 'The IFI tab carries its title key');
+		$this->assertSame('ImmoFiscalTitleMeuble', $titlekeys[6], 'The last tab is the furnished 2042-C');
+		foreach ($forms as $tab) {
+			$this->assertTrue((bool) $tab['active'], 'Every family runs for 2025');
+		}
+
+		// The 2024 profile keeps the tabs listed, its mechanisms
+		// deciding the active flags.
+		$p2024 = ImoFiscalProfile::load(2024);
+		$this->assertIsArray($p2024, 'The 2024 profile must load');
+		$forms2024 = ImoFiscalReport::declarationForms($p2024);
+		$this->assertCount(7, $forms2024, 'The tab list stays the same whatever the year');
+		$this->assertTrue((bool) $forms2024[0]['active'], 'The 2042SPE tab stays active for 2024');
+		$this->assertTrue((bool) $forms2024[5]['active'], 'The IFI mechanism runs for 2024');
+		$this->assertTrue((bool) $forms2024[6]['active'], 'The LMNP amortissement mechanism keeps the furnished tab active for 2024');
+
+		// A year profile without the furnished and IFI mechanisms
+		// keeps the tabs listed with their flags down, the page
+		// carrying the inactive message in the body.
+		$bare = array('mechanisms' => array());
+		$formsbare = ImoFiscalReport::declarationForms($bare);
+		$this->assertCount(7, $formsbare, 'The tab list is a pure order, independent of the mechanisms');
+		$this->assertTrue((bool) $formsbare[0]['active'], 'The foncier tabs stay active');
+		$this->assertFalse((bool) $formsbare[5]['active'], 'Without the IFI mechanism the IFI tab carries its flag down');
+		$this->assertFalse((bool) $formsbare[6]['active'], 'Without a furnished mechanism the furnished tab carries its flag down');
+	}
 }

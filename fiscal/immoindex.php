@@ -54,20 +54,15 @@ if (count($profileyears) == 0) {
 	print '<div class="opacitymedium">' . dol_escape_htmltag(join(', ', $profileyears)) . '</div>';
 }
 
-// The declaration families in the recorded build order of the
-// SPECIFICATION: the 2042SPE of the non-resident lessors first,
-// then the 2072-S of the SCI a l impot sur le revenu and the
-// 2072-C-SD of the SCI a l impot sur les societes, then the other
-// families in the order the profile lists them.
+// The entries under Fiscalite of the menu: the declarations page
+// (one tab per declaration type, the 2042SPE of the non-resident
+// lessors first, then the 2072-S, the 2072-C-SD, the 2044, the 2042
+// zone 4, the IFI and the furnished) and the IFI snapshot, the
+// frozen figures of the 1st of January.
 print load_fiche_titre($langs->trans("ImmoFiscalFamilies"), '', '');
 $familyarray = array(
-	array('ImmoFiscalTitle2042SPE', 'immo2042spe.php'),
-	array('ImmoFiscalTitle2072S', 'immo2072s.php'),
-	array('ImmoFiscalTitle2072CSD', 'immo2072csd.php'),
-	array('ImmoFiscalTitle2044', 'immo2044.php'),
-	array('ImmoFiscalTitle2042Zone4', 'immo2042.php'),
-	array('ImmoFiscalTitleIFI', 'immoifi_report.php'),
-	array('ImmoFiscalTitleMeuble', 'immomeuble.php')
+	array('ImmoFiscalTitleDeclarations', '/ultimateimmo/fiscal/immodeclarations.php'),
+	array('MenuImmoIfiSnapshot', '/ultimateimmo/ifi/imoifi_snapshot.php')
 );
 print '<div class="div-table-responsive">';
 print '<table class="noborder centpercent">';
@@ -76,7 +71,7 @@ print '<td>' . $langs->trans("ImmoFiscalFamily") . '</td>';
 print '<td>' . $langs->trans("ImmoFiscalPage") . '</td>';
 print '</tr>';
 foreach ($familyarray as $family) {
-	$familyurl = '/ultimateimmo/fiscal/' . $family[1];
+	$familyurl = $family[1];
 	print '<tr class="oddeven">';
 	print '<td><a href="' . dol_buildpath($familyurl, 1) . '">' . $langs->trans($family[0]) . '</a></td>';
 	print '<td>' . dol_escape_htmltag($familyurl) . '</td>';

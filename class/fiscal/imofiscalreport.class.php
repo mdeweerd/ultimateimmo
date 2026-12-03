@@ -465,4 +465,28 @@ class ImoFiscalReport
 
 		return $figures;
 	}
+
+	/**
+	 * The declaration forms of a year as ordered tabs: the forms the
+	 * part 2 covers in the recorded build order, the 2042SPE of the
+	 * non-resident lessors first. A tab the profile of the year does
+	 * not activate (the IFI, the furnished) stays listed with its
+	 * active flag down, the page carrying the inactive message in
+	 * its body rather than hiding the tab.
+	 *
+	 * @param  array<string, mixed> $profile The loaded year profile
+	 * @return array<int, array{key: string, form: string, titlekey: string, active: bool}> The ordered tabs
+	 */
+	public static function declarationForms(array $profile): array
+	{
+		$tabs = array();
+		$tabs[] = array('key' => '2042SPE', 'form' => '2042SPE', 'titlekey' => 'ImmoFiscalTitle2042SPE', 'active' => true);
+		$tabs[] = array('key' => '2072S', 'form' => '2072-S', 'titlekey' => 'ImmoFiscalTitle2072S', 'active' => true);
+		$tabs[] = array('key' => '2072CSD', 'form' => '2072-C-SD', 'titlekey' => 'ImmoFiscalTitle2072CSD', 'active' => true);
+		$tabs[] = array('key' => '2044', 'form' => '2044', 'titlekey' => 'ImmoFiscalTitle2044', 'active' => true);
+		$tabs[] = array('key' => '2042', 'form' => '2042', 'titlekey' => 'ImmoFiscalTitle2042Zone4', 'active' => true);
+		$tabs[] = array('key' => 'IFI', 'form' => '', 'titlekey' => 'ImmoFiscalTitleIFI', 'active' => ImoFiscalProfile::mechanismActive($profile, 'ifi_annual'));
+		$tabs[] = array('key' => 'MEUBLE', 'form' => '', 'titlekey' => 'ImmoFiscalTitleMeuble', 'active' => ImmoFiscalProfile::mechanismActive($profile, 'amortissement_lmnp') || ImoFiscalProfile::mechanismActive($profile, 'meuble_tourisme_classe_micro'));
+		return $tabs;
+	}
 }

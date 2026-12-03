@@ -761,6 +761,30 @@ same commit:
 
 Update history:
 
+- 2026-12-03: PLAN step 16, fiscalite menu regrouping: everything
+  fiscalite groups under the Fiscalite menu family as two entries.
+  The Declarations page (fiscal/immodeclarations.php) carries the
+  fiscal year and owner selectors, then one tab per declaration
+  type in the recorded build order: the 2042SPE of the
+  non-resident lessors first, then the 2072-S of the SCI-IR, the
+  2072-C-SD of the SCI-IS, the 2044, the 2042 zone 4, the IFI 2725
+  and the furnished 2042-C. The 2044 and 2042 tabs carry the social
+  levies of the profile rates with the deductible CSG share, the
+  2072-S tab the quote-parts of the associes along their tantiemes
+  (the tantiemes column now reading the lots, not the fraction),
+  the IFI tab the stored snapshot and the seuil of the profile, the
+  furnished tab the collected, commission and taxe de sejour rows.
+  ImoFiscalReport::declarationForms lists the tabs in the recorded
+  order and keeps a tab the year profile does not activate listed
+  with its flag down, the page carrying the inactive message in
+  the body rather than hiding the tab. The Photographie IFI
+  (ifi/imoifi_snapshot.php, the frozen figures of the 1st of
+  January) joins the Fiscalite menu next to the Declarations page.
+  The old fiscal/ report pages redirect to their tab with the
+  year and owner carried over, the index links the two entries,
+  and the smoke run opens the declarations page and every tab;
+  PHPUnit covers the tab order, the form names and the active
+  flags through the year profiles.
 - 2026-12-03: PLAN step 15, fiscalite reports: the pure report
   generator class/fiscal/imofiscalreport builds the declaration
   rows of a year and owner from the part 1 data (the rents of the

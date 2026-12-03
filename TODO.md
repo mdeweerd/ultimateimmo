@@ -1165,6 +1165,15 @@ makes it possible.
       furnished), social levies and declaration
       mapping through the profile; the SCI three-associes fixture;
       smoke of every new page.
+- [x] Step 16, fiscalite menu regrouping: everything fiscalite
+      under the Fiscalite menu as two entries, the Declarations
+      page (the year and owner selectors, then one tab per
+      declaration type in the recorded order, the 2042SPE first,
+      then the 2072-S, the 2072-C-SD, the 2044, the 2042 zone 4,
+      the IFI and the furnished) and the Photographie IFI; the old
+      fiscal/ report pages redirect to their tab; the tab list and
+      the active flags covered by PHPUnit; the smoke run opens the
+      page and every tab.
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 

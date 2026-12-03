@@ -1,4 +1,3 @@
-<?php
 /* Copyright (C) 2026 MDW <mdeweerd@users.noreply.github.com>
  *
  * This program is free software; you can redistribute it and/or modify
@@ -18,148 +17,23 @@
 /**
  * \file        fiscal/immomeuble.php
  * \ingroup     ultimateimmo
- * \brief       The furnished rental report of the fiscalite part 2
- *              (SPECIFICATION.md, the fiscalite menu and the year-profile
- *              reports): the statements of the furnished rentals of the
- *              year, the boxes the profile lists, the page active only
- *              when the profile lists a furnished mechanism.
+ * \brief       Redirect to the declarations page: the furnished 2042-C
+ *              now opens as a tab of fiscal/immodeclarations.php,
+ *              the fiscal year and the selected owner carried over.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';
 
-require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
-
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
-
-// Load translation files required by the page
-$langs->loadLangs(array("ultimateimmo@ultimateimmo"));
-
-// Get parameters: the fiscal year (default: the previous calendar
-// year) and the owner the figures belong to.
-$nowarray = dol_getdate(dol_now());
+// Keep the fiscal year and the selected owner of the old URL.
 $year = GETPOSTINT('year');
-if ($year <= 0) {
-	$year = (int) $nowarray['year'] - 1;
-}
 $fk_owner = GETPOSTINT('fk_owner');
-
-// Security check
-$permissiontoread = $user->rights->ultimateimmo->fiscal->read;
-if (empty($permissiontoread)) {
-	accessforbidden();
+$url = dol_buildpath('/ultimateimmo/fiscal/immodeclarations.php', 1) . '?form=MEUBLE';
+if ($year > 0) {
+	$url .= '&year=' . $year;
 }
-
-$title = $langs->trans("ImmoFiscalTitleMeuble");
-llxHeader('', $title);
-print load_fiche_titre($title);
-
-// The year profile of the fiscalite part 2 (SPECIFICATION.md): the
-// exact year, the closest lower profile with a warning banner, and
-// no page at all without any profile.
-$profile = ImoFiscalProfile::load($year);
-if ($profile === null) {
-	setEventMessages($langs->trans("ImmoFiscalNoProfile", $year), null, 'errors');
-	llxFooter();
-	$db->close();
-	exit();
+if ($fk_owner > 0) {
+	$url .= '&fk_owner=' . $fk_owner;
 }
-if (!empty($profile['fallback'])) {
-	print '<div class="warning">' . $langs->trans("ImmoFiscalProfileFallback", $year, $profile['effective_year']) . '</div>';
-}
-
-// The year and owner selectors the SPEC asks for, every page of the
-// family carrying them.
-$ownerarray = array();
-$sql = "SELECT o.rowid as rowid, o.firstname as firstname, o.lastname as lastname";
-$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o";
-$sql .= " WHERE o.status = 1 AND o.entity = " . (int) $conf->entity;
-$sql .= " ORDER BY o.lastname, o.firstname";
-$resql = $db->query($sql);
-if ($resql) {
-	while ($obj = $db->fetch_object($resql)) {
-		$ownerarray[(int) $obj->rowid] = trim(((string) $obj->firstname) . ' ' . ((string) $obj->lastname));
-	}
-	$db->free($resql);
-}
-
-print '<form method="POST" action="' . $_SERVER["PHP_SELF"] . '">';
-print '<input type="hidden" name="token" value="' . newToken() . '">';
-print '<div class="div-table-responsive">';
-print '<table class="noborder centpercent">';
-print '<tr class="liste_titre">';
-print '<td>' . $langs->trans("ImmoFiscalYear") . '</td>';
-print '<td>' . $langs->trans("ImmoFiscalOwner") . '</td>';
-print '<td>&nbsp;</td>';
-print '</tr>';
-print '<tr class="oddeven">';
-print '<td><select name="year">';
-foreach (ImoFiscalProfile::availableYears() as $profileyear) {
-	print '<option value="' . $profileyear . '"' . ($profileyear == $year ? ' selected' : '') . '>' . $profileyear . '</option>';
-}
-print '</select></td>';
-print '<td><select name="fk_owner">';
-print '<option value="0">&nbsp;</option>';
-foreach ($ownerarray as $owneridopt => $ownerlabel) {
-	print '<option value="' . $owneridopt . '"' . ($owneridopt == $fk_owner ? ' selected' : '') . '">' . dol_escape_htmltag($ownerlabel) . '</option>';
-}
-print '</select></td>';
-print '<td><input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '"></td>';
-print '</tr>';
-print '</table>';
-print '</div>';
-print '</form>';
-
-if (!ImoFiscalProfile::mechanismActive($profile, 'amortissement_lmnp') && !ImoFiscalProfile::mechanismActive($profile, 'meuble_tourisme_classe_micro')) {
-	print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalFamilyInactive") . '</div>';
-	llxFooter();
-	$db->close();
-	exit();
-}
-
-if ($fk_owner <= 0) {
-	print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalSelectOwner") . '</div>';
-	llxFooter();
-	$db->close();
-	exit();
-}
-
-$report = new ImoFiscalReport($db);
-$figures = $report->figures($profile, $fk_owner, $year);
-$lmnpbox = ImoFiscalProfile::boxForCategory($profile, 'lmnp_micro');
-$rows = array();
-$rows[] = array('form' => ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C'), 'box' => ($lmnpbox !== null ? $lmnpbox['box'] : ''), 'label' => '', 'labelkey' => 'ImmoFiscalCollected', 'amount' => $figures['meuble_collected'], 'notekey' => '');
-$rows[] = array('form' => ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C'), 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalCommission', 'amount' => $figures['meuble_commission'], 'notekey' => '');
-$rows[] = array('form' => ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C'), 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTaxeSejour', 'amount' => $figures['meuble_taxe_sejour'], 'notekey' => '');
-
-// The read-only rows of the form: every figure cites the form and
-// the box it feeds, the sources stay the cards and the lists of the
-// part 1.
-print '<div class="div-table-responsive">';
-print '<table class="noborder centpercent">';
-print '<tr class="liste_titre">';
-print '<td>' . $langs->trans("ImmoFiscalBox") . '</td>';
-print '<td>' . $langs->trans("ImmoFiscalLabel") . '</td>';
-print '<td class="right">' . $langs->trans("ImmoFiscalAmount") . '</td>';
-print '<td>' . $langs->trans("ImmoFiscalNote") . '</td>';
-print '</tr>';
-foreach ($rows as $row) {
-	if ((string) $row['labelkey'] !== '') {
-		$rowlabel = $langs->trans((string) $row['labelkey']);
-	} else {
-		$rowlabel = (string) $row['label'];
-	}
-	print '<tr class="oddeven">';
-	print '<td>' . dol_escape_htmltag(trim(((string) $row['form']) . ' ' . ((string) $row['box']))) . '</td>';
-	print '<td>' . dol_escape_htmltag($rowlabel) . '</td>';
-	print '<td class="right">' . price((float) $row['amount']) . '</td>';
-	print '<td>' . ((string) $row['notekey'] !== '' ? $langs->trans((string) $row['notekey']) : '&nbsp;') . '</td>';
-	print '</tr>';
-}
-print '</table>';
-print '</div>';
-
-// End of page
-llxFooter();
-$db->close();
+header('Location: ' . $url);
+exit;
