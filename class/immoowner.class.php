@@ -1052,6 +1052,101 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $langs->load("dict");
         return $langs->getLabelFromKey($this->db, "Civility" . $code, "c_civility", "code", "label", $code);
     }
+
+    /**
+     * Read the copropriete memberships of the owner through its lots:
+     * every lot the owner carries on a property of another owner is
+     * one share of that copropriete, the SCI of an associe the usual
+     * case. A lot on its own property reads nowhere.
+     *
+     * @return array<int, array<string, int|string>>|int The memberships, empty when none, -1 on error
+     */
+    public function fetchMemberships()
+    {
+        $memberships = array();
+
+        $sql = "SELECT l.rowid AS lotid, l.ref AS lotref, l.tantiemes";
+        $sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
+        $sql .= ", o.rowid AS coid, o.ref AS coref";
+        $sql .= ", TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS coname";
+        $sql .= ", (SELECT SUM(l2.tantiemes) FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l2";
+        $sql .= " WHERE l2.fk_property = l.fk_property) AS totaltantiemes";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = l.fk_property";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner o ON o.rowid = p.fk_owner";
+        $sql .= " WHERE l.fk_owner = " . (int) $this->id . " AND p.fk_owner <> " . (int) $this->id;
+        $sql .= " ORDER BY p.ref, l.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $memberships[] = array(
+                'lotid' => (int) $obj->lotid,
+                'lotref' => (string) ($obj->lotref !== null ? $obj->lotref : ''),
+                'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0),
+                'totaltantiemes' => (int) ($obj->totaltantiemes !== null ? $obj->totaltantiemes : 0),
+                'propertyid' => (int) $obj->propertyid,
+                'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
+                'coid' => (int) $obj->coid,
+                'coref' => (string) ($obj->coref !== null ? $obj->coref : ''),
+                'coname' => (string) ($obj->coname !== null ? $obj->coname : '')
+            );
+        }
+        $this->db->free($resql);
+
+        return $memberships;
+    }
+
+    /**
+     * Read the associes of the owner through the lots of the properties
+     * it owns: every lot another owner carries on one of its properties
+     * is one associe share, its own lots read nowhere.
+     *
+     * @return array<int, array<string, int|string>>|int The associes, empty when none, -1 on error
+     */
+    public function fetchAssociates()
+    {
+        $associes = array();
+
+        $sql = "SELECT l.rowid AS lotid, l.ref AS lotref, l.tantiemes";
+        $sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
+        $sql .= ", o.rowid AS associeid, o.ref AS associeref";
+        $sql .= ", TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS associename";
+        $sql .= ", (SELECT SUM(l2.tantiemes) FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l2";
+        $sql .= " WHERE l2.fk_property = l.fk_property) AS totaltantiemes";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = l.fk_property";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner o ON o.rowid = l.fk_owner";
+        $sql .= " WHERE p.fk_owner = " . (int) $this->id . " AND l.fk_owner <> " . (int) $this->id;
+        $sql .= " ORDER BY p.ref, l.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $associes[] = array(
+                'lotid' => (int) $obj->lotid,
+                'lotref' => (string) ($obj->lotref !== null ? $obj->lotref : ''),
+                'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0),
+                'totaltantiemes' => (int) ($obj->totaltantiemes !== null ? $obj->totaltantiemes : 0),
+                'propertyid' => (int) $obj->propertyid,
+                'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
+                'associeid' => (int) $obj->associeid,
+                'associeref' => (string) ($obj->associeref !== null ? $obj->associeref : ''),
+                'associename' => (string) ($obj->associename !== null ? $obj->associename : '')
+            );
+        }
+        $this->db->free($resql);
+
+        return $associes;
+    }
 }
 
 /**

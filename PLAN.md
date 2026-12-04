@@ -183,6 +183,23 @@ Step 31. Left menu order and setup tab of the dictionaries
   bar. PHPUnit: the family order, the setup family and its
   dictionaries tab.
 
+Step 32. Card presentation of the owner (SPEC: the card
+  presentation of the owner). The memberships query of the owner
+  class reads the lots it carries on the properties of another
+  owner (the SCI of an associe) with the tantiemes of every lot
+  and of its copropriete, the associes query the lots the other
+  owners carry on its own properties; the card reads its fields
+  in the left column, the shares and the latest events in the
+  right column above the buttons, and the banner links the SCIs
+  it is an associe of. PHPUnit: the memberships and associes
+  queries of an SCI, its associe and a plain owner.
+
+Step 33. Two-column presentation of the other cards (SPEC: the
+  card presentation of the owner). The renter, property, receipt,
+  rent, cost and payment cards read the same right column above
+  their buttons, every family carrying the objects the record
+  links.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

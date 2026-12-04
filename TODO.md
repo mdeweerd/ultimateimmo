@@ -1492,6 +1492,20 @@ makes it possible.
       (SPEC: the left menu order and the setup tab of the
       dictionaries).
 
+- [x] Step 32, the owner card presentation: the fields read in
+      the left column of the card, the copropriete shares of the
+      owner (the SCIs it is an associe of, the associes of its
+      own properties) and its latest events read in the right
+      column above the buttons, and the banner links the SCIs it
+      is an associe of (SPEC: the card presentation of the
+      owner).
+
+- [ ] Step 33, the two-column presentation of the other cards:
+      the renter, property, receipt, rent, cost and payment cards
+      read the same right column above their buttons as the owner
+      card, every family carrying the objects the record links
+      (SPEC: the card presentation of the owner).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing
