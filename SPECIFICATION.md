@@ -893,9 +893,10 @@ of lib/ultimateimmo.lib.php).
   Einstellungen), its page the dictionaries one, and it reads
   last.
 - Dictionaries tab: the admin tab bar of the module gains the
-  dictionaries tab beside the setup tabs, and the dictionaries
-  page carries the same bar, its dictionaries tab the active
-  one.
+  dictionaries tab beside the setup tabs; revision of
+  2026-12-05: the dictionaries page reads its dictionaries only
+  and carries no bar, the setup pages keeping the bar and its
+  dict tab.
 - Owner types tab: the owner types read as a setup concern: the
   two owner type entries of the left menu (MenuListImmoOwnerType,
   MenuNewImmoOwnerType) leave the module descriptor, the admin
@@ -913,7 +914,7 @@ Implementation conventions: the same as the fiscalite lot; the
 step lands in PLAN.md and TODO.md with this SPEC reference.
 
 
-## The card presentation of the owner (specification recorded 2026-12-04, the owner card implemented, the other cards pending)
+## The card presentation of the owner (specification recorded 2026-12-04, the owner and renter cards implemented, the other cards pending)
 
 Purpose: the card of a record answers in one screen what the
 record links, the copropriete shares of an owner first, so the
@@ -950,10 +951,66 @@ list of the ownerships of an associe.
 - Banner: the banner of the owner card links the owners of the
   coproprietes the owner is an associe of (the SCIs), one link
   each beside the thirdparty and the project.
-- Extension pending: the other cards of the module (the renter,
-  the property, the receipt, the rent, the cost, the payment)
-  read the same two-column presentation, every family carrying
-  the objects the record links.
+- Extension pending: the other cards of the module (the
+  property, the receipt, the rent, the cost, the payment) read
+  the same two-column presentation, every family carrying the
+  objects the record links (the renter card reads its
+  presentation under the rental context section).
+
+Implementation conventions: the same as the fiscalite lot; the
+step lands in PLAN.md and TODO.md with this SPEC reference.
+
+
+## The rental context of the owner and renter cards (specification recorded 2026-12-05, implemented)
+
+Purpose: a card answers what the record links in one screen. The
+owner card already lists its copropriete shares; the rental
+records stay hidden behind their own pages, so the owner reads
+its buildings and its renters and the renter reads its whole
+rental context on the card itself.
+
+Baseline recorded from the cards (owner/immoowner_card.php and
+renter/immorenter_card.php): the owner card prints its fields in
+one column then its latest events, the renter card splits its
+fields over two columns of plain fields, and no card of the two
+reads the rental records the classes can join (the buildings of
+a property, the renters of a rent, the receipts and the
+payments of the account).
+
+- Owner lists: the owner class reads the buildings of its
+  properties (the building with its property) and the renters of
+  its rentals (the renter with its lease), one table each on
+  the card above the latest events of the record.
+- Renter context: the fields of the renter card read in the left
+  column; the right column carries the rental context: the
+  buildings of its leases with their property, the owner of the
+  lease, the lease itself with its dates and amounts, the
+  account balance (the debt when the receipts outweigh the
+  payments, the advance otherwise), the rental charges of the
+  lease, the last four receipts and the last four payments and
+  the meters of the lease, every row linking its card.
+- Guards: the note pages of the meter, the building, the cost and
+  the cost detail read their upload dir under the entity guard
+  of the module cards (multidir_output[isset($object->entity) ?
+  $object->entity : 1]), the renter banner guards its thirdparty
+  read before it links the societe and the receipt banner guards
+  its thirdparty link the same way (the first red run of the
+  seeded walk caught the getNomUrl() fatal of the receipt banner
+  on a renter without societe behind the two reported
+  warnings).
+- Dictionaries page: the dictionaries page reads its dictionaries
+  only: the admin tab bar of the module and its lib include
+  leave dict.php, the admin head of the lib keeping its dict tab
+  and the setup pages keeping the bar, the way the owner type
+  list keeps its own.
+- Seeded card walk: the seed of the crawl builds the rental
+  chain of its property (a renter without any thirdparty, its
+  lease, one paid receipt, one payment and one meter, every row
+  wiped and rebuilt with the UITESTBUTTON marker), prints the ids
+  of the chain, and the page smoke opens the cards of the chain
+  and the note pages of the meter and the building with their
+  id, so the walk reads the paths a fetched record runs and the
+  guards above stay visible when they leave.
 
 Implementation conventions: the same as the fiscalite lot; the
 step lands in PLAN.md and TODO.md with this SPEC reference.
@@ -3069,3 +3126,26 @@ Update history:
   files moving to their immo paths and the copro stats page
   calling ImmoSyndicClassification with its real name; TODO.md
   case 71 and step 41 follow.
+
+- 2026-12-05: the seeded card walk recorded and implemented: the
+  seed of the crawl builds the rental chain of its property (a
+  renter without any thirdparty, its lease, one paid receipt,
+  one payment and one meter, every row wiped and rebuilt with
+  the UITESTBUTTON marker) and prints the ids of the chain, the
+  page smoke opens the cards and the note pages with their id,
+  and the run fails on the two warnings of the unfixed pages
+  (the entity read of the note pages, the thirdparty read of the
+  renter banner) until the guards land with the same case, the
+  first red run catching a third finding behind them, the
+  getNomUrl() fatal of the receipt banner on a renter without
+  societe; TODO.md case 72 and step 42 follow.
+
+- 2026-12-05: the rental context of the cards recorded and
+  implemented: the owner card lists its buildings and its
+  renters above its latest events, the renter card reads its
+  fields in the left column and its rental context in the right
+  one (buildings, owner, lease, account balance, charges,
+  latest receipts and payments, meters), and the dictionaries
+  page reads its dictionaries only, the admin tab bar and the
+  dead accountancy titles leaving it; TODO.md cases 72 and 73
+  and step 42 follow.

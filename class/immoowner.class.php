@@ -1147,6 +1147,79 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         return $associes;
     }
+
+    /**
+     * Read the buildings of the owner through the properties it
+     * owns: every building of a property carrying the owner, the
+     * row holding the building, its label and its property, the
+     * way the card tables link them.
+     *
+     * @return array<int, array<string, int|string>>|-1 The buildings of the owner, -1 on query error
+     */
+    public function fetchBuildings()
+    {
+        $buildings = array();
+
+        $sql = "SELECT b.rowid AS buildingid, b.label AS buildinglabel";
+        $sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_building b";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = b.fk_property";
+        $sql .= " WHERE p.fk_owner = " . (int) $this->id;
+        $sql .= " ORDER BY p.ref, b.label";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $buildings[] = array(
+                'buildingid' => (int) $obj->buildingid,
+                'buildinglabel' => (string) ($obj->buildinglabel !== null ? $obj->buildinglabel : ''),
+                'propertyid' => (int) $obj->propertyid,
+                'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : '')
+            );
+        }
+        $this->db->free($resql);
+
+        return $buildings;
+    }
+
+    /**
+     * Read the renters of the owner: every renter record carrying
+     * the owner, the row holding the renter, its ref and its
+     * name, the way the card tables link them.
+     *
+     * @return array<int, array<string, int|string>>|-1 The renters of the owner, -1 on query error
+     */
+    public function fetchRenters()
+    {
+        $renters = array();
+
+        $sql = "SELECT r.rowid AS renterid, r.ref AS renterref";
+        $sql .= ", TRIM(CONCAT_WS(' ', r.firstname, r.lastname)) AS rentername";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter r";
+        $sql .= " WHERE r.fk_owner = " . (int) $this->id;
+        $sql .= " ORDER BY r.lastname, r.firstname, r.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $renters[] = array(
+                'renterid' => (int) $obj->renterid,
+                'renterref' => (string) ($obj->renterref !== null ? $obj->renterref : ''),
+                'rentername' => (string) ($obj->rentername !== null ? $obj->rentername : '')
+            );
+        }
+        $this->db->free($resql);
+
+        return $renters;
+    }
 }
 
 /**

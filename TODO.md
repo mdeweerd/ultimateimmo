@@ -1115,9 +1115,32 @@ Warning/Deprecated/Notice now failures):
     the owner, the renter, the lease, the receipt and the payment
     and the note page of the meter with their id, the building
     note of the Lot button joining them: the walk fails on the
-    two warnings until the guards of this case land with it (the
-    entity guard of the module cards on the note pages and the
-    thirdparty guard of the renter banner).
+    two warnings until the guards of this case land with it, the
+    note pages reading the upload dir under the entity guard of
+    the module cards (multidir_output[isset($object->entity) ?
+    $object->entity : 1], the cost and cost detail note pages
+    reading the same guard uniformly although their classes
+    declare entity today), the renter banner guarding its
+    thirdparty read before it links the societe and the receipt
+    banner guarding its thirdparty link the same way: the first
+    red run of the walk caught a fatal behind the two warnings,
+    the getNomUrl() of the receipt banner on a renter without
+    societe, a third finding the seeded card pages stay open
+    after.
+
+73. The dictionaries page carried the admin tab bar of the
+    module (the dol_get_fiche_head of the setup tabs, Quittances
+    et Baux, Demo, Google Maps, Site public, the extrafields
+    pages and About) beside its dictionaries, so the page the
+    left menu opens read as a setup page although the
+    dictionaries ask for nothing of it. The page reads its
+    dictionaries only now: the bar and its lib include leave
+    dict.php, the two dead accountancy blocks of the core page
+    copy (the MenuVatAccounts and MenuTaxAccounts titles behind
+    the ids 10 and 7 no dictionary of this module holds) leaving
+    with it, the setup pages keeping the bar and the admin head
+    of the lib keeping its dict tab the way the owner type list
+    keeps its own.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
@@ -1689,6 +1712,22 @@ makes it possible.
       paths and the copro stats page calling the classification
       with its real name (TODO case 71, SPEC: the fiscalite
       part 2 and the year-profile reports).
+
+- [x] Step 42, the cards read their rental context: the owner
+      card lists the buildings of its properties and the renters
+      of its rentals above its latest events, the renter card
+      reads its plain fields in one left column and its rental
+      context in the right one (the buildings of its leases
+      with their property and owner, the lease with its dates
+      and amounts, the account balance, the rental charges, the
+      last four receipts and payments and the meters, every row
+      linking its card), the classes answering the lists
+      (ImmoOwner::fetchBuildings and fetchRenters, ImmoRenter::
+      fetchRentBuildings, fetchLastReceipts, fetchLastPayments,
+      getAccountTotals and fetchRentCompteurs) and the note
+      pages and the renter banner reading their entity and
+      thirdparty guards (TODO cases 72 and 73, SPEC: the rental
+      context of the owner and renter cards).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 

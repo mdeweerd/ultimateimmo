@@ -34,7 +34,6 @@ require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/core/lib/functions2.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/core/class/doleditor.class.php';
 require_once DOL_DOCUMENT_ROOT . '/core/lib/accounting.lib.php';
-dol_include_once('/ultimateimmo/lib/ultimateimmo.lib.php');
 
 if (!empty($conf->accounting->enabled)) {
 	include_once DOL_DOCUMENT_ROOT . '/core/class/html.formaccounting.class.php';
@@ -362,23 +361,7 @@ if ($id) {
 	$titre .= ' - ' . $langs->trans($tablib[$id]);
 	$linkback = '<a href="' . $_SERVER['PHP_SELF'] . '">' . $langs->trans("BackToDictionaryList") . '</a>';
 }
-$titlepicto = 'title_setup';
-if ($id == 10 && GETPOST('from', 'alpha') == 'accountancy') {
-	$titre = $langs->trans("MenuVatAccounts");
-	$titlepicto = 'title_accountancy';
-}
-if ($id == 7 && GETPOST('from', 'alpha') == 'accountancy') {
-	$titre = $langs->trans("MenuTaxAccounts");
-	$titlepicto = 'title_accountancy';
-}
-
-print load_fiche_titre($titre, $linkback, $titlepicto);
-
-// The dictionaries read as a tab of the module setup: the page
-// carries the admin tab bar of the module, its dictionaries
-// tab the active one (lib/ultimateimmo.lib.php).
-$setuphead = ultimateimmoAdminPrepareHead();
-print dol_get_fiche_head($setuphead, 'dict', $langs->trans("ModuleUltimateimmoName"), -1, "building@ultimateimmo");
+print load_fiche_titre($titre, $linkback, 'title_setup');
 
 if (empty($id)) {
 	print $langs->trans("DictionaryDescExtra") . "<br>\n";
