@@ -31,6 +31,7 @@ require_once(DOL_DOCUMENT_ROOT.'/core/class/html.formcompany.class.php');
 require_once DOL_DOCUMENT_ROOT.'/core/lib/date.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/company.lib.php';
 dol_include_once('/ultimateimmo/class/immoowner_type.class.php');
+dol_include_once('/ultimateimmo/lib/ultimateimmo.lib.php');
 
 // Load traductions files requiredby by page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo","other"));
@@ -273,6 +274,10 @@ if ($num == 1 && ! empty($conf->global->MAIN_SEARCH_DIRECT_OPEN_IF_ONLY_ONE) && 
 // --------------------------------------------------------------------
 
 llxHeader('', $title, $help_url);
+
+// The admin tab bar carries the page, the ownertype tab selected.
+$head = ultimateimmoAdminPrepareHead();
+print dol_get_fiche_head($head, 'ownertype', $langs->trans("ModuleUltimateimmoName"), -1, "building@ultimateimmo");
 
 // Example : Adding jquery code
 print '<script type="text/javascript" language="javascript">

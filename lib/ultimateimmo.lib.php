@@ -46,6 +46,11 @@ function ultimateimmoAdminPrepareHead()
 	$head[$h][2] = 'demo';
 	$h++;
 
+	$head[$h][0] = dol_buildpath("/ultimateimmo/owner_type/immoowner_type_list.php", 1);
+	$head[$h][1] = $langs->trans("MenuImmoOwnerType");
+	$head[$h][2] = 'ownertype';
+	$h++;
+
 	$head[$h][0] = dol_buildpath("/ultimateimmo/admin/gmaps.php", 1);
 	$head[$h][1] = $langs->trans("Google Maps");
 	$head[$h][2] = 'gmaps';
