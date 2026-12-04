@@ -311,20 +311,20 @@ foreach ($blocks as $block) {
 }
 $checkstates = array();
 $checkcounters = array(
-	ImmoFiscalReport::CHECK_OK => 0,
-	ImmoFiscalReport::CHECK_FAILED => 0,
-	ImmoFiscalReport::CHECK_NONE => 0
+	ImoFiscalReport::CHECK_OK => 0,
+	ImoFiscalReport::CHECK_FAILED => 0,
+	ImoFiscalReport::CHECK_NONE => 0
 );
 foreach ($blocks as $block) {
-	$check = ImmoFiscalReport::checkBlock($block, $figures, $rowamounts);
+	$check = ImoFiscalReport::checkBlock($block, $figures, $rowamounts);
 	$checkstates[] = $check;
 	$checkcounters[$check['state']]++;
 }
 if (count($blocks) > 0) {
-	if ($checkcounters[ImmoFiscalReport::CHECK_FAILED] > 0) {
-		print '<div class="error">' . $langs->trans("ImmoFiscalCheckSummaryFailed", $checkcounters[ImmoFiscalReport::CHECK_FAILED]) . '</div>';
+	if ($checkcounters[ImoFiscalReport::CHECK_FAILED] > 0) {
+		print '<div class="error">' . $langs->trans("ImmoFiscalCheckSummaryFailed", $checkcounters[ImoFiscalReport::CHECK_FAILED]) . '</div>';
 	} else {
-		print '<div class="ok">' . $langs->trans("ImmoFiscalCheckSummary", count($blocks), $checkcounters[ImmoFiscalReport::CHECK_OK], $checkcounters[ImmoFiscalReport::CHECK_NONE], $checkcounters[ImmoFiscalReport::CHECK_FAILED]) . '</div>';
+		print '<div class="ok">' . $langs->trans("ImmoFiscalCheckSummary", count($blocks), $checkcounters[ImoFiscalReport::CHECK_OK], $checkcounters[ImoFiscalReport::CHECK_NONE], $checkcounters[ImoFiscalReport::CHECK_FAILED]) . '</div>';
 	}
 }
 
@@ -508,7 +508,7 @@ if (count($blocks) > 0) {
 		print '<td class="right">' . price((float) $block['amount']) . '</td>';
 		print '</tr>';
 		$check = $checkstates[$blockindex];
-		if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
+		if ($check['state'] === ImoFiscalReport::CHECK_FAILED) {
 			print '<tr class="oddeven"><td colspan="4" class="error">' . $langs->trans("ImmoFiscalCheckFailed", price($check['gap'])) . '</td></tr>';
 		} else {
 			print '<tr class="oddeven"><td colspan="4" class="opacitymedium">' . $langs->trans("ImmoFiscalCheckOk") . '</td></tr>';
@@ -542,9 +542,9 @@ if (count($blocks) > 0) {
 		print '<td class="right">' . price((float) $block['amount']) . '</td>';
 		print '<td class="right">' . ($check['value'] !== null ? price($check['value']) : '-') . '</td>';
 		print '<td class="right">' . ($check['value'] !== null ? price($check['gap']) : '-') . '</td>';
-		if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
+		if ($check['state'] === ImoFiscalReport::CHECK_FAILED) {
 			print '<td class="error">' . $langs->trans("ImmoFiscalCheckFailed", price($check['gap'])) . '</td>';
-		} elseif ($check['state'] === ImmoFiscalReport::CHECK_NONE) {
+		} elseif ($check['state'] === ImoFiscalReport::CHECK_NONE) {
 			print '<td class="opacitymedium">' . $langs->trans("ImmoFiscalCheckNone") . '</td>';
 		} else {
 			print '<td>' . $langs->trans("ImmoFiscalCheckOk") . '</td>';

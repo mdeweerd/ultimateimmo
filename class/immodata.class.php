@@ -79,7 +79,6 @@ class ImmoData
 		'ultimateimmo_building_extrafields',
 		'ultimateimmo_immoproperty',
 		'ultimateimmo_immoproperty_extrafields',
-		'ultimateimmo_immorent_type',
 		'ultimateimmo_immocoprolot',
 		'ultimateimmo_immocompteur',
 		'ultimateimmo_immocompteur_extrafields',
@@ -180,7 +179,7 @@ class ImmoData
 	 * @param  DoliDB $db        The database handler of the source
 	 * @param  int    $entity    The entity the export records
 	 * @param  bool   $anonymize True when the personal columns blank
-	 * @return array{format: string, generated: string, anonymized: bool, entity: int, tables: array<int, array{name: string, rows: array<int, array<string, string|null>}>} The export data
+	 * @return array{format: string, generated: string, anonymized: bool, entity: int, tables: array<int, array{name: string, rows: array<int, array<string, string|null>>}>} The export data
 	 */
 	public static function exportData(DoliDB $db, int $entity, bool $anonymize): array
 	{

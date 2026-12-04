@@ -1379,7 +1379,7 @@ makes it possible.
       a credit column and a running total, the case total closing
       the table, the amounts read HT (the TTC amounts and the VAT
       of the SCI come in a later step), and the generation checks
-      itself (ImmoFiscalReport::blockValue rebuilds every case from
+      itself (ImoFiscalReport::blockValue rebuilds every case from
       its pieces and its compute terms, an internal check prints
       the gap in red when the rebuilt total differs from the case
       amount by more than half a cent). The exported spreadsheet
@@ -1404,7 +1404,7 @@ makes it possible.
       failed (probably a bug, in red with the gap) or none (a
       case justified by a rate or a stored snapshot), a summary
       banner and a per-case check table on the declarations page
-      (ImmoFiscalReport::checkBlock under blockValue, gap
+      (ImoFiscalReport::checkBlock under blockValue, gap
       threshold 0.005), the PDF dossier and the ZIP manifest
       carrying the same verdicts and their own summary. The
       module data exports and imports: a JSON file of every
