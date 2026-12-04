@@ -1038,6 +1038,16 @@ Warning/Deprecated/Notice now failures):
     `github.event.repository.default_branch` again, so the
     pushes on the default branch run the legs.
 
+68. The list pages of the meters, the leases, the renters, the
+    owners and the cost details glued their first extrafield
+    column to the last base column of their SELECT (the
+    extrafields loop carried a trailing comma instead of the
+    leading comma of the core template), so the demo extrafield
+    declaration made the meter and lease lists die with
+    `Unknown column 't.model_pdfef.demo' in 'SELECT'` on the
+    page smoke of both legs; the five loops read the `, ef.`
+    pattern of the other list pages.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
