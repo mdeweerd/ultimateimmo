@@ -161,7 +161,7 @@ if ($resql) {
 print '<form method="GET" action="' . $pageurl . '">';
 print '<input type="hidden" name="form" value="' . dol_escape_htmltag((string) $current['key']) . '">';
 print '<span>' . $langs->trans("ImmoFiscalYear") . ':</span> <select name="year">';
-foreach (ImmoFiscalProfile::availableYears() as $profileyear) {
+foreach (ImoFiscalProfile::availableYears() as $profileyear) {
 	print '<option value="' . $profileyear . '"' . ($profileyear == $year ? ' selected' : '') . '>' . $profileyear . '</option>';
 }
 print '</select>';
