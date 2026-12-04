@@ -456,7 +456,7 @@ print '<input size="50" class="flat" type="text" name="ULTIMATEIMMO_DRAFT_WATERM
 print "</td></tr>\n";
 
 print '<tr><td>';
-print $form->textwithpicto($langs->trans("TypeCostForAdjust"), $langs->trans("") . '<br><br>' . $htmltext, 1, 'help', '', 0, 2, 'freetexttooltip') . '<br>';
+print $form->textwithpicto($langs->trans("TypeCostForAdjust"), $langs->trans("TypeCostForAdjustHelp"), 1, 'help', '', 0, 2, 'typecostadjusttooltip') . '<br>';
 $variablename = 'ULTIMATEIMMO_TYPECOST_ADJUST';
 dol_include_once('/ultimateimmo/class/immocost_type.class.php');
 $immocosttype=new ImmoCost_Type($db);

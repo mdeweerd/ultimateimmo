@@ -76,6 +76,7 @@ UltimateimmoAboutPage = Page à propos de Ultimateimmo
 #
 FreeLegalTextOnReceipts = Texte libre sur les quittances
 TypeCostForAdjust = Ajustement des coûts
+TypeCostForAdjustHelp = Les types de charges retenus ici delimitent les charges communes que traite la repartition annuelle : la page Repartition charges du menu ne propose que les annees qui portent au moins une charge de l'un de ces types, et le choix d'une annee ouvre la liste des charges de cette annee. Exemple : cochez Consommations communes et Primes d'assurance ; si une charge de l'un de ces types existe en 2025, l'annee 2025 apparait dans le selecteur de la page et ouvre la liste des charges de 2025.
 
 #
 # Dictionnaires
