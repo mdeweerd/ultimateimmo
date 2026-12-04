@@ -926,7 +926,7 @@ column, the copropriete links of an owner exist only through the
 lots (the lot carries its owner and its property, the property
 its own owner), and nothing on the owner card reads them. The
 fiscalite report class already computes the associes of a SCI for
-the declarations (ImoFiscalReport::associes), never the reverse
+the declarations (ImmoFiscalReport::associes), never the reverse
 list of the ownerships of an associe.
 
 - Memberships query: the owner class reads its copropriete
@@ -1088,7 +1088,7 @@ Update history:
 - 2026-12-04: the declarations verify themselves and the data
   travels. Internal check: every case of the open tab rebuilds
   through its second computation (the pieces sum or the compute
-  terms, ImoFiscalReport::checkBlock under blockValue, a path
+  terms, ImmoFiscalReport::checkBlock under blockValue, a path
   quite different from the SQL aggregates that produced the
   declared amount), the verdict reads ok, failed (probably a
   bug, red with the gap, threshold 0.005) or none when the case
@@ -1112,7 +1112,7 @@ Update history:
   copro/immosyndiccall_stats.php aggregates the syndic call
   lines per year with the lessor and tenant shares in absolute
   and in percent (the classification of
-  ImoSyndicClassification, the unclassified lines reading as
+  ImmoSyndicClassification, the unclassified lines reading as
   their own share, a stacked SVG chart, a property filter),
   under a menu entry of the copropriete family. Backlog: the
   fiscal reading of the charges put on the tenant by convention
@@ -1128,9 +1128,9 @@ Update history:
   case total; the same detail lands in the PDF dossier and in the
   manifest of the ZIP export. The amounts read HT everywhere, the
   TTC amounts and the VAT of the SCI stay deferred. The generation
-  checks itself: ImoFiscalReport::blockValue rebuilds every case
+  checks itself: ImmoFiscalReport::blockValue rebuilds every case
   from its pieces and its compute terms
-  (ImoFiscalReport::computeTerms, rowkey terms resolved from the
+  (ImmoFiscalReport::computeTerms, rowkey terms resolved from the
   case rows, figure: and cat: terms from the figures and the
   categories) and the pages print the gap in red when the rebuilt
   total differs from the case amount by more than half a cent
@@ -1216,9 +1216,9 @@ Update history:
   bar renders through the Dolibarr tab head with the owner and the
   year recalled above the report, every case carries its
   justification and the references of its source pieces (class
-  ImoFiscalJustification: the receipts, the charge lines, the
+  ImmoFiscalJustification: the receipts, the charge lines, the
   loan instalments, the SCPI IFU and the platform statements, the
-  rows of ImoFiscalReport citing their sources), and the exports
+  rows of ImmoFiscalReport citing their sources), and the exports
   land in PDF through the core TCPDF and in spreadsheet through a
   minimal xlsx writer (the workbook carries the declaration sheet
   with the justifications and the pieces sheet with the detail of
@@ -1337,11 +1337,11 @@ Update history:
   (the tantiemes column now reading the lots, not the fraction),
   the IFI tab the stored snapshot and the seuil of the profile, the
   furnished tab the collected, commission and taxe de sejour rows.
-  ImoFiscalReport::declarationForms lists the tabs in the recorded
+  ImmoFiscalReport::declarationForms lists the tabs in the recorded
   order and keeps a tab the year profile does not activate listed
   with its flag down, the page carrying the inactive message in
   the body rather than hiding the tab. The Photographie IFI
-  (ifi/imoifi_snapshot.php, the frozen figures of the 1st of
+  (ifi/immoifi_snapshot.php, the frozen figures of the 1st of
   January) joins the Fiscalite menu next to the Declarations page.
   The old fiscal/ report pages redirect to their tab with the
   year and owner carried over, the index links the two entries,
@@ -1349,7 +1349,7 @@ Update history:
   PHPUnit covers the tab order, the form names and the active
   flags through the year profiles.
 - 2026-12-03: PLAN step 15, fiscalite reports: the pure report
-  generator class/fiscal/imofiscalreport builds the declaration
+  generator class/fiscal/immofiscalreport builds the declaration
   rows of a year and owner from the part 1 data (the rents of the
   receipts, the charge sums per category through the cost-type
   binding of the profile, the frais de gestion forfait per
@@ -1393,7 +1393,7 @@ Update history:
   classe 30 pct under 15 000 EUR), the category-to-box mapping
   of the charge categories and the active mechanisms with their
   stable key, legal reference and parameters; the pure loader
-  (class/fiscal/imoifiscalprofile) resolves the exact year,
+  (class/fiscal/immoifiscalprofile) resolves the exact year,
   falls back to the closest lower profile with a warning flag
   and refuses to load without any profile; PHPUnit runs the
   fallback rule and the per-year mechanism activation on both
@@ -1406,8 +1406,8 @@ Update history:
   part, SCPI part, debt part, taxable base) frozen at the 1st of
   January from the valuations, the SCPI share values and the
   tracked loan balances, interests included, through the pure
-  ImoIfiEngine; the gross and net yield and the TRI of the dated
-  flows through the pure ImoIndicators; the value evolution
+  ImmoIfiEngine; the gross and net yield and the TRI of the dated
+  flows through the pure ImmoIndicators; the value evolution
   graph of a property (valuations and loan balances on the same
   timeline); the external valuation source registry
   (llx_c_ultimateimmo_immoval_source: family, countries, URL
@@ -1415,7 +1415,7 @@ Update history:
   transactions data, the estimate services and the listings of
   the SPEC, editable in the module dictionaries and shown per
   country on the property card. Pages valuation/ card, list and
-  graph and ifi/imoifi_snapshot.php, the valuation rights and
+  graph and ifi/immoifi_snapshot.php, the valuation rights and
   the menus of the module, and the PHPUnit fixture of the IFI
   snapshot with a loan balance and an SCPI share.
 - 2026-12-03: PLAN step 12, SCPI: the parts register
@@ -1496,7 +1496,7 @@ Update history:
   syndic invoice (syndic_class) next to the definitive
   classification of the module (module_class, bailleur or
   locataire) and its human validation (validated); the
-  deterministic rule engine class/imosyndicclassification.class.php
+  deterministic rule engine class/immosyndicclassification.class.php
   proposes the default classification from the designation of the
   line, the optional AI backend of the later steps will only
   propose (ai_proposal), nothing is definitive without the human
@@ -3061,3 +3061,11 @@ Update history:
   carries an ownertype tab to owner_type/immoowner_type_list.php
   and the page prints the admin tab bar; TODO.md case 70 and
   step 40 follow.
+
+- 2026-12-04: the Imo spellings read Immo recorded and
+  implemented: the one-m class names, file paths, includes,
+  docblocks, menu URLs and smoke pages of the fiscal and
+  indicator family read the double-m prefix, the nine one-m
+  files moving to their immo paths and the copro stats page
+  calling ImmoSyndicClassification with its real name; TODO.md
+  case 71 and step 41 follow.
