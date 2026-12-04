@@ -1371,7 +1371,7 @@ class ImoDemoFiscal
 		$compteur->label = $label;
 		$compteur->fk_immoproperty = $propertyid;
 		$compteur->date_relever = dol_mktime(12, 0, 0, (int) $date[1], (int) $date[2], (int) $date[0]);
-		$compteur->qty = $qty;
+		$compteur->qty = (float) $qty;
 		$compteurid = $compteur->create($user);
 		if (!$compteurid || $compteurid < 0) {
 			$this->error = $compteur->error . ($compteurid < 0 ? ' (' . $compteurid . ')' : '');
@@ -1469,7 +1469,7 @@ class ImoDemoFiscal
 		$call->label = $label;
 		$call->fk_property = $propertyid;
 		$call->date_call = dol_mktime(12, 0, 0, (int) $date[1], (int) $date[2], (int) $date[0]);
-		$call->amount_invoiced = $amountinvoiced;
+		$call->amount_invoiced = (float) $amountinvoiced;
 		$call->status = 1;
 		$callid = $call->create($user);
 		if (!$callid || $callid < 0) {
@@ -1484,7 +1484,7 @@ class ImoDemoFiscal
 			$callline->ref = $ref . '-L' . $linenumber;
 			$callline->label = $linespec[0];
 			$callline->fk_syndiccall = $callid;
-			$callline->amount = $linespec[1];
+			$callline->amount = (float) $linespec[1];
 			$callline->syndic_class = $linespec[2];
 			$callline->module_class = $linespec[3];
 			$callline->ai_proposal = $linespec[4];
