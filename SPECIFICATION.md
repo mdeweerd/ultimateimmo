@@ -3006,3 +3006,13 @@ Update history:
   pushes of the default branch (its `if` read a misspelled
   context path since the publisher commit); TODO.md cases 66 and
   67 follow.
+
+- 2026-12-04: list extrafields select recorded and fixed: the
+  meter, lease, renter, owner and cost detail lists glued their
+  first extrafield column to the last base column of their
+  SELECT (a trailing comma instead of the leading comma of the
+  core template), the demo extrafield declaration making the
+  meter and lease lists fail the page smoke of both legs with
+  `Unknown column 't.model_pdfef.demo'`; the five loops read
+  the `, ef.` pattern of the other list pages; TODO.md case 68
+  follows.
