@@ -826,6 +826,29 @@ ImmoFiscalTitleIFI = IFI (2725)
 ImmoFiscalTitleMeuble = Meuble (2042-C)
 MenuImmoFiscal = Fiscalite
 MenuImmoFiscalDeclarations = Declarations
+ImmoFiscalExportPdf = Export PDF
+ImmoFiscalExportXlsx = Export tableur
+ImmoFiscalExportNoZip = L export tableur exige l extension zip de PHP
+ImmoFiscalJustifications = Justifications et pieces
+ImmoFiscalJustCase = Case
+ImmoFiscalJustification = Justification
+ImmoFiscalJustPieces = Pieces
+ImmoFiscalPieceType = Type
+ImmoFiscalPieceReceipt = Quittance
+ImmoFiscalPieceCost = Charge
+ImmoFiscalPieceLoan = Echeance d emprunt
+ImmoFiscalPieceScpi = IFU SCPI
+ImmoFiscalPieceMeuble = Releve de plateforme
+ImmoFiscalJustRents = Somme des quittances de l annee civile : chaque quittance cite sa reference, son bien et sa date d echeance, le detail des pieces suit dans l export tableur
+ImmoFiscalJustCosts = Somme des lignes de charges de la categorie de l annee civile : la categorie vient de la liaison type de cout du profil de l annee, chaque ligne cite sa reference, son bien et sa date
+ImmoFiscalJustLoans = Somme des interets de l echeancier stocke de l annee civile : chaque echeance cite la reference de l emprunt, son bien et sa date de paiement
+ImmoFiscalJustScpi = Quote-parts des IFU de l annee des parts de SCPI : la societe de gestion declare les montants, le module les enregistre sans les recalculer
+ImmoFiscalJustMeuble = Releves annuels des plateformes de location courte duree : chaque releve cite sa reference, sa plateforme et son annee
+ImmoFiscalJustForfait = Forfait de frais de gestion de l article 31 CGI : le taux du profil de l annee par local loue de l annee
+ImmoFiscalJustTotal = Total des charges deduites : la somme des cases de charges du formulaire
+ImmoFiscalJustResult = Resultat foncier de l annee : les recettes moins les charges deduites, le calcul suit le profil de l annee
+ImmoFiscalJustDeficit = Deficit foncier de l annee : la part imputable suit le plafond du profil de l annee, le reste se reporte
+ImmoFiscalJustIfi = Photographie IFI stockee du 1er janvier : les parts immobilieres et les dettes de la table des photographies IFI, le seuil suit le profil de l annee
 
 
 # Fiscalite part 2: the demo test case

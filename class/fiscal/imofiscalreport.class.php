@@ -120,7 +120,8 @@ class ImoFiscalReport
 	/**
 	 * The rows of a declaration form: every row carries the form
 	 * and the box it feeds, its label from the profile mapping, its
-	 * computed amount and an optional note key the page translates.
+	 * computed amount, an optional note key the page translates and
+	 * the source keys the justification of the row reads.
 	 *
 	 * @param  array<string, mixed>  $profile The loaded year profile
 	 * @param  array<string, mixed>  $figures The figures of a year and owner
@@ -142,8 +143,9 @@ class ImoFiscalReport
 		}
 
 		// A row of the form, the profile mapping carrying the label
-		// and the box, a note key translated by the page.
-		$mappingRow = function (string $category, float $amount, string $notekey = '') use (&$rows, $profile, $form) {
+		// and the box, a note key translated by the page and the
+		// source keys the justification of the row reads.
+		$mappingRow = function (string $category, float $amount, string $notekey = '', array $sources = array()) use (&$rows, $profile, $form) {
 			$box = ImoFiscalProfile::boxForCategory($profile, $category);
 			$rows[] = array(
 				'form' => ($box !== null ? $box['form'] : $form),
@@ -151,32 +153,33 @@ class ImoFiscalReport
 				'label' => ($box !== null && array_key_exists('label', $box) && is_string($box['label']) ? $box['label'] : $category),
 				'labelkey' => '',
 				'amount' => $amount,
-				'notekey' => $notekey
+				'notekey' => $notekey,
+				'sources' => $sources
 			);
 			return $box;
 		};
 
 		if ($form === '2044') {
-			$mappingRow('rents', $rents);
-			$mappingRow('management_fees', self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics'));
-			$mappingRow('pno_insurance', self::category($figures, 'pno_insurance'));
-			$mappingRow('taxe_fonciere', self::category($figures, 'taxe_fonciere') + self::category($figures, 'teom'));
-			$mappingRow('frais_gestion_forfait', self::f($figures, 'frais_gestion_forfait'), 'ImmoFiscalForfaitPerLocal');
-			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule');
-			$mappingRow('works', self::category($figures, 'works'));
+			$mappingRow('rents', $rents, '', array('rents'));
+			$mappingRow('management_fees', self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics'), '', array('category:management_fees', 'category:legal', 'category:diagnostics'));
+			$mappingRow('pno_insurance', self::category($figures, 'pno_insurance'), '', array('category:pno_insurance'));
+			$mappingRow('taxe_fonciere', self::category($figures, 'taxe_fonciere') + self::category($figures, 'teom'), '', array('category:taxe_fonciere', 'category:teom'));
+			$mappingRow('frais_gestion_forfait', self::f($figures, 'frais_gestion_forfait'), 'ImmoFiscalForfaitPerLocal', array('forfait'));
+			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			$mappingRow('works', self::category($figures, 'works'), '', array('category:works'));
 			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
 				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
 				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
 				+ self::category($figures, 'teom') + self::category($figures, 'works');
-			$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '');
+			$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array());
 			if ($imputable > 0.0) {
-				$rows[] = array('form' => '2044', 'box' => '470', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote');
+				$rows[] = array('form' => '2044', 'box' => '470', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote', 'sources' => array());
 			}
 			if ($reportable > 0.0) {
-				$rows[] = array('form' => '2044', 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '');
+				$rows[] = array('form' => '2044', 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '', 'sources' => array());
 			}
 			if ($result > 0.0) {
-				$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '');
+				$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array());
 			}
 			return $rows;
 		}
@@ -187,16 +190,16 @@ class ImoFiscalReport
 				$notekey = 'ImmoFiscalScpiNote';
 			}
 			if ($result > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BA', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => $notekey);
+				$rows[] = array('form' => $form, 'box' => '4BA', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => $notekey, 'sources' => array());
 			}
 			if ($imputable > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BB', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote');
+				$rows[] = array('form' => $form, 'box' => '4BB', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote', 'sources' => array());
 			}
 			if ($reportable > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '');
+				$rows[] = array('form' => $form, 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '', 'sources' => array());
 			}
 			if (ImoFiscalProfile::mechanismActive($profile, 'micro_foncier') && $rents > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BE', 'label' => '', 'labelkey' => 'ImmoFiscalRents', 'amount' => $rents, 'notekey' => 'ImmoFiscalMicroFoncierNote');
+				$rows[] = array('form' => $form, 'box' => '4BE', 'label' => '', 'labelkey' => 'ImmoFiscalRents', 'amount' => $rents, 'notekey' => 'ImmoFiscalMicroFoncierNote', 'sources' => array('rents'));
 			}
 			return $rows;
 		}
@@ -204,18 +207,69 @@ class ImoFiscalReport
 		// The SCI forms: the aggregates of the SCI holdings, the
 		// pages composing the quote-parts of the associes.
 		if ($form === '2072-S' || $form === '2072-C-SD') {
-			$mappingRow('rents', $rents);
+			$mappingRow('rents', $rents, '', array('rents'));
 			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
 				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
 				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
 				+ self::category($figures, 'teom') + self::category($figures, 'works');
-			$rows[] = array('form' => $form, 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '');
-			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule');
-			$rows[] = array('form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '');
+			$rows[] = array('form' => $form, 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array());
+			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			$rows[] = array('form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array());
 			return $rows;
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * The rows of a declaration tab of the declarations page: the
+	 * foncier tabs through formRows, the IFI tab through the stored
+	 * snapshot and the furnished tab through the meuble figures, so
+	 * the page and the exports read the same rows.
+	 *
+	 * @param  array<string, mixed> $profile  The loaded year profile
+	 * @param  array<string, mixed> $figures  The figures of a year and owner
+	 * @param  string               $tabkey   The declaration tab key
+	 * @param  object|null          $snapshot The stored IFI snapshot of the owner and year, the IFI tab only
+	 * @return array<int, array<string, mixed>> The rows of the tab
+	 */
+	public static function tabRows(array $profile, array $figures, string $tabkey, ?object $snapshot = null): array
+	{
+		if ($tabkey === 'IFI') {
+			if ($snapshot === null) {
+				return array();
+			}
+			$rows = array();
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiPropertyPart', 'amount' => (float) ($snapshot->property_part !== null ? $snapshot->property_part : 0), 'notekey' => '', 'sources' => array('ifi'));
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiScpiPart', 'amount' => (float) ($snapshot->scpi_part !== null ? $snapshot->scpi_part : 0), 'notekey' => '', 'sources' => array('ifi'));
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiDebtPart', 'amount' => (float) ($snapshot->debt_part !== null ? $snapshot->debt_part : 0), 'notekey' => '', 'sources' => array('ifi'));
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiTaxableBase', 'amount' => (float) ($snapshot->taxable_base !== null ? $snapshot->taxable_base : 0), 'notekey' => '', 'sources' => array('ifi'));
+			$seuil = ImoFiscalProfile::rate($profile, 'ifi_seuil');
+			if ($seuil !== null) {
+				$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalIfiSeuil', 'amount' => $seuil, 'notekey' => '', 'sources' => array('ifi'));
+			}
+			return $rows;
+		}
+
+		if ($tabkey === 'MEUBLE') {
+			$lmnpbox = ImoFiscalProfile::boxForCategory($profile, 'lmnp_micro');
+			$form = ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C');
+			$box = '';
+			if ($lmnpbox !== null && is_string($lmnpbox['box'])) {
+				$box = $lmnpbox['box'];
+			}
+			$rows = array();
+			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalCollected', 'amount' => self::f($figures, 'meuble_collected'), 'notekey' => '', 'sources' => array('meuble_collected'));
+			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalCommission', 'amount' => self::f($figures, 'meuble_commission'), 'notekey' => '', 'sources' => array('meuble_commission'));
+			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalTaxeSejour', 'amount' => self::f($figures, 'meuble_taxe_sejour'), 'notekey' => '', 'sources' => array('meuble_taxe_sejour'));
+			return $rows;
+		}
+
+		$formmap = array('2042SPE' => '2042SPE', '2072S' => '2072-S', '2072CSD' => '2072-C-SD', '2044' => '2044', '2042' => '2042');
+		if (array_key_exists($tabkey, $formmap)) {
+			$tabkey = (string) $formmap[$tabkey];
+		}
+		return self::formRows($profile, $figures, $tabkey);
 	}
 
 	/**

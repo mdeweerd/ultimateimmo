@@ -131,6 +131,9 @@
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=2042
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=IFI
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=MEUBLE
+# The exports of a report open on an owner and an action, the page
+# without them refuses with a rendered answer.
+/custom/ultimateimmo/fiscal/immodeclaration_export.php
 # The old fiscal report pages answer their redirect to their tab of
 # the declarations page: the smoke follows the redirect and judges
 # the target tab, a broken target still fails the run.

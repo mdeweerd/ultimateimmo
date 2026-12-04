@@ -761,6 +761,24 @@ same commit:
 
 Update history:
 
+- 2026-12-04: PLAN step 22, the declarations under the owner
+  record and the justified exports: the owner card opens the
+  Declarations tab (fiscal/immodeclarations.php preselected on the
+  record), the year and owner selectors read as GET so the reload
+  keeps them in the URL (the POST lost the query string), the tab
+  bar renders through the Dolibarr tab head with the owner and the
+  year recalled above the report, every case carries its
+  justification and the references of its source pieces (class
+  ImoFiscalJustification: the receipts, the charge lines, the
+  loan instalments, the SCPI IFU and the platform statements, the
+  rows of ImoFiscalReport citing their sources), and the exports
+  land in PDF through the core TCPDF and in spreadsheet through a
+  minimal xlsx writer (the workbook carries the declaration sheet
+  with the justifications and the pieces sheet with the detail of
+  the computation). The parked steps renumber (the fiscal data
+  under its records, the diagnostics overhaul, the demo data over
+  three years, the lot and rent rules, the selector and banner
+  audit: 22-26 to 23-27).
 - 2026-12-04: PLAN step 21, the syndic calls of funds under the
   property record and the left menu families: the property card
   opens the Appels de fonds tab (property/syndiccall.php), the

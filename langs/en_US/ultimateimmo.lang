@@ -747,6 +747,29 @@ ImmoFiscalTitleIFI = IFI (2725)
 ImmoFiscalTitleMeuble = Furnished (2042-C)
 MenuImmoFiscal = Fiscalite
 MenuImmoFiscalDeclarations = Declarations
+ImmoFiscalExportPdf = Export PDF
+ImmoFiscalExportXlsx = Export spreadsheet
+ImmoFiscalExportNoZip = The spreadsheet export needs the zip extension of PHP
+ImmoFiscalJustifications = Justifications and pieces
+ImmoFiscalJustCase = Case
+ImmoFiscalJustification = Justification
+ImmoFiscalJustPieces = Source pieces
+ImmoFiscalPieceType = Type
+ImmoFiscalPieceReceipt = Receipt
+ImmoFiscalPieceCost = Charge
+ImmoFiscalPieceLoan = Loan instalment
+ImmoFiscalPieceScpi = SCPI IFU
+ImmoFiscalPieceMeuble = Platform statement
+ImmoFiscalJustRents = Sum of the receipts of the civil year: every receipt cites its reference, its property and its due date, the piece detail follows in the spreadsheet export
+ImmoFiscalJustCosts = Sum of the charge lines of the category of the civil year: the category comes from the cost type binding of the year profile, every line cites its reference, its property and its date
+ImmoFiscalJustLoans = Sum of the interests of the stored loan schedule of the civil year: every instalment cites the loan reference, its property and its payment date
+ImmoFiscalJustScpi = Quote-parts of the IFU of the year of the SCPI parts: the management company declares the amounts, the module records them without recomputing
+ImmoFiscalJustMeuble = Annual statements of the short-term rental platforms: every statement cites its reference, its platform and its year
+ImmoFiscalJustForfait = Lump-sum management fee of art. 31 CGI: the rate of the year profile per rented local of the year
+ImmoFiscalJustTotal = Total of the deducted charges: the sum of the charge boxes of the form
+ImmoFiscalJustResult = Foncier result of the year: the receipts minus the deducted charges, the computation follows the year profile
+ImmoFiscalJustDeficit = Foncier deficit of the year: the imputable share follows the ceiling of the year profile, the remainder carries over
+ImmoFiscalJustIfi = Stored IFI snapshot of the 1st of January: the property parts and the debts of the IFI snapshot table, the threshold follows the year profile
 
 
 # Fiscalite part 2: the demo test case

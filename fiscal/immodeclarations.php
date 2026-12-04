@@ -21,22 +21,25 @@
  * \brief       The declarations page of the fiscalite part 2
  *              (SPECIFICATION.md, the fiscalite menu and the
  *              year-profile reports): the fiscal year and owner
- *              selectors, then one tab per declaration type in the
- *              recorded build order, the 2042SPE of the
- *              non-resident lessors first. A tab the profile of
- *              the year does not activate stays listed and carries
- *              the inactive message in its body. With an owner
- *              selected, the fiscal class of the owner keeps only
- *              the tabs of its regime plus the IFI.
+ *              selectors read as GET so the reload keeps them in
+ *              the URL, the tabs of the declaration types render
+ *              through the Dolibarr tab bar, the owner and the
+ *              year recalled above the report, every case carries
+ *              its justification and the references of its source
+ *              pieces, and the exports land in PDF and spreadsheet.
+ *              With an owner selected, the fiscal class of the
+ *              owner keeps only the tabs of its regime plus the
+ *              IFI.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';
 
-require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
+dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/class/immoifi.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/imofiscaljustification.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -138,8 +141,10 @@ if ($current === null) {
 	$current = $forms[0];
 }
 
-// The year and owner selectors the SPEC asks for, the page keeping
-// the open tab through the reload.
+// The year and owner selectors the SPEC asks for: the form reads as
+// GET so the reload keeps the year, the owner and the open tab in
+// the URL instead of losing the query string of the POST.
+$pageurl = $_SERVER["PHP_SELF"];
 $ownerarray = array();
 $sql = "SELECT o.rowid as rowid, o.firstname as firstname, o.lastname as lastname";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o";
@@ -153,11 +158,10 @@ if ($resql) {
 	$db->free($resql);
 }
 
-print '<form method="POST" action="' . $_SERVER["PHP_SELF"] . '">';
-print '<input type="hidden" name="token" value="' . newToken() . '">';
+print '<form method="GET" action="' . $pageurl . '">';
 print '<input type="hidden" name="form" value="' . dol_escape_htmltag((string) $current['key']) . '">';
 print '<span>' . $langs->trans("ImmoFiscalYear") . ':</span> <select name="year">';
-foreach (ImoFiscalProfile::availableYears() as $profileyear) {
+foreach (ImmoFiscalProfile::availableYears() as $profileyear) {
 	print '<option value="' . $profileyear . '"' . ($profileyear == $year ? ' selected' : '') . '>' . $profileyear . '</option>';
 }
 print '</select>';
@@ -170,24 +174,50 @@ print '</select>';
 print ' <input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '">';
 print '</form>';
 
-// The tab bar: one tab per declaration type, the open tab keeping
-// the year and the selected owner.
-$pageurl = $_SERVER["PHP_SELF"];
-print '<div class="tabs">';
+// The tab bar of the declaration types through the Dolibarr tab
+// head, the open tab keeping the year and the selected owner.
+$head = array();
 foreach ($forms as $tab) {
-	$taburl = $pageurl . '?form=' . dol_escape_htmltag((string) $tab['key']) . '&year=' . $year . '&fk_owner=' . $fk_owner;
-	print '<a class="tab' . ((string) $tab['key'] === (string) $current['key'] ? ' tabactive' : '') . '" href="' . $taburl . '">';
-print dol_escape_htmltag($langs->trans((string) $tab['titlekey']));
-print '</a>';
+	$head[] = array(
+		$pageurl . '?form=' . dol_escape_htmltag((string) $tab['key']) . '&year=' . $year . '&fk_owner=' . $fk_owner,
+		$langs->trans((string) $tab['titlekey']),
+		(string) $tab['key']
+	);
 }
-print '</div>';
+print dol_get_fiche_head($head, (string) $current['key'], $title, -1, '');
 
 if ($fk_owner <= 0) {
 	print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalSelectOwner") . '</div>';
+	print dol_get_fiche_end();
 	llxFooter();
 	$db->close();
 	exit();
 }
+
+// The owner and the year recalled above the report.
+$owner = new ImmoOwner($db);
+$ownerlink = (string) $fk_owner;
+if ($owner->fetch($fk_owner) > 0) {
+	$ownerlink = $owner->getNomUrl(1);
+}
+print '<div class="centpercent">' . $langs->trans("ImmoFiscalOwner") . ' : ' . $ownerlink . ' - ' . $langs->trans("ImmoFiscalYear") . ' : ' . $year . '</div>';
+
+// The exports of the open report: the PDF and the spreadsheet, the
+// justification of every case and its pieces travel with them.
+$exporturl = dol_buildpath('/ultimateimmo/fiscal/immodeclaration_export.php', 1) . '?form=' . dol_escape_htmltag((string) $current['key']) . '&year=' . $year . '&fk_owner=' . $fk_owner;
+print '<div class="centpercent">';
+print '<a class="butAction" href="' . $exporturl . '&action=pdf">' . $langs->trans("ImmoFiscalExportPdf") . '</a>';
+print ' <a class="butAction" href="' . $exporturl . '&action=xlsx">' . $langs->trans("ImmoFiscalExportXlsx") . '</a>';
+print '</div>';
+
+// The rows of the open tab: every row cites the form and the box it
+// feeds, the sources stay the cards and the lists of the part 1.
+$report = new ImoFiscalReport($db);
+$figures = array();
+if ((string) $current['key'] !== 'IFI') {
+	$figures = $report->figures($profile, $fk_owner, $year);
+}
+$rows = array();
 
 if ((string) $current['key'] === 'IFI') {
 	// The IFI tab: a family the profile of the year does not list
@@ -195,98 +225,32 @@ if ((string) $current['key'] === 'IFI') {
 	// rendered.
 	if (!$current['active']) {
 		print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalFamilyInactive") . '</div>';
-		llxFooter();
-		$db->close();
-		exit();
-	}
-
-	// The stored IFI snapshot of the owner and year, the figures
-	// frozen at the 1st of January, the seuil read from the year
-	// profile.
-	$ifiobj = new ImmoIfi($db);
-	$snapshot = $ifiobj->fetchByOwnerYear($fk_owner, $year);
-	if ($snapshot === null) {
-		print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoIfiSnapshot") . '</div>';
-		print '<a class="butAction" href="' . dol_buildpath('/ultimateimmo/ifi/imoifi_snapshot.php', 1) . '?ownerid=' . $fk_owner . '&ifiyear=' . $year . '">' . $langs->trans("ImmoIfiGenerate") . '</a>';
 	} else {
-		$rows = array();
-		$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiPropertyPart', 'amount' => (float) $snapshot->property_part, 'notekey' => '');
-		$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiScpiPart', 'amount' => (float) $snapshot->scpi_part, 'notekey' => '');
-		$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiDebtPart', 'amount' => (float) $snapshot->debt_part, 'notekey' => '');
-		$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiTaxableBase', 'amount' => (float) $snapshot->taxable_base, 'notekey' => '');
-		$seuil = ImoFiscalProfile::rate($profile, 'ifi_seuil');
-		if ($seuil !== null) {
-			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalIfiSeuil', 'amount' => $seuil, 'notekey' => '');
+		// The stored IFI snapshot of the owner and year, the figures
+		// frozen at the 1st of January.
+		$ifiobj = new ImmoIfi($db);
+		$snapshot = $ifiobj->fetchByOwnerYear($fk_owner, $year);
+		if ($snapshot === null) {
+			print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoIfiSnapshot") . '</div>';
+			print '<a class="butAction" href="' . dol_buildpath('/ultimateimmo/ifi/imoifi_snapshot.php', 1) . '?ownerid=' . $fk_owner . '&ifiyear=' . $year . '">' . $langs->trans("ImmoIfiGenerate") . '</a>';
+		} else {
+			$rows = ImoFiscalReport::tabRows($profile, $figures, 'IFI', $snapshot);
 		}
-
-		// The read-only rows: every figure cites the form and the box
-		// it feeds, the sources stay the cards and the lists of the
-		// part 1.
-		print '<div class="div-table-responsive">';
-		print '<table class="noborder centpercent">';
-		print '<tr class="liste_titre">';
-		print '<td>' . $langs->trans("ImmoFiscalBox") . '</td>';
-		print '<td>' . $langs->trans("ImmoFiscalLabel") . '</td>';
-		print '<td class="right">' . $langs->trans("ImmoFiscalAmount") . '</td>';
-		print '<td>' . $langs->trans("ImmoFiscalNote") . '</td>';
-		print '</tr>';
-		foreach ($rows as $row) {
-			print '<tr class="oddeven">';
-			print '<td>' . dol_escape_htmltag(trim(((string) $row['form']) . ' ' . ((string) $row['box']))) . '</td>';
-			print '<td>' . dol_escape_htmltag($langs->trans((string) $row['labelkey'])) . '</td>';
-			print '<td class="right">' . price((float) $row['amount']) . '</td>';
-			print '<td>' . ((string) $row['notekey'] !== '' ? $langs->trans((string) $row['notekey']) : '&nbsp;') . '</td>';
-			print '</tr>';
-		}
-		print '</table>';
-		print '</div>';
 	}
 } elseif ((string) $current['key'] === 'MEUBLE') {
 	// The furnished tab: a family the profile of the year does not
 	// list stays visible with the inactive message.
 	if (!$current['active']) {
 		print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalFamilyInactive") . '</div>';
-		llxFooter();
-		$db->close();
-		exit();
+	} else {
+		$rows = ImoFiscalReport::tabRows($profile, $figures, 'MEUBLE');
 	}
-
-	$report = new ImoFiscalReport($db);
-	$figures = $report->figures($profile, $fk_owner, $year);
-	$lmnpbox = ImoFiscalProfile::boxForCategory($profile, 'lmnp_micro');
-	$rows = array();
-	$rows[] = array('form' => ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C'), 'box' => ($lmnpbox !== null ? $lmnpbox['box'] : ''), 'label' => '', 'labelkey' => 'ImmoFiscalCollected', 'amount' => $figures['meuble_collected'], 'notekey' => '');
-	$rows[] = array('form' => ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C'), 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalCommission', 'amount' => $figures['meuble_commission'], 'notekey' => '');
-	$rows[] = array('form' => ($lmnpbox !== null ? $lmnpbox['form'] : '2042-C'), 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTaxeSejour', 'amount' => $figures['meuble_taxe_sejour'], 'notekey' => '');
-
-	// The read-only rows of the form: every figure cites the form
-	// and the box it feeds, the sources stay the cards and the
-	// lists of the part 1.
-	print '<div class="div-table-responsive">';
-	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre">';
-	print '<td>' . $langs->trans("ImmoFiscalBox") . '</td>';
-	print '<td>' . $langs->trans("ImmoFiscalLabel") . '</td>';
-	print '<td class="right">' . $langs->trans("ImmoFiscalAmount") . '</td>';
-	print '<td>' . $langs->trans("ImmoFiscalNote") . '</td>';
-	print '</tr>';
-	foreach ($rows as $row) {
-		print '<tr class="oddeven">';
-		print '<td>' . dol_escape_htmltag(trim(((string) $row['form']) . ' ' . ((string) $row['box']))) . '</td>';
-		print '<td>' . dol_escape_htmltag($langs->trans((string) $row['labelkey'])) . '</td>';
-		print '<td class="right">' . price((float) $row['amount']) . '</td>';
-		print '<td>' . ((string) $row['notekey'] !== '' ? $langs->trans((string) $row['notekey']) : '&nbsp;') . '</td>';
-		print '</tr>';
-	}
-	print '</table>';
-	print '</div>';
 } else {
-	// The foncier tabs: the rows of the open form, every figure
-	// citing the form and the box it feeds.
-	$report = new ImoFiscalReport($db);
-	$figures = $report->figures($profile, $fk_owner, $year);
-	$rows = ImoFiscalReport::formRows($profile, $figures, (string) $current['form']);
+	// The foncier tabs.
+	$rows = ImoFiscalReport::tabRows($profile, $figures, (string) $current['key']);
+}
 
+if (count($rows) > 0) {
 	print '<div class="div-table-responsive">';
 	print '<table class="noborder centpercent">';
 	print '<tr class="liste_titre">';
@@ -310,63 +274,100 @@ if ((string) $current['key'] === 'IFI') {
 	}
 	print '</table>';
 	print '</div>';
+}
 
-	if ((string) $current['key'] === '2044' || (string) $current['key'] === '2042') {
-		// The social levies on a positive result, the rates and the
-		// deductible CSG share read from the year profile.
-		$foncierresult = ImoFiscalReport::reelResult($profile, $figures);
-		if ($foncierresult > 0.0) {
-			$levies = ImoFiscalReport::socialLevies($profile, $foncierresult);
-			if ($levies !== null) {
-				print load_fiche_titre($langs->trans("ImmoFiscalSocialLevies"), '', '');
-				print '<div class="div-table-responsive">';
-				print '<table class="noborder centpercent">';
-				print '<tr class="liste_titre">';
-				print '<td>' . $langs->trans("ImmoFiscalLabel") . '</td>';
-				print '<td class="right">' . $langs->trans("ImmoFiscalAmount") . '</td>';
-				print '</tr>';
-				print '<tr class="oddeven"><td>' . $langs->trans("ImmoFiscalSocialLeviesTotal") . '</td><td class="right">' . price((float) $levies['total']) . '</td></tr>';
-				print '<tr class="oddeven"><td>' . $langs->trans("ImmoFiscalCsgDeductible") . '</td><td class="right">' . price((float) $levies['csg_deductible']) . '</td></tr>';
-				print '<tr class="oddeven"><td>' . $langs->trans("ImmoFiscalNetAfterLevies") . '</td><td class="right">' . price((float) $levies['net']) . '</td></tr>';
-				print '</table>';
-				print '</div>';
-			}
-		}
-	}
-
-	if ((string) $current['key'] === '2072S') {
-		// The quote-parts of the associes: the owners of the
-		// copropriete lots of the properties of the SCI with their
-		// tantiemes, the shares rounded to the cent with the
-		// largest remainder rule.
-		$associes = $report->associes($fk_owner);
-		$sciresult = ImoFiscalReport::reelResult($profile, $figures);
-		$parts = ImoFiscalReport::quoteParts($associes, $sciresult);
-		print load_fiche_titre($langs->trans("ImmoFiscalAssocies"), '', '');
-		if (count($associes) == 0) {
-			print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoAssocies") . '</div>';
-		} else {
+if ((string) $current['key'] === '2044' || (string) $current['key'] === '2042') {
+	// The social levies on a positive result, the rates and the
+	// deductible CSG share read from the year profile.
+	$foncierresult = ImoFiscalReport::reelResult($profile, $figures);
+	if ($foncierresult > 0.0) {
+		$levies = ImoFiscalReport::socialLevies($profile, $foncierresult);
+		if ($levies !== null) {
+			print load_fiche_titre($langs->trans("ImmoFiscalSocialLevies"), '', '');
 			print '<div class="div-table-responsive">';
 			print '<table class="noborder centpercent">';
 			print '<tr class="liste_titre">';
-			print '<td>' . $langs->trans("ImmoFiscalAssocie") . '</td>';
-			print '<td class="right">' . $langs->trans("ImmoFiscalTantiemes") . '</td>';
-			print '<td class="right">' . $langs->trans("ImmoFiscalFraction") . '</td>';
-			print '<td class="right">' . $langs->trans("ImmoFiscalQuotePart") . '</td>';
+			print '<td>' . $langs->trans("ImmoFiscalLabel") . '</td>';
+			print '<td class="right">' . $langs->trans("ImmoFiscalAmount") . '</td>';
 			print '</tr>';
-			foreach ($parts as $i => $part) {
-				print '<tr class="oddeven">';
-				print '<td>' . dol_escape_htmltag((string) $part['name']) . '</td>';
-				print '<td class="right">' . price((float) $associes[$i]['tantiemes']) . '</td>';
-				print '<td class="right">' . price2num($part['fraction'] * 100, 2) . '%</td>';
-				print '<td class="right">' . price((float) $part['amount']) . '</td>';
-				print '</tr>';
-			}
+			print '<tr class="oddeven"><td>' . $langs->trans("ImmoFiscalSocialLeviesTotal") . '</td><td class="right">' . price((float) $levies['total']) . '</td></tr>';
+			print '<tr class="oddeven"><td>' . $langs->trans("ImmoFiscalCsgDeductible") . '</td><td class="right">' . price((float) $levies['csg_deductible']) . '</td></tr>';
+			print '<tr class="oddeven"><td>' . $langs->trans("ImmoFiscalNetAfterLevies") . '</td><td class="right">' . price((float) $levies['net']) . '</td></tr>';
 			print '</table>';
 			print '</div>';
 		}
 	}
 }
+
+if ((string) $current['key'] === '2072S') {
+	// The quote-parts of the associes: the owners of the
+	// copropriete lots of the properties of the SCI with their
+	// tantiemes, the shares rounded to the cent with the
+	// largest remainder rule.
+	$associes = $report->associes($fk_owner);
+	$sciresult = ImoFiscalReport::reelResult($profile, $figures);
+	$parts = ImoFiscalReport::quoteParts($associes, $sciresult);
+	print load_fiche_titre($langs->trans("ImmoFiscalAssocies"), '', '');
+	if (count($associes) == 0) {
+		print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoAssocies") . '</div>';
+	} else {
+		print '<div class="div-table-responsive">';
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans("ImmoFiscalAssocie") . '</td>';
+		print '<td class="right">' . $langs->trans("ImmoFiscalTantiemes") . '</td>';
+		print '<td class="right">' . $langs->trans("ImmoFiscalFraction") . '</td>';
+		print '<td class="right">' . $langs->trans("ImmoFiscalQuotePart") . '</td>';
+		print '</tr>';
+		foreach ($parts as $i => $part) {
+			print '<tr class="oddeven">';
+			print '<td>' . dol_escape_htmltag((string) $part['name']) . '</td>';
+			print '<td class="right">' . price((float) $associes[$i]['tantiemes']) . '</td>';
+			print '<td class="right">' . price2num($part['fraction'] * 100, 2) . '%</td>';
+			print '<td class="right">' . price((float) $part['amount']) . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+		print '</div>';
+	}
+}
+
+// The justification of every case of the open tab: the trace a
+// fiscal control asks for, the note keys explaining the figure and
+// the source pieces carrying their references.
+$justification = new ImoFiscalJustification($db);
+$blocks = $justification->blocks($profile, $rows, $fk_owner, $year);
+if (count($blocks) > 0) {
+	print load_fiche_titre($langs->trans("ImmoFiscalJustifications"), '', '');
+	print '<div class="div-table-responsive">';
+	print '<table class="noborder centpercent">';
+	print '<tr class="liste_titre">';
+	print '<td>' . $langs->trans("ImmoFiscalJustCase") . '</td>';
+	print '<td>' . $langs->trans("ImmoFiscalJustification") . '</td>';
+	print '<td>' . $langs->trans("ImmoFiscalJustPieces") . '</td>';
+	print '</tr>';
+	foreach ($blocks as $block) {
+		$justtexts = array();
+		foreach ($block['notekeys'] as $notekey) {
+			$justtexts[] = $langs->trans((string) $notekey);
+		}
+		$refs = array();
+		foreach ($block['pieces'] as $piece) {
+			if ((string) $piece['ref'] !== '' && !in_array((string) $piece['ref'], $refs, true)) {
+				$refs[] = (string) $piece['ref'];
+			}
+		}
+		print '<tr class="oddeven">';
+		print '<td>' . dol_escape_htmltag((string) $block['case']) . '</td>';
+		print '<td>' . dol_escape_htmltag(join(' ', $justtexts)) . '</td>';
+		print '<td>' . (count($refs) > 0 ? dol_escape_htmltag(join(', ', $refs)) : '&nbsp;') . '</td>';
+		print '</tr>';
+	}
+	print '</table>';
+	print '</div>';
+}
+
+print dol_get_fiche_end();
 
 // End of page
 llxFooter();

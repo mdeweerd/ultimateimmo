@@ -1244,7 +1244,24 @@ makes it possible.
       data over three years, the lot and rent rules: 21-24 to
       22-25) and the selector and banner audit of the whole
       module parks as the step 26.
-- [ ] Step 22, the fiscal data under its records: the
+- [x] Step 22, the declarations under the owner record and the
+      justified exports: the owner card opens the Declarations tab
+      (fiscal/immodeclarations.php preselected on the record), the
+      year and owner selectors read as GET so the reload keeps them
+      in the URL (the POST lost the query string of the address
+      bar), the tab bar of the page renders through the Dolibarr
+      tab head (the homemade bar conflicted with the report
+      tables) with the owner and the year recalled above the
+      report, every case of the report carries its justification
+      and the references of its source pieces (the receipts, the
+      charge lines, the loan instalments, the SCPI IFU and the
+      platform statements), and the exports land in PDF through
+      the core TCPDF and in spreadsheet through a minimal xlsx
+      writer (the workbook carries the declaration sheet with the
+      justifications and the pieces sheet with the detail of the
+      computation). The declarations page already reads under the
+      fiscalite family of the left menu.
+- [ ] Step 23, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the
       property (one property may hold several fiscal lots, a
@@ -1252,7 +1269,7 @@ makes it possible.
       under the rent, the valuation sources apply per zone in
       their own tab and the milliemes repartition links to the
       charges repartition.
-- [ ] Step 23, the diagnostics overhaul: the seller obligations
+- [ ] Step 24, the diagnostics overhaul: the seller obligations
       read first, several documents per type with upload, the
       official reference and the establishment date, the validity
       computed and editable, the missing documents in red, the
@@ -1260,16 +1277,16 @@ makes it possible.
       external links (the ADEME DPE file), the document code in
       the first column of the tables, the seller DPE read as the
       lessor DPE.
-- [ ] Step 24, the demo data over three years: the demo case
+- [ ] Step 25, the demo data over three years: the demo case
       generates the current year and the two years before for every
       property, with kept and changed renters, a sale, optional
       loans, SCPI, copropriete lots, counter values,
       amortissements, a valuation evolution and a declaration
       history, so no category stays empty.
-- [ ] Step 25, the lot and rent rules: a lot may hold several
+- [ ] Step 26, the lot and rent rules: a lot may hold several
       tantiemes and a lot may be excluded from a rent (the lessor
       keeps the use of it).
-- [ ] Step 26, the selector and banner audit of the whole module:
+- [ ] Step 27, the selector and banner audit of the whole module:
       every field that stores a reference and renders a free
       input reads as the select of its target (the civility of
       the owner and the renter first, then the same country and

@@ -75,6 +75,8 @@ dol_include_once('/ultimateimmo/class/imoindicators.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imodemofiscal.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/imofiscaljustification.class.php');
+dol_include_once('/ultimateimmo/fiscal/export/imofiscalxlsx.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -2410,6 +2412,315 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The repartition of the charges reads under the costs.
 		$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocost', $map['MenuSpreadCharges'], 'The repartition entry must read under the costs family');
+	}
+
+	/**
+	 * Step 22 (PLAN.md): the declarations read under the owner
+	 * record. The tab of immoownerPrepareHead points at the
+	 * declarations page of the fiscalite family, preselected on the
+	 * record the way the property head carries the syndic calls.
+	 *
+	 * @return void
+	 */
+	public function testDeclarationsReadUnderTheOwnerRecord()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/lib/immoowner.lib.php');
+
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-DECL-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-DECL-OWNER';
+		$owner->civility_id = 3;
+		$owner->firstname = 'Declarations';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-decl-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		$check = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $check->fetch($ownerid), 'The owner must be fetched back');
+		$head = immoownerPrepareHead($check);
+		$tab = null;
+		foreach ($head as $headentry) {
+			if ($headentry[2] === 'declarations') {
+				$tab = $headentry;
+				break;
+			}
+		}
+		$this->assertNotNull($tab, 'The owner head must carry the declarations tab');
+		$this->assertStringContainsString('/fiscal/immodeclarations.php', $tab[0], 'The declarations tab must point at the declarations page');
+		$this->assertStringContainsString('fk_owner=' . $ownerid, $tab[0], 'The declarations tab must carry the owner id');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 22 (PLAN.md): the rows of a declaration cite their sources
+	 * and the tab rows read the same through the page and the
+	 * exports, the IFI through the stored snapshot and the furnished
+	 * through the meuble figures.
+	 *
+	 * @return void
+	 */
+	public function testDeclarationRowsCarryTheirSources()
+	{
+		$profile = ImoFiscalProfile::load(2025);
+		$this->assertIsArray($profile, 'The 2025 profile must load for the declaration rows');
+
+		$figures = array(
+			'rents' => 10000.0,
+			'rented_properties' => 2,
+			'categories' => array('taxe_fonciere' => 500.0, 'teom' => 100.0, 'management_fees' => 300.0, 'pno_insurance' => 200.0, 'works' => 1000.0),
+			'frais_gestion_forfait' => 40.0,
+			'loan_interest' => 500.0,
+			'scpi_foncier' => 300.0,
+			'scpi_interest' => 50.0
+		);
+
+		$rows = ImoFiscalReport::formRows($profile, $figures, '2044');
+		$bybox = array();
+		foreach ($rows as $row) {
+			$bybox[(string) $row['box']] = $row;
+		}
+		$this->assertSame(array('rents'), $bybox['211']['sources'], 'The rents row cites the receipts');
+		$this->assertSame(array('category:taxe_fonciere', 'category:teom'), $bybox['227']['sources'], 'The taxe fonciere row cites its charge categories');
+		$this->assertSame(array('loan_interest'), $bybox['250']['sources'], 'The loan row cites the stored schedule');
+		$this->assertSame(array('forfait'), $bybox['231']['sources'], 'The forfait row cites the forfait');
+		$this->assertSame(array(), $rows[7]['sources'], 'The computed total carries no source');
+		$this->assertSame(array(), $bybox['']['sources'], 'The computed result carries no source');
+
+		$rows2042 = ImoFiscalReport::formRows($profile, $figures, '2042');
+		$this->assertSame(array('rents'), $rows2042[1]['sources'], 'The 4BE comparison cites the receipts');
+
+		// The tab rows read the same as the form rows.
+		$this->assertSame($rows, ImoFiscalReport::tabRows($profile, $figures, '2044'), 'The 2044 tab reads the form rows');
+		$this->assertSame(array(), ImoFiscalReport::tabRows($profile, $figures, 'IFI'), 'The IFI tab without a snapshot stays empty');
+		$meublerows = ImoFiscalReport::tabRows($profile, array('meuble_collected' => 100.0, 'meuble_commission' => 10.0, 'meuble_taxe_sejour' => 5.0), 'MEUBLE');
+		$this->assertCount(3, $meublerows, 'The furnished tab carries its three figures');
+		$this->assertSame(array('meuble_collected'), $meublerows[0]['sources'], 'The collected figure cites the platform statements');
+		$this->assertSame(array('meuble_commission'), $meublerows[1]['sources'], 'The commission figure cites the platform statements');
+		$this->assertSame(array('meuble_taxe_sejour'), $meublerows[2]['sources'], 'The taxe de sejour figure cites the platform statements');
+
+		// The note keys the page translates.
+		$this->assertSame('ImmoFiscalJustRents', ImoFiscalJustification::noteKeyForSource('rents'), 'The receipts source carries its note key');
+		$this->assertSame('ImmoFiscalJustCosts', ImoFiscalJustification::noteKeyForSource('category:taxe_fonciere'), 'The charge category source carries its note key');
+		$this->assertSame('ImmoFiscalJustForfait', ImoFiscalJustification::noteKeyForSource('forfait'), 'The forfait source carries its note key');
+		$this->assertSame('ImmoFiscalJustIfi', ImoFiscalJustification::noteKeyForSource('ifi'), 'The IFI source carries its note key');
+		$this->assertSame('', ImoFiscalJustification::noteKeyForSource('unknown'), 'An unknown source carries no note key');
+	}
+
+	/**
+	 * Step 22 (PLAN.md): the justification of every case cites the
+	 * pieces that feed it, with their references, the trace a
+	 * fiscal control asks for.
+	 *
+	 * @return void
+	 */
+	public function testJustificationBlocksCarryThePieceRefs()
+	{
+		global $conf, $db;
+
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+		$profile = ImoFiscalProfile::load(2025);
+		$this->assertIsArray($profile, 'The 2025 profile must load for the justification blocks');
+
+		$db->begin();
+
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-JUST-RECEIPT-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous receipts must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-JUST-COST-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous costs must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . "-JUST-BIEN%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-JUST-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-JUST-OWNER';
+		$owner->civility_id = 3;
+		$owner->firstname = 'Justifications';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-just-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-JUST-BIEN';
+		$property->label = $marker . '-JUST-BIEN';
+		$property->fk_owner = $ownerid;
+		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
+
+		$receipt = new ImmoReceipt($db);
+		$receipt->ref = $marker . '-JUST-RECEIPT-1';
+		$receipt->label = $marker . ' Loyer janvier';
+		$receipt->fk_property = $propertyid;
+		$receipt->fk_owner = $ownerid;
+		$receipt->date_echeance = dol_mktime(12, 0, 0, 1, 31, 2026);
+		$receipt->rentamount = 5000.0;
+		$receipt->chargesamount = 0.0;
+		$receipt->paye = 1;
+		$receiptid = $receipt->create($user);
+		$this->assertGreaterThan(0, $receiptid, 'The receipt create must succeed: ' . $receipt->error . join(',', $receipt->errors));
+
+		$sqlct = "SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type WHERE ref = 'COSTTYPE011'";
+		$resqlct = $db->query($sqlct);
+		$this->assertTrue((bool) $resqlct, 'The cost type query must run: ' . $db->lasterror());
+		$costtypeid = 0;
+		if ($resqlct) {
+			$objct = $db->fetch_object($resqlct);
+			if ($objct) {
+				$costtypeid = (int) $objct->rowid;
+			}
+			$db->free($resqlct);
+		}
+		if ($costtypeid <= 0) {
+			$sqlcti = "INSERT INTO " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type"
+				. " (entity, ref, label, famille, fk_user_create, status, date_creation, tms)"
+				. " VALUES (" . (int) $conf->entity . ", 'COSTTYPE011', '" . $db->escape($marker) . " Taxe fonciere (test)',"
+				. " 'Deductible expense', 1, 1, NOW(), NOW())";
+			$this->assertTrue((bool) $db->query($sqlcti), 'The fixture row of the COSTTYPE011 must insert: ' . $db->lasterror());
+			$costtypeid = (int) $db->last_insert_id(MAIN_DB_PREFIX . "ultimateimmo_immocost_type");
+		}
+		$this->assertGreaterThan(0, $costtypeid, 'The COSTTYPE011 of the taxe fonciere must exist');
+
+		$cost = new ImmoCost($db);
+		$cost->ref = $marker . '-JUST-COST-1';
+		$cost->label = $marker . ' Taxe fonciere';
+		$cost->fk_property = $propertyid;
+		$cost->fk_owner = $ownerid;
+		$cost->fk_cost_type = $costtypeid;
+		$cost->amount = 500.0;
+		$cost->support = 1;
+		$cost->recovery = 1;
+		$cost->vat_recoverable = 0;
+		$cost->date_start = dol_mktime(12, 0, 0, 10, 15, 2026);
+		$cost->date_end = dol_mktime(12, 0, 0, 10, 15, 2026);
+		$cost->status = 1;
+		$costid = $cost->create($user);
+		$this->assertGreaterThan(0, $costid, 'The cost create must succeed: ' . $cost->error . join(',', $cost->errors));
+
+		$justification = new ImoFiscalJustification($db);
+		$details = $justification->details($profile, $ownerid, 2026);
+		$this->assertCount(1, $details['rents'], 'The rents detail carries the one receipt of the year');
+		$this->assertSame($marker . '-JUST-RECEIPT-1', (string) $details['rents'][0]['ref'], 'The receipt piece carries its reference');
+		$this->assertSame(5000.0, (float) $details['rents'][0]['amount'], 'The receipt piece carries its amount');
+		$this->assertSame((string) $propertyid, (string) $details['rents'][0]['property'], 'The receipt piece carries the property ref');
+		$this->assertSame('2026-01-31', (string) $details['rents'][0]['date'], 'The receipt piece carries its due date');
+		$this->assertCount(1, $details['category:taxe_fonciere'], 'The charge category detail carries the one cost line of the year');
+		$this->assertSame($marker . '-JUST-COST-1', (string) $details['category:taxe_fonciere'][0]['ref'], 'The cost piece carries its reference');
+		$this->assertSame(500.0, (float) $details['category:taxe_fonciere'][0]['amount'], 'The cost piece carries its amount');
+
+		$report = new ImoFiscalReport($db);
+		$figures = $report->figures($profile, $ownerid, 2026);
+		$this->assertSame(5000.0, (float) $figures['rents'], 'The figures sum the receipt of the fixture');
+		$this->assertSame(500.0, (float) $figures['categories']['taxe_fonciere'], 'The figures sum the cost line of the fixture');
+
+		$rows = ImoFiscalReport::formRows($profile, $figures, '2044');
+		$blocks = $justification->blocks($profile, $rows, $ownerid, 2026);
+		$this->assertGreaterThanOrEqual(count($rows), count($blocks), 'Every row carries its justification block');
+		$blockbycase = array();
+		foreach ($blocks as $block) {
+			$blockbycase[(string) $block['case']] = $block;
+		}
+		$this->assertArrayHasKey('2044 211', $blockbycase, 'The rents box carries its block');
+		$this->assertSame(array('ImmoFiscalJustRents'), $blockbycase['2044 211']['notekeys'], 'The rents block cites the receipts');
+		$rentsrefs = array();
+		foreach ($blockbycase['2044 211']['pieces'] as $piece) {
+			$rentsrefs[] = (string) $piece['ref'];
+		}
+		$this->assertContains($marker . '-JUST-RECEIPT-1', $rentsrefs, 'The rents block carries the reference of the receipt piece');
+		$this->assertArrayHasKey('2044 227', $blockbycase, 'The taxe fonciere box carries its block');
+		$this->assertSame(array('ImmoFiscalJustCosts'), $blockbycase['2044 227']['notekeys'], 'The taxe fonciere block cites the charge lines');
+		$costrefs = array();
+		foreach ($blockbycase['2044 227']['pieces'] as $piece) {
+			$costrefs[] = (string) $piece['ref'];
+		}
+		$this->assertContains($marker . '-JUST-COST-1', $costrefs, 'The taxe fonciere block carries the reference of the cost piece');
+		$this->assertSame(array('ImmoFiscalJustForfait'), $blockbycase['2044 231']['notekeys'], 'The forfait block cites the rate of the profile');
+		$this->assertSame(array(), $blockbycase['2044 231']['pieces'], 'The forfait carries no stored piece');
+		$this->assertSame(array('ImmoFiscalJustTotal'), $blockbycase['2044']['notekeys'], 'The computed total carries its computation note');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 22 (PLAN.md): the spreadsheet export builds a workbook
+	 * without any library, one sheet per entry, the string cells
+	 * inline and the numeric cells as numbers.
+	 *
+	 * @return void
+	 */
+	public function testDeclarationExportSheets()
+	{
+		$sheets = array(
+			array('name' => 'Declaration', 'rows' => array(
+				array('Case', 'Amount'),
+				array('2044 211', 10000.0)
+			)),
+			array('name' => 'Pieces', 'rows' => array(
+				array('Reference'),
+				array($marker = 'UITEST-FISCAL-JUST-RECEIPT-1')
+			))
+		);
+		if (!class_exists('ZipArchive')) {
+			$this->markTestSkipped('The zip extension of PHP is off on this matrix');
+		}
+		$xlsx = ImoFiscalXlsx::build($sheets);
+		$this->assertNotSame('', $xlsx, 'The workbook must build');
+		$this->assertStringContainsString('PK', substr($xlsx, 0, 2), 'The workbook must carry the zip signature');
+
+		$tmpfile = tempnam(sys_get_temp_dir(), 'imoxlsxtest');
+		$this->assertNotFalse($tmpfile, 'The temporary file must be created');
+		file_put_contents($tmpfile, $xlsx);
+		$zip = new ZipArchive();
+		$this->assertTrue($zip->open($tmpfile), 'The workbook must open as a zip');
+		$workbook = (string) $zip->getFromName('xl/workbook.xml');
+		$this->assertStringContainsString('Declaration', $workbook, 'The workbook must list the declaration sheet');
+		$this->assertStringContainsString('Pieces', $workbook, 'The workbook must list the pieces sheet');
+		$sheet1 = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+		$this->assertStringContainsString('2044 211', $sheet1, 'The declaration sheet must carry the case');
+		$this->assertStringContainsString('<v>10000</v>', $sheet1, 'The amount cell must read as a number');
+		$sheet2 = (string) $zip->getFromName('xl/worksheets/sheet2.xml');
+		$this->assertStringContainsString('UITEST-FISCAL-JUST-RECEIPT-1', $sheet2, 'The pieces sheet must carry the piece reference');
+		$zip->close();
+		unlink($tmpfile);
 	}
 
 	/**

@@ -655,6 +655,29 @@ ImmoFiscalTitleIFI = IFI (2725)
 ImmoFiscalTitleMeuble = Moebliert (2042-C)
 MenuImmoFiscal = Fiscalia
 MenuImmoFiscalDeclarations = Erklaerungen
+ImmoFiscalExportPdf = Export PDF
+ImmoFiscalExportXlsx = Tabellen-Export
+ImmoFiscalExportNoZip = Der Tabellen-Export benoetigt die zip-Erweiterung von PHP
+ImmoFiscalJustifications = Begruendungen und Belege
+ImmoFiscalJustCase = Fall
+ImmoFiscalJustification = Begruendung
+ImmoFiscalJustPieces = Belege
+ImmoFiscalPieceType = Typ
+ImmoFiscalPieceReceipt = Mietquittung
+ImmoFiscalPieceCost = Kostenposition
+ImmoFiscalPieceLoan = Kreditrate
+ImmoFiscalPieceScpi = SCPI-IFU
+ImmoFiscalPieceMeuble = Plattform-Abrechnung
+ImmoFiscalJustRents = Summe der Mietquittungen des Kalenderjahres: jede Quittung nennt ihre Referenz, ihr Objekt und ihr Faelligkeitsdatum, die Belege folgen im Tabellen-Export
+ImmoFiscalJustCosts = Summe der Kostenzeilen der Kategorie des Kalenderjahres: die Kategorie kommt von der Kostenzuordnung des Jahresprofils, jede Zeile nennt ihre Referenz, ihr Objekt und ihr Datum
+ImmoFiscalJustLoans = Summe der Zinsen des gespeicherten Tilgungsplans des Kalenderjahres: jede Rate nennt die Kreditreferenz, ihr Objekt und ihr Zahlungsdatum
+ImmoFiscalJustScpi = Quote-Parts der IFU des Jahres der SCPI-Anteile: die Verwaltungsgesellschaft erklaert die Betraege, das Modul speichert sie ohne Neuberechnung
+ImmoFiscalJustMeuble = Jaehrliche Abrechnungen der Kurzzeitmiet-Plattformen: jede Abrechnung nennt ihre Referenz, ihre Plattform und ihr Jahr
+ImmoFiscalJustForfait = Pauschale der Bewirtschaftungskosten nach Art. 31 CGI: der Satz des Jahresprofils je vermietetem Objekt des Jahres
+ImmoFiscalJustTotal = Gesamt der abgezogenen Kosten: die Summe der Kostenfelder des Formulars
+ImmoFiscalJustResult = Ertrags-Ergebnis des Jahres: die Einnahmen minus der abgezogenen Kosten, die Berechnung folgt dem Jahresprofil
+ImmoFiscalJustDeficit = Defizit des Jahres: der anrechenbare Teil folgt der Obergrenze des Jahresprofils, der Rest traegt vor
+ImmoFiscalJustIfi = Gespeicherte IFI-Aufnahme des 1. Januar: die Immobilienanteile und die Schulden aus der Tabelle der IFI-Aufnahmen, der Schwellenwert folgt dem Jahresprofil
 
 
 # Fiscalite part 2: the demo test case

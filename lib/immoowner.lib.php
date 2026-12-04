@@ -70,6 +70,13 @@ function immoownerPrepareHead($object)
 	$head[$h][2] = 'agenda';
 	$h++;
 
+	// The fiscal declarations of this owner: the tab opens the
+	// declarations page of the fiscalite family on the record.
+	$head[$h][0] = dol_buildpath("/ultimateimmo/fiscal/immodeclarations.php", 1).'?fk_owner='.$object->id;
+	$head[$h][1] = $langs->trans("ImmoFiscalTitleDeclarations");
+	$head[$h][2] = 'declarations';
+	$h++;
+
 	// Show more tabs from modules
 	// Entries must be declared in modules descriptor with line
 	//$this->tabs = array(
