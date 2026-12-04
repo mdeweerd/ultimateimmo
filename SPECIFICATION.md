@@ -761,6 +761,19 @@ same commit:
 
 Update history:
 
+- 2026-12-04: the justified dossier of the declarations lands as
+  a ZIP export beside the PDF and the spreadsheet: the dossier
+  opens on its manifest (the owner and the year, the exports, the
+  justification of every case with every piece linked to its
+  anchored page and the directory of the piece families), the
+  report PDF and spreadsheet travel beside the manifest and one
+  page per family of pieces lists every piece with its anchor; the
+  justification pieces now link to the cards of the part 1 on the
+  declarations page and inside the dossier; the demo case gains
+  the valuations of its four properties (a purchase price and two
+  agency estimates each, clearly fictive proofs) so the valuation
+  charts read real values, the removals cleaning them with the
+  case.
 - 2026-12-04: the demo case of the fiscalite family grows to the
   regimes and the real addresses: the SCI at the income tax keeps
   its three associes and their lots and gains a second building, a
