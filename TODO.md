@@ -1315,6 +1315,34 @@ makes it possible.
       new button joins the test the day its page joins the crawl
       entries, a button that loses its token fails the run, and
       the crawl entries stay extendable to the other menu pages.
+- [x] The pieces of the justification link to their cards: the
+      justification reader of the part 2 now carries, beside the
+      reference of every piece, the url of the record of the part 1
+      (the receipt card of a rent, the cost card of a charge line,
+      the loan card of an instalment, the SCPI card of an IFU and
+      the statement card of a platform releve), and the pieces
+      column of the justifications table of the declarations page
+      renders every reference as a link to its card, the reference
+      staying plain when a piece carries no url.
+- [x] The ZIP dossier of the justified declaration: the exports of
+      the declarations page grow a third button beside the PDF and
+      the spreadsheet, the dossier opens on its manifest.html (the
+      owner and the year, the links to the exports, the
+      justification of every case with its pieces linked to their
+      anchored pages, the directory of the piece families), the
+      PDF and the spreadsheet of the report travel beside the
+      manifest and one page per family of pieces under pieces/
+      lists every piece with its anchor, the download streams the
+      compressed directory of the temp area and the generic crawl
+      exercises it the same way as the other exports.
+- [x] The demo case carries the valuations of its four properties:
+      each property of the case gains its purchase price and two
+      yearly agency estimates (twelve valuations, refs under the
+      ULTIMATEIMMO-DEMO-VAL- prefix, proofs clearly fictive), the
+      valuation charts of a property read real values, and the
+      removals delete the valuations of the demo properties with
+      the case, the ref prefix carrying the scope because the
+      valuations carry no extrafields table.
 - [ ] Step 23, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the
