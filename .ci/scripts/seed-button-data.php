@@ -16,14 +16,20 @@
  */
 /**
  * \file    .ci/scripts/seed-button-data.php
- * \brief   Seeds the data of the button walk of the page smoke
- *          (.ci/scripts/smoke-pages.sh): one owner and one
- *          validated property, free of any building so the Lot
- *          fiscal button of the property card renders. Every row
+ * \brief   Seeds the data of the button walk and the card walk of
+ *          the page smoke (.ci/scripts/smoke-pages.sh): one owner
+ *          and one validated property, free of any building so
+ *          the Lot fiscal button of the property card renders, and
+ *          the rental chain of the property (one renter without
+ *          any thirdparty, its lease, one paid receipt, one
+ *          payment and one meter) so the card walk opens the
+ *          cards of a fetched record, the note page of its meter
+ *          and the rental context the renter card reads. Every row
  *          carries the UITESTBUTTON marker and the leftovers of a
  *          previous run are wiped first, so the walk is
- *          re-iterable. Prints OWNERID=<id> and PROPERTYID=<id> on
- *          stdout for the
+ *          re-iterable. Prints OWNERID=<id>, PROPERTYID=<id>,
+ *          RENTERID=<id>, RENTID=<id>, RECEIPTID=<id>,
+ *          PAYMENTID=<id> and COMPTEURID=<id> on stdout for the
  *          smoke. Reads DOLIBARR_HTDOCS from the environment (see
  *          .github/workflows/test.yml).
  */
@@ -45,6 +51,11 @@ require_once $htdocs . '/master.inc.php';
 require_once DOL_DOCUMENT_ROOT . '/user/class/user.class.php';
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty.class.php');
+dol_include_once('/ultimateimmo/class/immorenter.class.php');
+dol_include_once('/ultimateimmo/class/immorent.class.php');
+dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
+dol_include_once('/ultimateimmo/class/immopayment.class.php');
+dol_include_once('/ultimateimmo/class/immocompteur.class.php');
 
 // The CI user holds the module rights (see activate-module.php).
 $user = new User($db);
@@ -72,7 +83,12 @@ function seed_fail($msg)
 // created carries the label of the property, so its marker label
 // is wiped the same way.
 $cleanup = array(
+	array('ultimateimmo_immopayment', 'num_payment'),
+	array('ultimateimmo_immoreceipt', 'ref'),
+	array('ultimateimmo_immocompteur', 'label'),
+	array('c_ultimateimmo_immocompteur_type', 'ref'),
 	array('ultimateimmo_building', 'label'),
+	array('ultimateimmo_immorenter', 'ref'),
 	array('ultimateimmo_immoproperty', 'label'),
 	array('ultimateimmo_immoowner', 'lastname'),
 	array('ultimateimmo_immoowner', 'ref'),
@@ -85,6 +101,18 @@ foreach ($cleanup as $spec) {
 	if (!$resql) {
 		seed_fail('cleanup of ' . MAIN_DB_PREFIX . $spec[0] . ': ' . $db->lasterror());
 	}
+}
+
+// The leases of the marker renters leave with them: the lease
+// carries no marker of its own (the create of the module rewrites
+// its ref to the rowid), its renter holds the marker.
+$resql = $db->query(
+	'DELETE FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immorent'
+	. ' WHERE fk_renter IN (SELECT rowid FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immorenter'
+	. " WHERE ref LIKE '" . $db->escape($marker) . "%')"
+);
+if (!$resql) {
+	seed_fail('cleanup of ' . MAIN_DB_PREFIX . 'ultimateimmo_immorent: ' . $db->lasterror());
 }
 
 // Prerequisite: the property type dictionary the activation loads.
@@ -154,5 +182,162 @@ if ($propertyid <= 0) {
 	seed_fail('create ImmoProperty: ' . $property->error . $errors);
 }
 
+// The renter of the property, without any thirdparty: the card
+// of a renter without societe reads its banner and its rental
+// context, the states the card walk judges.
+$renter = new ImmoRenter($db);
+$renter->ref = $marker . '-RENTER';
+$renter->civility_id = 3;
+$renter->firstname = 'Bouton';
+$renter->lastname = $marker . '-Locataire';
+$renter->email = strtolower($marker) . '-renter@example.com';
+$renter->fk_owner = $ownerid;
+$renter->status = 1;
+$renterid = $renter->create($user);
+if ($renterid <= 0) {
+	$errors = '';
+	if (is_array($renter->errors) && !empty($renter->errors)) {
+		$errors = ' | ' . implode(' | ', $renter->errors);
+	}
+	seed_fail('create ImmoRenter: ' . $renter->error . $errors);
+}
+
+// The lease type of the dictionary the activation seeds.
+$resql = $db->query(
+	'SELECT rowid FROM ' . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type"
+	. ' WHERE active = 1 ORDER BY rowid LIMIT 1'
+);
+$obj = $resql ? $db->fetch_object($resql) : null;
+if (!$obj) {
+	seed_fail('no active c_ultimateimmo_immorent_type row: the activation seed was not run');
+}
+$renttypeid = (int) $obj->rowid;
+
+// The lease of the chain, on the seeded property of the seeded
+// owner.
+$rent = new ImmoRent($db);
+$rent->fk_property = $propertyid;
+$rent->fk_owner = $ownerid;
+$rent->fk_renter = $renterid;
+$rent->location_type_id = $renttypeid;
+$rent->rentamount = '650.00';
+$rent->chargesamount = '45.00';
+$rent->totalamount = '695.00';
+$rent->deposit = '650.00';
+$rent->date_start = dol_mktime(12, 0, 0, 1, 1, 2026);
+$rent->date_end = dol_mktime(12, 0, 0, 12, 31, 2026);
+$rent->status = 1;
+$rentid = $rent->create($user);
+if ($rentid <= 0) {
+	$errors = '';
+	if (is_array($rent->errors) && !empty($rent->errors)) {
+		$errors = ' | ' . implode(' | ', $rent->errors);
+	}
+	seed_fail('create ImmoRent: ' . $rent->error . $errors);
+}
+
+// The renter carries its lease, the way the records of the module
+// link.
+$resql = $db->query(
+	'UPDATE ' . MAIN_DB_PREFIX . 'ultimateimmo_immorenter'
+	. ' SET fk_rent = ' . (int) $rentid . ' WHERE rowid = ' . (int) $renterid
+);
+if (!$resql) {
+	seed_fail('set fk_rent on the renter: ' . $db->lasterror());
+}
+
+// One paid receipt of the lease.
+$receipt = new ImmoReceipt($db);
+$receipt->ref = $marker . '-RECEIPT';
+$receipt->label = $marker . ' Quittance bouton';
+$receipt->fk_property = $propertyid;
+$receipt->fk_owner = $ownerid;
+$receipt->fk_rent = $rentid;
+$receipt->fk_renter = $renterid;
+$receipt->date_echeance = dol_mktime(12, 0, 0, 1, 5, 2026);
+$receipt->rentamount = '650.00';
+$receipt->chargesamount = '45.00';
+$receipt->paye = 1;
+$receiptid = $receipt->create($user);
+if ($receiptid <= 0) {
+	$errors = '';
+	if (is_array($receipt->errors) && !empty($receipt->errors)) {
+		$errors = ' | ' . implode(' | ', $receipt->errors);
+	}
+	seed_fail('create ImmoReceipt: ' . $receipt->error . $errors);
+}
+
+// The transfer covering the receipt, the way the demo chain
+// records it.
+$resql = $db->query(
+	'SELECT p.id AS rowid FROM ' . MAIN_DB_PREFIX . "c_paiement AS p"
+	. " WHERE p.code = 'VIR' AND p.active = 1"
+);
+$obj = $resql ? $db->fetch_object($resql) : null;
+$modeid = $obj ? (int) $obj->rowid : 0;
+
+$payment = new ImmoPayment($db);
+$payment->fk_receipt = $receiptid;
+$payment->fk_rent = $rentid;
+$payment->fk_renter = $renterid;
+$payment->fk_property = $propertyid;
+$payment->fk_owner = $ownerid;
+$payment->date_payment = dol_mktime(12, 0, 0, 2, 5, 2026);
+$payment->amount = '695.00';
+$payment->amounts = array($receiptid => 695.0);
+$payment->fk_mode_reglement = $modeid;
+$payment->num_payment = $marker . '-TRANSFER';
+$paymentid = $payment->create($user);
+if ($paymentid <= 0) {
+	$errors = '';
+	if (is_array($payment->errors) && !empty($payment->errors)) {
+		$errors = ' | ' . implode(' | ', $payment->errors);
+	}
+	seed_fail('create ImmoPayment: ' . $payment->error . $errors);
+}
+
+// One meter of the property with its statement: the note page of
+// a fetched meter reads its upload dir, the state the card walk
+// judges. The type comes from the dictionary when it holds one,
+// from a seeded row the cleanup wipes otherwise.
+$resql = $db->query(
+	'SELECT rowid FROM ' . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type"
+	. ' WHERE active = 1 ORDER BY rowid LIMIT 1'
+);
+$obj = $resql ? $db->fetch_object($resql) : null;
+if ($obj) {
+	$mimetypeid = (int) $obj->rowid;
+} else {
+	$resql = $db->query(
+		'INSERT INTO ' . MAIN_DB_PREFIX . 'c_ultimateimmo_immocompteur_type (ref, entity, label, active)'
+		. " VALUES ('" . $db->escape($marker) . "-TYPE', " . (int) $conf->entity . ", '" . $db->escape($marker) . " Type compteur', 1)"
+	);
+	if (!$resql) {
+		seed_fail('create the compteur type: ' . $db->lasterror());
+	}
+	$mimetypeid = (int) $db->last_insert_id(MAIN_DB_PREFIX . 'c_ultimateimmo_immocompteur_type');
+}
+
+$compteur = new ImmoCompteur($db);
+$compteur->ref = $marker . '-COMPT';
+$compteur->compteur_type_id = $mimetypeid;
+$compteur->label = $marker . '-Compteur';
+$compteur->fk_immoproperty = $propertyid;
+$compteur->date_relever = dol_mktime(12, 0, 0, 1, 31, 2026);
+$compteur->qty = 123.45;
+$compteurid = $compteur->create($user);
+if ($compteurid <= 0) {
+	$errors = '';
+	if (is_array($compteur->errors) && !empty($compteur->errors)) {
+		$errors = ' | ' . implode(' | ', $compteur->errors);
+	}
+	seed_fail('create ImmoCompteur: ' . $compteur->error . $errors);
+}
+
 echo 'OWNERID=' . (int) $ownerid . "\n";
 echo 'PROPERTYID=' . (int) $propertyid . "\n";
+echo 'RENTERID=' . (int) $renterid . "\n";
+echo 'RENTID=' . (int) $rentid . "\n";
+echo 'RECEIPTID=' . (int) $receiptid . "\n";
+echo 'PAYMENTID=' . (int) $paymentid . "\n";
+echo 'COMPTEURID=' . (int) $compteurid . "\n";

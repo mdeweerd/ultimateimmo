@@ -1093,6 +1093,32 @@ Warning/Deprecated/Notice now failures):
     reason of the move is the file renames themselves, no new
     finding.
 
+72. The page smoke never opened a record with its id: the plain
+    walk reads .ci/smoke-pages.txt without parameters and the
+    button crawl follows the butAction links of a seeded owner
+    and property only, so the paths a fetched record runs stayed
+    invisible. Two warnings the review reported on a real record
+    stay hidden that way: the note pages of the meter and the
+    building read $conf->ultimateimmo->multidir_output[$object->entity]
+    on a fetched record whose class declares no entity field
+    (ImmoCompteur, ImmoBuilding), so the upload dir answers a
+    Warning: Undefined array key "" (the note pages of the cost
+    and the cost detail carry the same read, their classes
+    declaring entity today), and the renter card reads
+    $object->thirdparty->id beside its own is_object guard on a
+    renter without societe, a Warning: Attempt to read property
+    "id" on null. The seed of the crawl now builds the rental
+    chain of its property (a renter without any thirdparty, its
+    lease, one paid receipt, one payment and one meter, every row
+    wiped and rebuilt with the UITESTBUTTON marker) and prints the
+    ids of the chain, and a seeded card walk opens the cards of
+    the owner, the renter, the lease, the receipt and the payment
+    and the note page of the meter with their id, the building
+    note of the Lot button joining them: the walk fails on the
+    two warnings until the guards of this case land with it (the
+    entity guard of the module cards on the note pages and the
+    thirdparty guard of the renter banner).
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
