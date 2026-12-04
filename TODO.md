@@ -1351,14 +1351,33 @@ makes it possible.
       under the rent, the valuation sources apply per zone in
       their own tab and the milliemes repartition links to the
       charges repartition.
-- [ ] Step 24, the diagnostics overhaul: the seller obligations
-      read first, several documents per type with upload, the
-      official reference and the establishment date, the validity
-      computed and editable, the missing documents in red, the
-      validity durations updated with the laws, the direct
-      external links (the ADEME DPE file), the document code in
-      the first column of the tables, the seller DPE read as the
-      lessor DPE.
+- [x] Step 24, the diagnostics overhaul: the lessor obligations
+      read first (the initial plan read the seller first, the
+      correction comes from the review), several documents per
+      type with upload (llx_ultimateimmo_diagnostic, one record
+      per document stored under the property documents in
+      property/<ref>/diagnostic/, the first directory of the
+      relative path reading the property rights in document.php),
+      the official reference and the establishment date, the
+      validity end computed from the legal duration of the type
+      (then editable, the validity of the CREP with lead set by
+      hand), the missing documents and the fully expired types in
+      red, the validity durations updated with the laws verified
+      on the service-public pages the 2026-12-04 (DPE 10 years,
+      electricity and gas 3 years sale / 6 years lease, ERP and
+      termites 6 months, SPANC 3 years, unlimited DAPP, Carrez,
+      CREP without lead), the direct external links opened from
+      the label (the ADEME DPE file for the DPE, the
+      service-public fiche otherwise), the document code in the
+      first column of the tables, the seller DPE read as the
+      lessor DPE. The old ULTIMATE_IMMO_DIAGNOSTIC_* constants
+      stay untouched in the database, superseded without
+      migration.
+- [ ] The annual review of the diagnostic validity durations: the
+      VALIDITY_MONTHS constant of class/immodiagnostic.class.php
+      reads back against the service-public pages at least once a
+      year (next review the 2027-12-04), the legal sources sit in
+      its comment.
 - [ ] Step 25, the demo data over three years: the demo case
       generates the current year and the two years before for every
       property, with kept and changed renters, a sale, optional

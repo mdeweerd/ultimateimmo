@@ -761,6 +761,32 @@ same commit:
 
 Update history:
 
+- 2026-12-04: the diagnostics become documents with a computed
+  validity, the lessor obligations reading first (the initial plan
+  read the seller first, the correction comes from the review):
+  the diagnostic tab of the property card lists every type with
+  its documents (a new llx_ultimateimmo_diagnostic table, one
+  record per uploaded document stored under the property documents
+  in property/<ref>/diagnostic/, the first directory of the
+  relative path reading the property rights in document.php), each
+  document carrying its official reference, its establishment
+  date, its validity end computed from the legal duration of the
+  type in the section (then editable, the validity of the CREP
+  with lead set by hand) and its file downloaded through the core
+  document.php; the types missing a document and the types whose
+  every document expired read in red, the label of every type
+  opens its official reference (the ADEME DPE file for the DPE,
+  the service-public fiche otherwise) and the code of the type
+  sits in the first column. The durations of VALIDITY_MONTHS come
+  from the service-public pages verified the 2026-12-04 (DPE 10
+  years, electricity and gas 3 years for a sale and 6 years for a
+  lease, ERP and termites 6 months, SPANC 3 years, the DAPP, the
+  Carrez superficies and the CREP without lead unlimited), its
+  comment holds the sources and the TODO plans the annual review
+  (the next one the 2027-12-04). The old
+  ULTIMATE_IMMO_DIAGNOSTIC_* constants stay untouched in the
+  database, superseded without migration.
+
 - 2026-12-04: the justified dossier of the declarations lands as
   a ZIP export beside the PDF and the spreadsheet: the dossier
   opens on its manifest (the owner and the year, the exports, the
