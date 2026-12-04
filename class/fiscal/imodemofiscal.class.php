@@ -1273,15 +1273,15 @@ class ImoDemoFiscal
 	}
 
 	/**
-	 * Read the rowid of one payment mode of the core dictionary,
+	 * Read the id of one payment mode of the core dictionary,
 	 * 0 when the mode stays unknown.
 	 *
 	 * @param  string $code The code of the payment mode (VIR, ...)
-	 * @return int          The rowid of the payment mode, 0 when missing
+	 * @return int          The id of the payment mode, 0 when missing
 	 */
 	private function fetchPaymentModeId(string $code): int
 	{
-		$sql = "SELECT p.rowid AS rowid";
+		$sql = "SELECT p.id AS rowid";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "c_paiement AS p";
 		$sql .= " WHERE p.code = '" . $this->db->escape($code) . "' AND p.active = 1";
 		$resql = $this->db->query($sql);
