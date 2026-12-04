@@ -1793,6 +1793,21 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame('ImmoFiscalResult', (string) $bybox['']['labelkey'], 'The result row closes the 2044');
 		$this->assertSame(7610.0, (float) $bybox['']['amount'], 'The result row carries the foncier result');
 
+		// A year free of loan interests carries no loan box: the
+		// 2044 of an owner without a loan, or whose loan ended,
+		// keeps the box 250 away instead of a row at zero.
+		$noloanfigures = $figures;
+		$noloanfigures['loan_interest'] = 0.0;
+		$rowsnoloan = ImoFiscalReport::formRows($profile, $noloanfigures, '2044');
+		$this->assertCount(8, $rowsnoloan, 'The 2044 without loan interests carries no loan row');
+		$noloanboxes = array();
+		foreach ($rowsnoloan as $row) {
+			$noloanboxes[] = (string) $row['box'];
+		}
+		$this->assertNotContains('250', $noloanboxes, 'A year without loan interests carries no box 250 at zero');
+		$this->assertSame('ImmoFiscalResult', (string) $rowsnoloan[7]['labelkey'], 'The result row closes the 2044 without the loan row');
+		$this->assertSame(8110.0, (float) $rowsnoloan[7]['amount'], 'The result row keeps its amount without the loan row');
+
 		$rows2042 = ImoFiscalReport::formRows($profile, $figures, '2042');
 		$this->assertCount(2, $rows2042, 'The 2042 zone 4 carries the 4BA result and the 4BE micro-foncier comparison');
 		$this->assertSame('4BA', (string) $rows2042[0]['box'], 'The foncier result feeds the 4BA');
