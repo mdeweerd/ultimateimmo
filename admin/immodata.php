@@ -56,7 +56,7 @@ if ($action == 'export' && $permissiontodata && GETPOST('token', 'alpha') == new
 	$anonymize = (GETPOST('anonymize', 'aZ09') === 'yes');
 	$data = ImmoData::exportData($db, (int) $conf->entity, $anonymize);
 	/** @var string|false $json */
-	$json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+	$json = json_encode($data);
 	if ($json === false || $json === '') {
 		setEventMessages($langs->trans("ImmoDataErrorFile"), null, 'errors');
 	} else {

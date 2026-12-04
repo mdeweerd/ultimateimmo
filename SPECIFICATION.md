@@ -764,7 +764,7 @@ Update history:
 - 2026-12-04: the declarations verify themselves and the data
   travels. Internal check: every case of the open tab rebuilds
   through its second computation (the pieces sum or the compute
-  terms, ImmoFiscalReport::checkBlock under blockValue, a path
+  terms, ImoFiscalReport::checkBlock under blockValue, a path
   quite different from the SQL aggregates that produced the
   declared amount), the verdict reads ok, failed (probably a
   bug, red with the gap, threshold 0.005) or none when the case
@@ -804,9 +804,9 @@ Update history:
   case total; the same detail lands in the PDF dossier and in the
   manifest of the ZIP export. The amounts read HT everywhere, the
   TTC amounts and the VAT of the SCI stay deferred. The generation
-  checks itself: ImmoFiscalReport::blockValue rebuilds every case
+  checks itself: ImoFiscalReport::blockValue rebuilds every case
   from its pieces and its compute terms
-  (ImmoFiscalReport::computeTerms, rowkey terms resolved from the
+  (ImoFiscalReport::computeTerms, rowkey terms resolved from the
   case rows, figure: and cat: terms from the figures and the
   categories) and the pages print the gap in red when the rebuilt
   total differs from the case amount by more than half a cent
