@@ -49,45 +49,6 @@ parameters:
 			path: class/actions_ultimateimmo.class.php
 
 		-
-			message: '#^Method ImoDemoFiscal\:\:createDemoRent\(\) has parameter \$spec with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: class/fiscal/imodemofiscal.class.php
-
-		-
-			message: '#^Method ImoDemoFiscal\:\:createDemoRenter\(\) has parameter \$spec with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: class/fiscal/imodemofiscal.class.php
-
-		-
-			message: '''
-				#^PHPDoc tag @param has invalid value \(array\{fk_property\: int, fk_owner\: int, fk_renter\: int,
-				           location_type_id\: int, rentamount\: string,
-				           chargesamount\: string, deposit\: string,
-				           date_start\: array\<int, int\>, date_end\: array\<int, int\>\}
-				         \$spec  The lease fields\: fk_property, fk_owner,
-				                fk_renter, location_type_id, rentamount,
-				                chargesamount, deposit and date_start,
-				                date_end \(year, month, day\)\)\: Unexpected token "\\n\\t \* ", expected variable at offset 476 on line 10$#
-			'''
-			identifier: phpDoc.parseError
-			count: 1
-			path: class/fiscal/imodemofiscal.class.php
-
-		-
-			message: '''
-				#^PHPDoc tag @param has invalid value \(array\{ref\: string, firstname\: string, lastname\: string,
-				           email\: string, birth\: array\<int, int\>, societe\?\: string\}
-				         \$spec  The renter fields\: ref, firstname, lastname,
-				                email, birth \(year, month, day\) and the
-				                optional societe\)\: Unexpected token "\\n\\t \* ", expected variable at offset 357 on line 8$#
-			'''
-			identifier: phpDoc.parseError
-			count: 1
-			path: class/fiscal/imodemofiscal.class.php
-
-		-
 			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''date_creation'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
