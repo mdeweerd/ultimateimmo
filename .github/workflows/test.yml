@@ -316,15 +316,23 @@ jobs:
       - name: Publish the failure logs to a ci-logs branch
         if: failure()
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p "ci-logs/${DOLIBARR_TEST_REF}"
+          {
+            echo "leg ${DOLIBARR_TEST_REF} commit ${GITHUB_SHA}"
+            ls -la
+          } > "ci-logs/${DOLIBARR_TEST_REF}/trace.txt"
           for f in setup-test-instance.log activate-module.log mcp-smoke.log phpunit.log functional-rental.log page-smoke.log; do
             if [ -s "${f}" ]; then
               cp "${f}" "ci-logs/${DOLIBARR_TEST_REF}/"
             fi
           done
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # An orphan commit holds only the log files: the push of the
+          # leg commit itself would carry the workflow files, and the
+          # server refuses a workflow change without the workflows
+          # grant the token does not hold.
+          git checkout --force --orphan "ci-logs-${DOLIBARR_TEST_REF}-leg"
+          git rm -rq --cached .
           git add ci-logs
-          git commit -m "Publish the failure logs of the Dolibarr ${DOLIBARR_TEST_REF} leg"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish the failure logs of the Dolibarr ${DOLIBARR_TEST_REF} leg"
           git push --force origin "HEAD:ci-logs-${DOLIBARR_TEST_REF}"
