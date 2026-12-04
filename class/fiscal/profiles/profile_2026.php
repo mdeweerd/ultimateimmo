@@ -22,7 +22,7 @@
  *              declarations, the rates with their source reference,
  *              the category-to-box mapping and the active mechanisms.
  *              Data only: the loader of
- *              class/fiscal/imofiscalprofile.class.php reads it
+ *              class/fiscal/immofiscalprofile.class.php reads it
  *              (SPECIFICATION.md, part 2, the year-profile reports).
  */
 

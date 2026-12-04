@@ -31,7 +31,7 @@
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';
 
-dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
+dol_include_once('/ultimateimmo/class/immosyndicclassification.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -104,9 +104,9 @@ if ($resql) {
 		}
 		$amount = (float) ($obj->amount !== null ? $obj->amount : 0);
 		$moduleclass = $obj->module_class !== null ? (string) $obj->module_class : '';
-		if ($moduleclass === ImoSyndicClassification::CLASS_BAILLEUR) {
+		if ($moduleclass === ImmoSyndicClassification::CLASS_BAILLEUR) {
 			$years[$callyear]['bailleur'] += $amount;
-		} elseif ($moduleclass === ImoSyndicClassification::CLASS_LOCATAIRE) {
+		} elseif ($moduleclass === ImmoSyndicClassification::CLASS_LOCATAIRE) {
 			$years[$callyear]['locataire'] += $amount;
 		} else {
 			$years[$callyear]['unclassed'] += $amount;

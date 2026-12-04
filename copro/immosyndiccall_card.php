@@ -33,7 +33,7 @@ require_once __DIR__ . '/../core/bootstrap.php';
 require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
-dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
+dol_include_once('/ultimateimmo/class/immosyndicclassification.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));

@@ -1456,7 +1456,7 @@ class modUltimateimmo extends DolibarrModules
 			'titre' => 'MenuImmoIfiSnapshot',
 			'mainmenu' => 'properties',
 			'leftmenu' => '',
-			'url' => '/ultimateimmo/ifi/imoifi_snapshot.php',
+			'url' => '/ultimateimmo/ifi/immoifi_snapshot.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',

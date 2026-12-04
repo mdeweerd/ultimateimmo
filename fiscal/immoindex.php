@@ -28,7 +28,7 @@
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';
 
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscalprofile.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -46,7 +46,7 @@ print load_fiche_titre($title);
 // The year profiles the loader reads: one data file per year, the
 // closest lower fallback and the no-profile refusal living in the
 // report pages.
-$profileyears = ImoFiscalProfile::availableYears();
+$profileyears = ImmoFiscalProfile::availableYears();
 print load_fiche_titre($langs->trans("ImmoFiscalProfileYears"), '', '');
 if (count($profileyears) == 0) {
 	print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoProfileAnyYear") . '</div>';
@@ -67,7 +67,7 @@ if (count($profileyears) == 0) {
 print load_fiche_titre($langs->trans("ImmoFiscalFamilies"), '', '');
 $familyarray = array(
 	array('ImmoFiscalTitleDeclarations', '/ultimateimmo/fiscal/immodeclarations.php'),
-	array('MenuImmoIfiSnapshot', '/ultimateimmo/ifi/imoifi_snapshot.php'),
+	array('MenuImmoIfiSnapshot', '/ultimateimmo/ifi/immoifi_snapshot.php'),
 	array('ImmoFiscalDemoTitle', '/ultimateimmo/fiscal/immodemo.php'),
 	array('MenuStatisticsResult', '/ultimateimmo/result/result.php'),
 	array('MenuImmoLotFiscal', '/ultimateimmo/building/immobuilding_list.php'),

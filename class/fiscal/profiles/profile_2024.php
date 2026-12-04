@@ -24,7 +24,7 @@
  *              active mechanisms with their stable key, legal
  *              reference and parameters (SPECIFICATION.md, part 2,
  *              the year-profile reports). Data only: the loader of
- *              class/fiscal/imofiscalprofile.class.php reads it.
+ *              class/fiscal/immofiscalprofile.class.php reads it.
  */
 
 /**
