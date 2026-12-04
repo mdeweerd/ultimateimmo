@@ -1011,9 +1011,9 @@ Warning/Deprecated/Notice now failures):
     demo payment mode query read `p.rowid` from the core
     `c_paiement` dictionary whose primary key is `id` (both CI
     legs died with `Unknown column 'p.rowid' in 'SELECT'`), so
-    the query reads `p.id AS rowid`; the demo case test called
-    `ImoSyndicClassification` (one m) at its call of funds
-    checks, a PHP fatal the real class name
+    the query reads `p.id AS rowid`; the demo case test called the syndic
+    classification with the one-m `Imo` prefix at its call of
+    funds checks, a PHP fatal the real double-m name
     `ImmoSyndicClassification` fixes in both copies of the test;
     the renter and lease helper docblocks carried their array
     shapes across lines with the `$spec` variable alone on its
@@ -1068,6 +1068,30 @@ Warning/Deprecated/Notice now failures):
     concern instead, the admin tab bar of the module gains an
     ownertype tab pointing to the owner type list page and the
     page carries the bar.
+
+71. The Imo spellings read Immo across the module: the fiscal
+    and indicator family carried the one-m prefix on its class
+    names, its file names and its docblocks (ImoDemoFiscal,
+    ImoFiscalJustification, ImoFiscalProfile, ImoFiscalReport,
+    ImoFiscalXlsx, ImoIfiEngine, ImoIndicators) while the rest
+    of the module reads Immo, so every class, file path,
+    include, docblock, menu URL and smoke page reads the
+    double-m prefix, the nine one-m files move to their immo
+    paths (class/fiscal/immodemofiscal.class.php,
+    class/fiscal/immofiscaljustification.class.php,
+    class/fiscal/immofiscalprofile.class.php,
+    class/fiscal/immofiscalreport.class.php,
+    fiscal/export/immofiscalxlsx.class.php,
+    class/immoifiengine.class.php,
+    class/immoindicators.class.php,
+    class/immosyndicclassification.class.php,
+    ifi/immoifi_snapshot.php), the copro stats page called the
+    classification with the one-m name (a PHP fatal at its
+    load, the same defect case 66 fixed in the test), and the
+    phan baseline resets for the regeneration, its annotation
+    entries coming back under the renamed paths: the written
+    reason of the move is the file renames themselves, no new
+    finding.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
@@ -1441,7 +1465,7 @@ makes it possible.
       a credit column and a running total, the case total closing
       the table, the amounts read HT (the TTC amounts and the VAT
       of the SCI come in a later step), and the generation checks
-      itself (ImoFiscalReport::blockValue rebuilds every case from
+      itself (ImmoFiscalReport::blockValue rebuilds every case from
       its pieces and its compute terms, an internal check prints
       the gap in red when the rebuilt total differs from the case
       amount by more than half a cent). The exported spreadsheet
@@ -1466,7 +1490,7 @@ makes it possible.
       failed (probably a bug, in red with the gap) or none (a
       case justified by a rate or a stored snapshot), a summary
       banner and a per-case check table on the declarations page
-      (ImoFiscalReport::checkBlock under blockValue, gap
+      (ImmoFiscalReport::checkBlock under blockValue, gap
       threshold 0.005), the PDF dossier and the ZIP manifest
       carrying the same verdicts and their own summary. The
       module data exports and imports: a JSON file of every
@@ -1631,6 +1655,14 @@ makes it possible.
       tab and the owner type list page prints the admin tab bar
       (TODO case 70, SPEC: the left menu order and the setup
       tab).
+
+- [x] Step 41, the Imo spellings read Immo: the one-m class
+      names, file names, includes, docblocks, menu URLs and
+      smoke pages of the fiscal and indicator family read the
+      double-m prefix, the nine files moving to their immo
+      paths and the copro stats page calling the classification
+      with its real name (TODO case 71, SPEC: the fiscalite
+      part 2 and the year-profile reports).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
