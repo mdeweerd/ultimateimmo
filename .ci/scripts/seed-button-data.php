@@ -192,7 +192,6 @@ $renter->birth = 631152000;
 $renter->firstname = 'Bouton';
 $renter->lastname = $marker . '-Locataire';
 $renter->email = strtolower($marker) . '-renter@example.com';
-$renter->fk_owner = $ownerid;
 $renter->status = 1;
 $renterid = $renter->create($user);
 if ($renterid <= 0) {

@@ -2757,6 +2757,9 @@ final class UltimateimmoFiscalTest extends TestCase
 		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_building"
 			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
 		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous buildings must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent"
+			. " WHERE fk_renter IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE ref LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous leases must run: ' . $db->lasterror());
 		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter"
 			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
 		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous renters must run: ' . $db->lasterror());
@@ -2811,10 +2814,30 @@ final class UltimateimmoFiscalTest extends TestCase
 		$renter->firstname = 'Prenom';
 		$renter->lastname = $marker . ' Locataire cartes';
 		$renter->email = strtolower($marker) . '-cards-renter@example.com';
-		$renter->fk_owner = $ownerids['CARDS'];
 		$renter->status = 1;
 		$renterid = $renter->create($user);
 		$this->assertGreaterThan(0, $renterid, 'The renter create must succeed: ' . $renter->error . join(',', $renter->errors));
+
+		// The lease links the renter to the property and the
+		// owner: the renters of the owner read through the
+		// rentals, the fk_owner column of the renter reading
+		// enabled 0, the generic layer never storing it.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type WHERE active = 1 ORDER BY rowid LIMIT 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$this->assertNotNull($obj, 'The lease type dictionary must hold an active row (the activation seed records one)');
+		$cardrent = new ImmoRent($db);
+		$cardrent->fk_property = $propertyid;
+		$cardrent->fk_owner = $ownerids['CARDS'];
+		$cardrent->fk_renter = (int) $renterid;
+		$cardrent->location_type_id = (int) $obj->rowid;
+		$cardrent->rentamount = '650.00';
+		$cardrent->chargesamount = '45.00';
+		$cardrent->totalamount = '695.00';
+		$cardrent->date_start = dol_mktime(12, 0, 0, 1, 1, 2026);
+		$cardrent->date_end = dol_mktime(12, 0, 0, 12, 31, 2026);
+		$cardrent->status = 1;
+		$cardrentid = $cardrent->create($user);
+		$this->assertGreaterThan(0, $cardrentid, 'The lease create must succeed: ' . $cardrent->error . join(',', $cardrent->errors));
 
 		// The buildings of the owner: the one building of its
 		// property, never a building of another owner.
@@ -2924,7 +2947,6 @@ final class UltimateimmoFiscalTest extends TestCase
 		$renter->firstname = 'Prenom';
 		$renter->lastname = $marker . ' Locataire contexte';
 		$renter->email = strtolower($marker) . '-context-renter@example.com';
-		$renter->fk_owner = $ownerid;
 		$renter->status = 1;
 		$renterid = $renter->create($user);
 		$this->assertGreaterThan(0, $renterid, 'The renter create must succeed: ' . $renter->error . join(',', $renter->errors));
@@ -2952,9 +2974,10 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertGreaterThan(0, $rentid, 'The lease create must succeed: ' . $rent->error . join(',', $rent->errors));
 		$rentid = (int) $rentid;
 
-		// The renter carries its lease, the way the records of the
-		// module link.
-		$this->assertTrue((bool) $db->query("UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immorenter SET fk_rent = " . $rentid . " WHERE rowid = " . $renterid), 'The renter must carry its lease: ' . $db->lasterror());
+		// The lease carries the renter (its fk_renter row), the
+		// fk_rent column of the renter reading enabled 0, the
+		// generic layer never storing it: the context of the
+		// renter reads through the lease rows.
 
 		// Five receipts of the lease, one per month of the first
 		// half of 2026, and four payments covering the first four.
@@ -3059,7 +3082,6 @@ final class UltimateimmoFiscalTest extends TestCase
 		$free->firstname = 'Libre';
 		$free->lastname = $marker . ' Sans bail';
 		$free->email = strtolower($marker) . '-context-free@example.com';
-		$free->fk_owner = $ownerid;
 		$free->status = 1;
 		$freerenterid = $free->create($user);
 		$this->assertGreaterThan(0, $freerenterid, 'The free renter create must succeed: ' . $free->error . join(',', $free->errors));

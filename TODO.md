@@ -1723,8 +1723,13 @@ makes it possible.
       last four receipts and payments and the meters, every row
       linking its card), the classes answering the lists
       (ImmoOwner::fetchBuildings and fetchRenters, ImmoRenter::
-      fetchRentBuildings, fetchLastReceipts, fetchLastPayments,
-      getAccountTotals and fetchRentCompteurs) and the note
+      fetchLatestRent, fetchRentBuildings, fetchLastReceipts,
+      fetchLastPayments, getAccountTotals and fetchRentCompteurs),
+      the renters of the owner and the whole context of the
+      renter reading through the lease rows (the fk_rent and
+      fk_owner columns of the renter read enabled 0, so the
+      generic layer never stores them, and the lease rows carry
+      the renter, the property and the owner), and the note
       pages and the renter banner reading their entity and
       thirdparty guards (TODO cases 72 and 73, SPEC: the rental
       context of the owner and renter cards).

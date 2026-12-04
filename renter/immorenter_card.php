@@ -607,8 +607,8 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	print '<div class="underbanner clearboth"></div>';
 	print '<table class="border centpercent tableforfield">';
 
-	$rent = new ImmoRent($db);
-	$hasrent = ($object->fk_rent > 0 && $rent->fetch($object->fk_rent) > 0);
+	$rent = $object->fetchLatestRent();
+	$hasrent = ($rent !== null);
 
 	$rentbuildings = $object->fetchRentBuildings();
 	if ($rentbuildings === -1) {
@@ -629,7 +629,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	}
 
 	$cardowner = new ImmoOwner($db);
-	if ($object->fk_owner > 0 && $cardowner->fetch($object->fk_owner) > 0) {
+	if ($hasrent && $rent->fk_owner > 0 && $cardowner->fetch($rent->fk_owner) > 0) {
 		print '<tr><td class="titlefield">' . $langs->trans('ImmoOwner') . '</td><td>' . $cardowner->getNomUrl(1) . '</td></tr>';
 	}
 

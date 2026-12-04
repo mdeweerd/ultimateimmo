@@ -1396,22 +1396,61 @@ class ImmoRenter extends CommonObject
 	}
 
 	/**
-	 * Read the buildings of the leased property of the renter: the
-	 * lease of the renter carries the property, the buildings of
-	 * that property read with their label and their property.
+	 * Read the latest lease of the renter, the most recent start
+	 * first: the lease rows carry the renter, and a renter
+	 * without any lease answers null.
 	 *
-	 * @return array<int, array<string, int|string>>|-1 The buildings of the lease, -1 on query error
+	 * @return ImmoRent|null The latest lease of the renter, null when it holds none
+	 */
+	public function fetchLatestRent()
+	{
+		$sql = "SELECT r.rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent r";
+		$sql .= " WHERE r.fk_renter = " . (int) $this->id;
+		$sql .= " ORDER BY r.date_start DESC, r.rowid DESC";
+		$sql .= $this->db->plimit(1);
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return null;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$this->db->free($resql);
+		if (!$obj) {
+			return null;
+		}
+
+		$rent = new ImmoRent($this->db);
+		if ($rent->fetch((int) $obj->rowid) <= 0) {
+			$this->error = $rent->error;
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return null;
+		}
+
+		return $rent;
+	}
+
+	/**
+	 * Read the buildings of the leased properties of the renter
+	 * through its leases: the renter table carries fk_rent and
+	 * fk_owner columns its field specs read enabled 0, so the
+	 * generic layer never loads them, and the lease rows carry
+	 * the renter, the property and the owner.
+	 *
+	 * @return array<int, array<string, int|string>>|-1 The buildings of the leases, -1 on query error
 	 */
 	public function fetchRentBuildings()
 	{
 		$buildings = array();
 
-		$sql = "SELECT b.rowid AS buildingid, b.label AS buildinglabel";
+		$sql = "SELECT DISTINCT b.rowid AS buildingid, b.label AS buildinglabel";
 		$sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_building b";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = b.fk_property";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent r ON r.fk_property = p.rowid";
-		$sql .= " WHERE r.rowid = " . (int) $this->fk_rent;
+		$sql .= " WHERE r.fk_renter = " . (int) $this->id;
 		$sql .= " ORDER BY b.label";
 
 		$resql = $this->db->query($sql);
@@ -1570,13 +1609,13 @@ class ImmoRenter extends CommonObject
 	{
 		$compteurs = array();
 
-		$sql = "SELECT c.rowid AS compteurid, c.ref AS compteurref, c.label AS compteurlabel";
+		$sql = "SELECT DISTINCT c.rowid AS compteurid, c.ref AS compteurref, c.label AS compteurlabel";
 		$sql .= ", c.compteur_type_id, ct.label AS typelabel";
 		$sql .= ", c.date_relever, c.qty";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur c";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type ct ON ct.rowid = c.compteur_type_id";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent r ON r.fk_property = c.fk_immoproperty";
-		$sql .= " WHERE r.rowid = " . (int) $this->fk_rent;
+		$sql .= " WHERE r.fk_renter = " . (int) $this->id;
 		$sql .= " ORDER BY c.date_relever DESC, c.rowid DESC";
 
 		$resql = $this->db->query($sql);

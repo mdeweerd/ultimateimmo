@@ -1187,21 +1187,24 @@ class ImmoOwner extends CommonObjectUltimateImmo
     }
 
     /**
-     * Read the renters of the owner: every renter record carrying
-     * the owner, the row holding the renter, its ref and its
-     * name, the way the card tables link them.
+     * Read the renters of the owner through its rentals: the
+     * renter table carries an fk_owner column its field spec
+     * reads enabled 0, so the generic layer never stores it,
+     * and the lease rows carry the owner and the renter, the
+     * way the card tables link them.
      *
-     * @return array<int, array<string, int|string>>|-1 The renters of the owner, -1 on query error
+     * @return array<int, array<string, int|string>>|-1 The renters of the rentals, -1 on query error
      */
     public function fetchRenters()
     {
         $renters = array();
 
-        $sql = "SELECT r.rowid AS renterid, r.ref AS renterref";
-        $sql .= ", TRIM(CONCAT_WS(' ', r.firstname, r.lastname)) AS rentername";
-        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter r";
+        $sql = "SELECT DISTINCT r2.rowid AS renterid, r2.ref AS renterref";
+        $sql .= ", TRIM(CONCAT_WS(' ', r2.firstname, r2.lastname)) AS rentername";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent r";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorenter r2 ON r2.rowid = r.fk_renter";
         $sql .= " WHERE r.fk_owner = " . (int) $this->id;
-        $sql .= " ORDER BY r.lastname, r.firstname, r.ref";
+        $sql .= " ORDER BY r2.lastname, r2.firstname, r2.ref";
 
         $resql = $this->db->query($sql);
         if (!$resql) {

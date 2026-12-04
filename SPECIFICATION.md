@@ -989,6 +989,14 @@ payments of the account).
   payments, the advance otherwise), the rental charges of the
   lease, the last four receipts and the last four payments and
   the meters of the lease, every row linking its card.
+- Lease joins: the renter table carries fk_rent and fk_owner
+  columns its field specs read enabled 0, so the generic layer
+  never stores them: the renters of the owner and the whole
+  rental context of the renter (the lease, its owner, the
+  buildings and the meters) read through the lease rows, which
+  carry the renter, the property and the owner (ImmoOwner::
+  fetchRenters, ImmoRenter::fetchLatestRent, fetchRentBuildings,
+  fetchRentCompteurs).
 - Guards: the note pages of the meter, the building, the cost and
   the cost detail read their upload dir under the entity guard
   of the module cards (multidir_output[isset($object->entity) ?
@@ -3145,7 +3153,10 @@ Update history:
   renters above its latest events, the renter card reads its
   fields in the left column and its rental context in the right
   one (buildings, owner, lease, account balance, charges,
-  latest receipts and payments, meters), and the dictionaries
-  page reads its dictionaries only, the admin tab bar and the
-  dead accountancy titles leaving it; TODO.md cases 72 and 73
-  and step 42 follow.
+  latest receipts and payments, meters), the lists reading
+  through the lease rows (the fk_rent and fk_owner columns of
+  the renter read enabled 0, the generic layer never storing
+  them, the lease rows carrying the renter, the property and
+  the owner), and the dictionaries page reads its dictionaries
+  only, the admin tab bar and the dead accountancy titles
+  leaving it; TODO.md cases 72 and 73 and step 42 follow.
