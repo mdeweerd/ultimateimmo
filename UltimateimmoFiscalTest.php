@@ -2737,7 +2737,8 @@ final class UltimateimmoFiscalTest extends TestCase
 	/**
 	 * Step 22 (PLAN.md): the spreadsheet export builds a workbook
 	 * without any library, one sheet per entry, the string cells
-	 * inline and the numeric cells as numbers.
+	 * inline, the numeric cells as numbers and the accented sheet
+	 * names kept with their defined names quoting the sheet.
 	 *
 	 * @return void
 	 */
@@ -2751,6 +2752,10 @@ final class UltimateimmoFiscalTest extends TestCase
 			array('name' => 'Pieces', 'rows' => array(
 				array('Reference'),
 				array($marker = 'UITEST-FISCAL-JUST-RECEIPT-1')
+			)),
+			array('name' => 'Déclaration éè', 'rows' => array(
+				array('Référence'),
+				array(array('v' => 12.0, 'name' => 'PA_RE1'))
 			))
 		);
 		if (!class_exists('ZipArchive')) {
@@ -2773,6 +2778,8 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertStringContainsString('<v>10000</v>', $sheet1, 'The amount cell must read as a number');
 		$sheet2 = (string) $zip->getFromName('xl/worksheets/sheet2.xml');
 		$this->assertStringContainsString('UITEST-FISCAL-JUST-RECEIPT-1', $sheet2, 'The pieces sheet must carry the piece reference');
+		$this->assertStringContainsString('Déclaration éè', $workbook, 'The workbook must keep the accented sheet name');
+		$this->assertStringContainsString("'Déclaration éè'!$A$2", $workbook, 'The defined name must cite its sheet between quotes');
 		$zip->close();
 		unlink($tmpfile);
 	}

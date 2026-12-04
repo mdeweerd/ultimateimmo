@@ -159,6 +159,17 @@ Step 29. Locations and tenants tab of the property card (SPEC:
   the active tenant(s) in one tab. PHPUnit and smoke of the tab
   with an active rental and a past one.
 
+Step 30. Receipt categories of the quittance (SPEC: the receipt
+  categories of the rental quittance). The receipt record stores
+  the charges regularisation, the security deposit adjustment
+  and the rent increase catch-up beside the rent and the
+  charges, the total reading the sum of the stored categories,
+  the columns landing in the sql of a fresh installation and in
+  a migration guarded by its own const for an older one; the
+  quittance template prints every category that carries an
+  amount. PHPUnit: a receipt carrying the five categories stores
+  and reads them back, its quittance detail lists them.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
