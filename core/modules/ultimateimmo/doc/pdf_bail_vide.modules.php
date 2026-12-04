@@ -300,7 +300,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 			$resql = null;
 
-			if (! empty($object->id))
+			if (! empty($object->id) || ! empty($object->specimen))
 			{
 				// New page
 				$pdf->AddPage();

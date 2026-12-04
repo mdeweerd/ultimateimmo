@@ -341,6 +341,49 @@ class pdf_etatpaiement extends ModelePDFUltimateimmo
 				// Pied de page
 				$this->_pagefoot($pdf,$object,$outputlangs);
 				if (method_exists($pdf,'AliasNbPages')) $pdf->AliasNbPages();  // @phan-suppress-current-line PhanUndeclaredMethod
+			} elseif (! empty($object->specimen)) {
+				// Specimen: draw a sample of the layout so the preview is not an empty page
+				$pdf->AddPage();
+				if (! empty($tplidx)) $pdf->useTemplate($tplidx);
+
+				$pagenb++;
+				$pdf->SetFillColor(224, 224, 224);
+
+				$curY = $this->_pagehead($pdf, $object, 1, $outputlangs);
+				$posX = $this->marge_gauche;
+				$posY = $curY;
+				$h = 10;
+
+				$samplelines = array(
+					array('SPECIMEN-001', 'Sample local 1', 'Sample renter 1', 1000, 500, 500),
+					array('SPECIMEN-002', 'Sample local 2', 'Sample renter 2', 1000, 0, 1000),
+					array('SPECIMEN-003', 'Sample local 3', 'Sample renter 3', 1000, 1000, 0)
+				);
+				foreach ($samplelines as $sampleline) {
+						$pdf->SetXY($posX, $posY);
+						$pdf->MultiCell($this->widthrecbox, $h, $sampleline[0], 1, 'L', 0);
+
+						$pdf->SetXY($posX + $this->widthrecbox, $posY);
+						$pdf->MultiCell($this->widthrecbox, $h, $sampleline[1], 1, 'L', 0);
+
+						$pdf->SetXY($posX + ($this->widthrecbox * 2), $posY);
+						$pdf->MultiCell($this->widthrecbox, $h, $sampleline[2], 1, 'L', 0);
+
+						$pdf->SetXY($posX + ($this->widthrecbox * 3), $posY);
+						$pdf->MultiCell($this->widthrecboxamount, $h, price($sampleline[3]), 1, 'L', 0);
+
+						$pdf->SetXY($posX + ($this->widthrecbox * 3) + $this->widthrecboxamount, $posY);
+						$pdf->MultiCell($this->widthrecboxamount, $h, price($sampleline[4]), 1, 'L', 0);
+
+						$pdf->SetXY($posX + ($this->widthrecbox * 3) + ($this->widthrecboxamount * 2), $posY);
+						$pdf->MultiCell($this->widthrecboxamount, $h, price($sampleline[5]), 1, 'L', 0);
+
+						$posY = $pdf->getY();
+					}
+
+				// Pied de page
+				$this->_pagefoot($pdf,$object,$outputlangs);
+				if (method_exists($pdf,'AliasNbPages')) $pdf->AliasNbPages();  // @phan-suppress-current-line PhanUndeclaredMethod
 			}
 			if ($resql) {
 				$this->db->free($resql);

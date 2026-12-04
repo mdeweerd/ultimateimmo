@@ -397,7 +397,7 @@ foreach ($dirmodels as $reldir) {
 								// Preview
 								print '<td align="center">';
 								if ($module->type == 'pdf') {
-									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=specimen&module=' . $name . '&token='.newToken().'" target="_blank">' . img_object($langs->trans("Preview"), 'intervention') . ' ' . $langs->trans("Preview") . '</a>';
+									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=specimen&module=' . $name . '&token='.newToken().'" onclick="javascript: window.open(this.href, \'ultimateimmo-specimen\', \'width=900,height=1000,resizable=yes,scrollbars=yes\'); return false;">' . img_object($langs->trans("Preview"), 'intervention') . ' ' . $langs->trans("Preview") . '</a>';
 								} else {
 									print img_object($langs->trans("PreviewNotAvailable"), 'generic');
 								}

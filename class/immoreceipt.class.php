@@ -1425,6 +1425,7 @@ class ImmoReceipt extends CommonObject
 
 		// Initialise parameters
 		$this->rowid = 0;
+		$this->id = 0;
 		$this->ref = 'SPECIMEN';
 		$this->specimen = 1;
 		$this->label = 'IMMORECEIPT SPECIMEN';
@@ -1433,6 +1434,14 @@ class ImmoReceipt extends CommonObject
 		$this->date_start = $now;
 		$this->date_end = $now + (3600 * 24 * 365);
 		$this->rentamount = '1000';
+		$this->chargesamount = '200';
+		$this->total_amount = '1200';
+		$this->vat = 0;
+		$this->paye = 0;
+		$this->status = 0;
+		$this->fk_owner = 0;
+		$this->fk_property = 0;
+		$this->fk_renter = 0;
 		$this->note_public = 'This is a comment';
 
 		// Lines
