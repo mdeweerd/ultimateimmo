@@ -761,6 +761,39 @@ same commit:
 
 Update history:
 
+- 2026-12-04: the justified cases read as debit and credit with
+  named formulas. The case detail of the declarations page shows
+  every piece in a table with a debit column, a credit column
+  (the rent, SCPI foncier and meuble collected pieces read as
+  credits, the rest as debits) and a running total, closed by the
+  case total; the same detail lands in the PDF dossier and in the
+  manifest of the ZIP export. The amounts read HT everywhere, the
+  TTC amounts and the VAT of the SCI stay deferred. The generation
+  checks itself: ImmoFiscalReport::blockValue rebuilds every case
+  from its pieces and its compute terms
+  (ImmoFiscalReport::computeTerms, rowkey terms resolved from the
+  case rows, figure: and cat: terms from the figures and the
+  categories) and the pages print the gap in red when the rebuilt
+  total differs from the case amount by more than half a cent
+  (0.005). The exported spreadsheet drops the literal amounts of
+  the Declaration sheet: every piece cell of the Pieces sheet
+  holds a unique defined name (PReceipt_xxx built from the source
+  and the piece reference, collisions suffixed), every amount
+  cell of a row with pieces reads as a SUM over its named piece
+  cells, every amount cell of a computed row (the foncier result
+  for example) reads as its compute formula over the named case
+  cells (D_2044_xxx), the literal stays only when no cell feeds
+  the formula, a Check column shows the gap, the workbook
+  recomputes on open (fullCalcOnLoad), and a Properties sheet
+  recalls the property indices and labels next to the Pieces and
+  Declaration sheets. The properties gain a display order: a
+  position column on llx_ultimateimmo_immoproperty (field on the
+  card, guarded migration of the module descriptor, the lists,
+  the pieces, the properties recall of the declarations page and
+  the declaration exports order by it), the properties without
+  order reading first. The TTC amounts and the VAT of the SCI
+  stay deferred to a later step (backlog of the TODO).
+
 - 2026-12-04: the diagnostics become documents with a computed
   validity, the lessor obligations reading first (the initial plan
   read the seller first, the correction comes from the review):

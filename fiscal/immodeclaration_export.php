@@ -3,7 +3,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -27,7 +27,13 @@
  *              writer and as the ZIP dossier of the justification:
  *              the manifest opens the directory with the exports
  *              beside it and one page per family of pieces, every
- *              piece carrying its anchor.
+ *              piece carrying its anchor. The amounts read as the
+ *              debit and credit detail of every case closing on
+ *              the value of the case, the generation checking the
+ *              closing and carrying the gap when it fails, the
+ *              spreadsheet cells of the pieces and of the cases
+ *              carrying their defined name and the computed cases
+ *              a formula over the named cells, never a literal.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
@@ -74,20 +80,56 @@ function immo_declaration_export_htmlesc($value)
 }
 
 /**
- * The PDF bytes of the declaration report: the report table, the
- * justification of every case and the references of its pieces.
+ * The biens of the owner in their display order: the position
+ * column of the property orders the recall, the reference closing
+ * the ties, so the exports and the interface present the biens in
+ * the same order.
  *
- * @param  string $filename  The base name of the export
+ * @param  int $ownerId The owner the biens belong to
+ * @return array<int, array{ref: string, label: string}> The biens of the owner
+ */
+function immo_declaration_export_properties($ownerId)
+{
+	global $db, $conf;
+	$properties = array();
+	$sql = "SELECT p.ref AS ref, p.label AS label";
+	$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p";
+	$sql .= " WHERE p.fk_owner = " . (int) $ownerId;
+	$sql .= " AND p.entity = " . (int) $conf->entity;
+	$sql .= " ORDER BY p.position, p.ref";
+	$resql = $db->query($sql);
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$properties[] = array(
+				'ref' => (string) ($obj->ref !== null ? $obj->ref : ''),
+				'label' => (string) ($obj->label !== null ? $obj->label : '')
+			);
+		}
+		$db->free($resql);
+	}
+	return $properties;
+}
+
+/**
+ * The PDF bytes of the declaration report: the report table, the
+ * recall of the biens, the justification of every case with its
+ * debit and credit detail closing on the amount of the case, the
+ * gap printed in red when the internal check fails.
+ *
+ * @param  string $filename   The base name of the export
  * @param  string $tabtitle   The title of the open tab
  * @param  string $ownername  The recalled owner
  * @param  int    $year       The fiscal year
  * @param  array  $blocks     The justification blocks
  * @param  array  $blocklabels The labels of the blocks
+ * @param  array<int, array{ref: string, label: string}> $properties The biens of the owner
+ * @param  array<string, float> $rowamounts The amounts of the rows keyed by rowkey
+ * @param  array<string, mixed> $figures The figures of the year and owner
  * @return string The PDF bytes
  */
-function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, array $blocks, array $blocklabels)
+function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, array $blocks, array $blocklabels, array $properties, array $rowamounts, array $figures)
 {
-	global $langs;
+	global $langs, $db;
 
 	// The PDF export through the core TCPDF: the report table, the
 	// justification of every case and the references of its pieces.
@@ -104,12 +146,27 @@ function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, ar
 	$pdf->Write(5, $langs->trans("ImmoFiscalOwner") . ' : ' . $ownername, '', false, '', 'L');
 	$pdf->Ln(5);
 	$pdf->Write(5, $langs->trans("ImmoFiscalYear") . ' : ' . $year, '', false, '', 'L');
-	$pdf->Ln(8);
+	$pdf->Ln(5);
+
+	// The recall of the biens: the indices the pieces cite read
+	// against the biens they name, in the display order of the
+	// position column.
+	if (count($properties) > 0) {
+		$pdf->SetFont($font, 'B', 9);
+		$pdf->Write(5, $langs->trans("ImmoFiscalProperties"), '', false, '', 'L');
+		$pdf->Ln(4);
+		$pdf->SetFont($font, '', 8);
+		foreach ($properties as $property) {
+			$pdf->Write(3.5, '  ' . (string) $property['ref'] . ' - ' . (string) $property['label'], '', false, '', 'L');
+			$pdf->Ln(3.5);
+		}
+		$pdf->Ln(3);
+	}
 
 	$pdf->SetFont($font, 'B', 9);
 	$pdf->Cell(30, 5, $langs->trans("ImmoFiscalBox"), 0, 0, 'L', false, '', 0, false, 'T', 'M');
 	$pdf->Cell(110, 5, $langs->trans("ImmoFiscalLabel"), 0, 0, 'L', false, '', 0, false, 'T', 'M');
-	$pdf->Cell(40, 5, $langs->trans("ImmoFiscalAmount"), 0, 1, 'R', false, '', 0, false, 'T', 'M');
+	$pdf->Cell(40, 5, $langs->trans("ImmoFiscalAmountHt"), 0, 1, 'R', false, '', 0, false, 'T', 'M');
 	$pdf->SetFont($font, '', 9);
 	foreach ($blocks as $block) {
 		$pdf->Cell(30, 5, (string) $block['case'], 0, 0, 'L', false, '', 0, false, 'T', 'M');
@@ -142,6 +199,48 @@ function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, ar
 		}
 		if (count($refs) > 0) {
 			$pdf->MultiCell(0, 4, $langs->trans("ImmoFiscalJustPieces") . ' : ' . join(', ', $refs), 0, 'L', false, 1, '', '', true, 0, false, true, 0, 'T', false);
+		}
+
+		// The debit and credit detail of the case: every piece on
+		// its direction, the running total closing on the amount
+		// of the case, the internal check printing the gap in red
+		// when the closing fails.
+		/** @var array<int, array<string, mixed>> $detailpieces */
+		$detailpieces = is_array($block['pieces']) ? $block['pieces'] : array();
+		if (count($detailpieces) > 0) {
+			$running = 0.0;
+			$pdf->SetFont($font, 'B', 7);
+			$pdf->Cell(40, 4, $langs->trans("Ref"), 0, 0, 'L', false, '', 0, false, 'T', 'M');
+			$pdf->Cell(55, 4, $langs->trans("Label"), 0, 0, 'L', false, '', 0, false, 'T', 'M');
+			$pdf->Cell(25, 4, $langs->trans("ImmoFiscalDebit"), 0, 0, 'R', false, '', 0, false, 'T', 'M');
+			$pdf->Cell(25, 4, $langs->trans("ImmoFiscalCredit"), 0, 0, 'R', false, '', 0, false, 'T', 'M');
+			$pdf->Cell(30, 4, $langs->trans("ImmoFiscalRunningTotal"), 0, 1, 'R', false, '', 0, false, 'T', 'M');
+			$pdf->SetFont($font, '', 7);
+			foreach ($detailpieces as $piece) {
+				$amount = (float) $piece['amount'];
+				$running += $amount;
+				$pdf->Cell(40, 4, dol_trunc((string) $piece['ref'], 24, 'right'), 0, 0, 'L', false, '', 0, false, 'T', 'M');
+				$pdf->Cell(55, 4, dol_trunc((string) $piece['label'], 34, 'right'), 0, 0, 'L', false, '', 0, false, 'T', 'M');
+				if ((bool) $piece['credit']) {
+					$pdf->Cell(25, 4, '', 0, 0, 'R', false, '', 0, false, 'T', 'M');
+					$pdf->Cell(25, 4, number_format($amount, 2, ',', ' '), 0, 0, 'R', false, '', 0, false, 'T', 'M');
+				} else {
+					$pdf->Cell(25, 4, number_format($amount, 2, ',', ' '), 0, 0, 'R', false, '', 0, false, 'T', 'M');
+					$pdf->Cell(25, 4, '', 0, 0, 'R', false, '', 0, false, 'T', 'M');
+				}
+				$pdf->Cell(30, 4, number_format($running, 2, ',', ' '), 0, 1, 'R', false, '', 0, false, 'T', 'M');
+			}
+			$pdf->SetFont($font, 'B', 7);
+			$pdf->Cell(95, 4, $langs->trans("ImmoFiscalCaseTotal") . ' ' . (string) $block['case'], 0, 0, 'L', false, '', 0, false, 'T', 'M');
+			$pdf->Cell(50, 4, '', 0, 0, 'R', false, '', 0, false, 'T', 'M');
+			$pdf->Cell(30, 4, number_format((float) $block['amount'], 2, ',', ' '), 0, 1, 'R', false, '', 0, false, 'T', 'M');
+			$rebuilt = ImoFiscalReport::blockValue($block, $figures, $rowamounts);
+			if ($rebuilt !== null && abs($rebuilt - (float) $block['amount']) >= 0.005) {
+				$pdf->SetTextColor(255, 0, 0);
+				$pdf->Cell(0, 4, $langs->trans("ImmoFiscalCheckGap", number_format((float) ($rebuilt - (float) $block['amount']), 2, ',', ' ')), 0, 1, 'L', false, '', 0, false, 'T', 'M');
+				$pdf->SetTextColor(0, 0, 0);
+			}
+			$pdf->SetFont($font, '', 8);
 		}
 		$pdf->Ln(2);
 	}
@@ -228,9 +327,22 @@ if ($owner->fetch($fk_owner) > 0) {
 }
 
 // The justification blocks of every case, the pieces with their
-// references traveling with the export.
+// references and their debit or credit direction traveling with the
+// export.
 $justification = new ImoFiscalJustification($db);
 $blocks = $justification->blocks($profile, $rows, $fk_owner, $year);
+
+// The biens of the owner recalled on the exports, the display order
+// of the position column.
+$properties = immo_declaration_export_properties($fk_owner);
+
+// The stored amounts of the rows keyed by their rowkey: the
+// composition terms of the computed cases read them, the internal
+// check comparing the rebuilt value with the stored amount.
+$rowamounts = array();
+foreach ($blocks as $block) {
+	$rowamounts[(string) $block['rowkey']] = (float) $block['amount'];
+}
 
 $tabtitle = $langs->trans((string) $current['titlekey']);
 $filename = 'declaration_' . strtolower(str_replace(array('-', 'SPE'), array('', 'spe'), (string) $current['key'])) . '_' . $year . '_' . $fk_owner;
@@ -244,7 +356,7 @@ foreach ($blocks as $block) {
 if ($action === 'pdf') {
 	// The PDF download: the report bytes built once, the ZIP
 	// dossier reusing them.
-	$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels);
+	$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels, $properties, $rowamounts, $figures);
 	header('Content-Type: application/pdf');
 	header('Content-Disposition: attachment; filename="' . $filename . '.pdf"');
 	header('Content-Length: ' . strlen($pdfbytes));
@@ -253,15 +365,104 @@ if ($action === 'pdf') {
 	exit();
 }
 
+// The named cells of the pieces sheet: every piece once, its name
+// telling what it is (the family and the direction of the source
+// with the reference of the record), the declaration formulas
+// citing the names so the amount of a case reads as the sum of its
+// pieces instead of a literal.
+$sourcetokens = array(
+	'rents' => 'Receipt',
+	'loan_interest' => 'Loan',
+	'scpi_foncier' => 'ScpiFoncier',
+	'scpi_interest' => 'ScpiInterest',
+	'meuble_collected' => 'MeubleCollected',
+	'meuble_commission' => 'MeubleCommission',
+	'meuble_taxe_sejour' => 'MeubleTaxeSejour'
+);
+$picerows = array();
+$picerows[] = array($langs->trans("ImmoFiscalJustCase"), $langs->trans("ImmoFiscalPieceType"), $langs->trans("Ref"), $langs->trans("Label"), $langs->trans("Property"), $langs->trans("Date"), $langs->trans("ImmoFiscalSens"), $langs->trans("ImmoFiscalAmountHt"));
+$piecenames = array();
+$usednames = array();
+$pieceseq = 0;
+foreach ($blocks as $block) {
+	/** @var array<int, array<string, mixed>> $blockpieces */
+	$blockpieces = is_array($block['pieces']) ? $block['pieces'] : array();
+	foreach ($blockpieces as $piece) {
+		$piecekey = (string) $piece['typekey'] . '|' . (string) $piece['ref'] . '|' . (string) $piece['amount'];
+		if (array_key_exists($piecekey, $piecenames)) {
+			continue;
+		}
+		$pieceseq++;
+		$source = (string) $piece['source'];
+		$token = 'Piece';
+		if (array_key_exists($source, $sourcetokens)) {
+			$token = $sourcetokens[$source];
+		} elseif (strpos($source, 'category:') === 0) {
+			$token = 'Cost';
+		}
+		$baseref = preg_replace('/[^A-Za-z0-9_]/', '', (string) $piece['ref']);
+		if ($baseref === null || $baseref === '') {
+			$baseref = 's' . $pieceseq;
+		}
+		$basename = 'P' . $token . '_' . $baseref;
+		$candidatename = $basename;
+		$collision = 1;
+		while (array_key_exists($candidatename, $usednames)) {
+			$collision++;
+			$candidatename = $basename . '_' . $collision;
+		}
+		$usednames[$candidatename] = true;
+		$piecenames[$piecekey] = $candidatename;
+		$picerows[] = array(
+			(string) $block['case'],
+			$langs->trans((string) $piece['typekey']),
+			(string) $piece['ref'],
+			(string) $piece['label'],
+			(string) $piece['property'],
+			(string) $piece['date'],
+			((bool) $piece['credit'] ? $langs->trans("ImmoFiscalCredit") : $langs->trans("ImmoFiscalDebit")),
+			array('v' => (float) $piece['amount'], 'name' => $candidatename)
+		);
+	}
+}
+
+// The defined names of the declaration cells: the form with the
+// readable name of the row (D_2044_Rents, D_2044_TotalCharges,
+// D_2044_Result), so the formulas of the computed cases read as
+// what they compute.
+$declnamecache = array();
+$decnamebyrowkey = array();
+foreach ($blocks as $block) {
+	$formtoken = preg_replace('/[^A-Za-z0-9]/', '', (string) $block['form']);
+	if ($formtoken === null || $formtoken === '') {
+		$formtoken = 'DECL';
+	}
+	$camel = '';
+	foreach (explode('_', (string) $block['rowkey']) as $part) {
+		$camel .= ucfirst($part);
+	}
+	$basename = 'D_' . $formtoken . '_' . $camel;
+	$candidatename = $basename;
+	$collision = 1;
+	while (array_key_exists($candidatename, $usednames)) {
+		$collision++;
+		$candidatename = $basename . '_' . $collision;
+	}
+	$usednames[$candidatename] = true;
+	$declnamecache[] = $candidatename;
+	$decnamebyrowkey[(string) $block['rowkey']] = $candidatename;
+}
+
 // The spreadsheet export: the declaration sheet with the
-// justifications and the pieces sheet with the detail of the
-// computation, the references of every piece recalled.
+// justifications, the named amount cells and the formulas over the
+// pieces, the pieces sheet with the detail of the computation and
+// the directory of the biens.
 $declrows = array();
 $declrows[] = array($langs->trans("ImmoFiscalTitleDeclarations"), $tabtitle);
 $declrows[] = array($langs->trans("ImmoFiscalOwner"), $ownername);
 $declrows[] = array($langs->trans("ImmoFiscalYear"), $year);
 $declrows[] = array('');
-$declrows[] = array($langs->trans("ImmoFiscalJustCase"), $langs->trans("ImmoFiscalLabel"), $langs->trans("ImmoFiscalAmount"), $langs->trans("ImmoFiscalJustification"), $langs->trans("ImmoFiscalJustPieces"));
+$declrows[] = array($langs->trans("ImmoFiscalJustCase"), $langs->trans("ImmoFiscalLabel"), $langs->trans("ImmoFiscalAmountHt"), $langs->trans("ImmoFiscalJustification"), $langs->trans("ImmoFiscalJustPieces"), $langs->trans("ImmoFiscalCheck"));
 foreach ($blocks as $index => $block) {
 	$justtexts = array();
 	foreach ($block['notekeys'] as $notekey) {
@@ -273,28 +474,80 @@ foreach ($blocks as $index => $block) {
 			$refs[] = (string) $piece['ref'];
 		}
 	}
-	$declrows[] = array((string) $block['case'], $blocklabels[$index], (float) $block['amount'], join(' ', $justtexts), join(', ', $refs));
+
+	// The amount cell: the defined name of the case, the formula
+	// over the named piece cells when the case cites pieces, the
+	// formula over the named cells of the rows when the case
+	// computes itself (the terms without a row reading as their
+	// figure literal), a literal only when the case justifies
+	// itself through a rate or a stored snapshot.
+	$amountcell = array('v' => (float) $block['amount'], 'name' => $declnamecache[$index]);
+	/** @var array<int, array<string, mixed>> $casepieces */
+	$casepieces = is_array($block['pieces']) ? $block['pieces'] : array();
+	/** @var array<int, array{sign: int, key: string}> $casecomputes */
+	$casecomputes = is_array($block['computes']) ? $block['computes'] : array();
+	if (count($casepieces) > 0) {
+		$sumnames = array();
+		foreach ($casepieces as $piece) {
+			$piecekey = (string) $piece['typekey'] . '|' . (string) $piece['ref'] . '|' . (string) $piece['amount'];
+			if (array_key_exists($piecekey, $piecenames)) {
+				$sumnames[] = $piecenames[$piecekey];
+			}
+		}
+		if (count($sumnames) > 0) {
+			$amountcell['f'] = '=SUM(' . join(',', $sumnames) . ')';
+		}
+	} elseif (count($casecomputes) > 0) {
+		$formula = '';
+		$cellterms = 0;
+		foreach ($casecomputes as $term) {
+			$key = (string) $term['key'];
+			$sign = ((int) $term['sign'] >= 0 ? '+' : '-');
+			if (array_key_exists($key, $decnamebyrowkey)) {
+				$formula .= $sign . $decnamebyrowkey[$key];
+				$cellterms++;
+			} elseif (strpos($key, 'figure:') === 0) {
+				$value = (float) (array_key_exists(substr($key, 7), $figures) && (is_int($figures[substr($key, 7)]) || is_float($figures[substr($key, 7)])) ? $figures[substr($key, 7)] : 0);
+				if ($value != 0.0) {
+					$formula .= $sign . sprintf('%.2F', $value);
+				}
+			} elseif (strpos($key, 'cat:') === 0) {
+				/** @var array<string, mixed> $categories */
+				$categories = array_key_exists('categories', $figures) && is_array($figures['categories']) ? $figures['categories'] : array();
+				$catkey = substr($key, 4);
+				$value = (float) (array_key_exists($catkey, $categories) && (is_int($categories[$catkey]) || is_float($categories[$catkey])) ? $categories[$catkey] : 0);
+				if ($value != 0.0) {
+					$formula .= $sign . sprintf('%.2F', $value);
+				}
+			}
+		}
+		if ($cellterms > 0 && $formula !== '') {
+			$amountcell['f'] = '=' . ltrim($formula, '+');
+		}
+	}
+
+	// The internal check of the generation: the rebuilt value of the
+	// block against the stored amount, the gap of more than half a
+	// cent printing in the check column.
+	$rebuilt = ImoFiscalReport::blockValue($block, $figures, $rowamounts);
+	$checkcell = '';
+	if ($rebuilt !== null) {
+		$checkcell = round($rebuilt - (float) $block['amount'], 2);
+	}
+
+	$declrows[] = array((string) $block['case'], $blocklabels[$index], $amountcell, join(' ', $justtexts), join(', ', $refs), $checkcell);
 }
 
-$picerows = array();
-$picerows[] = array($langs->trans("ImmoFiscalJustCase"), $langs->trans("ImmoFiscalPieceType"), $langs->trans("Ref"), $langs->trans("Label"), $langs->trans("Property"), $langs->trans("Date"), $langs->trans("ImmoFiscalAmount"));
-foreach ($blocks as $block) {
-	foreach ($block['pieces'] as $piece) {
-		$picerows[] = array(
-			(string) $block['case'],
-			$langs->trans((string) $piece['typekey']),
-			(string) $piece['ref'],
-			(string) $piece['label'],
-			(string) $piece['property'],
-			(string) $piece['date'],
-			(float) $piece['amount']
-		);
-	}
+$proprows = array();
+$proprows[] = array($langs->trans("ImmoFiscalPropertyIndex"), $langs->trans("ImmoFiscalBien"));
+foreach ($properties as $property) {
+	$proprows[] = array((string) $property['ref'], (string) $property['label']);
 }
 
 $xlsx = ImoFiscalXlsx::build(array(
 	array('name' => 'Declaration', 'rows' => $declrows),
-	array('name' => 'Pieces', 'rows' => $picerows)
+	array('name' => 'Pieces', 'rows' => $picerows),
+	array('name' => 'Properties', 'rows' => $proprows)
 ));
 if ($action === 'xlsx') {
 	// The spreadsheet download.
@@ -313,7 +566,7 @@ if ($action === 'xlsx') {
 // directory, the PDF and the spreadsheet travel beside it and
 // every family of pieces reads its own page with the anchor of
 // every piece, the manifest linking the references.
-$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels);
+$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels, $properties, $rowamounts, $figures);
 if ($xlsx === '' || $pdfbytes === '') {
 	immo_declaration_export_refuse($langs->trans("ImmoFiscalExportZipNoZip"));
 }
@@ -366,7 +619,7 @@ foreach ($familypieces as $entry) {
 		$pages[$family][] = '<html><head><meta charset="UTF-8"><title>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustPieces")) . '</title></head><body>' . "\n";
 		$pages[$family][] = '<h1>' . immo_declaration_export_htmlesc((string) $familylabels[$family] . ' - ' . $tabtitle . ' ' . $year) . '</h1>' . "\n";
 		$pages[$family][] = '<table border="1" cellpadding="4" cellspacing="0">' . "\n";
-		$pages[$family][] = '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("Ref")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Label")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Property")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Date")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalAmount")) . '</th></tr>' . "\n";
+		$pages[$family][] = '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("Ref")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Label")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Property")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Date")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalAmountHt")) . '</th></tr>' . "\n";
 	}
 	$familycounts[$family]++;
 	$anchor = 'p' . (string) $familycounts[$family];
@@ -381,14 +634,34 @@ foreach ($pages as $family => $pagelines) {
 	file_put_contents($exportdir . '/pieces/' . $family . '.html', join('', $pagelines));
 }
 
-// The manifest of the dossier: the owner and the year, the
-// exports, the justification of every case with its pieces
-// linked to their anchors, then the directory of the pages.
+// The reference of a piece linked to its anchored page, the plain
+// text when the piece carries no reference.
+$refanchorhtml = function ($pieceref) use ($refanchors) {
+	if ((string) $pieceref !== '' && array_key_exists((string) $pieceref, $refanchors)) {
+		return '<a href="' . immo_declaration_export_htmlesc($refanchors[(string) $pieceref]) . '">' . immo_declaration_export_htmlesc((string) $pieceref) . '</a>';
+	}
+	return immo_declaration_export_htmlesc((string) $pieceref);
+};
+
+// The manifest of the dossier: the owner and the year, the biens
+// of the owner, the exports, the justification of every case with
+// its pieces linked to their anchors and its debit and credit
+// detail closing on the amount of the case, then the directory of
+// the pages.
 $manifest = '<!DOCTYPE html>' . "\n";
 $manifest .= '<html><head><meta charset="UTF-8"><title>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalZipManifest")) . '</title></head><body>' . "\n";
 $manifest .= '<h1>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalTitleDeclarations") . ' - ' . $tabtitle) . '</h1>' . "\n";
 $manifest .= '<p>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalOwner") . ' : ' . $ownername) . '</p>' . "\n";
 $manifest .= '<p>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalYear") . ' : ' . $year) . '</p>' . "\n";
+if (count($properties) > 0) {
+	$manifest .= '<h2>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalProperties")) . '</h2>' . "\n";
+	$manifest .= '<table border="1" cellpadding="4" cellspacing="0">' . "\n";
+	$manifest .= '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalPropertyIndex")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalBien")) . '</th></tr>' . "\n";
+	foreach ($properties as $property) {
+		$manifest .= '<tr><td>' . immo_declaration_export_htmlesc((string) $property['ref']) . '</td><td>' . immo_declaration_export_htmlesc((string) $property['label']) . '</td></tr>' . "\n";
+	}
+	$manifest .= '</table>' . "\n";
+}
 $manifest .= '<h2>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalZipExports")) . '</h2>' . "\n";
 $manifest .= '<ul>' . "\n";
 $manifest .= '<li><a href="' . immo_declaration_export_htmlesc($filename . '.pdf') . '">' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalExportPdf")) . '</a></li>' . "\n";
@@ -396,7 +669,7 @@ $manifest .= '<li><a href="' . immo_declaration_export_htmlesc($filename . '.xls
 $manifest .= '</ul>' . "\n";
 $manifest .= '<h2>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustifications")) . '</h2>' . "\n";
 $manifest .= '<table border="1" cellpadding="4" cellspacing="0">' . "\n";
-$manifest .= '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustCase")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalLabel")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalAmount")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustification")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustPieces")) . '</th></tr>' . "\n";
+$manifest .= '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustCase")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalLabel")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalAmountHt")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustification")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustPieces")) . '</th></tr>' . "\n";
 foreach ($blocks as $index => $block) {
 	$justtexts = array();
 	foreach ($block['notekeys'] as $notekey) {
@@ -415,16 +688,49 @@ foreach ($blocks as $index => $block) {
 		if (!$firstref) {
 			$piecestd .= ', ';
 		}
-		if (array_key_exists($pieceref, $refanchors)) {
-			$piecestd .= '<a href="' . immo_declaration_export_htmlesc($refanchors[$pieceref]) . '">' . immo_declaration_export_htmlesc($pieceref) . '</a>';
-		} else {
-			$piecestd .= immo_declaration_export_htmlesc($pieceref);
-		}
+		$piecestd .= $refanchorhtml($pieceref);
 		$firstref = false;
 	}
 	$manifest .= '<tr><td>' . immo_declaration_export_htmlesc((string) $block['case']) . '</td><td>' . immo_declaration_export_htmlesc($blocklabels[$index]) . '</td><td>' . immo_declaration_export_htmlesc(number_format((float) $block['amount'], 2, ',', ' ')) . '</td><td>' . immo_declaration_export_htmlesc(join(' ', $justtexts)) . '</td><td>' . $piecestd . '</td></tr>' . "\n";
 }
 $manifest .= '</table>' . "\n";
+
+// The debit and credit detail of every case that cites pieces: the
+// running total closing on the amount of the case, the internal
+// check printing the gap in red when the closing fails.
+$detailblocks = 0;
+foreach ($blocks as $index => $block) {
+	/** @var array<int, array<string, mixed>> $detailpieces */
+	$detailpieces = is_array($block['pieces']) ? $block['pieces'] : array();
+	if (count($detailpieces) === 0) {
+		continue;
+	}
+	if ($detailblocks === 0) {
+		$manifest .= '<h2>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustDetails")) . '</h2>' . "\n";
+	}
+	$detailblocks++;
+	$manifest .= '<h3>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustCase") . ' ' . (string) $block['case'] . ' - ' . $blocklabels[$index]) . '</h3>' . "\n";
+	$manifest .= '<table border="1" cellpadding="4" cellspacing="0">' . "\n";
+	$manifest .= '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("Ref")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Label")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("Property")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalDebit")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCredit")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalRunningTotal")) . '</th></tr>' . "\n";
+	$running = 0.0;
+	foreach ($detailpieces as $piece) {
+		$amount = (float) $piece['amount'];
+		$running += $amount;
+		$manifest .= '<tr><td>' . $refanchorhtml((string) $piece['ref']) . '</td><td>' . immo_declaration_export_htmlesc((string) $piece['label']) . '</td><td>' . immo_declaration_export_htmlesc((string) $piece['property']) . '</td>';
+		if ((bool) $piece['credit']) {
+			$manifest .= '<td></td><td>' . immo_declaration_export_htmlesc(number_format($amount, 2, ',', ' ')) . '</td>';
+		} else {
+			$manifest .= '<td>' . immo_declaration_export_htmlesc(number_format($amount, 2, ',', ' ')) . '</td><td></td>';
+		}
+		$manifest .= '<td>' . immo_declaration_export_htmlesc(number_format($running, 2, ',', ' ')) . '</td></tr>' . "\n";
+	}
+	$manifest .= '<tr><td colspan="3"><b>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCaseTotal") . ' ' . (string) $block['case']) . '</b></td><td colspan="2"></td><td><b>' . immo_declaration_export_htmlesc(number_format((float) $block['amount'], 2, ',', ' ')) . '</b></td></tr>' . "\n";
+	$rebuilt = ImoFiscalReport::blockValue($block, $figures, $rowamounts);
+	if ($rebuilt !== null && abs($rebuilt - (float) $block['amount']) >= 0.005) {
+		$manifest .= '<tr><td colspan="6" style="color: red"><b>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckGap", number_format((float) ($rebuilt - (float) $block['amount']), 2, ',', ' '))) . '</b></td></tr>' . "\n";
+	}
+	$manifest .= '</table>' . "\n";
+}
 if (count($familycounts) > 0) {
 	$manifest .= '<h2>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustPieces")) . '</h2>' . "\n";
 	$manifest .= '<ul>' . "\n";

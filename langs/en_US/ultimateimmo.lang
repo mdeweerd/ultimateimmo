@@ -790,6 +790,20 @@ ImmoFiscalJustTotal = Total of the deducted charges: the sum of the charge boxes
 ImmoFiscalJustResult = Foncier result of the year: the receipts minus the deducted charges, the computation follows the year profile
 ImmoFiscalJustDeficit = Foncier deficit of the year: the imputable share follows the ceiling of the year profile, the remainder carries over
 ImmoFiscalJustIfi = Stored IFI snapshot of the 1st of January: the property parts and the debts of the IFI snapshot table, the threshold follows the year profile
+ImmoFiscalAmountHt = Amount excl. VAT
+ImmoFiscalDebit = Debit
+ImmoFiscalCredit = Credit
+ImmoFiscalSens = Direction
+ImmoFiscalRunningTotal = Running total
+ImmoFiscalCheck = Check
+ImmoFiscalCheckGap = Gap: %s
+ImmoFiscalCaseTotal = Case total
+ImmoFiscalJustDetails = Case details
+ImmoFiscalProperties = Properties
+ImmoFiscalPropertyIndex = Index
+ImmoFiscalBien = Property
+ImmoPropertyPosition = Display order
+ImmoPropertyPositionInfo = Ascending order of the properties in the lists and the declaration (properties without order come first)
 
 
 # Fiscalite part 2: the demo test case

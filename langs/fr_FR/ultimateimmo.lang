@@ -869,6 +869,20 @@ ImmoFiscalJustTotal = Total des charges deduites : la somme des cases de charges
 ImmoFiscalJustResult = Resultat foncier de l annee : les recettes moins les charges deduites, le calcul suit le profil de l annee
 ImmoFiscalJustDeficit = Deficit foncier de l annee : la part imputable suit le plafond du profil de l annee, le reste se reporte
 ImmoFiscalJustIfi = Photographie IFI stockee du 1er janvier : les parts immobilieres et les dettes de la table des photographies IFI, le seuil suit le profil de l annee
+ImmoFiscalAmountHt = Montant HT
+ImmoFiscalDebit = Débit
+ImmoFiscalCredit = Crédit
+ImmoFiscalSens = Sens
+ImmoFiscalRunningTotal = Total courant
+ImmoFiscalCheck = Contrôle
+ImmoFiscalCheckGap = Écart : %s
+ImmoFiscalCaseTotal = Total de la case
+ImmoFiscalJustDetails = Détail des cases
+ImmoFiscalProperties = Biens
+ImmoFiscalPropertyIndex = Indice
+ImmoFiscalBien = Bien
+ImmoPropertyPosition = Ordre d'affichage
+ImmoPropertyPositionInfo = Ordre croissant des biens dans les listes et la déclaration (les biens sans ordre passent en premier)
 
 
 # Fiscalite part 2: the demo test case
