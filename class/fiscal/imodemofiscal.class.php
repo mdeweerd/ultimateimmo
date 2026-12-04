@@ -758,7 +758,7 @@ class ImoDemoFiscal
 		$valuation->label = $label;
 		$valuation->fk_property = $propertyid;
 		$valuation->valuation_date = dol_mktime(12, 0, 0, $month, $day, $year);
-		$valuation->value = $value;
+		$valuation->value = (float) $value;
 		$valuation->method = $method;
 		$valuation->proof = 'Fictif (demo)';
 		$valuation->status = 1;
