@@ -76,6 +76,7 @@ dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imodemofiscal.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/imofiscaljustification.class.php');
+dol_include_once('/ultimateimmo/class/immodata.class.php');
 dol_include_once('/ultimateimmo/fiscal/export/imofiscalxlsx.class.php');
 
 /**
@@ -2432,13 +2433,13 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The syndic calls of funds read under the copropriete
 		// family.
-		$expectedcopro = array('MenuNewImmoCoproLot', 'MenuImmoSyndicCall', 'MenuNewImmoSyndicCall', 'MenuImmoSyndicCallReport');
+		$expectedcopro = array('MenuNewImmoCoproLot', 'MenuImmoSyndicCall', 'MenuNewImmoSyndicCall', 'MenuImmoSyndicCallReport', 'ImmoSyndicCallStats');
 		foreach ($expectedcopro as $titre) {
 			$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro', $map[$titre], 'The entry ' . $titre . ' must read under the copropriete family');
 		}
 
 		// The fiscal data records read under the fiscalite family.
-		$expectedfiscal = array('MenuStatisticsResult', 'MenuImmoLotFiscal', 'MenuImmoLoan', 'MenuImmoPropertyAmort', 'MenuImmoPropertyTransfer', 'MenuImmoMeubleStatement', 'MenuImmoScpi', 'MenuImmoValuation', 'ImmoFiscalDemoTitle');
+		$expectedfiscal = array('MenuStatisticsResult', 'MenuImmoLotFiscal', 'MenuImmoLoan', 'MenuImmoPropertyAmort', 'MenuImmoPropertyTransfer', 'MenuImmoMeubleStatement', 'MenuImmoScpi', 'MenuImmoValuation', 'ImmoFiscalDemoTitle', 'ImmoDataTitle');
 		foreach ($expectedfiscal as $titre) {
 			$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex', $map[$titre], 'The entry ' . $titre . ' must read under the fiscalite family');
 		}
@@ -2774,6 +2775,176 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertStringContainsString('UITEST-FISCAL-JUST-RECEIPT-1', $sheet2, 'The pieces sheet must carry the piece reference');
 		$zip->close();
 		unlink($tmpfile);
+	}
+
+	/**
+	 * The internal check of the declarations: every case rebuilt
+	 * through its second computation, the verdict reading ok,
+	 * failed (probably a bug) or none when the case justifies
+	 * itself through a rate or a stored snapshot.
+	 *
+	 * @return void
+	 */
+	public function testInternalCheckRebuildsAndVerdicts()
+	{
+		// A case justified by its pieces: the pieces sum closes on
+		// the declared amount, the verdict reads ok.
+		$block = array(
+			'case' => '2044 211',
+			'amount' => 100.0,
+			'pieces' => array(array('amount' => 60.0), array('amount' => 40.0)),
+			'computes' => array()
+		);
+		$check = ImoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImoFiscalReport::CHECK_OK, $check['state'], 'The closing pieces must verify the case');
+		$this->assertSame(100.0, $check['value'], 'The rebuilt value must close on the declared amount');
+		$this->assertSame(0.0, $check['gap'], 'The gap of a verified case reads zero');
+
+		// A case whose pieces miss the declared amount: the verdict
+		// reads failed, probably a bug.
+		$block = array(
+			'case' => '2044 250',
+			'amount' => 100.0,
+			'pieces' => array(array('amount' => 50.0)),
+			'computes' => array()
+		);
+		$check = ImoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImoFiscalReport::CHECK_FAILED, $check['state'], 'A gap of more than half a cent must fail the case');
+		$this->assertSame(-50.0, $check['gap'], 'The gap must read the rebuilt value minus the declared amount');
+
+		// A case composed of other cases: the composition terms read
+		// the stored amounts of the rows they cite.
+		$block = array(
+			'case' => '2072 820',
+			'amount' => 120.0,
+			'pieces' => array(),
+			'computes' => array(array('sign' => 1, 'key' => 'rents'))
+		);
+		$check = ImoFiscalReport::checkBlock($block, array(), array('rents' => 120.0));
+		$this->assertSame(ImoFiscalReport::CHECK_OK, $check['state'], 'The composition of a case must verify through its terms');
+		$this->assertSame(120.0, $check['value'], 'The composition terms must rebuild the declared amount');
+
+		// A case justified by a rate or a stored snapshot: no second
+		// computation exists, the verdict reads none.
+		$block = array(
+			'case' => '2044 210',
+			'amount' => 5000.0,
+			'pieces' => array(),
+			'computes' => array()
+		);
+		$check = ImoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImoFiscalReport::CHECK_NONE, $check['state'], 'A case without pieces nor composition reads none');
+		$this->assertNull($check['value'], 'The value of a case without a second computation reads null');
+	}
+
+	/**
+	 * The anonymisation of the data export: the personal columns
+	 * of a row blank, the pseudonym replaces the name, the
+	 * references, the amounts and the categories stay.
+	 *
+	 * @return void
+	 */
+	public function testImmoDataAnonymizeBlanksThePersonalColumns()
+	{
+		/** @var array<string, string> $row */
+		$row = array(
+			'rowid' => '7',
+			'ref' => 'OWNER-7',
+			'firstname' => 'Marie',
+			'lastname' => 'Durand',
+			'address' => '1 rue du Test',
+			'zip' => '75001',
+			'town' => 'Paris',
+			'email' => 'marie@example.com',
+			'phone' => '0102030405',
+			'birth' => '1980-01-01',
+			'amount' => '1000.00'
+		);
+		$anon = ImmoData::anonymizeRow($row, 7);
+		$this->assertSame('', $anon['firstname'], 'The first name must blank');
+		$this->assertSame('Anonyme-7', $anon['lastname'], 'The name must read the pseudonym');
+		$this->assertSame('', $anon['address'], 'The address must blank');
+		$this->assertSame('', $anon['email'], 'The email must blank');
+		$this->assertSame('', $anon['phone'], 'The phone must blank');
+		$this->assertNull($anon['birth'], 'The birth date must null');
+		$this->assertSame('OWNER-7', $anon['ref'], 'The reference must stay');
+		$this->assertSame('1000.00', $anon['amount'], 'The amount must stay');
+	}
+
+	/**
+	 * The data export and import round trip: the JSON of the
+	 * export restores the same data through the import, the
+	 * anonymised export keeps the declarations readable.
+	 *
+	 * @return void
+	 */
+	public function testImmoDataExportImportRoundTrip()
+	{
+		global $conf, $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-DATA';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		// An owner carrying personal data, the anonymised export
+		// must blank them.
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-OWNER';
+		$owner->firstname = 'Marie';
+		$owner->lastname = 'Durand';
+		$owner->email = strtolower($marker) . '-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+
+		// The round trip: the export of the current data, the
+		// import of its own JSON, the re-export reading the same
+		// tables.
+		$before = ImmoData::exportData($db, (int) $conf->entity, false);
+		$json = json_encode($before);
+		$this->assertNotFalse($json, 'The export must encode as JSON');
+		$errormsg = '';
+		$imported = ImmoData::importData($db, (int) $conf->entity, (string) $json, $errormsg);
+		$this->assertGreaterThan(0, $imported, 'The import must write rows: ' . $errormsg);
+		$after = ImmoData::exportData($db, (int) $conf->entity, false);
+		$this->assertSame($before['tables'], $after['tables'], 'The round trip must restore the same data');
+
+		// The anonymised export: the owner row keeps its reference,
+		// its personal columns blank, its name reads the pseudonym.
+		$anon = ImmoData::exportData($db, (int) $conf->entity, true);
+		$this->assertTrue($anon['anonymized'], 'The export must mark itself anonymised');
+		$anonowner = null;
+		foreach ($anon['tables'] as $entry) {
+			if ($entry['name'] !== 'ultimateimmo_immoowner') {
+				continue;
+			}
+			foreach ($entry['rows'] as $row) {
+				if ((string) $row['ref'] === $marker . '-OWNER') {
+					$anonowner = $row;
+				}
+			}
+		}
+		$this->assertNotNull($anonowner, 'The anonymised export must keep the owner row');
+		$this->assertSame($marker . '-OWNER', (string) $anonowner['ref'], 'The reference must stay in the anonymised export');
+		$this->assertSame('', (string) $anonowner['email'], 'The email must blank in the anonymised export');
+		$this->assertSame('', (string) $anonowner['firstname'], 'The first name must blank in the anonymised export');
+		$this->assertSame('Anonyme-' . (string) $ownerid, (string) $anonowner['lastname'], 'The name must read the pseudonym in the anonymised export');
+
+		$db->rollback();
 	}
 
 	/**

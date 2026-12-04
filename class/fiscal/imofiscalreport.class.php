@@ -37,6 +37,17 @@
 class ImoFiscalReport
 {
 	/**
+	 * The verdict of an internal check: the second computation of
+	 * the case closes on the declared amount (ok) or it does not
+	 * (failed, probably a bug), the cases justifying themselves
+	 * through a rate or a stored snapshot carrying no second
+	 * computation (none).
+	 */
+	public const CHECK_OK = 'ok';
+	public const CHECK_FAILED = 'failed';
+	public const CHECK_NONE = 'none';
+
+	/**
 	 * @var DoliDB Database handler
 	 */
 	private $db;
@@ -224,6 +235,34 @@ class ImoFiscalReport
 			return self::computeTerms($computes, $figures, $rowamounts);
 		}
 		return null;
+	}
+
+	/**
+	 * The internal check of a justification block: the value the
+	 * second computation rebuilds (the piece detail of the case or
+	 * its composition terms, a path quite different from the SQL
+	 * aggregates that produced the declared amount) against the
+	 * declared amount, the verdict reading ok, failed (probably a
+	 * bug) or none when the case justifies itself through a rate or
+	 * a stored snapshot and carries no second computation.
+	 *
+	 * @param  array<string, mixed> $block      A justification block of the report
+	 * @param  array<string, mixed> $figures    The figures of a year and owner
+	 * @param  array<string, float> $rowamounts The amounts of the rows of the same report keyed by their rowkey
+	 * @return array{state: string, value: float|null, gap: float}  The verdict, the rebuilt value and its gap with the declared amount
+	 */
+	public static function checkBlock(array $block, array $figures, array $rowamounts): array
+	{
+		$value = self::blockValue($block, $figures, $rowamounts);
+		if ($value === null) {
+			return array('state' => self::CHECK_NONE, 'value' => null, 'gap' => 0.0);
+		}
+		$gap = $value - (float) $block['amount'];
+		return array(
+			'state' => (abs($gap) < 0.005 ? self::CHECK_OK : self::CHECK_FAILED),
+			'value' => $value,
+			'gap' => $gap
+		);
 	}
 
 	/**
