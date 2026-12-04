@@ -699,3 +699,4 @@ ImmoFiscalDemoNotDemo = Dieser Eintrag traegt nicht das Demo-Merkmal
 ImmoFiscalDemoNoFiscalClass = Keine SCI_IR-Steuerklasse erfasst
 ImmoFiscalDemoNoCostType = Kein Grundsteuer-Kostenart erfasst
 ImmoFiscalDemoError = Der Vorgang am Demo-Fall ist fehlgeschlagen
+ImmoDemoTab = Demo

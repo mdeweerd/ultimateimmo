@@ -937,3 +937,4 @@ ImmoFiscalDemoNotDemo = Cette entree ne porte pas le marqueur demo
 ImmoFiscalDemoNoFiscalClass = Une classe fiscale requise par le cas demo n est pas enregistree
 ImmoFiscalDemoNoCostType = Aucun type de cout de taxe fonciere enregistre
 ImmoFiscalDemoError = L operation sur le cas demo a echoue
+ImmoDemoTab = Demo
