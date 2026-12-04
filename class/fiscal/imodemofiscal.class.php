@@ -20,15 +20,17 @@
  * \ingroup     ultimateimmo
  * \brief       Demo test case of the fiscalite part 2
  *              (SPECIFICATION.md, the fiscalite menu and the
- *              year-profile reports): the concrete test case of the
- *              declarations, a SCI at the income tax with its three
- *              associes, their copropriete lots, two receipts and
- *              the taxe fonciere of the previous civil year. Every
- *              identifier stays dynamic, it depends on the
+ *              year-profile reports): the concrete test case of
+ *              the declarations, a SCI at the income tax with
+ *              its three associes, a SCI at the corporate tax,
+ *              a natural person at the micro foncier, four
+ *              properties at real addresses and the receipts and
+ *              the property taxes of the previous civil year.
+ *              Every identifier stays dynamic, it depends on the
  *              installation, and every record the case creates
- *              carries the demo extrafield so the demo page and the
- *              owner card offer the removal of the record and its
- *              dependencies.
+ *              carries the demo extrafield so the demo page and
+ *              the owner card offer the removal of the record
+ *              and its dependencies.
  */
 
 /**
@@ -38,10 +40,11 @@
  * (fiscal/immodemo.php), never by itself: the module only records
  * what the user asks for, the removals stay explicit and the demo
  * extrafield decides what the removal touches. The dictionary rows
- * the case reads (the SCI_IR regime, the taxe fonciere cost type)
- * are the rows the activation seeds; a company outside France
- * receives them right here the way the activation seeds a French
- * company, and they stay when the case goes.
+ * the case reads (the SCI_IR, SCI_IS and MICRO_FONCIER regimes, the
+ * taxe fonciere cost type) are the rows the activation seeds; a
+ * company outside France receives them right here the way the
+ * activation seeds a French company, and they stay when the case
+ * goes.
  */
 
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
@@ -73,14 +76,23 @@ class ImoDemoFiscal
 	}
 
 	/**
-	 * Create the demo case: the SCI owner of the SCI_IR regime, its
-	 * three associes, the lots of the associes (600, 250 and 150
-	 * tantiemes), the property of the SCI, its two receipts of the
-	 * previous civil year and its taxe fonciere cost line. Every
-	 * record that owns an extrafields table carries the demo flag.
+	 * Create the demo case: the SCI owner of the SCI_IR regime with
+	 * its three associes and two properties (the copropriete of the
+	 * rue de Rivoli and a second building at Olivet), the SCI owner
+	 * of the SCI_IS regime with its commercial building of Nice, the
+	 * natural person owner of the MICRO_FONCIER regime with its
+	 * lodging at the Jardin du Luxembourg, the lots of the associes
+	 * (600, 250 and 150 tantiemes), the five receipts and the two
+	 * taxe fonciere cost lines of the previous civil year. The
+	 * addresses are real public places (public streets without a
+	 * number, the public park and the seat of the Dolibarr
+	 * association at Olivet, a public registry address) so the price
+	 * search sources of the specification resolve them, the
+	 * fictional names carry the fictif marker and every record that
+	 * owns an extrafields table carries the demo flag.
 	 *
 	 * @param  User $user The user asking for the case
-	 * @return int        The rowid of the SCI owner, strictly negative on error
+	 * @return int        The rowid of the SCI owner of the IR regime, strictly negative on error
 	 */
 	public function createCase(User $user): int
 	{
@@ -91,26 +103,25 @@ class ImoDemoFiscal
 		$nowarray = dol_getdate(dol_now());
 		$year = (int) $nowarray['year'] - 1;
 
-		// The SCI_IR regime of the fiscal classes, seeded by the
-		// activation for a French company and recorded right here
-		// for another country, the way the activation seeds France.
-		$classid = $this->fetchFiscalClassId('SCI_IR');
-		if ($classid <= 0) {
-			$sqlc = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class (ref, entity, label, active)"
-				. " VALUES ('SCI_IR', " . (int) $conf->entity . ", 'SCI at the income tax (demo)', 1)";
-			if (!$this->db->query($sqlc)) {
-				$this->error = $this->db->lasterror();
-				return -1;
-			}
-			$classid = (int) $this->db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class");
+		// The fiscal classes of the owners of the case, seeded by
+		// the activation for a French company and recorded right
+		// here for another country, the way the activation seeds
+		// France.
+		$classirid = $this->ensureFiscalClass('SCI_IR', 'SCI at the income tax (demo)');
+		if ($classirid <= 0) {
+			return -1;
 		}
-		if ($classid <= 0) {
-			$this->error = 'ImmoFiscalDemoNoFiscalClass';
+		$classisid = $this->ensureFiscalClass('SCI_IS', 'SCI at the corporate tax (demo)');
+		if ($classisid <= 0) {
+			return -1;
+		}
+		$classppid = $this->ensureFiscalClass('MICRO_FONCIER', 'Natural person micro foncier (demo)');
+		if ($classppid <= 0) {
 			return -1;
 		}
 
 		// The taxe fonciere cost type the profile binds, the same
-		// rule as the SCI_IR regime above.
+		// rule as the fiscal classes above.
 		$costtypeid = $this->fetchCostTypeId('COSTTYPE011');
 		if ($costtypeid <= 0) {
 			$sqlt = "INSERT INTO " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type"
@@ -127,71 +138,128 @@ class ImoDemoFiscal
 			return -1;
 		}
 
-		// The SCI owner of the IR regime.
-		$sci = new ImmoOwner($this->db);
-		$sci->ref = 'ULTIMATEIMMO-DEMO-SCI-SOCIETE';
-		$sci->civility_id = '3';
-		$sci->firstname = 'SCI';
-		$sci->lastname = 'Demo Civil Immo';
-		$sci->email = 'demo-sci@example.com';
-		$sci->address = '1 rue du Test';
-		$sci->zip = '75001';
-		$sci->town = 'Paris';
-		$sci->status = 1;
-		$sci->fk_fiscal_class = $classid;
-		$sciid = $sci->create($user);
-		if (!$sciid || $sciid < 0) {
-			$this->error = $sci->error . ($sciid < 0 ? ' (' . $sciid . ')' : '');
-			return -1;
-		}
-		$sciid = (int) $sciid;
-		if ($this->markDemo('ultimateimmo_immoowner', $sciid) < 0) {
+		// The country of every address of the case: France, read
+		// from the country dictionary of the core, so the cards
+		// show a country instead of the empty placeholder and the
+		// price search sources of the specification resolve it.
+		$countryid = $this->fetchCountryId('FR');
+
+		// The SCI of the income tax, the owner of the copropriete
+		// and of a second building.
+		$sciirid = $this->createDemoOwner($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-SCI-SOCIETE',
+			'firstname' => 'SCI',
+			'lastname' => 'Fictive Demo Immo IR',
+			'email' => 'demo-sci@example.com',
+			'address' => 'Rue de Rivoli',
+			'zip' => '75004',
+			'town' => 'Paris',
+			'countryid' => $countryid,
+			'classid' => $classirid,
+		));
+		if ($sciirid <= 0) {
 			return -1;
 		}
 
-		// The three associes of the SCI.
+		// The three associes of the SCI, fictional natural persons
+		// without any address: a fictional person never sits at a
+		// real dwelling.
 		$associeids = array();
 		foreach (array('A', 'B', 'C') as $suffix) {
-			$associe = new ImmoOwner($this->db);
-			$associe->ref = 'ULTIMATEIMMO-DEMO-SCI-ASSOCIE-' . $suffix;
-			$associe->civility_id = '3';
-			$associe->firstname = 'Associe ' . $suffix;
-			$associe->lastname = 'Demo Civil ' . $suffix;
-			$associe->email = 'demo-sci-associe-' . strtolower($suffix) . '@example.com';
-			$associe->address = '1 rue du Test';
-			$associe->zip = '75001';
-			$associe->town = 'Paris';
-			$associe->status = 1;
-			$associeid = $associe->create($user);
-			if (!$associeid || $associeid < 0) {
-				$this->error = $associe->error . ($associeid < 0 ? ' (' . $associeid . ')' : '');
-				return -1;
-			}
-			$associeids[$suffix] = (int) $associeid;
-			if ($this->markDemo('ultimateimmo_immoowner', $associeids[$suffix]) < 0) {
+			$associeids[$suffix] = $this->createDemoOwner($user, array(
+				'ref' => 'ULTIMATEIMMO-DEMO-SCI-ASSOCIE-' . $suffix,
+				'firstname' => 'Associe ' . $suffix,
+				'lastname' => 'Fictif Demo ' . $suffix,
+				'email' => 'demo-sci-associe-' . strtolower($suffix) . '@example.com',
+				'countryid' => $countryid,
+			));
+			if ($associeids[$suffix] <= 0) {
 				return -1;
 			}
 		}
 
-		// The property of the SCI. The create of the module rewrites
-		// the ref to the rowid, so the removals never rely on the
-		// ref: the demo extrafield carries the marker.
-		$property = new ImmoProperty($this->db);
-		$property->ref = 'ULTIMATEIMMO-DEMO-SCI-IMMEUBLE';
-		$property->label = 'ULTIMATEIMMO-DEMO-SCI-IMMEUBLE';
-		$property->fk_owner = $sciid;
-		$property->property_type_id = 1;
-		$property->address = '1 rue du Test';
-		$property->zip = '75001';
-		$property->town = 'Paris';
-		$property->status = 1;
-		$propertyid = $property->create($user);
-		if (!$propertyid || $propertyid < 0) {
-			$this->error = $property->error . ($propertyid < 0 ? ' (' . $propertyid . ')' : '');
+		// The SCI of the corporate tax, the owner of the commercial
+		// building of Nice.
+		$sciisid = $this->createDemoOwner($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-SCI-IS',
+			'firstname' => 'SCI',
+			'lastname' => 'Fictive Demo Immo IS',
+			'email' => 'demo-sci-is@example.com',
+			'address' => 'Avenue Jean Medecin',
+			'zip' => '06000',
+			'town' => 'Nice',
+			'countryid' => $countryid,
+			'classid' => $classisid,
+		));
+		if ($sciisid <= 0) {
 			return -1;
 		}
-		$propertyid = (int) $propertyid;
-		if ($this->markDemo('ultimateimmo_immoproperty', $propertyid) < 0) {
+
+		// The natural person of the micro foncier, the owner of the
+		// lodging at the Jardin du Luxembourg.
+		$proprioid = $this->createDemoOwner($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-PROPRIETAIRE',
+			'firstname' => 'Proprietaire',
+			'lastname' => 'Fictif Demo Micro',
+			'email' => 'demo-proprietaire@example.com',
+			'countryid' => $countryid,
+			'classid' => $classppid,
+		));
+		if ($proprioid <= 0) {
+			return -1;
+		}
+
+		// The properties of the case, at real addresses so the
+		// price search sources of the specification resolve them:
+		// public streets without a number, the public park and the
+		// seat of the Dolibarr association at Olivet, never the
+		// dwelling of a real person.
+		$propertyirid = $this->createDemoProperty($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-SCI-IMMEUBLE',
+			'fk_owner' => $sciirid,
+			'address' => 'Rue de Rivoli',
+			'zip' => '75004',
+			'town' => 'Paris',
+			'countryid' => $countryid,
+			'area' => '300',
+		));
+		if ($propertyirid <= 0) {
+			return -1;
+		}
+		$propertyir2id = $this->createDemoProperty($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-SCI-IMMEUBLE-OLIVET',
+			'fk_owner' => $sciirid,
+			'address' => '265 rue de la Vallee',
+			'zip' => '45160',
+			'town' => 'Olivet',
+			'countryid' => $countryid,
+			'area' => '150',
+		));
+		if ($propertyir2id <= 0) {
+			return -1;
+		}
+		$propertyisid = $this->createDemoProperty($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-SCI-IS-IMMEUBLE',
+			'fk_owner' => $sciisid,
+			'address' => 'Avenue Jean Medecin',
+			'zip' => '06000',
+			'town' => 'Nice',
+			'countryid' => $countryid,
+			'area' => '90',
+		));
+		if ($propertyisid <= 0) {
+			return -1;
+		}
+		$propertypid = $this->createDemoProperty($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-PROPRIETAIRE-LOGEMENT',
+			'fk_owner' => $proprioid,
+			'address' => 'Jardin du Luxembourg',
+			'zip' => '75006',
+			'town' => 'Paris',
+			'countryid' => $countryid,
+			'area' => '35',
+		));
+		if ($propertypid <= 0) {
 			return -1;
 		}
 
@@ -201,7 +269,7 @@ class ImoDemoFiscal
 			$lot = new ImmoCoproLot($this->db);
 			$lot->ref = 'ULTIMATEIMMO-DEMO-SCI-LOT-' . $suffix;
 			$lot->label = 'ULTIMATEIMMO-DEMO Lot ' . $suffix;
-			$lot->fk_property = $propertyid;
+			$lot->fk_property = $propertyirid;
 			$lot->fk_owner = $associeids[$suffix];
 			$lot->tantiemes = $tantiemes;
 			$lot->status = 1;
@@ -212,57 +280,46 @@ class ImoDemoFiscal
 			}
 		}
 
-		// The two receipts of the SCI inside the fiscal year, the
-		// civil year of a receipt its echeance date.
-		$receipts = array(
-			array('1', 'Loyer janvier', 1, 31, '5000'),
-			array('2', 'Loyer avril', 4, 30, '3000')
+		// The receipts of the case inside the fiscal year, the
+		// civil year of a receipt its echeance date: the two of the
+		// SCI IR on its copropriete, the two of the SCI IS on its
+		// commercial building and the one of the natural person.
+		$receiptspecs = array(
+			array('ULTIMATEIMMO-DEMO-SCI-RECEIPT-1', 'Loyer janvier', $propertyirid, $sciirid, 1, 31, '5000'),
+			array('ULTIMATEIMMO-DEMO-SCI-RECEIPT-2', 'Loyer avril', $propertyirid, $sciirid, 4, 30, '3000'),
+			array('ULTIMATEIMMO-DEMO-SCI-IS-RECEIPT-1', 'Loyer fevrier', $propertyisid, $sciisid, 2, 28, '2000'),
+			array('ULTIMATEIMMO-DEMO-SCI-IS-RECEIPT-2', 'Loyer aout', $propertyisid, $sciisid, 8, 31, '2000'),
+			array('ULTIMATEIMMO-DEMO-PROPRIETAIRE-RECEIPT-1', 'Loyer octobre', $propertypid, $proprioid, 10, 31, '950'),
 		);
-		foreach ($receipts as $receiptspec) {
-			$receipt = new ImmoReceipt($this->db);
-			$receipt->ref = 'ULTIMATEIMMO-DEMO-SCI-RECEIPT-' . $receiptspec[0];
-			$receipt->label = 'ULTIMATEIMMO-DEMO ' . $receiptspec[1];
-			$receipt->fk_property = $propertyid;
-			$receipt->fk_owner = $sciid;
-			$receipt->date_echeance = dol_mktime(12, 0, 0, $receiptspec[2], $receiptspec[3], $year);
-			$receipt->rentamount = $receiptspec[4];
-			$receipt->chargesamount = '0';
-			$receipt->paye = 1;
-			$receiptid = $receipt->create($user);
-			if (!$receiptid || $receiptid < 0) {
-				$this->error = $receipt->error . ($receiptid < 0 ? ' (' . $receiptid . ')' : '');
-				return -1;
-			}
-			if ($this->markDemo('ultimateimmo_immoreceipt', (int) $receiptid) < 0) {
+		foreach ($receiptspecs as $receiptspec) {
+			$receiptid = $this->createDemoReceipt(
+				$user,
+				$receiptspec[0],
+				$receiptspec[1],
+				$receiptspec[2],
+				$receiptspec[3],
+				$receiptspec[4],
+				$receiptspec[5],
+				$receiptspec[6],
+				$year
+			);
+			if ($receiptid <= 0) {
 				return -1;
 			}
 		}
 
-		// The taxe fonciere cost line of the year on the COSTTYPE011
-		// the profile binds.
-		$cost = new ImmoCost($this->db);
-		$cost->ref = 'ULTIMATEIMMO-DEMO-SCI-COST-1';
-		$cost->label = 'ULTIMATEIMMO-DEMO Taxe fonciere';
-		$cost->fk_property = $propertyid;
-		$cost->fk_owner = $sciid;
-		$cost->fk_cost_type = $costtypeid;
-		$cost->amount = '1000';
-		$cost->support = 1;
-		$cost->recovery = 1;
-		$cost->vat_recoverable = 0;
-		$cost->date_start = dol_mktime(12, 0, 0, 10, 15, $year);
-		$cost->date_end = dol_mktime(12, 0, 0, 10, 15, $year);
-		$cost->status = 1;
-		$costid = $cost->create($user);
-		if (!$costid || $costid < 0) {
-			$this->error = $cost->error . ($costid < 0 ? ' (' . $costid . ')' : '');
+		// The taxe fonciere cost lines of the year on the
+		// COSTTYPE011 the profile binds.
+		$costirid = $this->createDemoCost($user, 'ULTIMATEIMMO-DEMO-SCI-COST-1', 'ULTIMATEIMMO-DEMO Taxe fonciere', $propertyirid, $sciirid, $costtypeid, '1000', $year);
+		if ($costirid <= 0) {
 			return -1;
 		}
-		if ($this->markDemo('ultimateimmo_immocost', (int) $costid) < 0) {
+		$costisid = $this->createDemoCost($user, 'ULTIMATEIMMO-DEMO-SCI-IS-COST-1', 'ULTIMATEIMMO-DEMO Taxe fonciere SCI IS', $propertyisid, $sciisid, $costtypeid, '800', $year);
+		if ($costisid <= 0) {
 			return -1;
 		}
 
-		return $sciid;
+		return $sciirid;
 	}
 
 	/**
@@ -409,6 +466,220 @@ class ImoDemoFiscal
 		$rowid = ($obj ? (int) $obj->rowid : 0);
 		$this->db->free($resql);
 		return $rowid;
+	}
+
+	/**
+	 * Fetch the rowid of a fiscal class dictionary row, recording
+	 * the row when the installation holds none: the rows the
+	 * activation seeds for a French company land right here for
+	 * another country, the way the activation seeds France.
+	 *
+	 * @param  string $ref   The ref of the fiscal class (SCI_IR)
+	 * @param  string $label The label of the row a fresh insert carries
+	 * @return int           The rowid, 0 or strictly negative on error
+	 */
+	private function ensureFiscalClass(string $ref, string $label): int
+	{
+		global $conf;
+
+		$classid = $this->fetchFiscalClassId($ref);
+		if ($classid > 0) {
+			return $classid;
+		}
+		$sqlc = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class (ref, entity, label, active)"
+			. " VALUES ('" . $this->db->escape($ref) . "', " . (int) $conf->entity . ", '" . $this->db->escape($label) . "', 1)";
+		if (!$this->db->query($sqlc)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$classid = (int) $this->db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class");
+		if ($classid <= 0) {
+			$this->error = 'ImmoFiscalDemoNoFiscalClass';
+			return -1;
+		}
+		return $classid;
+	}
+
+	/**
+	 * Fetch the rowid of a country of the core dictionary by its
+	 * ISO code.
+	 *
+	 * @param  string $code The ISO code of the country (FR)
+	 * @return int          The rowid, 0 when the code is not recorded
+	 */
+	private function fetchCountryId(string $code): int
+	{
+		$sql = "SELECT c.rowid AS rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "c_country AS c";
+		$sql .= " WHERE c.code = '" . $this->db->escape($code) . "'";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			return 0;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$rowid = ($obj ? (int) $obj->rowid : 0);
+		$this->db->free($resql);
+		return $rowid;
+	}
+
+	/**
+	 * Create one owner of the case and set its demo flag: the
+	 * fictional names carry the fictif marker, the SCIs sit at a
+	 * real public address and the fictional natural persons carry
+	 * none, a fictional person never sits at a real dwelling.
+	 *
+	 * @param  User  $user The user asking for the case
+	 * @param  array $spec The fields of the owner (ref, firstname, lastname, email, address, zip, town, countryid, classid)
+	 * @return int         The rowid of the owner, strictly negative on error
+	 */
+	private function createDemoOwner(User $user, array $spec): int
+	{
+		$owner = new ImmoOwner($this->db);
+		$owner->ref = $spec['ref'];
+		$owner->civility_id = '3';
+		$owner->firstname = $spec['firstname'];
+		$owner->lastname = $spec['lastname'];
+		$owner->email = $spec['email'];
+		if (!empty($spec['address'])) {
+			$owner->address = $spec['address'];
+			$owner->zip = $spec['zip'];
+			$owner->town = $spec['town'];
+		}
+		if (!empty($spec['countryid'])) {
+			$owner->country_id = (int) $spec['countryid'];
+		}
+		if (!empty($spec['classid'])) {
+			$owner->fk_fiscal_class = (int) $spec['classid'];
+		}
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		if (!$ownerid || $ownerid < 0) {
+			$this->error = $owner->error . ($ownerid < 0 ? ' (' . $ownerid . ')' : '');
+			return -1;
+		}
+		$ownerid = (int) $ownerid;
+		if ($this->markDemo('ultimateimmo_immoowner', $ownerid) < 0) {
+			return -1;
+		}
+		return $ownerid;
+	}
+
+	/**
+	 * Create one property of the case and set its demo flag. The
+	 * create of the module rewrites the ref to the rowid, so the
+	 * removals never rely on the ref: the demo extrafield carries
+	 * the marker.
+	 *
+	 * @param  User  $user The user asking for the case
+	 * @param  array $spec The fields of the property (ref, fk_owner, address, zip, town, countryid, area)
+	 * @return int         The rowid of the property, strictly negative on error
+	 */
+	private function createDemoProperty(User $user, array $spec): int
+	{
+		$property = new ImmoProperty($this->db);
+		$property->ref = $spec['ref'];
+		$property->label = $spec['ref'];
+		$property->fk_owner = (int) $spec['fk_owner'];
+		$property->property_type_id = 1;
+		$property->address = $spec['address'];
+		$property->zip = $spec['zip'];
+		$property->town = $spec['town'];
+		if (!empty($spec['countryid'])) {
+			$property->country_id = (int) $spec['countryid'];
+		}
+		if (!empty($spec['area'])) {
+			$property->area = $spec['area'];
+		}
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		if (!$propertyid || $propertyid < 0) {
+			$this->error = $property->error . ($propertyid < 0 ? ' (' . $propertyid . ')' : '');
+			return -1;
+		}
+		$propertyid = (int) $propertyid;
+		if ($this->markDemo('ultimateimmo_immoproperty', $propertyid) < 0) {
+			return -1;
+		}
+		return $propertyid;
+	}
+
+	/**
+	 * Create one receipt of the case and set its demo flag, the
+	 * civil year of a receipt its echeance date.
+	 *
+	 * @param  User    $user       The user asking for the case
+	 * @param  string  $ref        The ref of the receipt
+	 * @param  string  $label      The label of the receipt, the DEMO prefix added
+	 * @param  int     $propertyid The rowid of the property the receipt rents
+	 * @param  int     $ownerid    The rowid of the owner the receipt pays
+	 * @param  int     $month      The month of the echeance date
+	 * @param  int     $day        The day of the echeance date
+	 * @param  string  $amount     The rent amount
+	 * @param  int     $year       The civil year of the case
+	 * @return int                 The rowid of the receipt, strictly negative on error
+	 */
+	private function createDemoReceipt(User $user, string $ref, string $label, int $propertyid, int $ownerid, int $month, int $day, string $amount, int $year): int
+	{
+		$receipt = new ImmoReceipt($this->db);
+		$receipt->ref = $ref;
+		$receipt->label = 'ULTIMATEIMMO-DEMO ' . $label;
+		$receipt->fk_property = $propertyid;
+		$receipt->fk_owner = $ownerid;
+		$receipt->date_echeance = dol_mktime(12, 0, 0, $month, $day, $year);
+		$receipt->rentamount = $amount;
+		$receipt->chargesamount = '0';
+		$receipt->paye = 1;
+		$receiptid = $receipt->create($user);
+		if (!$receiptid || $receiptid < 0) {
+			$this->error = $receipt->error . ($receiptid < 0 ? ' (' . $receiptid . ')' : '');
+			return -1;
+		}
+		$receiptid = (int) $receiptid;
+		if ($this->markDemo('ultimateimmo_immoreceipt', $receiptid) < 0) {
+			return -1;
+		}
+		return $receiptid;
+	}
+
+	/**
+	 * Create one taxe fonciere cost line of the case and set its
+	 * demo flag.
+	 *
+	 * @param  User   $user       The user asking for the case
+	 * @param  string $ref        The ref of the cost line
+	 * @param  string $label      The label of the cost line
+	 * @param  int    $propertyid The rowid of the property the cost weighs on
+	 * @param  int    $ownerid    The rowid of the owner the cost weighs on
+	 * @param  int    $costtypeid The rowid of the taxe fonciere cost type
+	 * @param  string $amount     The amount of the cost
+	 * @param  int    $year       The civil year of the case
+	 * @return int                The rowid of the cost, strictly negative on error
+	 */
+	private function createDemoCost(User $user, string $ref, string $label, int $propertyid, int $ownerid, int $costtypeid, string $amount, int $year): int
+	{
+		$cost = new ImmoCost($this->db);
+		$cost->ref = $ref;
+		$cost->label = $label;
+		$cost->fk_property = $propertyid;
+		$cost->fk_owner = $ownerid;
+		$cost->fk_cost_type = $costtypeid;
+		$cost->amount = $amount;
+		$cost->support = 1;
+		$cost->recovery = 1;
+		$cost->vat_recoverable = 0;
+		$cost->date_start = dol_mktime(12, 0, 0, 10, 15, $year);
+		$cost->date_end = dol_mktime(12, 0, 0, 10, 15, $year);
+		$cost->status = 1;
+		$costid = $cost->create($user);
+		if (!$costid || $costid < 0) {
+			$this->error = $cost->error . ($costid < 0 ? ' (' . $costid . ')' : '');
+			return -1;
+		}
+		$costid = (int) $costid;
+		if ($this->markDemo('ultimateimmo_immocost', $costid) < 0) {
+			return -1;
+		}
+		return $costid;
 	}
 
 	/**

@@ -105,9 +105,6 @@ $owner->civility_id = 3;
 $owner->firstname = 'Bouton';
 $owner->lastname = $marker . '-Proprietaire';
 $owner->email = strtolower($marker) . '-owner@example.com';
-$owner->address = '1 rue du Test';
-$owner->zip = '75001';
-$owner->town = 'Paris';
 $owner->phone = '0102030405';
 $owner->status = 1;
 $ownerid = $owner->create($user);
@@ -119,16 +116,32 @@ if ($ownerid <= 0) {
 	seed_fail('create ImmoOwner: ' . $owner->error . $errors);
 }
 
+// The country of the seeded address: France, from the country
+// dictionary of the core, the same read the demo case carries.
+$countryid = 0;
+$resql = $db->query(
+	'SELECT rowid FROM ' . MAIN_DB_PREFIX . "c_country"
+	. " WHERE code = 'FR' ORDER BY rowid LIMIT 1"
+);
+if ($resql) {
+	$obj = $db->fetch_object($resql);
+	if ($obj) {
+		$countryid = (int) $obj->rowid;
+	}
+}
+
 // The validated property, free of any building: the Lot fiscal
 // button renders when the status reads 1 and no building links to
-// the property yet.
+// the property yet. The address is a real public street, so the
+// price search sources resolve it.
 $property = new ImmoProperty($db);
 $property->label = $marker . '-Bien';
 $property->property_type_id = $propertytype;
 $property->fk_owner = $ownerid;
-$property->address = '1 rue du Test';
-$property->zip = '75001';
+$property->address = 'Rue de Rivoli';
+$property->zip = '75004';
 $property->town = 'Paris';
+$property->country_id = $countryid;
 $property->area = '55';
 $property->numroom = 3;
 $property->status = 1;

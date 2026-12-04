@@ -774,7 +774,7 @@ ImmoFiscalJustIfi = Stored IFI snapshot of the 1st of January: the property part
 
 # Fiscalite part 2: the demo test case
 ImmoFiscalDemoTitle = Demo test case
-ImmoFiscalDemoIntro = Concrete test case of the fiscalite family: an SCI at the income tax, its three associes and their lots, two receipts and the property tax of the previous civil year, every identifier depending on the installation
+ImmoFiscalDemoIntro = Concrete test case of the fiscalite family: an SCI at the income tax with its three associes and their lots, an SCI at the corporate tax and a natural person lessor at the micro foncier, four properties at real addresses (public streets, the Jardin du Luxembourg and the seat of the Dolibarr association at Olivet), the receipts and property taxes of the previous civil year, every identifier depending on the installation
 ImmoFiscalDemoCreate = Create the demo case
 ImmoFiscalDemoCreated = Demo case created, the SCI carries the id %s
 ImmoFiscalDemoRecreate = Recreate the demo case
@@ -788,6 +788,6 @@ ImmoFiscalDemoDeleteAllConfirm = Delete every demo entry and its dependencies?
 ImmoFiscalDemoDeleted = Demo entry and dependencies deleted
 ImmoFiscalDemoAllDeleted = Every demo entry is deleted
 ImmoFiscalDemoNotDemo = This entry does not carry the demo flag
-ImmoFiscalDemoNoFiscalClass = No SCI_IR fiscal class recorded
+ImmoFiscalDemoNoFiscalClass = A fiscal class required by the demo case is not recorded
 ImmoFiscalDemoNoCostType = No property tax cost type recorded
 ImmoFiscalDemoError = The operation on the demo case failed

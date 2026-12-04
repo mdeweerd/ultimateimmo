@@ -853,7 +853,7 @@ ImmoFiscalJustIfi = Photographie IFI stockee du 1er janvier : les parts immobili
 
 # Fiscalite part 2: the demo test case
 ImmoFiscalDemoTitle = Cas de test demo
-ImmoFiscalDemoIntro = Cas concret de test de la fiscalite : une SCI a l impot sur le revenu, ses trois associes et leurs lots, deux quittances et la taxe fonciere de l annee civile precedente, chaque identifiant dependant de l installation
+ImmoFiscalDemoIntro = Cas concret de test de la fiscalite : une SCI a l impot sur le revenu avec ses trois associes et leurs lots, une SCI a l impot sur les societes et un proprietaire personne physique au micro foncier, quatre immeubles a des adresses reelles (rues publiques, le Jardin du Luxembourg et le siege de l association Dolibarr a Olivet), les quittances et taxes foncieres de l annee civile precedente, chaque identifiant dependant de l installation
 ImmoFiscalDemoCreate = Creer le cas demo
 ImmoFiscalDemoCreated = Cas demo cree, la SCI porte le numero %s
 ImmoFiscalDemoRecreate = Recreer le cas demo
@@ -867,6 +867,6 @@ ImmoFiscalDemoDeleteAllConfirm = Supprimer toutes les entrees demo et leurs depe
 ImmoFiscalDemoDeleted = Entree demo et dependances supprimees
 ImmoFiscalDemoAllDeleted = Toutes les entrees demo sont supprimees
 ImmoFiscalDemoNotDemo = Cette entree ne porte pas le marqueur demo
-ImmoFiscalDemoNoFiscalClass = Aucune classe fiscale SCI_IR enregistree
+ImmoFiscalDemoNoFiscalClass = Une classe fiscale requise par le cas demo n est pas enregistree
 ImmoFiscalDemoNoCostType = Aucun type de cout de taxe fonciere enregistre
 ImmoFiscalDemoError = L operation sur le cas demo a echoue

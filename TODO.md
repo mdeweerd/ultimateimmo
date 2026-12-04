@@ -1181,8 +1181,18 @@ makes it possible.
       activation), the owner card removal button on the marked
       entries, the cascade removal of one entry and of the whole
       case with its dependencies, every identifier dynamic; the
-      PHPUnit case creates and removes the case; the smoke run
-      opens the demo page.
+      case grew to the regimes and the real addresses: the SCI of
+      the IR keeps its associes and their lots and gains a second
+      building, a SCI of the IS and a natural person at the micro
+      foncier join, every property sits at a real address (the
+      public streets without a number, the Jardin du Luxembourg
+      and the seat of the Dolibarr association at Olivet, a public
+      registry address) with its country read from the core
+      dictionary so the price search sources of the valuation part
+      resolve the addresses, the fictional names carrying the
+      fictif marker and the fictional natural persons staying
+      without any address; the PHPUnit case creates and removes
+      the case; the smoke run opens the demo page.
 - [x] Step 18, the bo review fixes: the owner card guards the
       thirdparty link of a record without a linked thirdparty, the
       admin dictionary menu entry reads last, the duplicate IFI

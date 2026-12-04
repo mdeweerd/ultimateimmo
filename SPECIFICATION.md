@@ -761,6 +761,22 @@ same commit:
 
 Update history:
 
+- 2026-12-04: the demo case of the fiscalite family grows to the
+  regimes and the real addresses: the SCI at the income tax keeps
+  its three associes and their lots and gains a second building, a
+  SCI at the corporate tax joins with its commercial building of
+  Nice and a natural person lessor at the micro foncier with its
+  lodging, and every property of the case carries a real address
+  (the public streets without a number, the Jardin du Luxembourg
+  and the seat of the Dolibarr association at Olivet, a public
+  registry address) with its country read from the core country
+  dictionary, so the price search sources of the valuation part
+  resolve the addresses; the fictional names carry the fictif
+  marker and the fictional natural persons stay without any
+  address, a fictional person never sitting at a real dwelling.
+  PHPUnit counts the six owners, the four properties, the five
+  receipts and the two cost lines, the figures of the SCI at the
+  income tax staying untouched.
 - 2026-12-04: PLAN step 22, the declarations under the owner
   record and the justified exports: the owner card opens the
   Declarations tab (fiscal/immodeclarations.php preselected on the
