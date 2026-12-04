@@ -2406,6 +2406,9 @@ final class UltimateimmoFiscalTest extends TestCase
 	 * its families. The descriptor carries one family per working
 	 * domain, the syndic entries read under the copropriete family
 	 * and the fiscal data records under the fiscalite family.
+	 * Step 31 (PLAN.md): the families read in the hierarchical
+	 * order of the rental work, and the dictionaries read as the
+	 * setup tab of the module.
 	 *
 	 * @return void
 	 */
@@ -2414,6 +2417,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		global $db;
 
 		dol_include_once('/ultimateimmo/core/modules/modUltimateimmo.class.php');
+		dol_include_once('/ultimateimmo/lib/ultimateimmo.lib.php');
 
 		$mod = new modUltimateimmo($db);
 		$this->assertNotEmpty($mod->menu, 'The descriptor must declare its menu entries');
@@ -2446,6 +2450,40 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The repartition of the charges reads under the costs.
 		$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocost', $map['MenuSpreadCharges'], 'The repartition entry must read under the costs family');
+
+		// Step 31: the families read in the hierarchical order of
+		// the rental work, the position of every family head the
+		// ordering input of the left menu.
+		$expectedorder = array(
+			'MenuImmoOwner', 'MenuImmoProperty', 'MenuImmoCopro', 'MenuImmoRent',
+			'MenuImmoRenter', 'MenuListImmoReceipt', 'MenuImmoPayment', 'MenuListImmoCost',
+			'MenuImmoCompteur', 'MenuImmoFiscal', 'MenuImmoSetup'
+		);
+		$familypositions = array();
+		$familyurls = array();
+		foreach ($mod->menu as $menuentry) {
+			if ($menuentry['fk_menu'] === 'fk_mainmenu=properties' && $menuentry['leftmenu'] !== '') {
+				$familypositions[$menuentry['titre']] = (int) $menuentry['position'];
+				$familyurls[$menuentry['titre']] = $menuentry['url'];
+			}
+		}
+		asort($familypositions);
+		$this->assertSame($expectedorder, array_keys($familypositions), 'The families must read in the hierarchical order of the rental work');
+
+		// The setup family reads last and opens the dictionaries
+		// page.
+		$this->assertSame('/ultimateimmo/dict.php', $familyurls['MenuImmoSetup'], 'The setup family must open the dictionaries page');
+
+		// The dictionaries read as a tab of the module setup.
+		$adminhead = ultimateimmoAdminPrepareHead();
+		$dicttab = null;
+		foreach ($adminhead as $tab) {
+			if ($tab[2] === 'dict') {
+				$dicttab = $tab;
+			}
+		}
+		$this->assertNotNull($dicttab, 'The admin head must carry the dictionaries tab');
+		$this->assertStringContainsString('/ultimateimmo/dict.php', $dicttab[0], 'The dictionaries tab must point at the dictionaries page');
 	}
 
 	/**

@@ -817,6 +817,50 @@ and GETPOSTFLOAT, phan and phpstan clean at the committed
 baselines); the step lands in PLAN.md and TODO.md with this SPEC
 reference.
 
+## The left menu order and the setup tab of the dictionaries (specification recorded 2026-12-04, implemented)
+
+Purpose: the left menu reads in one pass what the rental work
+touches in its own order and the parameters join it, so a user
+reaches the objects, the fiscal records and the setup without
+learning the history of the module.
+
+Baseline recorded from the descriptor (modUltimateimmo.class.php):
+the families read in the order the parts of the module were
+added, the position of every entry a running 1100 + $r (the
+owners, the properties, the meters, the tenants, the rentals,
+the receipts, the payments, the charges, the copropriete, the
+fiscalite, the dictionaries), and the dictionaries page stands
+outside the setup tabs of the module (ultimateimmoAdminPrepareHead
+of lib/ultimateimmo.lib.php).
+
+- Family order: the families read in the hierarchical order of
+  the rental work: the owners, the properties, the copropriete
+  of the fiscal lot, the rentals, the tenants, the receipts,
+  the payments, the rental charges, the meters of the
+  properties, the fiscalite family, then the setup family.
+- Family positions: the family heads carry explicit positions
+  in the descriptor so the display order reads there; the
+  child entries keep their running positions, which order them
+  under their family.
+- Setup family: the dictionary family becomes the setup family
+  (the MenuImmoSetup key, fr Parametrage, en Setup, de
+  Einstellungen), its page the dictionaries one, and it reads
+  last.
+- Dictionaries tab: the admin tab bar of the module gains the
+  dictionaries tab beside the setup tabs, and the dictionaries
+  page carries the same bar, its dictionaries tab the active
+  one.
+- Reachability: every page of the old flat menu stays reachable
+  under its family, the dictionaries page keeps its own guard
+  ($user->rights->ultimateimmo->dict) and the admin tabs keep
+  the admin one; the menu rows of an installation rebuild at
+  every activation of the module, so the new order lands on the
+  next activation.
+
+Implementation conventions: the same as the fiscalite lot; the
+step lands in PLAN.md and TODO.md with this SPEC reference.
+
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -2739,3 +2783,13 @@ Update history:
   current schema. The new section records the three amount
   columns, the quittance detail and the fiscal reading;
   TODO.md step 30 and PLAN.md follow.
+- 2026-12-04: left menu order and setup tab recorded and
+  implemented: the families of the left menu read in the
+  hierarchical order of the rental work (the owners, the
+  properties, the copropriete, the rentals, the tenants, the
+  receipts, the payments, the charges, the meters, then the
+  fiscalite family), the dictionary family becomes the setup
+  family reading last, and the dictionaries read as a tab of
+  the module setup beside its admin tabs, the dictionaries
+  page carrying the same bar; TODO.md step 31 and PLAN.md
+  follow.

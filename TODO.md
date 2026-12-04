@@ -1481,6 +1481,17 @@ makes it possible.
       printing the detail (SPEC: the receipt categories of the
       rental quittance).
 
+- [x] Step 31, the left menu order and the setup tab of the
+      dictionaries: the family heads carry explicit positions so
+      the left menu reads the hierarchical order of the rental
+      work (the owners, the properties, the copropriete, the
+      rentals, the tenants, the receipts, the payments, the
+      charges, the meters, then the fiscalite family), the
+      dictionary family becomes the setup family reading last,
+      and the dictionaries read as a tab of the module setup
+      (SPEC: the left menu order and the setup tab of the
+      dictionaries).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing
