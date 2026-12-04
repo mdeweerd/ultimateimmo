@@ -1062,6 +1062,13 @@ Warning/Deprecated/Notice now failures):
     2072-S box 204 entry of the boxes lists replaced by the two
     result lines.
 
+70. The owner types sat in the left menu of the owners
+    (MenuListImmoOwnerType, MenuNewImmoOwnerType): the two entries
+    leave the module descriptor, the types reading as a setup
+    concern instead, the admin tab bar of the module gains an
+    ownertype tab pointing to the owner type list page and the
+    page carries the bar.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
@@ -1617,6 +1624,13 @@ makes it possible.
       the cadre totals them and the result subtracting the
       interests apart (SPEC: Fiscalite part 2, the year-profile
       reports).
+
+- [x] Step 40, the owner types move to the admin tabs: the two
+      left menu entries of the owner types leave the module
+      descriptor, the admin head of the lib carries an ownertype
+      tab and the owner type list page prints the admin tab bar
+      (TODO case 70, SPEC: the left menu order and the setup
+      tab).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 

@@ -281,6 +281,14 @@ Step 39. The SCI rows cite their annexe (SPEC: Fiscalite part
   the result subtracting the interests apart. PHPUnit: the rows
   and the composition terms of both forms.
 
+Step 40. The owner types move to the admin tabs (SPEC: the left
+  menu order and the setup tab). The two owner type entries of
+  the left menu (MenuListImmoOwnerType, MenuNewImmoOwnerType)
+  leave the module descriptor, the admin tab bar of the module
+  gains an ownertype tab pointing to the owner type list page
+  and the page carries the bar. PHPUnit: none, the menu rows
+  rebuild at the next activation of the module.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

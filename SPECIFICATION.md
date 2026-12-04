@@ -896,6 +896,12 @@ of lib/ultimateimmo.lib.php).
   dictionaries tab beside the setup tabs, and the dictionaries
   page carries the same bar, its dictionaries tab the active
   one.
+- Owner types tab: the owner types read as a setup concern: the
+  two owner type entries of the left menu (MenuListImmoOwnerType,
+  MenuNewImmoOwnerType) leave the module descriptor, the admin
+  tab bar gains an ownertype tab pointing to the
+  owner_type/immoowner_type_list.php page and the page carries
+  the bar, its ownertype tab the active one.
 - Reachability: every page of the old flat menu stays reachable
   under its family, the dictionaries page keeps its own guard
   ($user->rights->ultimateimmo->dict) and the admin tabs keep
@@ -3048,3 +3054,10 @@ Update history:
   subtracting the interests apart, the obsolete 2072-S box 204
   entry of the boxes lists replaced by the two result lines;
   TODO.md case 69 and step 39 follow.
+
+- 2026-12-04: owner types moved to the admin tabs recorded and
+  implemented: the MenuListImmoOwnerType and MenuNewImmoOwnerType
+  entries leave the module descriptor, the admin head of the lib
+  carries an ownertype tab to owner_type/immoowner_type_list.php
+  and the page prints the admin tab bar; TODO.md case 70 and
+  step 40 follow.
