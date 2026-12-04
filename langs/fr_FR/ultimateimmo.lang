@@ -437,7 +437,6 @@ UIParcellecadastrale=Parcelle cadastrale
 UINumPrmEdf=Num. PRM EDF
 UINumLigneNet=Num. Ligne Internet
 
-MenuDictionarie=Admin. - Dictionnaire
 
 MenuSpreadCharges = (Beta) Répartition charges
 
@@ -842,6 +841,7 @@ ImmoFiscalTitleIFI = IFI (2725)
 ImmoFiscalTitleMeuble = Meuble (2042-C)
 MenuImmoFiscal = Fiscalite
 MenuImmoFiscalDeclarations = Declarations
+MenuImmoSetup = Paramétrage
 ImmoFiscalExportPdf = Export PDF
 ImmoFiscalExportXlsx = Export tableur
 ImmoFiscalExportNoZip = L export tableur exige l extension zip de PHP

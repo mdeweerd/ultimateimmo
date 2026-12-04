@@ -796,18 +796,19 @@ class modUltimateimmo extends DolibarrModules
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
 		// The left menu carries one family per working domain of
-		// the module: the owners, the properties, the compteurs,
-		// the renters, the rents, the receipts, the payments and
-		// the costs (the repartition of the charges reads under
-		// it), then the copropriete family of the fiscal lot
-		// (the lots and the syndic calls of funds with their
-		// error report) and the fiscalite family, which carries
-		// the declarations and the fiscal data records the same
-		// way (the fiscal lots, the results, the loans, the
-		// amortissements, the transfers, the furnished rental
-		// statements, the SCPI and the valuations), the
-		// dictionary entry last. Every page of the old flat menu
-		// stays reachable under its family.
+		// the module, in the hierarchical order of the rental
+		// work: the owners, the properties, the copropriete of
+		// the fiscal lot, the rentals, the tenants, the receipts,
+		// the payments, the rental charges, the meters of the
+		// properties, then the fiscalite family (the declarations
+		// and the fiscal data records the same way: the fiscal
+		// lots, the results, the loans, the amortissements, the
+		// transfers, the furnished rental statements, the SCPI
+		// and the valuations), the setup family last: its
+		// dictionaries page carries the admin tabs of the module.
+		// Every page of the old flat menu stays reachable under
+		// its family, and the family positions below are explicit
+		// so the display order reads in the descriptor itself.
 
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
@@ -819,7 +820,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/owner/immoowner_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1200,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -895,7 +896,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/property/immoproperty_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1210,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -933,7 +934,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/compteur/immocompteur_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1280,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '$user->rights->ultimateimmo->immocompteur->read',
@@ -1028,7 +1029,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/renter/immorenter_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1240,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -1066,7 +1067,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/rent/immorent_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1230,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -1104,7 +1105,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/receipt/immoreceipt_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1250,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -1180,7 +1181,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/payment/immopayment_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1260,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -1256,7 +1257,7 @@ class modUltimateimmo extends DolibarrModules
 			'url' => '/ultimateimmo/cost/immocost_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1270,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',
@@ -1373,7 +1374,7 @@ class modUltimateimmo extends DolibarrModules
 			'leftmenu' => 'ultimateimmo_immocopro',
 			'url' => '/ultimateimmo/copro/immocoprolot_list.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
+			'position' => 1220,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			'perms' => '1',
 			'target' => '',
@@ -1465,7 +1466,7 @@ class modUltimateimmo extends DolibarrModules
 			'leftmenu' => 'ultimateimmo_immoindex',
 			'url' => '/ultimateimmo/fiscal/immoindex.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
+			'position' => 1290,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			'perms' => '$user->rights->ultimateimmo->fiscal->read',
 			'target' => '',
@@ -1755,19 +1756,20 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		// The dictionary entry reads last: the admin
-		// tables follow the objects of the module.
+		// The setup family reads last: its dictionaries page
+		// carries the admin tabs of the module, the dictionaries
+		// tab one of them.
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
 			'type' => 'left',                            // This is a Left menu entry
-			'titre' => 'MenuDictionarie',
+			'titre' => 'MenuImmoSetup',
 			'mainmenu' => 'properties',
-			'leftmenu' => 'ultimateimmo_immocost_dictionarie',
+			'leftmenu' => 'ultimateimmo_setup',
 			'url' => '/ultimateimmo/dict.php',
 			'langs' => 'ultimateimmo@ultimateimmo',
 			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
+			'position' => 1300,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
 			'perms' => '1',

@@ -763,6 +763,7 @@ ImmoFiscalTitleIFI = IFI (2725)
 ImmoFiscalTitleMeuble = Furnished (2042-C)
 MenuImmoFiscal = Fiscalite
 MenuImmoFiscalDeclarations = Declarations
+MenuImmoSetup = Setup
 ImmoFiscalExportPdf = Export PDF
 ImmoFiscalExportXlsx = Export spreadsheet
 ImmoFiscalExportNoZip = The spreadsheet export needs the zip extension of PHP

@@ -48,6 +48,7 @@ $langs->load("resource");
 $langs->load("holiday");
 $langs->load("accountancy");
 $langs->load("hrm");
+$langs->load("ultimateimmo@ultimateimmo");
 
 $action = GETPOST('action', 'alpha') ? GETPOST('action', 'alpha') : 'view';
 $confirm = GETPOST('confirm', 'alpha');
@@ -353,7 +354,7 @@ if ($action == $acts[1]) {
 $form = new Form($db);
 $formadmin = new FormAdmin($db);
 
-llxHeader();
+llxHeader('', $langs->trans("UltimateimmoSetup"));
 
 $titre = $langs->trans("DictionarySetup");
 $linkback = '';
@@ -372,6 +373,12 @@ if ($id == 7 && GETPOST('from', 'alpha') == 'accountancy') {
 }
 
 print load_fiche_titre($titre, $linkback, $titlepicto);
+
+// The dictionaries read as a tab of the module setup: the page
+// carries the admin tab bar of the module, its dictionaries
+// tab the active one (lib/ultimateimmo.lib.php).
+$setuphead = ultimateimmoAdminPrepareHead();
+print dol_get_fiche_head($setuphead, 'dict', $langs->trans("ModuleUltimateimmoName"), -1, "building@ultimateimmo");
 
 if (empty($id)) {
 	print $langs->trans("DictionaryDescExtra") . "<br>\n";

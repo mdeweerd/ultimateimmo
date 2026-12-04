@@ -86,6 +86,11 @@ function ultimateimmoAdminPrepareHead()
     $head[$h][2] = 'attributes_rent';
     $h++;
 
+	$head[$h][0] = dol_buildpath("/ultimateimmo/dict.php", 1);
+	$head[$h][1] = $langs->trans("DictionarySetup");
+	$head[$h][2] = 'dict';
+	$h++;
+
 	$head[$h][0] = dol_buildpath("/ultimateimmo/admin/about.php", 1);
 	$head[$h][1] = $langs->trans("About");
 	$head[$h][2] = 'about';

@@ -655,6 +655,7 @@ ImmoFiscalTitleIFI = IFI (2725)
 ImmoFiscalTitleMeuble = Moebliert (2042-C)
 MenuImmoFiscal = Fiscalia
 MenuImmoFiscalDeclarations = Erklaerungen
+MenuImmoSetup = Einstellungen
 ImmoFiscalExportPdf = Export PDF
 ImmoFiscalExportXlsx = Tabellen-Export
 ImmoFiscalExportNoZip = Der Tabellen-Export benoetigt die zip-Erweiterung von PHP
