@@ -2402,6 +2402,126 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 32 (PLAN.md): the copropriete shares of the owner read
+	 * under its record. The memberships query returns the owners
+	 * of the properties that carry a lot of the owner (the SCI of
+	 * an associe), the associes query the owners that carry a lot
+	 * on its own properties.
+	 *
+	 * @return void
+	 */
+	public function testOwnerReadsItsCoproprieteShares()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run: the lots first,
+		// they point at the marker properties, then the properties
+		// and the owners.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous lots must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// The SCI of the copropriete, one associe and one owner
+		// without any lot.
+		$ownerids = array();
+		foreach (array('SCI' => 'Sci', 'ASSOCIE' => 'Associe', 'PLAIN' => 'Sans lot') as $suffix => $lastname) {
+			$owner = new ImmoOwner($db);
+			$owner->ref = $marker . '-SHARES-OWNER-' . $suffix;
+			$owner->civility_id = 3;
+			$owner->firstname = 'Copropriete';
+			$owner->lastname = $marker . ' ' . $lastname;
+			$owner->email = strtolower($marker) . '-shares-owner-' . strtolower($suffix) . '@example.com';
+			$owner->address = '1 rue du Test';
+			$owner->zip = '75001';
+			$owner->town = 'Paris';
+			$owner->status = 1;
+			$ownerid = $owner->create($user);
+			$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+			$ownerids[$suffix] = (int) $ownerid;
+		}
+
+		// The property of the SCI: the copropriete.
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-SHARES-BIEN';
+		$property->label = $marker . ' Bien shares';
+		$property->fk_owner = $ownerids['SCI'];
+		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
+
+		// The lot of the associe, 600 of the 1000 tantiemes, and
+		// the lot of the SCI on its own property, 400.
+		$shares = array('SCI' => 400, 'ASSOCIE' => 600);
+		foreach ($shares as $suffix => $tantiemes) {
+			$lot = new ImmoCoproLot($db);
+			$lot->ref = $marker . '-SHARES-LOT-' . $suffix;
+			$lot->label = $marker . ' Lot shares ' . $suffix;
+			$lot->fk_property = $propertyid;
+			$lot->fk_owner = $ownerids[$suffix];
+			$lot->tantiemes = $tantiemes;
+			$lot->status = 1;
+			$lotid = $lot->create($user);
+			$this->assertGreaterThan(0, $lotid, 'The lot create must succeed: ' . $lot->error . join(',', $lot->errors));
+		}
+
+		// The memberships of the associe: the SCI with its
+		// property and the 600 of the 1000 tantiemes.
+		$associe = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $associe->fetch($ownerids['ASSOCIE']), 'The associe owner must be fetched back');
+		$memberships = $associe->fetchMemberships();
+		$this->assertIsArray($memberships, 'The memberships query must return an array');
+		$this->assertCount(1, $memberships, 'The associe owner must read its one membership');
+		$this->assertSame($ownerids['SCI'], (int) $memberships[0]['coid'], 'The membership must read the SCI owner of the property');
+		$this->assertSame($propertyid, (int) $memberships[0]['propertyid'], 'The membership must read the property of the lot');
+		$this->assertSame(600, (int) $memberships[0]['tantiemes'], 'The membership must read the tantiemes of the lot');
+		$this->assertSame(1000, (int) $memberships[0]['totaltantiemes'], 'The membership must read the tantiemes of the copropriete');
+
+		// The SCI never reads its own lot as a membership.
+		$sci = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $sci->fetch($ownerids['SCI']), 'The SCI owner must be fetched back');
+		$scimemberships = $sci->fetchMemberships();
+		$this->assertIsArray($scimemberships, 'The memberships query of the SCI must return an array');
+		$this->assertCount(0, $scimemberships, 'The SCI must never read its own lot as a membership');
+
+		// The owner without any lot reads no membership.
+		$plain = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $plain->fetch($ownerids['PLAIN']), 'The plain owner must be fetched back');
+		$this->assertCount(0, $plain->fetchMemberships(), 'The owner without any lot must read no membership');
+
+		// The associes of the SCI: the associe owner with its
+		// lot, never the lot of the SCI itself.
+		$associes = $sci->fetchAssociates();
+		$this->assertIsArray($associes, 'The associes query must return an array');
+		$this->assertCount(1, $associes, 'The SCI must read its one associe');
+		$this->assertSame($ownerids['ASSOCIE'], (int) $associes[0]['associeid'], 'The associe share must read the associe owner');
+		$this->assertSame(600, (int) $associes[0]['tantiemes'], 'The associe share must read the tantiemes of the lot');
+		$this->assertSame(1000, (int) $associes[0]['totaltantiemes'], 'The associe share must read the tantiemes of the copropriete');
+
+		$db->rollback();
+	}
+
+	/**
 	 * Step 21 (PLAN.md): the left menu of the module regroups under
 	 * its families. The descriptor carries one family per working
 	 * domain, the syndic entries read under the copropriete family

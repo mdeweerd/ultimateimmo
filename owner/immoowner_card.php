@@ -268,6 +268,22 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	if ($socid > 0)
 		$res = $soc->fetch($socid);
 
+	// The copropriete shares of the owner read in one query for
+	// the banner and the tables below: the memberships (the lots
+	// the owner carries on the properties of another owner, the
+	// SCI of an associe the usual case) and the associes (the lots
+	// the other owners carry on its own properties).
+	$memberships = $object->fetchMemberships();
+	if ($memberships === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$memberships = array();
+	}
+	$associes = $object->fetchAssociates();
+	if ($associes === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$associes = array();
+	}
+
 	$morehtmlref = '<div class="refidno">';
 
 	// Thirdparty
@@ -305,6 +321,20 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		}
 	}
 
+	// The SCIs the owner is an associe of read in the banner:
+	// one link each, the shares tables below carry the detail.
+	if (count($memberships) > 0) {
+		$coseen = array();
+		$colinks = array();
+		foreach ($memberships as $membership) {
+			if (!isset($coseen[$membership['coid']])) {
+				$coseen[$membership['coid']] = true;
+				$colabel = $membership['coname'] !== '' ? $membership['coname'] : $membership['coref'];
+				$colinks[] = '<a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . $membership['coid'] . '">' . dol_escape_htmltag($colabel) . '</a>';
+			}
+		}
+		$morehtmlref .= '<br>' . $langs->trans('ImmoOwnerAssocieOf') . ' : ' . join(', ', $colinks);
+	}
 	$morehtmlref .= '</div>';
 
 	dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref);
@@ -325,6 +355,69 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_view.tpl.php';
 
 	print '</table>';
+	print '</div>';
+	print '<div class="fichehalfright">';
+	print '<div class="underbanner clearboth"></div>';
+
+	// The copropriete memberships of the owner: the lots it
+	// carries on the properties of another owner, the SCI of an
+	// associe the usual case, with their links and their
+	// tantiemes.
+	if (count($memberships) > 0) {
+		print load_fiche_titre($langs->trans('ImmoOwnerAssocieOf'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('ImmoOwnerCoOwner') . '</td>';
+		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
+		print '<td>' . $langs->trans('ImmoCoproLot') . '</td>';
+		print '<td class="right">' . $langs->trans('ImmoCoproLotTantiemes') . '</td>';
+		print '</tr>';
+		foreach ($memberships as $membership) {
+			$colabel = $membership['coname'] !== '' ? $membership['coname'] : $membership['coref'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . $membership['coid'] . '">' . dol_escape_htmltag($colabel) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $membership['propertyid'] . '">' . dol_escape_htmltag($membership['propertyref']) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/copro/immocoprolot_card.php', 1) . '?id=' . $membership['lotid'] . '">' . dol_escape_htmltag($membership['lotref']) . '</a></td>';
+			print '<td class="right">' . (int) $membership['tantiemes'] . ' / ' . (int) $membership['totaltantiemes'] . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	// The associes of the owner: the lots the other owners carry
+	// on its properties, the associes of an SCI the usual case.
+	if (count($associes) > 0) {
+		print load_fiche_titre($langs->trans('ImmoOwnerAssocies'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('ImmoOwnerAssocies') . '</td>';
+		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
+		print '<td>' . $langs->trans('ImmoCoproLot') . '</td>';
+		print '<td class="right">' . $langs->trans('ImmoCoproLotTantiemes') . '</td>';
+		print '</tr>';
+		foreach ($associes as $associe) {
+			$associeabel = $associe['associename'] !== '' ? $associe['associename'] : $associe['associeref'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . $associe['associeid'] . '">' . dol_escape_htmltag($associeabel) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $associe['propertyid'] . '">' . dol_escape_htmltag($associe['propertyref']) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/copro/immocoprolot_card.php', 1) . '?id=' . $associe['lotid'] . '">' . dol_escape_htmltag($associe['lotref']) . '</a></td>';
+			print '<td class="right">' . (int) $associe['tantiemes'] . ' / ' . (int) $associe['totaltantiemes'] . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	// The latest events of the owner read under the shares, the
+	// agenda entries of the record.
+	$MAXEVENT = 10;
+
+	$morehtmlcenter = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/owner/immoowner_agenda.php', 1).'?id='.$object->id);
+
+	// List of actions on element
+	include_once DOL_DOCUMENT_ROOT . '/core/class/html.formactions.class.php';
+	$formactions = new FormActions($db);
+	$somethingshown = $formactions->showactions($object, $object->element.'@'.$object->module, (is_object($object->thirdparty) ? $object->thirdparty->id : 0), 1, '', $MAXEVENT, '', $morehtmlcenter);
+
 	print '</div>';
 	print '</div>';
 
@@ -393,17 +486,6 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		$linktoelem = $form->showLinkToObjectBlock($object, null, array('immoowner'));
 		$somethingshown = $form->showLinkedObjectBlock($object, $linktoelem);
 
-
-		print '</div><div class="fichehalfright">';
-
-		$MAXEVENT = 10;
-
-		$morehtmlcenter = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/owner/immoowner_agenda.php', 1).'?id='.$object->id);
-
-		// List of actions on element
-		include_once DOL_DOCUMENT_ROOT . '/core/class/html.formactions.class.php';
-		$formactions = new FormActions($db);
-		$somethingshown = $formactions->showactions($object, $object->element.'@'.$object->module, (is_object($object->thirdparty) ? $object->thirdparty->id : 0), 1, '', $MAXEVENT, '', $morehtmlcenter);
 
 		print '</div></div>';
 	}
