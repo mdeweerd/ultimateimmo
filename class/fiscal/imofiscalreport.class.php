@@ -136,13 +136,17 @@ class ImoFiscalReport
 	 * quote-parts joining through their figure keys when the
 	 * profile activates the IFU report. The terms rebuild the
 	 * amount of the result exactly the way reelResult computes it.
+	 * The 2072 forms carry their extra terms: their total charges
+	 * row reads without the loan interests, so the interests join
+	 * the result through their figure key.
 	 *
-	 * @param  array<string, mixed> $profile     The loaded year profile
+	 * @param  array<string, mixed> $profile      The loaded year profile
 	 * @param  string              $rentsrowkey  The rowkey of the rents row of the form, empty when the form carries none
 	 * @param  string              $chargesrowkey The rowkey of the total charges row of the form, empty when the form carries none
+	 * @param  array<int, array{sign: int, key: string}> $extracomputes The terms read between the charges and the SCPI quote-parts
 	 * @return array<int, array{sign: int, key: string}> The composition terms
 	 */
-	private static function resultComputes(array $profile, string $rentsrowkey, string $chargesrowkey): array
+	private static function resultComputes(array $profile, string $rentsrowkey, string $chargesrowkey, array $extracomputes = array()): array
 	{
 		$computes = array();
 		if ($rentsrowkey !== '') {
@@ -167,6 +171,9 @@ class ImoFiscalReport
 			foreach ($chargekeys as $chargekey) {
 				$computes[] = array('sign' => -1, 'key' => $chargekey);
 			}
+		}
+		foreach ($extracomputes as $extracompute) {
+			$computes[] = $extracompute;
 		}
 		if (ImoFiscalProfile::mechanismActive($profile, 'scpi_ifu_report')) {
 			$computes[] = array('sign' => 1, 'key' => 'figure:scpi_foncier');
@@ -383,19 +390,44 @@ class ImoFiscalReport
 			return $rows;
 		}
 
-		// The SCI forms: the aggregates of the SCI holdings, the
-		// pages composing the quote-parts of the associes.
+		// The SCI forms: the annexe 1 of each declaration carries
+		// the cadre VII that determines the revenus fonciers of
+		// the societe, every row citing the annexe and the line
+		// of the cadre it reads through the sci_lines of the
+		// year profile, not the boxes of the 2044 mapping of the
+		// natural persons. The total of the deductions reads
+		// without the loan interests: the cadre totals them
+		// apart, the interests carry their own line and the
+		// result subtracts them separately, the way the cadre
+		// computes its result line.
 		if ($form === '2072-S' || $form === '2072-C-SD') {
-			$mappingRow('rents', 'rents', $rents, '', array('rents'));
-			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
+			$rentsbox = ImoFiscalProfile::sciLine($profile, $form, 'rents');
+			$rows[] = array(
+				'form' => ($rentsbox !== null ? $rentsbox['form'] : $form),
+				'box' => ($rentsbox !== null ? $rentsbox['box'] : ''),
+				'label' => ($rentsbox !== null && $rentsbox['label'] !== '' ? $rentsbox['label'] : 'Recettes brutes (loyers)'),
+				'labelkey' => '',
+				'amount' => $rents,
+				'notekey' => '',
+				'sources' => array('rents'),
+				'rowkey' => 'rents',
+				'computes' => array()
+			);
+			$totalcharges = self::f($figures, 'frais_gestion_forfait')
 				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
 				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
 				+ self::category($figures, 'teom') + self::category($figures, 'works');
+			$chargesbox = ImoFiscalProfile::sciLine($profile, $form, 'total_charges');
 			$rows[] = array(
-				'form' => $form, 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array(),
+				'form' => ($chargesbox !== null ? $chargesbox['form'] : $form),
+				'box' => ($chargesbox !== null ? $chargesbox['box'] : ''),
+				'label' => '',
+				'labelkey' => 'ImmoFiscalTotalCharges',
+				'amount' => $totalcharges,
+				'notekey' => '',
+				'sources' => array(),
 				'rowkey' => 'totalcharges',
 				'computes' => array(
-					array('sign' => 1, 'key' => 'loan_interest'),
 					array('sign' => 1, 'key' => 'figure:frais_gestion_forfait'),
 					array('sign' => 1, 'key' => 'cat:management_fees'),
 					array('sign' => 1, 'key' => 'cat:legal'),
@@ -407,12 +439,30 @@ class ImoFiscalReport
 				)
 			);
 			if (self::f($figures, 'loan_interest') != 0.0) {
-				$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+				$loanbox = ImoFiscalProfile::sciLine($profile, $form, 'loan_interest');
+				$rows[] = array(
+					'form' => ($loanbox !== null ? $loanbox['form'] : $form),
+					'box' => ($loanbox !== null ? $loanbox['box'] : ''),
+					'label' => ($loanbox !== null && $loanbox['label'] !== '' ? $loanbox['label'] : 'Interets d emprunts'),
+					'labelkey' => '',
+					'amount' => self::f($figures, 'loan_interest'),
+					'notekey' => 'ImmoFiscalInterestSchedule',
+					'sources' => array('loan_interest'),
+					'rowkey' => 'loan_interest',
+					'computes' => array()
+				);
 			}
+			$resultbox = ImoFiscalProfile::sciLine($profile, $form, 'result');
 			$rows[] = array(
-				'form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array(),
+				'form' => ($resultbox !== null ? $resultbox['form'] : $form),
+				'box' => ($resultbox !== null ? $resultbox['box'] : ''),
+				'label' => '',
+				'labelkey' => 'ImmoFiscalResult',
+				'amount' => $result,
+				'notekey' => '',
+				'sources' => array(),
 				'rowkey' => 'result',
-				'computes' => self::resultComputes($profile, 'rents', 'totalcharges')
+				'computes' => self::resultComputes($profile, 'rents', 'totalcharges', array(array('sign' => -1, 'key' => 'figure:loan_interest')))
 			);
 			return $rows;
 		}

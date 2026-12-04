@@ -52,7 +52,8 @@ return array(
 		array('form' => '2042-C', 'box' => '5NH', 'label' => 'Chiffre d affaires (meuble de tourisme non classe, micro-BIC)'),
 		array('form' => '2042-C', 'box' => '5NI', 'label' => 'Chiffre d affaires (location meublee longue duree, micro-BIC)'),
 		array('form' => '2042-C', 'box' => '5NA', 'label' => 'Benefice ou deficit LMNP (regime reel, declaration 2031)'),
-		array('form' => '2072-S', 'box' => '204', 'label' => 'Quote-part de revenus fonciers imposable aux associes'),
+		array('form' => '2072-S-A1-SD', 'box' => 'VII-23', 'label' => 'Revenu net ou deficit a repartir entre les associes'),
+		array('form' => '2072-C-A1-SD', 'box' => 'VII-26', 'label' => 'Revenu ou deficit a repartir entre les associes'),
 		array('form' => '2725', 'box' => 'NET', 'label' => 'Patrimoine immobilier net taxable a l IFI'),
 	),
 
@@ -95,6 +96,31 @@ return array(
 		'meuble_tourisme_non_classe' => array('form' => '2042-C', 'box' => '5NH', 'label' => 'Chiffre d affaires (meuble de tourisme non classe, micro-BIC)'),
 		'lmnp_micro' => array('form' => '2042-C', 'box' => '5NI', 'label' => 'Chiffre d affaires (location meublee longue duree, micro-BIC)'),
 		'lmnp_reel' => array('form' => '2042-C', 'box' => '5NA', 'label' => 'Benefice ou deficit LMNP (regime reel, declaration 2031)')
+	),
+
+	// The lines of the SCI forms: the annexe 1 of each declaration
+	// carries the cadre VII that determines the revenus fonciers of
+	// the societe, the module rows citing the annexe and the line
+	// of the cadre they read instead of the boxes of the 2044
+	// mapping of the natural persons. The total of the deductions
+	// reads without the loan interests: the cadre totals the
+	// interests apart on their own line and the result subtracts
+	// them separately.
+	'sci_lines' => array(
+		'2072-S' => array(
+			'annexe' => '2072-S-A1-SD',
+			'rents' => array('box' => 'VII-1', 'label' => 'Montant brut des fermages ou des loyers encaisses'),
+			'total_charges' => array('box' => 'VII-16', 'label' => 'Total des deductions, frais et charges'),
+			'loan_interest' => array('box' => 'VII-17', 'label' => 'Interets des emprunts'),
+			'result' => array('box' => 'VII-23', 'label' => 'Revenu net ou deficit a repartir entre les associes')
+		),
+		'2072-C-SD' => array(
+			'annexe' => '2072-C-A1-SD',
+			'rents' => array('box' => 'VII-1', 'label' => 'Montant brut des fermages ou des loyers encaisses'),
+			'total_charges' => array('box' => 'VII-17', 'label' => 'Total des deductions, frais et charges'),
+			'loan_interest' => array('box' => 'VII-20', 'label' => 'Interets des emprunts'),
+			'result' => array('box' => 'VII-26', 'label' => 'Revenu ou deficit a repartir entre les associes')
+		)
 	),
 
 	// The cost-type-to-category binding: the module charge types
