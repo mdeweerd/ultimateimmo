@@ -25,12 +25,6 @@ parameters:
 			path: building/immobuilding_list.php
 
 		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: building/immobuilding_list.php
-
-		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 2
@@ -53,6 +47,48 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 14
 			path: class/actions_ultimateimmo.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:createDemoCompteur\(\) has parameter \$date with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:createDemoRent\(\) has parameter \$spec with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:createDemoRenter\(\) has parameter \$spec with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:createDemoSyndicCall\(\) has parameter \$date with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:createDemoSyndicCall\(\) has parameter \$lines with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:deleteDemoRowsIn\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
+
+		-
+			message: '#^Method ImoDemoFiscal\:\:deleteDemoSyndicCalls\(\) has parameter \$propertyids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: class/fiscal/imodemofiscal.class.php
 
 		-
 			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''date_creation'' will always evaluate to true\.$#'
@@ -343,12 +379,6 @@ parameters:
 			path: compteur/stats_by_year.php
 
 		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: compteurcost/immocompteur_cost_list.php
-
-		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 2
@@ -383,7 +413,6 @@ parameters:
 			identifier: method.unused
 			count: 1
 			path: core/modules/ultimateimmo/doc/pdf_quittance.modules.php
-
 
 		-
 			message: '#^Method pdf_bail_vide\:\:_tableau\(\) is unused\.$#'
@@ -520,18 +549,12 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
-			count: 4
+			count: 2
 			path: dict.php
 
 		-
 			message: '#^Loose comparison using \!\= between mixed and \*NEVER\* will always evaluate to true\.$#'
 			identifier: notEqual.alwaysTrue
-			count: 1
-			path: dict.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: dict.php
 
@@ -602,12 +625,6 @@ parameters:
 			path: indice/immoindice_list.php
 
 		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: indice/immoindice_list.php
-
-		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 2
@@ -636,12 +653,6 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 1
 			path: owner/immoowner_card.php
-
-		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: owner/immoowner_list.php
 
 		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
@@ -680,12 +691,6 @@ parameters:
 			path: payment/immopayment_card.php
 
 		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: payment/immopayment_list.php
-
-		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 2
@@ -708,12 +713,6 @@ parameters:
 			identifier: empty.variable
 			count: 2
 			path: property/immoproperty_card.php
-
-		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: property/immoproperty_list.php
 
 		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
@@ -756,12 +755,6 @@ parameters:
 			identifier: empty.variable
 			count: 1
 			path: receipt/immoreceipt_card.php
-
-		-
-			message: '#^Offset ''val'' on array\{nbfield\: int\<0, max\>, val\: array\<non\-falsy\-string, \(float\|int\)\>, pos\?\: non\-empty\-array\<int\<0, max\>, non\-falsy\-string\>\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: receipt/immoreceipt_list.php
 
 		-
 			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'

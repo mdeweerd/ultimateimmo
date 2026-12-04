@@ -9,7 +9,7 @@
  */
 return [
     // # Issue statistics:
-    // PhanTypeMismatchArgument : 210+ occurrences
+    // PhanTypeMismatchArgument : 230+ occurrences
     // PhanTypeArraySuspiciousNullable : 90+ occurrences
     // PhanUndeclaredProperty : 80+ occurrences
     // PhanTypeMismatchArgumentProbablyReal : 50+ occurrences
@@ -214,13 +214,13 @@ return [
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['\\pdf_bail_vide::_tableau'],
             'PhanTypeMismatchArgument' => ['\\pdf_bail_vide::_pagehead', '\\pdf_bail_vide::_tableau', '\\pdf_bail_vide::write_file'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\pdf_bail_vide::write_file'],
-            'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_bail_vide::_tableau'],
+            'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_bail_vide::_tableau']
         ],
         'core/modules/ultimateimmo/doc/pdf_etatpaiement.modules.php' => [
             'PhanTypeInvalidLeftOperandOfAdd' => ['\\pdf_etatpaiement::_tableau'],
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['\\pdf_etatpaiement::_tableau'],
             'PhanTypeMismatchArgument' => ['\\pdf_etatpaiement::_pagehead', '\\pdf_etatpaiement::_tableau', '\\pdf_etatpaiement::write_file'],
-            'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_etatpaiement::_tableau'],
+            'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_etatpaiement::_tableau']
         ],
         'core/modules/ultimateimmo/doc/pdf_quittance.modules.php' => [
             'PhanRedefineClass' => ['core/modules/ultimateimmo/doc/pdf_quittance.modules.php'],
@@ -233,7 +233,7 @@ return [
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['\\pdf_bail_vide,1::_tableau'],
             'PhanTypeMismatchArgument' => ['\\pdf_bail_vide,1::_pagehead', '\\pdf_bail_vide,1::_tableau', '\\pdf_bail_vide,1::write_file'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\pdf_bail_vide,1::write_file'],
-            'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_bail_vide,1::_tableau'],
+            'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_bail_vide,1::_tableau']
         ],
         'core/modules/ultimateimmo/pdf/pdf_quittance.modules.php' => [
             'PhanRedefineClass' => ['core/modules/ultimateimmo/pdf/pdf_quittance.modules.php'],
