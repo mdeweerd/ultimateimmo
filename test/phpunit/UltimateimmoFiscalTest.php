@@ -2529,7 +2529,9 @@ final class UltimateimmoFiscalTest extends TestCase
 	/**
 	 * Step 22 (PLAN.md): the justification of every case cites the
 	 * pieces that feed it, with their references, the trace a
-	 * fiscal control asks for.
+	 * fiscal control asks for. The computed rows of a form carry
+	 * no box: their case reads the form alone, so their blocks
+	 * are told apart by their label key.
 	 *
 	 * @return void
 	 */
