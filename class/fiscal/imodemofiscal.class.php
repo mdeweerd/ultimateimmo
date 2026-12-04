@@ -1151,9 +1151,11 @@ class ImoDemoFiscal
 	 * given), and set its demo flag.
 	 *
 	 * @param  User   $user The user asking for the case
-	 * @param  array  $spec The renter fields: ref, firstname,
-	 *                     lastname, email, birth (year, month,
-	 *                     day) and the optional societe
+	 * @param  array{ref: string, firstname: string, lastname: string,
+	 *            email: string, birth: array<int, int>, societe?: string}
+	 *          $spec  The renter fields: ref, firstname, lastname,
+	 *                 email, birth (year, month, day) and the
+	 *                 optional societe
 	 * @return int         The rowid of the renter, strictly negative on error
 	 */
 	private function createDemoRenter(User $user, array $spec): int
@@ -1187,10 +1189,14 @@ class ImoDemoFiscal
 	 * amounts the receipts of the chain read.
 	 *
 	 * @param  User   $user The user asking for the case
-	 * @param  array  $spec The lease fields: fk_property, fk_owner,
-	 *                     fk_renter, location_type_id,
-	 *                     rentamount, chargesamount, deposit and
-	 *                     date_start, date_end (year, month, day)
+	 * @param  array{fk_property: int, fk_owner: int, fk_renter: int,
+	 *            location_type_id: int, rentamount: string,
+	 *            chargesamount: string, deposit: string,
+	 *            date_start: array<int, int>, date_end: array<int, int>}
+	 *          $spec  The lease fields: fk_property, fk_owner,
+	 *                 fk_renter, location_type_id, rentamount,
+	 *                 chargesamount, deposit and date_start,
+	 *                 date_end (year, month, day)
 	 * @return int         The rowid of the lease, strictly negative on error
 	 */
 	private function createDemoRent(User $user, array $spec): int
@@ -1359,7 +1365,7 @@ class ImoDemoFiscal
 	 * @param  int    $typeid     The rowid of the meter type
 	 * @param  int    $propertyid The rowid of the property the meter reads
 	 * @param  string $label      The label of the meter
-	 * @param  array  $date       The reading date (year, month, day)
+	 * @param  array<int, int> $date The reading date (year, month, day)
 	 * @param  string $qty        The index of the reading
 	 * @return int                The rowid of the reading, strictly negative on error
 	 */
@@ -1455,11 +1461,12 @@ class ImoDemoFiscal
 	 * @param  string $ref             The ref of the call of funds
 	 * @param  string $label           The label of the call of funds
 	 * @param  int    $propertyid      The rowid of the copropriete property
-	 * @param  array  $date            The date of the call (year, month, day)
+	 * @param  array<int, int> $date   The date of the call (year, month, day)
 	 * @param  string $amountinvoiced  The total invoiced by the syndic
-	 * @param  array  $lines           The lines of the call: label, amount,
-	 *                                syndic class, module class, ai
-	 *                                proposal, validated
+	 * @param  array<int, array{string, string, string, string,
+	 *            string, int}> $lines The lines of the call: label,
+	 *            amount, syndic class, module class, ai proposal,
+	 *            validated
 	 * @return int                     The rowid of the call, strictly negative on error
 	 */
 	private function createDemoSyndicCall(User $user, string $ref, string $label, int $propertyid, array $date, string $amountinvoiced, array $lines): int
@@ -1506,7 +1513,7 @@ class ImoDemoFiscal
 	 *
 	 * @param  string $table  The table element (ultimateimmo_immocompteur, ...)
 	 * @param  string $column The column the list reads (fk_immoproperty)
-	 * @param  array  $values The rowids of the scope
+	 * @param  array<int, int> $values The rowids of the scope
 	 * @return int            1 on success, strictly negative on error
 	 */
 	private function deleteDemoRowsIn(string $table, string $column, array $values): int
@@ -1593,7 +1600,7 @@ class ImoDemoFiscal
 	 * with their lines: no extrafields table, the ref prefix of
 	 * the case carries the scope.
 	 *
-	 * @param  array $propertyids The rowids of the demo properties
+	 * @param  array<int, int> $propertyids The rowids of the demo properties
 	 * @return int                1 on success, strictly negative on error
 	 */
 	private function deleteDemoSyndicCalls(array $propertyids): int

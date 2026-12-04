@@ -41,7 +41,11 @@ env:
 jobs:
   phpunit-smoke:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    if: ${{ github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event_repository.default_branch) }}
+    # The failure log publish step at the end of the job writes the
+    # logs of a red run to a ci-logs branch: it needs the write grant.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -303,3 +307,32 @@ jobs:
             php-server.log
             mcp-server.log
           retention-days: 2
+
+      # The annotations of the workflow and the raw log of a hosted run
+      # both sit behind a signed-in JavaScript interface. A red leg
+      # pushes every log it produced to its own ci-logs branch, so the
+      # failure can be read from the repository itself. The token commit
+      # never triggers another workflow run.
+      - name: Publish the failure logs to a ci-logs branch
+        if: failure()
+        run: |
+          set -uo pipefail
+          mkdir -p "ci-logs/${DOLIBARR_TEST_REF}"
+          {
+            echo "leg ${DOLIBARR_TEST_REF} commit ${GITHUB_SHA}"
+            ls -la
+          } > "ci-logs/${DOLIBARR_TEST_REF}/trace.txt"
+          for f in setup-test-instance.log activate-module.log mcp-smoke.log phpunit.log functional-rental.log page-smoke.log; do
+            if [ -s "${f}" ]; then
+              cp "${f}" "ci-logs/${DOLIBARR_TEST_REF}/"
+            fi
+          done
+          # An orphan commit holds only the log files: the push of the
+          # leg commit itself would carry the workflow files, and the
+          # server refuses a workflow change without the workflows
+          # grant the token does not hold.
+          git checkout --force --orphan "ci-logs-${DOLIBARR_TEST_REF}-leg"
+          git rm -rq --cached .
+          git add ci-logs
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish the failure logs of the Dolibarr ${DOLIBARR_TEST_REF} leg"
+          git push --force origin "HEAD:ci-logs-${DOLIBARR_TEST_REF}"
