@@ -535,12 +535,14 @@ ImmoSyndicCallLines = Lignes de l'appel de fonds
 ImmoSyndicCallLinesTotal = Total des lignes de l'appel
 MenuImmoSyndicCall = Appels de fonds du syndic
 MenuNewImmoSyndicCall = Nouvel appel de fonds
+ImmoSyndicCallEveryProperty = Tous les biens
 ImmoSyndicCallLine = Ligne d'appel de fonds
 ImmoSyndicCallLineAmount = Montant
 ImmoCoproLot = Lot de copropriété
 ImmoCoproLotList = Lots de copropriété
 ImmoCoproLotTantiemes = Tantièmes
 ImmoCoproLotTantiemesInfo = Tantièmes du lot dans la copropriété, la clé de répartition des appels de fonds entre les propriétaires
+MenuImmoCopro = Copropriete
 MenuImmoCoproLot = Lots de copropriété
 MenuNewImmoCoproLot = Nouveau lot
 

@@ -1221,16 +1221,38 @@ makes it possible.
       recreation of the test case: the removal of every demo
       entry then the create again, so an installed case
       follows a code change of the generator.
-- [ ] Step 21, the fiscal data under its records: the
+- [x] Step 21, the syndic calls under the property record and
+      the left menu families: the property card opens the
+      Appels de fonds tab (property/syndiccall.php), the calls
+      of the record with their lines count and their total, the
+      create of a call pre-filled with the property and the link
+      to the list of every property; the copro list renders the
+      property and the syndic as their record links and carries
+      the error report button. The left menu regroups under one
+      family per working domain (the flat 21 top entries of the
+      descriptor read as 11 families): the copropriete family
+      carries the lots and the syndic calls with the error
+      report, the fiscalite family carries the demo case, the
+      results, the fiscal lots, the loans, the amortissements,
+      the transfers, the furnished statements, the SCPI and the
+      valuations, and the repartition reads under the costs; the
+      fiscalite index page lists the pages of its family, and
+      the menu rows of an installation refresh at the
+      reactivation of the module (the init of the descriptor
+      rebuilds them). The parked steps renumber (the fiscal
+      data under its records, the diagnostics overhaul, the demo
+      data over three years, the lot and rent rules: 21-24 to
+      22-25) and the selector and banner audit of the whole
+      module parks as the step 26.
+- [ ] Step 22, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the
       property (one property may hold several fiscal lots, a
-      dependance with its own value), the global lists (loans,
-      amortissements) read under a left menu family of their own,
-      the receipts also open under the rent, the valuation sources
-      apply per zone in their own tab and the milliemes
-      repartition links to the charges repartition.
-- [ ] Step 22, the diagnostics overhaul: the seller obligations
+      dependance with its own value), the receipts also open
+      under the rent, the valuation sources apply per zone in
+      their own tab and the milliemes repartition links to the
+      charges repartition.
+- [ ] Step 23, the diagnostics overhaul: the seller obligations
       read first, several documents per type with upload, the
       official reference and the establishment date, the validity
       computed and editable, the missing documents in red, the
@@ -1238,16 +1260,16 @@ makes it possible.
       external links (the ADEME DPE file), the document code in
       the first column of the tables, the seller DPE read as the
       lessor DPE.
-- [ ] Step 23, the demo data over three years: the demo case
+- [ ] Step 24, the demo data over three years: the demo case
       generates the current year and the two years before for every
       property, with kept and changed renters, a sale, optional
       loans, SCPI, copropriete lots, counter values,
       amortissements, a valuation evolution and a declaration
       history, so no category stays empty.
-- [ ] Step 24, the lot and rent rules: a lot may hold several
+- [ ] Step 25, the lot and rent rules: a lot may hold several
       tantiemes and a lot may be excluded from a rent (the lessor
       keeps the use of it).
-- [ ] Step 25, the selector and banner audit of the whole module:
+- [ ] Step 26, the selector and banner audit of the whole module:
       every field that stores a reference and renders a free
       input reads as the select of its target (the civility of
       the owner and the renter first, then the same country and

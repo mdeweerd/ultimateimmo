@@ -2248,6 +2248,171 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 21 (PLAN.md): the syndic calls of funds read under the
+	 * property record. The tab of immopropertyPrepareHead points at
+	 * property/syndiccall.php, and the fetchAll of the call class
+	 * filters the calls of one property the way the tab page reads
+	 * them.
+	 *
+	 * @return void
+	 */
+	public function testSyndicCallReadsUnderThePropertyRecord()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/lib/immoproperty.lib.php');
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the lines first:
+		// they point at the marker calls.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line"
+			. " WHERE fk_syndiccall IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous call lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous calls must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// One owner, two properties: every property carries its own
+		// calls, the tab of one record never reads the calls of
+		// another.
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-SYNDIC-OWNER';
+		$owner->civility_id = 3;
+		$owner->firstname = 'Syndic';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-syndic-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		$propertyids = array();
+		foreach (array('A', 'B') as $suffix) {
+			$record = new ImmoProperty($db);
+			$record->ref = $marker . '-SYNDIC-BIEN-' . $suffix;
+			$record->label = $marker . ' Bien syndic ' . $suffix;
+			$record->fk_owner = $ownerid;
+			$record->property_type_id = 1;
+			$record->address = '1 rue du Test';
+			$record->zip = '75001';
+			$record->town = 'Paris';
+			$record->status = 1;
+			$propertyid = $record->create($user);
+			$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $record->error . join(',', $record->errors));
+			$propertyids[$suffix] = (int) $propertyid;
+		}
+
+		// One call of funds on every property.
+		$callids = array();
+		foreach (array('A', 'B') as $suffix) {
+			$call = new ImmoSyndicCall($db);
+			$call->ref = $marker . '-SYNDIC-CALL-' . $suffix;
+			$call->label = $marker . ' Appel ' . $suffix;
+			$call->fk_property = $propertyids[$suffix];
+			$call->date_call = dol_mktime(0, 0, 0, 4, 1, 2026);
+			$call->status = 1;
+			$callid = $call->create($user);
+			$this->assertGreaterThan(0, $callid, 'The call of funds create must succeed: ' . $call->error . join(',', $call->errors));
+			$callids[$suffix] = (int) $callid;
+		}
+
+		// The read of the tab page: the fetchAll of the call class
+		// with the property filter returns the calls of this
+		// property only.
+		$callobj = new ImmoSyndicCall($db);
+		$calls = $callobj->fetchAll('DESC', 't.date_call', 0, 0, array('t.fk_property' => $propertyids['A']));
+		$this->assertIsArray($calls, 'The call fetchAll must return an array');
+		$this->assertCount(1, $calls, 'The property filter must read the one call of the property A');
+		$readcall = reset($calls);
+		$this->assertSame($callids['A'], (int) $readcall->id, 'The filtered call must be the call of the property A');
+
+		// The tab of the property record: the syndic calls read
+		// next to the spreading tab, on a fetched record the way
+		// the pages of the record read the head.
+		$check = new ImmoProperty($db);
+		$this->assertGreaterThan(0, $check->fetch($propertyids['A']), 'The property must be fetched back');
+		$head = immopropertyPrepareHead($check);
+		$tab = null;
+		foreach ($head as $headentry) {
+			if ($headentry[2] === 'syndiccall') {
+				$tab = $headentry;
+				break;
+			}
+		}
+		$this->assertNotNull($tab, 'The property head must carry the syndiccall tab');
+		$this->assertStringContainsString('/property/syndiccall.php', $tab[0], 'The syndiccall tab must point at property/syndiccall.php');
+		$this->assertStringContainsString('?id=' . $propertyids['A'], $tab[0], 'The syndiccall tab must carry the property id');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 21 (PLAN.md): the left menu of the module regroups under
+	 * its families. The descriptor carries one family per working
+	 * domain, the syndic entries read under the copropriete family
+	 * and the fiscal data records under the fiscalite family.
+	 *
+	 * @return void
+	 */
+	public function testLeftMenuRegroupsUnderItsFamilies()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/core/modules/modUltimateimmo.class.php');
+
+		$mod = new modUltimateimmo($db);
+		$this->assertNotEmpty($mod->menu, 'The descriptor must declare its menu entries');
+
+		// The map of every entry: its titre reads its fk_menu.
+		$map = array();
+		$families = 0;
+		foreach ($mod->menu as $menuentry) {
+			$map[$menuentry['titre']] = $menuentry['fk_menu'];
+			if ($menuentry['fk_menu'] === 'fk_mainmenu=properties' && $menuentry['leftmenu'] !== '') {
+				$families++;
+			}
+		}
+
+		// One family per working domain of the module.
+		$this->assertSame(11, $families, 'The left menu must carry its 11 families');
+
+		// The syndic calls of funds read under the copropriete
+		// family.
+		$expectedcopro = array('MenuNewImmoCoproLot', 'MenuImmoSyndicCall', 'MenuNewImmoSyndicCall', 'MenuImmoSyndicCallReport');
+		foreach ($expectedcopro as $titre) {
+			$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro', $map[$titre], 'The entry ' . $titre . ' must read under the copropriete family');
+		}
+
+		// The fiscal data records read under the fiscalite family.
+		$expectedfiscal = array('MenuStatisticsResult', 'MenuImmoLotFiscal', 'MenuImmoLoan', 'MenuImmoPropertyAmort', 'MenuImmoPropertyTransfer', 'MenuImmoMeubleStatement', 'MenuImmoScpi', 'MenuImmoValuation', 'ImmoFiscalDemoTitle');
+		foreach ($expectedfiscal as $titre) {
+			$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex', $map[$titre], 'The entry ' . $titre . ' must read under the fiscalite family');
+		}
+
+		// The repartition of the charges reads under the costs.
+		$this->assertSame('fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocost', $map['MenuSpreadCharges'], 'The repartition entry must read under the costs family');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count
