@@ -206,8 +206,8 @@ print '<div class="centpercent">' . $langs->trans("ImmoFiscalOwner") . ' : ' . $
 // justification of every case and its pieces travel with them.
 $exporturl = dol_buildpath('/ultimateimmo/fiscal/immodeclaration_export.php', 1) . '?form=' . dol_escape_htmltag((string) $current['key']) . '&year=' . $year . '&fk_owner=' . $fk_owner;
 print '<div class="centpercent">';
-print '<a class="butAction" href="' . $exporturl . '&action=pdf">' . $langs->trans("ImmoFiscalExportPdf") . '</a>';
-print ' <a class="butAction" href="' . $exporturl . '&action=xlsx">' . $langs->trans("ImmoFiscalExportXlsx") . '</a>';
+print '<a class="butAction" href="' . $exporturl . '&amp;action=pdf&amp;token=' . newToken() . '">' . $langs->trans("ImmoFiscalExportPdf") . '</a>';
+print ' <a class="butAction" href="' . $exporturl . '&amp;action=xlsx&amp;token=' . newToken() . '">' . $langs->trans("ImmoFiscalExportXlsx") . '</a>';
 print '</div>';
 
 // The rows of the open tab: every row cites the form and the box it

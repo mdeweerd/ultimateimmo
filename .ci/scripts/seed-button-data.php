@@ -22,7 +22,8 @@
  *          fiscal button of the property card renders. Every row
  *          carries the UITESTBUTTON marker and the leftovers of a
  *          previous run are wiped first, so the walk is
- *          re-iterable. Prints PROPERTYID=<id> on stdout for the
+ *          re-iterable. Prints OWNERID=<id> and PROPERTYID=<id> on
+ *          stdout for the
  *          smoke. Reads DOLIBARR_HTDOCS from the environment (see
  *          .github/workflows/test.yml).
  */
@@ -140,4 +141,5 @@ if ($propertyid <= 0) {
 	seed_fail('create ImmoProperty: ' . $property->error . $errors);
 }
 
+echo 'OWNERID=' . (int) $ownerid . "\n";
 echo 'PROPERTYID=' . (int) $propertyid . "\n";
