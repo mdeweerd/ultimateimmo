@@ -305,7 +305,7 @@ foreach ($sectiontitles as $section => $sectiontitle) {
 			}
 		}
 
-		$label = isset($typelabels[$typecode]) ? $typelabels[$typecode] : $langs->trans(isset(ImmoDiagnostic::TYPE_LABELS[$typecode]) ? ImmoDiagnostic::TYPE_LABELS[$typecode] : $typecode);
+		$label = isset($typelabels[$typecode]) ? $typelabels[$typecode] : $langs->trans(ImmoDiagnostic::TYPE_LABELS[$typecode]);
 		$typeurl = isset(ImmoDiagnostic::TYPE_URLS[$typecode]) ? ImmoDiagnostic::TYPE_URLS[$typecode] : '';
 
 		print '<tr class="oddeven">';
@@ -383,7 +383,7 @@ foreach ($sectiontitles as $section => $sectiontitle) {
 	if ($permissiontoadd) {
 		$choices = array();
 		foreach (ImmoDiagnostic::SECTIONS[$section] as $code) {
-			$choices[$code] = $code . ' - ' . (isset($typelabels[$code]) ? $typelabels[$code] : $langs->trans(ImmoDiagnostic::TYPE_LABELS[$code] ?? $code));
+			$choices[$code] = $code . ' - ' . (isset($typelabels[$code]) ? $typelabels[$code] : $langs->trans(ImmoDiagnostic::TYPE_LABELS[$code]));
 		}
 
 		print '<br>';
