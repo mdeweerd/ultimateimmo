@@ -3079,6 +3079,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$free = new ImmoRenter($db);
 		$free->ref = $marker . '-CONTEXT-FREE';
 		$free->civility_id = 3;
+		$free->birth = 631152000;
 		$free->firstname = 'Libre';
 		$free->lastname = $marker . ' Sans bail';
 		$free->email = strtolower($marker) . '-context-free@example.com';
