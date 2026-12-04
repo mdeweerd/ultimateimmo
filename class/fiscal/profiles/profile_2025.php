@@ -21,7 +21,7 @@
  * \brief       Year profile of the income of 2025 (declared in 2026), the first year of the
  *              furnished-tourism thresholds of the loi n 2024-1039.
  *              Data only: the loader of
- *              class/fiscal/imofiscalprofile.class.php reads it
+ *              class/fiscal/immofiscalprofile.class.php reads it
  *              (SPECIFICATION.md, part 2, the year-profile reports).
  */
 

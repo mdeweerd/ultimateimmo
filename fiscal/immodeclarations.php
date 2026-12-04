@@ -45,9 +45,9 @@ require_once __DIR__ . '/../core/bootstrap.php';
 
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/class/immoifi.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscaljustification.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscalprofile.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscalreport.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscaljustification.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -75,7 +75,7 @@ print load_fiche_titre($title);
 // The year profile of the fiscalite part 2 (SPECIFICATION.md): the
 // exact year, the closest lower profile with a warning banner, and
 // no page at all without any profile.
-$profile = ImoFiscalProfile::load($year);
+$profile = ImmoFiscalProfile::load($year);
 if ($profile === null) {
 	setEventMessages($langs->trans("ImmoFiscalNoProfile", $year), null, 'errors');
 	llxFooter();
@@ -89,7 +89,7 @@ if (!empty($profile['fallback'])) {
 // The declaration tabs of the year in the recorded build order, the
 // 2042SPE first, a tab the profile does not activate staying listed
 // with its flag down.
-$forms = ImoFiscalReport::declarationForms($profile);
+$forms = ImmoFiscalReport::declarationForms($profile);
 
 // Only the declarations the selected owner needs: without an owner
 // the page keeps every tab, with an owner the fiscal class of the
@@ -169,7 +169,7 @@ if ($resql) {
 print '<form method="GET" action="' . $pageurl . '">';
 print '<input type="hidden" name="form" value="' . dol_escape_htmltag((string) $current['key']) . '">';
 print '<span>' . $langs->trans("ImmoFiscalYear") . ':</span> <select name="year">';
-foreach (ImoFiscalProfile::availableYears() as $profileyear) {
+foreach (ImmoFiscalProfile::availableYears() as $profileyear) {
 	print '<option value="' . $profileyear . '"' . ($profileyear == $year ? ' selected' : '') . '>' . $profileyear . '</option>';
 }
 print '</select>';
@@ -259,7 +259,7 @@ print '</div>';
 
 // The rows of the open tab: every row cites the form and the box it
 // feeds, the sources stay the cards and the lists of the part 1.
-$report = new ImoFiscalReport($db);
+$report = new ImmoFiscalReport($db);
 $figures = array();
 if ((string) $current['key'] !== 'IFI') {
 	$figures = $report->figures($profile, $fk_owner, $year);
@@ -279,9 +279,9 @@ if ((string) $current['key'] === 'IFI') {
 		$snapshot = $ifiobj->fetchByOwnerYear($fk_owner, $year);
 		if ($snapshot === null) {
 			print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoIfiSnapshot") . '</div>';
-			print '<a class="butAction" href="' . dol_buildpath('/ultimateimmo/ifi/imoifi_snapshot.php', 1) . '?ownerid=' . $fk_owner . '&ifiyear=' . $year . '">' . $langs->trans("ImmoIfiGenerate") . '</a>';
+			print '<a class="butAction" href="' . dol_buildpath('/ultimateimmo/ifi/immoifi_snapshot.php', 1) . '?ownerid=' . $fk_owner . '&ifiyear=' . $year . '">' . $langs->trans("ImmoIfiGenerate") . '</a>';
 		} else {
-			$rows = ImoFiscalReport::tabRows($profile, $figures, 'IFI', $snapshot);
+			$rows = ImmoFiscalReport::tabRows($profile, $figures, 'IFI', $snapshot);
 		}
 	}
 } elseif ((string) $current['key'] === 'MEUBLE') {
@@ -290,11 +290,11 @@ if ((string) $current['key'] === 'IFI') {
 	if (!$current['active']) {
 		print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalFamilyInactive") . '</div>';
 	} else {
-		$rows = ImoFiscalReport::tabRows($profile, $figures, 'MEUBLE');
+		$rows = ImmoFiscalReport::tabRows($profile, $figures, 'MEUBLE');
 	}
 } else {
 	// The foncier tabs.
-	$rows = ImoFiscalReport::tabRows($profile, $figures, (string) $current['key']);
+	$rows = ImmoFiscalReport::tabRows($profile, $figures, (string) $current['key']);
 }
 
 // The justification blocks of every case and the internal check:
@@ -303,7 +303,7 @@ if ((string) $current['key'] === 'IFI') {
 // the SQL aggregates that produced the declared amount), the
 // verdict reading ok, failed (probably a bug) or none when the
 // case justifies itself through a rate or a stored snapshot.
-$justification = new ImoFiscalJustification($db);
+$justification = new ImmoFiscalJustification($db);
 $blocks = $justification->blocks($profile, $rows, $fk_owner, $year);
 $rowamounts = array();
 foreach ($blocks as $block) {
@@ -311,20 +311,20 @@ foreach ($blocks as $block) {
 }
 $checkstates = array();
 $checkcounters = array(
-	ImoFiscalReport::CHECK_OK => 0,
-	ImoFiscalReport::CHECK_FAILED => 0,
-	ImoFiscalReport::CHECK_NONE => 0
+	ImmoFiscalReport::CHECK_OK => 0,
+	ImmoFiscalReport::CHECK_FAILED => 0,
+	ImmoFiscalReport::CHECK_NONE => 0
 );
 foreach ($blocks as $block) {
-	$check = ImoFiscalReport::checkBlock($block, $figures, $rowamounts);
+	$check = ImmoFiscalReport::checkBlock($block, $figures, $rowamounts);
 	$checkstates[] = $check;
 	$checkcounters[$check['state']]++;
 }
 if (count($blocks) > 0) {
-	if ($checkcounters[ImoFiscalReport::CHECK_FAILED] > 0) {
-		print '<div class="error">' . $langs->trans("ImmoFiscalCheckSummaryFailed", $checkcounters[ImoFiscalReport::CHECK_FAILED]) . '</div>';
+	if ($checkcounters[ImmoFiscalReport::CHECK_FAILED] > 0) {
+		print '<div class="error">' . $langs->trans("ImmoFiscalCheckSummaryFailed", $checkcounters[ImmoFiscalReport::CHECK_FAILED]) . '</div>';
 	} else {
-		print '<div class="ok">' . $langs->trans("ImmoFiscalCheckSummary", count($blocks), $checkcounters[ImoFiscalReport::CHECK_OK], $checkcounters[ImoFiscalReport::CHECK_NONE], $checkcounters[ImoFiscalReport::CHECK_FAILED]) . '</div>';
+		print '<div class="ok">' . $langs->trans("ImmoFiscalCheckSummary", count($blocks), $checkcounters[ImmoFiscalReport::CHECK_OK], $checkcounters[ImmoFiscalReport::CHECK_NONE], $checkcounters[ImmoFiscalReport::CHECK_FAILED]) . '</div>';
 	}
 }
 
@@ -357,9 +357,9 @@ if (count($rows) > 0) {
 if ((string) $current['key'] === '2044' || (string) $current['key'] === '2042') {
 	// The social levies on a positive result, the rates and the
 	// deductible CSG share read from the year profile.
-	$foncierresult = ImoFiscalReport::reelResult($profile, $figures);
+	$foncierresult = ImmoFiscalReport::reelResult($profile, $figures);
 	if ($foncierresult > 0.0) {
-		$levies = ImoFiscalReport::socialLevies($profile, $foncierresult);
+		$levies = ImmoFiscalReport::socialLevies($profile, $foncierresult);
 		if ($levies !== null) {
 			print load_fiche_titre($langs->trans("ImmoFiscalSocialLevies"), '', '');
 			print '<div class="div-table-responsive">';
@@ -383,8 +383,8 @@ if ((string) $current['key'] === '2072S') {
 	// tantiemes, the shares rounded to the cent with the
 	// largest remainder rule.
 	$associes = $report->associes($fk_owner);
-	$sciresult = ImoFiscalReport::reelResult($profile, $figures);
-	$parts = ImoFiscalReport::quoteParts($associes, $sciresult);
+	$sciresult = ImmoFiscalReport::reelResult($profile, $figures);
+	$parts = ImmoFiscalReport::quoteParts($associes, $sciresult);
 	print load_fiche_titre($langs->trans("ImmoFiscalAssocies"), '', '');
 	if (count($associes) == 0) {
 		print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalNoAssocies") . '</div>';
@@ -508,7 +508,7 @@ if (count($blocks) > 0) {
 		print '<td class="right">' . price((float) $block['amount']) . '</td>';
 		print '</tr>';
 		$check = $checkstates[$blockindex];
-		if ($check['state'] === ImoFiscalReport::CHECK_FAILED) {
+		if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
 			print '<tr class="oddeven"><td colspan="4" class="error">' . $langs->trans("ImmoFiscalCheckFailed", price($check['gap'])) . '</td></tr>';
 		} else {
 			print '<tr class="oddeven"><td colspan="4" class="opacitymedium">' . $langs->trans("ImmoFiscalCheckOk") . '</td></tr>';
@@ -542,9 +542,9 @@ if (count($blocks) > 0) {
 		print '<td class="right">' . price((float) $block['amount']) . '</td>';
 		print '<td class="right">' . ($check['value'] !== null ? price($check['value']) : '-') . '</td>';
 		print '<td class="right">' . ($check['value'] !== null ? price($check['gap']) : '-') . '</td>';
-		if ($check['state'] === ImoFiscalReport::CHECK_FAILED) {
+		if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
 			print '<td class="error">' . $langs->trans("ImmoFiscalCheckFailed", price($check['gap'])) . '</td>';
-		} elseif ($check['state'] === ImoFiscalReport::CHECK_NONE) {
+		} elseif ($check['state'] === ImmoFiscalReport::CHECK_NONE) {
 			print '<td class="opacitymedium">' . $langs->trans("ImmoFiscalCheckNone") . '</td>';
 		} else {
 			print '<td>' . $langs->trans("ImmoFiscalCheckOk") . '</td>';

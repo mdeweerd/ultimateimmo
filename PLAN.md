@@ -289,6 +289,16 @@ Step 40. The owner types move to the admin tabs (SPEC: the left
   and the page carries the bar. PHPUnit: none, the menu rows
   rebuild at the next activation of the module.
 
+
+Step 41. The Imo spellings read Immo (SPEC: the fiscalite part
+  2 and the year-profile reports). The one-m class names of the
+  fiscal and indicator family and their file paths read the
+  double-m prefix everywhere (classes, includes, docblocks,
+  menu URLs, smoke pages), the nine one-m files moving to their
+  immo paths and the copro stats page calling the syndic
+  classification with its real name. PHPUnit: none, the renames
+  keep the behavior, the test requires read the new paths.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
