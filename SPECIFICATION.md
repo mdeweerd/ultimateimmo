@@ -761,6 +761,27 @@ same commit:
 
 Update history:
 
+- 2026-12-04: PLAN step 21, the syndic calls of funds under the
+  property record and the left menu families: the property card
+  opens the Appels de fonds tab (property/syndiccall.php), the
+  calls of the record with their lines count and their total,
+  the create of a call pre-filled with the property and the link
+  to the list of every property, which renders the property and
+  the syndic as their record links and carries the error report
+  button; the left menu regroups under one family per working
+  domain (the flat 21 top entries of the descriptor read as 11
+  families: the copropriete family carries the lots and the
+  calls with the error report, the fiscalite family carries the
+  demo case, the results, the fiscal lots, the loans, the
+  amortissements, the transfers, the furnished statements, the
+  SCPI and the valuations, and the repartition reads under the
+  costs), the fiscalite index page lists the pages of its family
+  and the menu rows of an installation refresh at the
+  reactivation of the module (the init of the descriptor rebuilds
+  them). The parked steps renumber (the fiscal data under its
+  records, the diagnostics overhaul, the demo data over three
+  years, the lot and rent rules: 21-24 to 22-25) and the selector
+  and banner audit of the whole module parks as the step 26.
 - 2026-12-04: PLAN step 20, the specimen of the receipt
   templates and the demo regeneration: the quittance template
   wrote its SPECIMEN under receipt while the admin preview

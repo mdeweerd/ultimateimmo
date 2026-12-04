@@ -181,6 +181,7 @@
 /custom/ultimateimmo/property/immoproperty_list.php
 /custom/ultimateimmo/property/immoproperty_note.php
 /custom/ultimateimmo/property/spread.php
+/custom/ultimateimmo/property/syndiccall.php
 /custom/ultimateimmo/public/index.php
 /custom/ultimateimmo/receipt/immoreceipt_card.php
 /custom/ultimateimmo/receipt/immoreceipt_document.php

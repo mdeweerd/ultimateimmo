@@ -364,12 +364,14 @@ ImmoSyndicCallLines = Zeilen des Abrufs
 ImmoSyndicCallLinesTotal = Summe der Zeilen des Abrufs
 MenuImmoSyndicCall = Hausgeldabrufe
 MenuNewImmoSyndicCall = Neuer Hausgeldabruf
+ImmoSyndicCallEveryProperty = Alle Objekte
 ImmoSyndicCallLine = Abrufzeile
 ImmoSyndicCallLineAmount = Betrag
 ImmoCoproLot = Einheit der Wohnungseigentümergemeinschaft
 ImmoCoproLotList = Einheiten der Wohnungseigentümergemeinschaft
 ImmoCoproLotTantiemes = Miteigentumsanteile
 ImmoCoproLotTantiemesInfo = Miteigentumsanteile der Einheit, der Schlüssel für die Aufteilung der Hausgeldabrufe auf die Eigentümer
+MenuImmoCopro = Wohnungseigentuemergemeinschaft
 MenuImmoCoproLot = Einheiten der Wohnungseigentümergemeinschaft
 MenuNewImmoCoproLot = Neue Einheit
 

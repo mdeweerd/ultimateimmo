@@ -87,6 +87,13 @@ function immopropertyPrepareHead($object)
 	$hselected = $h;
 	$h ++;
 
+	// The syndic calls of funds of this property: the tab reads the
+	// same list as the copro page, scoped to the record.
+	$head[$h][0] = dol_buildpath('/ultimateimmo/property/syndiccall.php', 1) . '?id=' . $object->id;
+	$head[$h][1] = $langs->trans("MenuImmoSyndicCall");
+	$head[$h][2] = 'syndiccall';
+	$h ++;
+
 	// Show more tabs from modules
 	// Entries must be declared in modules descriptor with line
 	//$this->tabs = array(

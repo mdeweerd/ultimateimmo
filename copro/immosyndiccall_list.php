@@ -26,7 +26,9 @@
 require_once __DIR__ . '/../core/bootstrap.php';
 
 require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
+require_once DOL_DOCUMENT_ROOT . '/societe/class/societe.class.php';
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -60,6 +62,9 @@ $newcardbutton = '';
 if ($user->rights->ultimateimmo->copro->write) {
 	$newcardbutton = dolGetButtonTitle($langs->trans('MenuNewImmoSyndicCall'), '', 'fa fa-plus-circle', dol_buildpath('/ultimateimmo/copro/immosyndiccall_card.php', 1) . '?action=create', '', $user->rights->ultimateimmo->copro->write);
 }
+// The error report of the classification engine reads next to the
+// list of every property.
+$newcardbutton .= dolGetButtonTitle($langs->trans('MenuImmoSyndicCallReport'), '', 'fa fa-exclamation-triangle', dol_buildpath('/ultimateimmo/copro/immosyndiccall_report.php', 1), '', 1);
 
 print '<div class="div-table-responsive">';
 print '<table class="noborder centpercent">';
@@ -79,12 +84,24 @@ if (count($calls) == 0) {
 	print '<tr><td colspan="9"><span class="opacitymedium">' . $langs->trans("NoRecordFound") . '</span></td></tr>';
 }
 
+$property = new ImmoProperty($db);
+$thirdparty = new Societe($db);
 foreach ($calls as $call) {
+	// The property of the call reads as its record link, the
+	// syndic as its thirdparty link.
+	$property->id = 0;
+	if (!empty($call->fk_property)) {
+		$property->fetch($call->fk_property);
+	}
+	$thirdparty->id = 0;
+	if (!empty($call->fk_soc)) {
+		$thirdparty->fetch($call->fk_soc);
+	}
 	print '<tr class="oddeven">';
 	print '<td>' . $call->getNomUrl(1) . '</td>';
 	print '<td>' . dol_escape_htmltag($call->label) . '</td>';
-	print '<td>' . (empty($call->fk_property) ? '' : (int) $call->fk_property) . '</td>';
-	print '<td>' . (empty($call->fk_soc) ? '' : (int) $call->fk_soc) . '</td>';
+	print '<td>' . ($property->id > 0 ? $property->getNomUrl(1) : '') . '</td>';
+	print '<td>' . ($thirdparty->id > 0 ? $thirdparty->getNomUrl(1) : '') . '</td>';
 	print '<td>' . dol_print_date($call->date_call, 'day') . '</td>';
 	print '<td class="right">' . (int) $call->countLines() . '</td>';
 	print '<td class="right">' . price($call->getLinesTotal()) . '</td>';

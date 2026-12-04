@@ -775,6 +775,7 @@ class modUltimateimmo extends DolibarrModules
 		$r = 0;
 
 		// Add here entries to declare new menus
+
 		$this->menu[$r++] = array(
 			'fk_menu' => '',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -794,7 +795,19 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
-///Owner
+		// The left menu carries one family per working domain of
+		// the module: the owners, the properties, the compteurs,
+		// the renters, the rents, the receipts, the payments and
+		// the costs (the repartition of the charges reads under
+		// it), then the copropriete family of the fiscal lot
+		// (the lots and the syndic calls of funds with their
+		// error report) and the fiscalite family, which carries
+		// the declarations and the fiscal data records the same
+		// way (the fiscal lots, the results, the loans, the
+		// amortissements, the transfers, the furnished rental
+		// statements, the SCPI and the valuations), the
+		// dictionary entry last. Every page of the old flat menu
+		// stays reachable under its family.
 
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
@@ -814,6 +827,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoowner',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -832,6 +846,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoowner',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -850,6 +865,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoowner',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -887,6 +903,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoproperty',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -906,27 +923,6 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
-		//Lot Fiscal
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
-			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
-			'type' => 'left',                            // This is a Left menu entry
-			'titre' => 'MenuImmoLotFiscal',
-			'mainmenu' => 'properties',
-			'leftmenu' => 'ultimateimmo_immobuilding',
-			'url' => '/ultimateimmo/building/immobuilding_list.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
-			'perms' => '1',
-			// Use 'perms'=>'$user->rights->ultimateimmo->level1->level2' if you want your menu with a permission rules
-			'target' => '',
-			'user' => 2
-		);                                // 0=Menu for internal users, 1=external users, 2=both 		// 0=Menu for internal users, 1=external users, 2=both
-
-		//Compteur
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -945,6 +941,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocompteur',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -982,6 +979,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);        // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocompteur',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1000,6 +998,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocompteur',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1019,7 +1018,6 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		//// renter
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1038,6 +1036,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immorenter',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1057,10 +1056,6 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
-
-		/// rent
-
-
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1079,6 +1074,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immorent',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1098,9 +1094,6 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
-
-		// receipt
-
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1119,7 +1112,6 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
-
 
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoreceipt',
@@ -1196,6 +1188,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immopayment',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1214,6 +1207,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immopayment',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1270,6 +1264,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocost',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
@@ -1307,7 +1302,6 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
-
 
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocost',
@@ -1348,7 +1342,7 @@ class modUltimateimmo extends DolibarrModules
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocost',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
 			'type' => 'left',                            // This is a Left menu entry
 			'titre' => 'MenuSpreadCharges',
@@ -1366,9 +1360,150 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
+		// The copropriete family: the lots and the syndic calls
+		// of funds read under one family, the calls with their
+		// error report; the property record carries the calls of
+		// its own property under its card (property/
+		// syndiccall.php, the tab of immopropertyPrepareHead).
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoCopro',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immocopro',
+			'url' => '/ultimateimmo/copro/immocoprolot_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoCoproLot',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/copro/immocoprolot_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro',
+			'type' => 'left',
+			'titre' => 'MenuImmoSyndicCall',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/copro/immosyndiccall_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro',
+			'type' => 'left',
+			'titre' => 'MenuNewImmoSyndicCall',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/copro/immosyndiccall_card.php?action=create',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro',
+			'type' => 'left',
+			'titre' => 'MenuImmoSyndicCallReport',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immosyndiccall_report',
+			'url' => '/ultimateimmo/copro/immosyndiccall_report.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
 
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscal',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immoindex',
+			'url' => '/ultimateimmo/fiscal/immoindex.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoFiscalDeclarations',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immodeclarations.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoIfiSnapshot',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/ifi/imoifi_snapshot.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The demo test case of the bo reads under the fiscalite
+		// family the way the fiscalite index links it.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'ImmoFiscalDemoTitle',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/fiscal/immodemo.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
 			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
 			'type' => 'left',                            // This is a Left menu entry
 			'titre' => 'MenuStatisticsResult',
@@ -1386,12 +1521,27 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);                                // 0=Menu for internal users, 1=external users, 2=both
 
-
-		// The loan of the fiscal lot (SPECIFICATION.md, Fiscalite
-		// section): the list of the borrowings and the create entry,
-		// under the properties main menu with the other objects.
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			// '' if this is a top menu. For left menu, use 'fk_mainmenu=xxx' or 'fk_mainmenu=xxx,fk_leftmenu=yyy' where xxx is mainmenucode and yyy is a leftmenucode
+			'type' => 'left',                            // This is a Left menu entry
+			'titre' => 'MenuImmoLotFiscal',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immobuilding',
+			'url' => '/ultimateimmo/building/immobuilding_list.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			// Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			// Define condition to show or hide menu entry. Use '$conf->ultimateimmo->enabled' if entry must be visible if module is enabled. Use '$leftmenu==\'system\'' to show if leftmenu system is selected.
+			'perms' => '1',
+			// Use 'perms'=>'$user->rights->ultimateimmo->level1->level2' if you want your menu with a permission rules
+			'target' => '',
+			'user' => 2
+		);                                // 0=Menu for internal users, 1=external users, 2=both 		// 0=Menu for internal users, 1=external users, 2=both
+
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
 			'type' => 'left',
 			'titre' => 'MenuImmoLoan',
 			'mainmenu' => 'properties',
@@ -1404,6 +1554,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoloan',
 			'type' => 'left',
@@ -1419,11 +1570,8 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		// The amortissement register of the fiscal lot (SPECIFICATION.md,
-		// Fiscalite section): the list of the registers and the create
-		// entry, under the properties main menu with the other objects.
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
 			'type' => 'left',
 			'titre' => 'MenuImmoPropertyAmort',
 			'mainmenu' => 'properties',
@@ -1436,6 +1584,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immopropertyamort',
 			'type' => 'left',
@@ -1451,139 +1600,8 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		// The copropriete objects of the fiscal lot (SPECIFICATION.md,
-		// Fiscalite section): the syndic calls of funds and the lots,
-		// with their create entries.
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
-			'type' => 'left',
-			'titre' => 'MenuImmoSyndicCall',
-			'mainmenu' => 'properties',
-			'leftmenu' => 'ultimateimmo_immosyndiccall',
-			'url' => '/ultimateimmo/copro/immosyndiccall_list.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '1',
-			'target' => '',
-			'user' => 2
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immosyndiccall',
-			'type' => 'left',
-			'titre' => 'MenuNewImmoSyndicCall',
-			'mainmenu' => 'properties',
-			'leftmenu' => '',
-			'url' => '/ultimateimmo/copro/immosyndiccall_card.php?action=create',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '1',
-			'target' => '',
-			'user' => 2
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
-			'type' => 'left',
-			'titre' => 'MenuImmoCoproLot',
-			'mainmenu' => 'properties',
-			'leftmenu' => 'ultimateimmo_immocoprolot',
-			'url' => '/ultimateimmo/copro/immocoprolot_list.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '1',
-			'target' => '',
-			'user' => 2
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocoprolot',
-			'type' => 'left',
-			'titre' => 'MenuNewImmoCoproLot',
-			'mainmenu' => 'properties',
-			'leftmenu' => '',
-			'url' => '/ultimateimmo/copro/immocoprolot_card.php?action=create',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '1',
-			'target' => '',
-			'user' => 2
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
-			'type' => 'left',
-			'titre' => 'MenuImmoSyndicCallReport',
-			'mainmenu' => 'properties',
-			'leftmenu' => 'ultimateimmo_immosyndiccall_report',
-			'url' => '/ultimateimmo/copro/immosyndiccall_report.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '1',
-			'target' => '',
-			'user' => 2
-		);
-
-		// The fiscalite family of the part 2 (SPECIFICATION.md,
-		// the fiscalite menu and the year-profile reports): the
-		// declarations page under fiscal/ with its fiscal year and
-		// owner selectors and one tab per declaration type in the
-		// recorded build order (the 2042SPE of the non-resident
-		// lessors first, then the 2072-S of the SCI a l impot sur
-		// le revenu and the 2072-C-SD of the SCI a l impot sur les
-		// societes, then the 2044, the 2042 zone 4, the IFI 2725 and
-		// the furnished), plus the IFI snapshot of the frozen figures
-		// of the 1st of January.
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
-			'type' => 'left',
-			'titre' => 'MenuImmoFiscal',
-			'mainmenu' => 'properties',
-			'leftmenu' => 'ultimateimmo_immoindex',
-			'url' => '/ultimateimmo/fiscal/immoindex.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '$user->rights->ultimateimmo->fiscal->read',
-			'target' => '',
-			'user' => 2
-		);
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
-			'type' => 'left',
-			'titre' => 'MenuImmoFiscalDeclarations',
-			'mainmenu' => 'properties',
-			'leftmenu' => '',
-			'url' => '/ultimateimmo/fiscal/immodeclarations.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '$user->rights->ultimateimmo->fiscal->read',
-			'target' => '',
-			'user' => 2
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
-			'type' => 'left',
-			'titre' => 'MenuImmoIfiSnapshot',
-			'mainmenu' => 'properties',
-			'leftmenu' => '',
-			'url' => '/ultimateimmo/ifi/imoifi_snapshot.php',
-			'langs' => 'ultimateimmo@ultimateimmo',
-			'position' => 1100 + $r,
-			'enabled' => '$conf->ultimateimmo->enabled',
-			'perms' => '1',
-			'target' => '',
-			'user' => 2
-		);
-
-		// The property transfer events of the fiscal lot
-		// (SPECIFICATION.md, Fiscalite section): the list of the
-		// transfers and the create entry, under the properties main
-		// menu with the other objects.
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
 			'type' => 'left',
 			'titre' => 'MenuImmoPropertyTransfer',
 			'mainmenu' => 'properties',
@@ -1596,6 +1614,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immopropertytransfer',
 			'type' => 'left',
@@ -1611,12 +1630,8 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		// The platform statements of the short-term furnished
-		// rentals of the fiscal lot (SPECIFICATION.md, Fiscalite
-		// section): the list of the statements and the create entry,
-		// under the properties main menu with the other objects.
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
 			'type' => 'left',
 			'titre' => 'MenuImmoMeubleStatement',
 			'mainmenu' => 'properties',
@@ -1629,6 +1644,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immomeublestatement',
 			'type' => 'left',
@@ -1644,12 +1660,8 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		// The SCPI parts register of the fiscal lot
-		// (SPECIFICATION.md, Fiscalite section): the list of the
-		// holdings and the create entry, under the properties main
-		// menu with the other objects.
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
 			'type' => 'left',
 			'titre' => 'MenuImmoScpi',
 			'mainmenu' => 'properties',
@@ -1662,6 +1674,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoscpi',
 			'type' => 'left',
@@ -1677,13 +1690,8 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
-		// The valuation records and the IFI snapshots of the fiscal
-		// lot (SPECIFICATION.md, IFI and valuation section): the
-		// value history of the properties, the create entry and the
-		// IFI snapshot page, under the properties main menu with the
-		// other objects.
 		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=properties',
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
 			'type' => 'left',
 			'titre' => 'MenuImmoValuation',
 			'mainmenu' => 'properties',
@@ -1696,6 +1704,7 @@ class modUltimateimmo extends DolibarrModules
 			'target' => '',
 			'user' => 2
 		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immovaluation',
 			'type' => 'left',

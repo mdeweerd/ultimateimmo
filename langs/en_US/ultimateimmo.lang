@@ -456,12 +456,14 @@ ImmoSyndicCallLines = Lines of the call of funds
 ImmoSyndicCallLinesTotal = Total of the lines of the call
 MenuImmoSyndicCall = Syndic calls of funds
 MenuNewImmoSyndicCall = New syndic call of funds
+ImmoSyndicCallEveryProperty = Every property
 ImmoSyndicCallLine = Call of funds line
 ImmoSyndicCallLineAmount = Amount
 ImmoCoproLot = Copropriete lot
 ImmoCoproLotList = Copropriete lots
 ImmoCoproLotTantiemes = Tantiemes
 ImmoCoproLotTantiemesInfo = Tantiemes of the lot in the copropriete, the repartition key of the calls of funds over the owners
+MenuImmoCopro = Copropriete
 MenuImmoCoproLot = Copropriete lots
 MenuNewImmoCoproLot = New copropriete lot
 
