@@ -1261,6 +1261,14 @@ makes it possible.
       justifications and the pieces sheet with the detail of the
       computation). The declarations page already reads under the
       fiscalite family of the left menu.
+- [x] The specimen previews of the receipt templates open in a
+      popup: the preview link of the template table shows its
+      label next to the icon and opens a new window, and the
+      specimen action redirects at document.php with the
+      attachment flag off (the core document.php answers with
+      the download dialog without the flag), so the browser
+      renders the specimen inline in the popup and the admin
+      page stays open behind it.
 - [ ] Step 23, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the
