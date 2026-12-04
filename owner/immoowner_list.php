@@ -551,9 +551,6 @@ if (empty($reshook)) {
 					if (!$i) {
 						$totalarray['pos'][$totalarray['nbfield']] = 't.' . $key;
 					}
-					if (!isset($totalarray['val'])) {
-						$totalarray['val'] = array();
-					}
 					if (!isset($totalarray['val']['t.' . $key])) {
 						$totalarray['val']['t.' . $key] = 0;
 					}
