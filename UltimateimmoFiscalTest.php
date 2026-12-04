@@ -59,7 +59,7 @@ dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/class/immofiscalrepartition.class.php');
-dol_include_once('/ultimateimmo/class/imosyndicclassification.class.php');
+dol_include_once('/ultimateimmo/class/immosyndicclassification.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_transfer.class.php');
 dol_include_once('/ultimateimmo/class/immomeuble_statement.class.php');
 dol_include_once('/ultimateimmo/class/immomeuble_statement_line.class.php');
@@ -70,14 +70,14 @@ dol_include_once('/ultimateimmo/class/immoscpi_ifu.class.php');
 dol_include_once('/ultimateimmo/class/immoscpicession.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 dol_include_once('/ultimateimmo/class/immoifi.class.php');
-dol_include_once('/ultimateimmo/class/imoifiengine.class.php');
-dol_include_once('/ultimateimmo/class/imoindicators.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalprofile.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscalreport.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imodemofiscal.class.php');
-dol_include_once('/ultimateimmo/class/fiscal/imofiscaljustification.class.php');
+dol_include_once('/ultimateimmo/class/immoifiengine.class.php');
+dol_include_once('/ultimateimmo/class/immoindicators.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscalprofile.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscalreport.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immodemofiscal.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immofiscaljustification.class.php');
 dol_include_once('/ultimateimmo/class/immodata.class.php');
-dol_include_once('/ultimateimmo/fiscal/export/imofiscalxlsx.class.php');
+dol_include_once('/ultimateimmo/fiscal/export/immofiscalxlsx.class.php');
 
 /**
  * PHPUnit cases of the fiscalite lot.
@@ -1498,29 +1498,29 @@ final class UltimateimmoFiscalTest extends TestCase
 		global $db;
 
 		// The pure engines first, without any database round trip.
-		$this->assertSame(0.06, ImoIndicators::grossYield(12000.0, 200000.0), 'The gross yield must be the annual rent over the value');
-		$this->assertSame(0.048, ImoIndicators::netYield(9600.0, 200000.0), 'The net yield must be the net annual rent over the value');
-		$this->assertSame(0.0, ImoIndicators::netYield(100.0, 0.0), 'A value that is not positive carries no yield');
+		$this->assertSame(0.06, ImmoIndicators::grossYield(12000.0, 200000.0), 'The gross yield must be the annual rent over the value');
+		$this->assertSame(0.048, ImmoIndicators::netYield(9600.0, 200000.0), 'The net yield must be the net annual rent over the value');
+		$this->assertSame(0.0, ImmoIndicators::netYield(100.0, 0.0), 'A value that is not positive carries no yield');
 
 		$t0 = 1700000000;
 		$flows = array(
 			array('date' => $t0, 'amount' => -1000.0),
 			array('date' => $t0 + (int) (365.25 * 86400), 'amount' => 1100.0),
 		);
-		$tri = ImoIndicators::irr($flows);
+		$tri = ImmoIndicators::irr($flows);
 		$this->assertNotNull($tri, 'The TRI of a flow that changes sign must exist');
 		$this->assertEqualsWithDelta(0.10, $tri, 1e-6, 'The TRI of minus 1000 then 1100 one year later must be 10 percent');
-		$this->assertNull(ImoIndicators::irr(array($flows[1], $flows[1])), 'The TRI of flows that never change sign must not exist');
+		$this->assertNull(ImmoIndicators::irr(array($flows[1], $flows[1])), 'The TRI of flows that never change sign must not exist');
 
 		$series = array(
 			array('date' => $t0, 'value' => 100.0),
 			array('date' => $t0 + 86400, 'value' => 200.0),
 		);
-		$this->assertSame(200.0, ImoIfiEngine::valuationAtDate($series, $t0 + 86400), 'The value at a date must be the latest valuation at or before it');
-		$this->assertSame(100.0, ImoIfiEngine::valuationAtDate($series, $t0 + 43200), 'The value between two valuations must be the earlier one');
-		$this->assertSame(0.0, ImoIfiEngine::valuationAtDate($series, $t0 - 1), 'A date before the first valuation carries the zero value');
+		$this->assertSame(200.0, ImmoIfiEngine::valuationAtDate($series, $t0 + 86400), 'The value at a date must be the latest valuation at or before it');
+		$this->assertSame(100.0, ImmoIfiEngine::valuationAtDate($series, $t0 + 43200), 'The value between two valuations must be the earlier one');
+		$this->assertSame(0.0, ImmoIfiEngine::valuationAtDate($series, $t0 - 1), 'A date before the first valuation carries the zero value');
 
-		$parts = ImoIfiEngine::snapshot(
+		$parts = ImmoIfiEngine::snapshot(
 			array(array(array('date' => $t0, 'value' => 300000.0))),
 			array(array('value' => 20000.0)),
 			array(array('balance' => 50000.0)),
@@ -1531,7 +1531,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(50000.0, $parts['debt_part'], 'The debt part must sum the loan balances');
 		$this->assertSame(270000.0, $parts['taxable_base'], 'The taxable base must be the assets minus the debts');
 
-		$parts = ImoIfiEngine::snapshot(
+		$parts = ImmoIfiEngine::snapshot(
 			array(),
 			array(array('value' => 20000.0)),
 			array(array('balance' => 50000.0)),
@@ -1652,7 +1652,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		// The snapshot freezes the parts of the 1st of January 2027
 		// through the pure engine, then stores them as data.
 		$valuationts = (int) (is_numeric($storedvaluation->valuation_date) ? $storedvaluation->valuation_date : dol_stringtotime($storedvaluation->valuation_date, 1));
-		$parts = ImoIfiEngine::snapshot(
+		$parts = ImmoIfiEngine::snapshot(
 			array(array(array('date' => $valuationts, 'value' => (float) $storedvaluation->value))),
 			array(array('value' => (float) $register->purchase_price)),
 			array(array('balance' => $balance)),
@@ -1711,44 +1711,44 @@ final class UltimateimmoFiscalTest extends TestCase
 	 */
 	public function testYearProfilesFallbackAndMechanismActivation()
 	{
-		$this->assertSame(array(2024, 2025, 2026), ImoFiscalProfile::availableYears(), 'The shipped profile years list ascending');
+		$this->assertSame(array(2024, 2025, 2026), ImmoFiscalProfile::availableYears(), 'The shipped profile years list ascending');
 
-		$p2026 = ImoFiscalProfile::load(2026);
+		$p2026 = ImmoFiscalProfile::load(2026);
 		$this->assertIsArray($p2026, 'The profile of an exact year loads');
 		$this->assertSame(2026, $p2026['effective_year'], 'The exact year is the effective year');
 		$this->assertFalse($p2026['fallback'], 'An exact year carries no fallback flag');
 
-		$p2027 = ImoFiscalProfile::load(2027);
+		$p2027 = ImmoFiscalProfile::load(2027);
 		$this->assertIsArray($p2027, 'A missing year falls back to the closest lower profile');
 		$this->assertSame(2027, $p2027['requested_year'], 'The requested year stays the asked one');
 		$this->assertSame(2026, $p2027['effective_year'], 'The fallback resolves to the closest lower year');
 		$this->assertTrue($p2027['fallback'], 'The fallback carries the warning flag');
 
-		$this->assertNull(ImoFiscalProfile::load(2023), 'Without any profile at or below the year the loader refuses');
+		$this->assertNull(ImmoFiscalProfile::load(2023), 'Without any profile at or below the year the loader refuses');
 
-		$p2025 = ImoFiscalProfile::load(2025);
+		$p2025 = ImmoFiscalProfile::load(2025);
 		$this->assertIsArray($p2025, 'The profile of 2025 loads');
-		$p2024 = ImoFiscalProfile::load(2024);
+		$p2024 = ImmoFiscalProfile::load(2024);
 		$this->assertIsArray($p2024, 'The profile of 2024 loads');
 
-		$this->assertTrue(ImoFiscalProfile::mechanismActive($p2025, 'meuble_tourisme_classe_micro'), 'The furnished-tourism mechanism runs for 2025');
-		$this->assertTrue(ImoFiscalProfile::mechanismActive($p2026, 'meuble_tourisme_classe_micro'), 'The furnished-tourism mechanism runs for 2026');
-		$this->assertFalse(ImoFiscalProfile::mechanismActive($p2024, 'meuble_tourisme_classe_micro'), 'The 2024 profile does not list the furnished-tourism mechanism');
-		$this->assertNull(ImoFiscalProfile::mechanism($p2024, 'meuble_tourisme_classe_micro'), 'A mechanism the year does not list carries no entry');
-		$mechanism = ImoFiscalProfile::mechanism($p2026, 'meuble_tourisme_classe_micro');
+		$this->assertTrue(ImmoFiscalProfile::mechanismActive($p2025, 'meuble_tourisme_classe_micro'), 'The furnished-tourism mechanism runs for 2025');
+		$this->assertTrue(ImmoFiscalProfile::mechanismActive($p2026, 'meuble_tourisme_classe_micro'), 'The furnished-tourism mechanism runs for 2026');
+		$this->assertFalse(ImmoFiscalProfile::mechanismActive($p2024, 'meuble_tourisme_classe_micro'), 'The 2024 profile does not list the furnished-tourism mechanism');
+		$this->assertNull(ImmoFiscalProfile::mechanism($p2024, 'meuble_tourisme_classe_micro'), 'A mechanism the year does not list carries no entry');
+		$mechanism = ImmoFiscalProfile::mechanism($p2026, 'meuble_tourisme_classe_micro');
 		$this->assertIsArray($mechanism, 'The mechanism entry of 2026 reads back');
 		$this->assertSame(0.50, $mechanism['parameters']['abattement'], 'The mechanism parameters carry the abattement');
 
-		$this->assertSame(0.172, ImoFiscalProfile::rate($p2024, 'prelevements_sociaux'), 'The social levies rate reads from the 2024 profile');
-		$this->assertNull(ImoFiscalProfile::rate($p2024, 'meuble_tourisme_classe_abattement'), 'The 2024 profile records no furnished-tourism rate');
-		$this->assertSame(0.50, ImoFiscalProfile::rate($p2025, 'meuble_tourisme_classe_abattement'), 'The 2025 profile records the furnished-tourism abattement of the loi n 2024-1039');
-		$this->assertNotNull(ImoFiscalProfile::rateSource($p2024, 'prelevements_sociaux'), 'Every rate carries its source reference');
+		$this->assertSame(0.172, ImmoFiscalProfile::rate($p2024, 'prelevements_sociaux'), 'The social levies rate reads from the 2024 profile');
+		$this->assertNull(ImmoFiscalProfile::rate($p2024, 'meuble_tourisme_classe_abattement'), 'The 2024 profile records no furnished-tourism rate');
+		$this->assertSame(0.50, ImmoFiscalProfile::rate($p2025, 'meuble_tourisme_classe_abattement'), 'The 2025 profile records the furnished-tourism abattement of the loi n 2024-1039');
+		$this->assertNotNull(ImmoFiscalProfile::rateSource($p2024, 'prelevements_sociaux'), 'Every rate carries its source reference');
 
-		$box = ImoFiscalProfile::boxForCategory($p2026, 'loan_interest');
+		$box = ImmoFiscalProfile::boxForCategory($p2026, 'loan_interest');
 		$this->assertIsArray($box, 'The loan interest category maps to a declaration box');
 		$this->assertSame('2044', $box['form'], 'The loan interest feeds the 2044');
 		$this->assertSame('250', $box['box'], 'The loan interest feeds the box 250');
-		$this->assertNull(ImoFiscalProfile::boxForCategory($p2026, 'unknown_category'), 'An unmapped category carries no box');
+		$this->assertNull(ImmoFiscalProfile::boxForCategory($p2026, 'unknown_category'), 'An unmapped category carries no box');
 	}
 
 	/**
@@ -1764,7 +1764,7 @@ final class UltimateimmoFiscalTest extends TestCase
 	{
 		// The pure rows first: the figures of a year through the
 		// 2025 profile.
-		$profile = ImoFiscalProfile::load(2025);
+		$profile = ImmoFiscalProfile::load(2025);
 		$this->assertIsArray($profile, 'The 2025 profile must load for the report rows');
 
 		$figures = array(
@@ -1776,10 +1776,10 @@ final class UltimateimmoFiscalTest extends TestCase
 			'scpi_foncier' => 300.0,
 			'scpi_interest' => 50.0
 		);
-		$result = ImoFiscalReport::reelResult($profile, $figures);
+		$result = ImmoFiscalReport::reelResult($profile, $figures);
 		$this->assertSame(7610.0, $result, 'The foncier result carries the rents and the SCPI net quote-part, minus the charges, the forfait and the interests');
 
-		$rows = ImoFiscalReport::formRows($profile, $figures, '2044');
+		$rows = ImmoFiscalReport::formRows($profile, $figures, '2044');
 		$this->assertCount(9, $rows, 'The 2044 carries its charge rows, its total and its result');
 		$bybox = array();
 		foreach ($rows as $row) {
@@ -1798,7 +1798,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		// keeps the box 250 away instead of a row at zero.
 		$noloanfigures = $figures;
 		$noloanfigures['loan_interest'] = 0.0;
-		$rowsnoloan = ImoFiscalReport::formRows($profile, $noloanfigures, '2044');
+		$rowsnoloan = ImmoFiscalReport::formRows($profile, $noloanfigures, '2044');
 		$this->assertCount(8, $rowsnoloan, 'The 2044 without loan interests carries no loan row');
 		$noloanboxes = array();
 		foreach ($rowsnoloan as $row) {
@@ -1808,7 +1808,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame('ImmoFiscalResult', (string) $rowsnoloan[7]['labelkey'], 'The result row closes the 2044 without the loan row');
 		$this->assertSame(8110.0, (float) $rowsnoloan[7]['amount'], 'The result row keeps its amount without the loan row');
 
-		$rows2042 = ImoFiscalReport::formRows($profile, $figures, '2042');
+		$rows2042 = ImmoFiscalReport::formRows($profile, $figures, '2042');
 		$this->assertCount(2, $rows2042, 'The 2042 zone 4 carries the 4BA result and the 4BE micro-foncier comparison');
 		$this->assertSame('4BA', (string) $rows2042[0]['box'], 'The foncier result feeds the 4BA');
 		$this->assertSame(7610.0, (float) $rows2042[0]['amount'], 'The 4BA carries the foncier result');
@@ -1821,7 +1821,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		// lines the module rows read, the total of the deductions
 		// reading without the loan interests the way the cadre
 		// totals them.
-		$rowssci = ImoFiscalReport::formRows($profile, $figures, '2072-S');
+		$rowssci = ImmoFiscalReport::formRows($profile, $figures, '2072-S');
 		$this->assertCount(4, $rowssci, 'The 2072-S carries its rents, its charges total, its interests and its result');
 		foreach ($rowssci as $row) {
 			$this->assertSame('2072-S-A1-SD', (string) $row['form'], 'Every row of the 2072-S cites the annexe 1 of the form');
@@ -1834,9 +1834,9 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(500.0, (float) $rowssci[2]['amount'], 'The line 17 carries the stored loan interests');
 		$this->assertSame('VII-23', (string) $rowssci[3]['box'], 'The result reads the line 23 of the cadre VII');
 		$this->assertSame(7610.0, (float) $rowssci[3]['amount'], 'The result carries the foncier result');
-		$this->assertSame(2140.0, ImoFiscalReport::computeTerms($rowssci[1]['computes'], $figures, array()), 'The composition terms rebuild the charges total without the interests');
-		$this->assertSame(7610.0, ImoFiscalReport::computeTerms($rowssci[3]['computes'], $figures, array('rents' => 10000.0, 'totalcharges' => 2140.0)), 'The composition terms rebuild the result from its rows');
-		$rowsscic = ImoFiscalReport::formRows($profile, $figures, '2072-C-SD');
+		$this->assertSame(2140.0, ImmoFiscalReport::computeTerms($rowssci[1]['computes'], $figures, array()), 'The composition terms rebuild the charges total without the interests');
+		$this->assertSame(7610.0, ImmoFiscalReport::computeTerms($rowssci[3]['computes'], $figures, array('rents' => 10000.0, 'totalcharges' => 2140.0)), 'The composition terms rebuild the result from its rows');
+		$rowsscic = ImmoFiscalReport::formRows($profile, $figures, '2072-C-SD');
 		$this->assertCount(4, $rowsscic, 'The 2072-C-SD carries its rents, its charges total, its interests and its result');
 		foreach ($rowsscic as $row) {
 			$this->assertSame('2072-C-A1-SD', (string) $row['form'], 'Every row of the 2072-C-SD cites the annexe 1 of the form');
@@ -1846,20 +1846,20 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame('VII-20', (string) $rowsscic[2]['box'], 'The interests read the line 20 of the cadre VII of the 2072-C');
 		$this->assertSame('VII-26', (string) $rowsscic[3]['box'], 'The result reads the line 26 of the cadre VII of the 2072-C');
 		$this->assertSame(7610.0, (float) $rowsscic[3]['amount'], 'The result of the 2072-C carries the foncier result');
-		$rowssciloan0 = ImoFiscalReport::formRows($profile, $noloanfigures, '2072-S');
+		$rowssciloan0 = ImmoFiscalReport::formRows($profile, $noloanfigures, '2072-S');
 		$this->assertCount(3, $rowssciloan0, 'The 2072-S without loan interests carries no interests line');
 		$this->assertSame(8110.0, (float) $rowssciloan0[2]['amount'], 'The result without interests stays the foncier result');
 
 		// The deficit split along the ceiling of the profile.
 		$deficitfigures = array('rents' => 1000.0, 'categories' => array('taxe_fonciere' => 2000.0));
-		$this->assertSame(-1000.0, ImoFiscalReport::reelResult($profile, $deficitfigures), 'The charges over the rents leave a deficit');
-		$rowsdeficit = ImoFiscalReport::formRows($profile, $deficitfigures, '2042');
+		$this->assertSame(-1000.0, ImmoFiscalReport::reelResult($profile, $deficitfigures), 'The charges over the rents leave a deficit');
+		$rowsdeficit = ImmoFiscalReport::formRows($profile, $deficitfigures, '2042');
 		$this->assertCount(2, $rowsdeficit, 'The deficit 2042 carries the 4BB and the 4BE comparison');
 		$this->assertSame('4BB', (string) $rowsdeficit[0]['box'], 'The deficit below the ceiling is fully imputable');
 		$this->assertSame(-1000.0, (float) $rowsdeficit[0]['amount'], 'The 4BB carries the imputable deficit');
 
 		// The social levies read the rates of the profile.
-		$levies = ImoFiscalReport::socialLevies($profile, 7610.0);
+		$levies = ImmoFiscalReport::socialLevies($profile, 7610.0);
 		$this->assertIsArray($levies, 'The 2025 profile records the prelevements sociaux');
 		$this->assertEqualsWithDelta(1308.92, (float) $levies['total'], 0.001, 'The levies total carries the profile rate');
 		$this->assertEqualsWithDelta(517.48, (float) $levies['csg_deductible'], 0.001, 'The deductible CSG share carries the profile rate');
@@ -1872,13 +1872,13 @@ final class UltimateimmoFiscalTest extends TestCase
 			array('name' => 'Associe B', 'tantiemes' => 3),
 			array('name' => 'Associe C', 'tantiemes' => 1)
 		);
-		$parts = ImoFiscalReport::quoteParts($associes, 100.01);
+		$parts = ImmoFiscalReport::quoteParts($associes, 100.01);
 		$this->assertCount(3, $parts, 'The three associes of the fixture carry a quote-part each');
 		$this->assertEqualsWithDelta(55.56, (float) $parts[0]['amount'], 0.0001, 'The first associe carries five ninths');
 		$this->assertEqualsWithDelta(33.34, (float) $parts[1]['amount'], 0.0001, 'The second associe carries three ninths and the largest remainder');
 		$this->assertEqualsWithDelta(11.11, (float) $parts[2]['amount'], 0.0001, 'The third associe carries one ninth');
 		$this->assertEqualsWithDelta(100.01, (float) ($parts[0]['amount'] + $parts[1]['amount'] + $parts[2]['amount']), 0.0001, 'The quote-parts sum back to the amount');
-		$this->assertSame(array(), ImoFiscalReport::quoteParts(array(), 100.0), 'Without associes there is no quote-part');
+		$this->assertSame(array(), ImmoFiscalReport::quoteParts(array(), 100.0), 'Without associes there is no quote-part');
 
 		// The DB side: the SCI of the IR regime, its property, its
 		// three associes and the figures of the year.
@@ -2067,13 +2067,13 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The figures of the SCI for 2026 read from the part 1
 		// data, the report assembling the declaration rows.
-		$report = new ImoFiscalReport($db);
+		$report = new ImmoFiscalReport($db);
 		$figuresdb = $report->figures($profile, $sciid, 2026);
 		$this->assertSame(8000.0, (float) $figuresdb['rents'], 'The rents of the year sum the two receipts of the SCI');
 		$this->assertSame(1, (int) $figuresdb['rented_properties'], 'One rented local carries the receipts');
 		$this->assertSame(1000.0, (float) $figuresdb['categories']['taxe_fonciere'], 'The taxe fonciere category sums the cost line of the bound type');
 		$this->assertSame(20.0, (float) $figuresdb['frais_gestion_forfait'], 'The frais de gestion forfait covers one rented local at the profile rate');
-		$this->assertSame(6980.0, ImoFiscalReport::reelResult($profile, $figuresdb), 'The foncier result of the SCI carries the rents minus the taxe fonciere and the forfait');
+		$this->assertSame(6980.0, ImmoFiscalReport::reelResult($profile, $figuresdb), 'The foncier result of the SCI carries the rents minus the taxe fonciere and the forfait');
 
 		// The associes of the SCI read from the lots of its
 		// property and the quote-parts of the result along their
@@ -2085,7 +2085,7 @@ final class UltimateimmoFiscalTest extends TestCase
 			$totaltantiemes += (int) $associedb['tantiemes'];
 		}
 		$this->assertSame(1000, $totaltantiemes, 'The lots of the associes carry 1000 tantiemes');
-		$partsdb = ImoFiscalReport::quoteParts($associesdb, 6980.0);
+		$partsdb = ImmoFiscalReport::quoteParts($associesdb, 6980.0);
 		$this->assertCount(3, $partsdb, 'The three associes carry a quote-part of the result each');
 		$this->assertEqualsWithDelta(6980.0 * 600 / 1000, (float) $partsdb[0]['amount'], 0.01, 'The first associe carries six tenth of the result');
 		$this->assertEqualsWithDelta(6980.0 * 250 / 1000, (float) $partsdb[1]['amount'], 0.01, 'The second associe carries a quarter of the result');
@@ -2106,10 +2106,10 @@ final class UltimateimmoFiscalTest extends TestCase
 	 */
 	public function testFiscalDeclarationTabsThroughTheYearProfile()
 	{
-		$profile = ImoFiscalProfile::load(2025);
+		$profile = ImmoFiscalProfile::load(2025);
 		$this->assertIsArray($profile, 'The 2025 profile must load for the declaration tabs');
 
-		$forms = ImoFiscalReport::declarationForms($profile);
+		$forms = ImmoFiscalReport::declarationForms($profile);
 		$this->assertCount(7, $forms, 'The declarations page carries one tab per declaration family');
 		$keys = array();
 		$titlekeys = array();
@@ -2130,9 +2130,9 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The 2024 profile keeps the tabs listed, its mechanisms
 		// deciding the active flags.
-		$p2024 = ImoFiscalProfile::load(2024);
+		$p2024 = ImmoFiscalProfile::load(2024);
 		$this->assertIsArray($p2024, 'The 2024 profile must load');
-		$forms2024 = ImoFiscalReport::declarationForms($p2024);
+		$forms2024 = ImmoFiscalReport::declarationForms($p2024);
 		$this->assertCount(7, $forms2024, 'The tab list stays the same whatever the year');
 		$this->assertTrue((bool) $forms2024[0]['active'], 'The 2042SPE tab stays active for 2024');
 		$this->assertTrue((bool) $forms2024[5]['active'], 'The IFI mechanism runs for 2024');
@@ -2142,7 +2142,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		// keeps the tabs listed with their flags down, the page
 		// carrying the inactive message in the body.
 		$bare = array('mechanisms' => array());
-		$formsbare = ImoFiscalReport::declarationForms($bare);
+		$formsbare = ImmoFiscalReport::declarationForms($bare);
 		$this->assertCount(7, $formsbare, 'The tab list is a pure order, independent of the mechanisms');
 		$this->assertTrue((bool) $formsbare[0]['active'], 'The foncier tabs stay active');
 		$this->assertFalse((bool) $formsbare[5]['active'], 'Without the IFI mechanism the IFI tab carries its flag down');
@@ -2172,7 +2172,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		// the case never runs inside a wrapping one: the cleanup of
 		// the previous leftovers and the removals below leave the
 		// instance without any demo row.
-		$democase = new ImoDemoFiscal($db);
+		$democase = new ImmoDemoFiscal($db);
 		$this->assertGreaterThanOrEqual(0, $democase->deleteAll(), 'The cleanup of the previous demo cases must run: ' . $democase->error);
 
 		// The case lands through the class the page button calls:
@@ -2213,15 +2213,15 @@ final class UltimateimmoFiscalTest extends TestCase
 		// through the year profile, the closest lower applying.
 		$nowarray = dol_getdate(dol_now());
 		$demoyear = (int) $nowarray['year'] - 1;
-		$profile = ImoFiscalProfile::load($demoyear);
+		$profile = ImmoFiscalProfile::load($demoyear);
 		$this->assertNotNull($profile, 'A year profile must cover the previous civil year of the demo case');
-		$report = new ImoFiscalReport($db);
+		$report = new ImmoFiscalReport($db);
 		$figuresdb = $report->figures($profile, (int) $sciid, $demoyear);
 		$this->assertSame(8000.0, (float) $figuresdb['rents'], 'The rents of the demo year sum the two receipts of the SCI');
 		$this->assertSame(1, (int) $figuresdb['rented_properties'], 'One rented local carries the demo receipts');
 		$this->assertSame(1000.0, (float) $figuresdb['categories']['taxe_fonciere'], 'The taxe fonciere category sums the demo cost line');
 		$this->assertSame(20.0, (float) $figuresdb['frais_gestion_forfait'], 'The frais de gestion forfait covers the one rented local of the case');
-		$this->assertSame(6980.0, ImoFiscalReport::reelResult($profile, $figuresdb), 'The foncier result of the demo SCI carries the rents minus the taxe fonciere and the forfait');
+		$this->assertSame(6980.0, ImmoFiscalReport::reelResult($profile, $figuresdb), 'The foncier result of the demo SCI carries the rents minus the taxe fonciere and the forfait');
 
 		// The associes of the SCI read from the lots of its
 		// property, the demo lots carrying 1000 tantiemes.
@@ -2320,7 +2320,7 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The case runs outside any wrapping transaction: the
 		// payments of the chain open their own one.
-		$democase = new ImoDemoFiscal($db);
+		$democase = new ImmoDemoFiscal($db);
 		$this->assertGreaterThanOrEqual(0, $democase->deleteAll(), 'The cleanup of the previous demo cases must run: ' . $democase->error);
 
 		$sciid = $democase->createCase($user);
@@ -2878,7 +2878,7 @@ final class UltimateimmoFiscalTest extends TestCase
 	 */
 	public function testDeclarationRowsCarryTheirSources()
 	{
-		$profile = ImoFiscalProfile::load(2025);
+		$profile = ImmoFiscalProfile::load(2025);
 		$this->assertIsArray($profile, 'The 2025 profile must load for the declaration rows');
 
 		$figures = array(
@@ -2891,7 +2891,7 @@ final class UltimateimmoFiscalTest extends TestCase
 			'scpi_interest' => 50.0
 		);
 
-		$rows = ImoFiscalReport::formRows($profile, $figures, '2044');
+		$rows = ImmoFiscalReport::formRows($profile, $figures, '2044');
 		$bybox = array();
 		foreach ($rows as $row) {
 			$bybox[(string) $row['box']] = $row;
@@ -2903,24 +2903,24 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(array(), $rows[7]['sources'], 'The computed total carries no source');
 		$this->assertSame(array(), $bybox['']['sources'], 'The computed result carries no source');
 
-		$rows2042 = ImoFiscalReport::formRows($profile, $figures, '2042');
+		$rows2042 = ImmoFiscalReport::formRows($profile, $figures, '2042');
 		$this->assertSame(array('rents'), $rows2042[1]['sources'], 'The 4BE comparison cites the receipts');
 
 		// The tab rows read the same as the form rows.
-		$this->assertSame($rows, ImoFiscalReport::tabRows($profile, $figures, '2044'), 'The 2044 tab reads the form rows');
-		$this->assertSame(array(), ImoFiscalReport::tabRows($profile, $figures, 'IFI'), 'The IFI tab without a snapshot stays empty');
-		$meublerows = ImoFiscalReport::tabRows($profile, array('meuble_collected' => 100.0, 'meuble_commission' => 10.0, 'meuble_taxe_sejour' => 5.0), 'MEUBLE');
+		$this->assertSame($rows, ImmoFiscalReport::tabRows($profile, $figures, '2044'), 'The 2044 tab reads the form rows');
+		$this->assertSame(array(), ImmoFiscalReport::tabRows($profile, $figures, 'IFI'), 'The IFI tab without a snapshot stays empty');
+		$meublerows = ImmoFiscalReport::tabRows($profile, array('meuble_collected' => 100.0, 'meuble_commission' => 10.0, 'meuble_taxe_sejour' => 5.0), 'MEUBLE');
 		$this->assertCount(3, $meublerows, 'The furnished tab carries its three figures');
 		$this->assertSame(array('meuble_collected'), $meublerows[0]['sources'], 'The collected figure cites the platform statements');
 		$this->assertSame(array('meuble_commission'), $meublerows[1]['sources'], 'The commission figure cites the platform statements');
 		$this->assertSame(array('meuble_taxe_sejour'), $meublerows[2]['sources'], 'The taxe de sejour figure cites the platform statements');
 
 		// The note keys the page translates.
-		$this->assertSame('ImmoFiscalJustRents', ImoFiscalJustification::noteKeyForSource('rents'), 'The receipts source carries its note key');
-		$this->assertSame('ImmoFiscalJustCosts', ImoFiscalJustification::noteKeyForSource('category:taxe_fonciere'), 'The charge category source carries its note key');
-		$this->assertSame('ImmoFiscalJustForfait', ImoFiscalJustification::noteKeyForSource('forfait'), 'The forfait source carries its note key');
-		$this->assertSame('ImmoFiscalJustIfi', ImoFiscalJustification::noteKeyForSource('ifi'), 'The IFI source carries its note key');
-		$this->assertSame('', ImoFiscalJustification::noteKeyForSource('unknown'), 'An unknown source carries no note key');
+		$this->assertSame('ImmoFiscalJustRents', ImmoFiscalJustification::noteKeyForSource('rents'), 'The receipts source carries its note key');
+		$this->assertSame('ImmoFiscalJustCosts', ImmoFiscalJustification::noteKeyForSource('category:taxe_fonciere'), 'The charge category source carries its note key');
+		$this->assertSame('ImmoFiscalJustForfait', ImmoFiscalJustification::noteKeyForSource('forfait'), 'The forfait source carries its note key');
+		$this->assertSame('ImmoFiscalJustIfi', ImmoFiscalJustification::noteKeyForSource('ifi'), 'The IFI source carries its note key');
+		$this->assertSame('', ImmoFiscalJustification::noteKeyForSource('unknown'), 'An unknown source carries no note key');
 	}
 
 	/**
@@ -2941,7 +2941,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$user->loadRights();
 
 		$marker = 'UITEST-FISCAL';
-		$profile = ImoFiscalProfile::load(2025);
+		$profile = ImmoFiscalProfile::load(2025);
 		$this->assertIsArray($profile, 'The 2025 profile must load for the justification blocks');
 
 		$db->begin();
@@ -3035,7 +3035,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$costid = $cost->create($user);
 		$this->assertGreaterThan(0, $costid, 'The cost create must succeed: ' . $cost->error . join(',', $cost->errors));
 
-		$justification = new ImoFiscalJustification($db);
+		$justification = new ImmoFiscalJustification($db);
 		$details = $justification->details($profile, $ownerid, 2026);
 		$this->assertCount(1, $details['rents'], 'The rents detail carries the one receipt of the year');
 		$this->assertSame($marker . '-JUST-RECEIPT-1', (string) $details['rents'][0]['ref'], 'The receipt piece carries its reference');
@@ -3046,12 +3046,12 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame($marker . '-JUST-COST-1', (string) $details['category:taxe_fonciere'][0]['ref'], 'The cost piece carries its reference');
 		$this->assertSame(500.0, (float) $details['category:taxe_fonciere'][0]['amount'], 'The cost piece carries its amount');
 
-		$report = new ImoFiscalReport($db);
+		$report = new ImmoFiscalReport($db);
 		$figures = $report->figures($profile, $ownerid, 2026);
 		$this->assertSame(5000.0, (float) $figures['rents'], 'The figures sum the receipt of the fixture');
 		$this->assertSame(500.0, (float) $figures['categories']['taxe_fonciere'], 'The figures sum the cost line of the fixture');
 
-		$rows = ImoFiscalReport::formRows($profile, $figures, '2044');
+		$rows = ImmoFiscalReport::formRows($profile, $figures, '2044');
 		$blocks = $justification->blocks($profile, $rows, $ownerid, 2026);
 		$this->assertGreaterThanOrEqual(count($rows), count($blocks), 'Every row carries its justification block');
 		$blockbycase = array();
@@ -3124,11 +3124,11 @@ final class UltimateimmoFiscalTest extends TestCase
 		if (!class_exists('ZipArchive')) {
 			$this->markTestSkipped('The zip extension of PHP is off on this matrix');
 		}
-		$xlsx = ImoFiscalXlsx::build($sheets);
+		$xlsx = ImmoFiscalXlsx::build($sheets);
 		$this->assertNotSame('', $xlsx, 'The workbook must build');
 		$this->assertStringContainsString('PK', substr($xlsx, 0, 2), 'The workbook must carry the zip signature');
 
-		$tmpfile = tempnam(sys_get_temp_dir(), 'imoxlsxtest');
+		$tmpfile = tempnam(sys_get_temp_dir(), 'immoxlsxtest');
 		$this->assertNotFalse($tmpfile, 'The temporary file must be created');
 		file_put_contents($tmpfile, $xlsx);
 		$zip = new ZipArchive();
@@ -3165,8 +3165,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(array('amount' => 60.0), array('amount' => 40.0)),
 			'computes' => array()
 		);
-		$check = ImoFiscalReport::checkBlock($block, array(), array());
-		$this->assertSame(ImoFiscalReport::CHECK_OK, $check['state'], 'The closing pieces must verify the case');
+		$check = ImmoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImmoFiscalReport::CHECK_OK, $check['state'], 'The closing pieces must verify the case');
 		$this->assertSame(100.0, $check['value'], 'The rebuilt value must close on the declared amount');
 		$this->assertSame(0.0, $check['gap'], 'The gap of a verified case reads zero');
 
@@ -3178,8 +3178,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(array('amount' => 50.0)),
 			'computes' => array()
 		);
-		$check = ImoFiscalReport::checkBlock($block, array(), array());
-		$this->assertSame(ImoFiscalReport::CHECK_FAILED, $check['state'], 'A gap of more than half a cent must fail the case');
+		$check = ImmoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImmoFiscalReport::CHECK_FAILED, $check['state'], 'A gap of more than half a cent must fail the case');
 		$this->assertSame(-50.0, $check['gap'], 'The gap must read the rebuilt value minus the declared amount');
 
 		// A case composed of other cases: the composition terms read
@@ -3190,8 +3190,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(),
 			'computes' => array(array('sign' => 1, 'key' => 'rents'))
 		);
-		$check = ImoFiscalReport::checkBlock($block, array(), array('rents' => 120.0));
-		$this->assertSame(ImoFiscalReport::CHECK_OK, $check['state'], 'The composition of a case must verify through its terms');
+		$check = ImmoFiscalReport::checkBlock($block, array(), array('rents' => 120.0));
+		$this->assertSame(ImmoFiscalReport::CHECK_OK, $check['state'], 'The composition of a case must verify through its terms');
 		$this->assertSame(120.0, $check['value'], 'The composition terms must rebuild the declared amount');
 
 		// A case justified by a rate or a stored snapshot: no second
@@ -3202,8 +3202,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(),
 			'computes' => array()
 		);
-		$check = ImoFiscalReport::checkBlock($block, array(), array());
-		$this->assertSame(ImoFiscalReport::CHECK_NONE, $check['state'], 'A case without pieces nor composition reads none');
+		$check = ImmoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImmoFiscalReport::CHECK_NONE, $check['state'], 'A case without pieces nor composition reads none');
 		$this->assertNull($check['value'], 'The value of a case without a second computation reads null');
 	}
 
