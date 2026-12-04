@@ -205,7 +205,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 
 		// Definition of $dir and $file
 		if ($object->specimen) {
-			$dir = $conf->ultimateimmo->dir_output . "/receipt/";
+			$dir = $conf->ultimateimmo->dir_output;
 			$file = $dir . "/SPECIMEN.pdf";
 		} else {
 			$objectref = dol_sanitizeFileName($object->ref);

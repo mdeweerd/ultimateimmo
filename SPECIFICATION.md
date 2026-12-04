@@ -761,6 +761,22 @@ same commit:
 
 Update history:
 
+- 2026-12-04: PLAN step 20, the specimen of the receipt
+  templates and the demo regeneration: the quittance template
+  wrote its SPECIMEN under receipt while the admin preview
+  redirect (document.php, modulepart ultimateimmo) asks the
+  root of the module documents, the pattern of the core
+  invoices, so the preview of an activated template answered
+  that the file does not exist; the specimen branch now writes
+  at the root and the preview regenerates the file at every
+  click, on demand like the core. The demo page gains the one
+  click recreation of the test case (the removal of every
+  entry then the create again), which updates an installed
+  case after a code change of the generator. The parked steps
+  renumber (the fiscal data under its records, the
+  diagnostics overhaul, the demo data over three years, the
+  lot and rent rules: 20-23 to 21-24) and the selector and
+  banner audit of the whole module parks as the step 25.
 - 2026-12-04: PLAN step 19, the second bo review pass of the
   owner record: the country of the owner card reads as the core
   select of the country dictionary instead of a free integer, the
