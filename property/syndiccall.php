@@ -119,14 +119,16 @@ if (count($calls) == 0) {
 
 $thirdparty = new Societe($db);
 foreach ($calls as $callrecord) {
-	$thirdparty->id = 0;
-	if (!empty($callrecord->fk_soc)) {
-		$thirdparty->fetch($callrecord->fk_soc);
+	// The syndic reads as its thirdparty link when the fetch of
+	// the stored thirdparty succeeds.
+	$soclink = '';
+	if (!empty($callrecord->fk_soc) && (int) $thirdparty->fetch($callrecord->fk_soc) > 0) {
+		$soclink = $thirdparty->getNomUrl(1);
 	}
 	print '<tr class="oddeven">';
 	print '<td>' . $callrecord->getNomUrl(1) . '</td>';
 	print '<td>' . dol_escape_htmltag($callrecord->label) . '</td>';
-	print '<td>' . ($thirdparty->id > 0 ? $thirdparty->getNomUrl(1) : '') . '</td>';
+	print '<td>' . $soclink . '</td>';
 	print '<td>' . dol_print_date($callrecord->date_call, 'day') . '</td>';
 	print '<td class="right">' . (int) $callrecord->countLines() . '</td>';
 	print '<td class="right">' . price($callrecord->getLinesTotal()) . '</td>';

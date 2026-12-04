@@ -88,20 +88,20 @@ $property = new ImmoProperty($db);
 $thirdparty = new Societe($db);
 foreach ($calls as $call) {
 	// The property of the call reads as its record link, the
-	// syndic as its thirdparty link.
-	$property->id = 0;
-	if (!empty($call->fk_property)) {
-		$property->fetch($call->fk_property);
+	// syndic as its thirdparty link, when their fetch succeeds.
+	$propertylink = '';
+	if (!empty($call->fk_property) && (int) $property->fetch($call->fk_property) > 0) {
+		$propertylink = $property->getNomUrl(1);
 	}
-	$thirdparty->id = 0;
-	if (!empty($call->fk_soc)) {
-		$thirdparty->fetch($call->fk_soc);
+	$soclink = '';
+	if (!empty($call->fk_soc) && (int) $thirdparty->fetch($call->fk_soc) > 0) {
+		$soclink = $thirdparty->getNomUrl(1);
 	}
 	print '<tr class="oddeven">';
 	print '<td>' . $call->getNomUrl(1) . '</td>';
 	print '<td>' . dol_escape_htmltag($call->label) . '</td>';
-	print '<td>' . ($property->id > 0 ? $property->getNomUrl(1) : '') . '</td>';
-	print '<td>' . ($thirdparty->id > 0 ? $thirdparty->getNomUrl(1) : '') . '</td>';
+	print '<td>' . $propertylink . '</td>';
+	print '<td>' . $soclink . '</td>';
 	print '<td>' . dol_print_date($call->date_call, 'day') . '</td>';
 	print '<td class="right">' . (int) $call->countLines() . '</td>';
 	print '<td class="right">' . price($call->getLinesTotal()) . '</td>';
