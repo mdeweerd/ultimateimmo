@@ -22,7 +22,7 @@
  *              (llx_ultimateimmo_immoifi, SPECIFICATION.md, IFI and
  *              valuation section): one line per owner and year, the
  *              parts of the taxable base frozen at the 1st of January
- *              by the pure ImoIfiEngine. The module stores the frozen
+ *              by the pure ImmoIfiEngine. The module stores the frozen
  *              figures, it never recomputes them after the fact.
  */
 
@@ -282,7 +282,7 @@ class ImmoIfi extends CommonObject
 		global $langs;
 
 		$result = '';
-		$url = dol_buildpath('/ultimateimmo/ifi/imoifi_snapshot.php', 1) . '?ownerid=' . $this->fk_owner . '&ifiyear=' . $this->ifi_year;
+		$url = dol_buildpath('/ultimateimmo/ifi/immoifi_snapshot.php', 1) . '?ownerid=' . $this->fk_owner . '&ifiyear=' . $this->ifi_year;
 
 		$label = $langs->trans("ImmoIfi") . ': ' . $this->ref;
 		$linkstart = '<a href="' . $url . '"';

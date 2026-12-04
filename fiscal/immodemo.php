@@ -33,7 +33,7 @@
 require_once __DIR__ . '/../core/bootstrap.php';
 
 require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
-dol_include_once('/ultimateimmo/class/fiscal/imodemofiscal.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immodemofiscal.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -50,7 +50,7 @@ if (empty($permissiontoread)) {
 }
 $permissiontoedit = $user->rights->ultimateimmo->write && $user->rights->ultimateimmo->delete;
 
-$democase = new ImoDemoFiscal($db);
+$democase = new ImmoDemoFiscal($db);
 
 /**
  * The message of a failed demo operation: the class records either
