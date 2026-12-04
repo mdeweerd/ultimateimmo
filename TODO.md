@@ -1373,6 +1373,34 @@ makes it possible.
       lessor DPE. The old ULTIMATE_IMMO_DIAGNOSTIC_* constants
       stay untouched in the database, superseded without
       migration.
+- [x] The justified cases read as debit and credit with named
+      formulas: every case detail of the declarations page and of
+      the exports shows its pieces in a table with a debit column,
+      a credit column and a running total, the case total closing
+      the table, the amounts read HT (the TTC amounts and the VAT
+      of the SCI come in a later step), and the generation checks
+      itself (ImmoFiscalReport::blockValue rebuilds every case from
+      its pieces and its compute terms, an internal check prints
+      the gap in red when the rebuilt total differs from the case
+      amount by more than half a cent). The exported spreadsheet
+      carries formulas instead of literals: every piece cell and
+      every computed amount cell of the Declaration sheet holds a
+      unique defined name (PReceipt_xxx for the pieces, D_2044_xxx
+      for the cases), the amount of a case with pieces reads as a
+      SUM over its named piece cells, the amount of a computed
+      case (the foncier result for example) reads as its compute
+      formula over the named case cells, a Check column shows the
+      gap, a Properties sheet recalls the property indices and
+      labels, and the workbook recomputes on open. The properties
+      gain a display order: a position column on the property
+      (field on the card, migration of the module descriptor,
+      ordered in the lists, in the pieces, in the properties
+      recall of the declarations page and of the declaration
+      exports), the properties without order reading first.
+- [ ] The TTC amounts and the VAT of the SCI in the pieces and the
+      exports: the declarations show the amounts TTC beside the HT
+      amounts and the SCI subject to the VAT reads its deductible
+      VAT (the review defers it to a later step).
 - [ ] The annual review of the diagnostic validity durations: the
       VALIDITY_MONTHS constant of class/immodiagnostic.class.php
       reads back against the service-public pages at least once a

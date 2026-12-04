@@ -1864,6 +1864,20 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_MEUBLE_RENT = 1;
 		}
 
+		// The display order of the biens: a position column on the
+		// property, the interface lists, the declarations and the
+		// pieces reading the biens in the order the lessor defined.
+		// Same rule as the columns above: the sql file carries the
+		// column on a fresh installation, the migration adds it to
+		// an installation activated with an older version, guarded
+		// by its own const, and the duplicate column error of a
+		// fresh installation is ignored.
+		if (empty($conf->global->ULTIMATEIMMO_PROPERTY_POSITION)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ADD COLUMN position integer NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_PROPERTY_POSITION', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_PROPERTY_POSITION = 1;
+		}
+
 		// The meuble de tourisme joins the dictionary of the lease
 		// types (llx_c_ultimateimmo_immorent_type, the location_type
 		// column of the rent table): the type exists in every

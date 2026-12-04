@@ -47,6 +47,7 @@ CREATE TABLE llx_ultimateimmo_immoproperty(
 	country_id integer, 
 	datep date,
 	datebuilt varchar(32), 	
-	target integer
+	target integer,
+	position integer
 	-- END MODULEBUILDER FIELDS
 ) ENGINE=innodb;

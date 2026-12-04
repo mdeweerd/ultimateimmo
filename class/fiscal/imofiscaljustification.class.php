@@ -54,6 +54,24 @@ class ImoFiscalJustification
 	}
 
 	/**
+	 * The direction a source reads in the debit and credit detail
+	 * of a case: the collected figures (the rents, the SCPI
+	 * quote-part of foncier, the platform collections) read as a
+	 * credit of the lessor, every charge (a cost line, a loan
+	 * interest, the deductible SCPI interest, a platform commission
+	 * or stay tax) reads as a debit. A case cites sources of one
+	 * direction, so the running total of its detail closes on the
+	 * amount of the case.
+	 *
+	 * @param  string $source The source key of a report row
+	 * @return bool   True when the source reads as a credit
+	 */
+	public static function sourceIsCredit(string $source): bool
+	{
+		return $source === 'rents' || $source === 'scpi_foncier' || $source === 'meuble_collected';
+	}
+
+	/**
 	 * The note key a source justifies itself with, the page and the
 	 * exports translating the key.
 	 *
@@ -119,7 +137,7 @@ class ImoFiscalJustification
 	 * @param  array<string, mixed> $profile The loaded year profile
 	 * @param  int                  $ownerId The owner the figures belong to
 	 * @param  int                  $year    The fiscal year
-	 * @return array<string, array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float, url: string}>> The lines per source
+	 * @return array<string, array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float, url: string, source: string, credit: bool}>> The lines per source
 	 */
 	public function details(array $profile, int $ownerId, int $year): array
 	{
@@ -135,7 +153,7 @@ class ImoFiscalJustification
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON r.fk_property = p.rowid";
 		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
 		$sql .= " AND r.date_echeance >= '" . $start . "' AND r.date_echeance < '" . $end . "'";
-		$sql .= " ORDER BY r.date_echeance, r.ref";
+		$sql .= " ORDER BY p.position, p.ref, r.date_echeance, r.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			while ($obj = $this->db->fetch_object($resql)) {
@@ -146,7 +164,9 @@ class ImoFiscalJustification
 					'property' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
 					'date' => substr((string) ($obj->piecedate !== null ? $obj->piecedate : ''), 0, 10),
 					'amount' => (float) ($obj->amount !== null ? $obj->amount : 0),
-					'url' => dol_buildpath('/ultimateimmo/receipt/immoreceipt_card.php', 1) . '?id=' . (int) $obj->rowid
+					'url' => dol_buildpath('/ultimateimmo/receipt/immoreceipt_card.php', 1) . '?id=' . (int) $obj->rowid,
+					'source' => 'rents',
+					'credit' => self::sourceIsCredit('rents')
 				);
 			}
 			$this->db->free($resql);
@@ -162,7 +182,7 @@ class ImoFiscalJustification
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON c.fk_property = p.rowid";
 		$sql .= " WHERE c.fk_owner = " . (int) $ownerId;
 		$sql .= " AND c.date_start >= '" . $start . "' AND c.date_start < '" . $end . "'";
-		$sql .= " ORDER BY c.date_start, c.ref";
+		$sql .= " ORDER BY p.position, p.ref, c.date_start, c.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			while ($obj = $this->db->fetch_object($resql)) {
@@ -178,7 +198,9 @@ class ImoFiscalJustification
 							'property' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
 							'date' => substr((string) ($obj->piecedate !== null ? $obj->piecedate : ''), 0, 10),
 							'amount' => (float) ($obj->amount !== null ? $obj->amount : 0),
-							'url' => dol_buildpath('/ultimateimmo/cost/immocost_card.php', 1) . '?id=' . (int) $obj->rowid
+							'url' => dol_buildpath('/ultimateimmo/cost/immocost_card.php', 1) . '?id=' . (int) $obj->rowid,
+							'source' => 'category:' . $category,
+							'credit' => self::sourceIsCredit('category:' . $category)
 						);
 					}
 				}
@@ -194,7 +216,7 @@ class ImoFiscalJustification
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON l.fk_property = p.rowid";
 		$sql .= " WHERE l.fk_owner = " . (int) $ownerId;
 		$sql .= " AND s.date_payment >= '" . $start . "' AND s.date_payment < '" . $end . "'";
-		$sql .= " ORDER BY s.date_payment, s.ref";
+		$sql .= " ORDER BY p.position, p.ref, s.date_payment, s.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			while ($obj = $this->db->fetch_object($resql)) {
@@ -205,7 +227,9 @@ class ImoFiscalJustification
 					'property' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
 					'date' => substr((string) ($obj->piecedate !== null ? $obj->piecedate : ''), 0, 10),
 					'amount' => (float) ($obj->amount !== null ? $obj->amount : 0),
-					'url' => dol_buildpath('/ultimateimmo/loan/immoloan_card.php', 1) . '?id=' . (int) $obj->loanrowid
+					'url' => dol_buildpath('/ultimateimmo/loan/immoloan_card.php', 1) . '?id=' . (int) $obj->loanrowid,
+					'source' => 'loan_interest',
+					'credit' => self::sourceIsCredit('loan_interest')
 				);
 			}
 			$this->db->free($resql);
@@ -230,7 +254,9 @@ class ImoFiscalJustification
 					'property' => $scpiref,
 					'date' => (string) $year,
 					'amount' => (float) ($obj->foncier !== null ? $obj->foncier : 0),
-					'url' => dol_buildpath('/ultimateimmo/scpi/immoscpi_card.php', 1) . '?id=' . (int) $obj->scpirowid
+					'url' => dol_buildpath('/ultimateimmo/scpi/immoscpi_card.php', 1) . '?id=' . (int) $obj->scpirowid,
+					'source' => 'scpi_foncier',
+					'credit' => self::sourceIsCredit('scpi_foncier')
 				);
 				$lines['scpi_interest'][] = array(
 					'typekey' => 'ImmoFiscalPieceScpi',
@@ -239,7 +265,9 @@ class ImoFiscalJustification
 					'property' => $scpiref,
 					'date' => (string) $year,
 					'amount' => (float) ($obj->interest !== null ? $obj->interest : 0),
-					'url' => dol_buildpath('/ultimateimmo/scpi/immoscpi_card.php', 1) . '?id=' . (int) $obj->scpirowid
+					'url' => dol_buildpath('/ultimateimmo/scpi/immoscpi_card.php', 1) . '?id=' . (int) $obj->scpirowid,
+					'source' => 'scpi_interest',
+					'credit' => self::sourceIsCredit('scpi_interest')
 				);
 			}
 			$this->db->free($resql);
@@ -266,7 +294,9 @@ class ImoFiscalJustification
 					'property' => $statementplatform,
 					'date' => (string) $year,
 					'amount' => (float) ($obj->collected !== null ? $obj->collected : 0),
-					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid
+					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid,
+					'source' => 'meuble_collected',
+					'credit' => self::sourceIsCredit('meuble_collected')
 				);
 				$lines['meuble_commission'][] = array(
 					'typekey' => 'ImmoFiscalPieceMeuble',
@@ -275,7 +305,9 @@ class ImoFiscalJustification
 					'property' => $statementplatform,
 					'date' => (string) $year,
 					'amount' => (float) ($obj->commission !== null ? $obj->commission : 0),
-					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid
+					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid,
+					'source' => 'meuble_commission',
+					'credit' => self::sourceIsCredit('meuble_commission')
 				);
 				$lines['meuble_taxe_sejour'][] = array(
 					'typekey' => 'ImmoFiscalPieceMeuble',
@@ -284,7 +316,9 @@ class ImoFiscalJustification
 					'property' => $statementplatform,
 					'date' => (string) $year,
 					'amount' => (float) ($obj->sejour !== null ? $obj->sejour : 0),
-					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid
+					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid,
+					'source' => 'meuble_taxe_sejour',
+					'credit' => self::sourceIsCredit('meuble_taxe_sejour')
 				);
 			}
 			$this->db->free($resql);
@@ -295,15 +329,16 @@ class ImoFiscalJustification
 
 	/**
 	 * The justification blocks of the rows of a report: every block a
-	 * case of the form with its amount, the note keys that justify
-	 * it and the pieces that feed it, the pieces carrying their
-	 * references.
+	 * case of the form with its amount, its rowkey and its
+	 * composition terms, the note keys that justify it and the
+	 * pieces that feed it, the pieces carrying their references,
+	 * their source and their debit or credit direction.
 	 *
 	 * @param  array<string, mixed> $profile The loaded year profile
-	 * @param  array<int, array{form: string, box: string, label: string, labelkey: string, amount: float, notekey: string, sources: array<int, string>}> $rows The rows of the open form
+	 * @param  array<int, array<string, mixed>> $rows The rows of the open form, every row carrying its rowkey and the computed rows their composition terms
 	 * @param  int                  $ownerId The owner the figures belong to
 	 * @param  int                  $year    The fiscal year
-	 * @return array<int, array{case: string, labelkey: string, label: string, amount: float, notekeys: array<int, string>, pieces: array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float, url: string}>}> The blocks
+	 * @return array<int, array{case: string, form: string, labelkey: string, label: string, amount: float, rowkey: string, computes: array<int, array{sign: int, key: string}>, notekeys: array<int, string>, pieces: array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float, url: string, source: string, credit: bool}>}> The blocks
 	 */
 	public function blocks(array $profile, array $rows, int $ownerId, int $year): array
 	{
@@ -311,7 +346,9 @@ class ImoFiscalJustification
 		$blocks = array();
 		foreach ($rows as $row) {
 			$sources = array();
-			foreach ($row['sources'] as $source) {
+			/** @var array<int, mixed> $rowsources */
+			$rowsources = is_array($row['sources']) ? $row['sources'] : array();
+			foreach ($rowsources as $source) {
 				$sources[] = (string) $source;
 			}
 			$notekeys = array();
@@ -339,11 +376,16 @@ class ImoFiscalJustification
 					$notekeys[] = $fallback;
 				}
 			}
+			/** @var array<int, array{sign: int, key: string}> $computes */
+			$computes = is_array($row['computes']) ? $row['computes'] : array();
 			$blocks[] = array(
 				'case' => trim((string) $row['form'] . ' ' . (string) $row['box']),
+				'form' => (string) $row['form'],
 				'labelkey' => (string) $row['labelkey'],
 				'label' => (string) $row['label'],
 				'amount' => (float) $row['amount'],
+				'rowkey' => (string) $row['rowkey'],
+				'computes' => $computes,
 				'notekeys' => $notekeys,
 				'pieces' => $pieces
 			);

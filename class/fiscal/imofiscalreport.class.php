@@ -118,10 +118,124 @@ class ImoFiscalReport
 	}
 
 	/**
+	 * The composition terms of the foncier result of a form: the
+	 * rents row and the total charges row of the same form when the
+	 * form carries them (the 2044 and the 2072), the figures
+	 * themselves otherwise (the 2042 reads no detail row), the SCPI
+	 * quote-parts joining through their figure keys when the
+	 * profile activates the IFU report. The terms rebuild the
+	 * amount of the result exactly the way reelResult computes it.
+	 *
+	 * @param  array<string, mixed> $profile     The loaded year profile
+	 * @param  string              $rentsrowkey  The rowkey of the rents row of the form, empty when the form carries none
+	 * @param  string              $chargesrowkey The rowkey of the total charges row of the form, empty when the form carries none
+	 * @return array<int, array{sign: int, key: string}> The composition terms
+	 */
+	private static function resultComputes(array $profile, string $rentsrowkey, string $chargesrowkey): array
+	{
+		$computes = array();
+		if ($rentsrowkey !== '') {
+			$computes[] = array('sign' => 1, 'key' => $rentsrowkey);
+		} else {
+			$computes[] = array('sign' => 1, 'key' => 'figure:rents');
+		}
+		$chargekeys = array(
+			'figure:loan_interest',
+			'figure:frais_gestion_forfait',
+			'cat:management_fees',
+			'cat:legal',
+			'cat:diagnostics',
+			'cat:pno_insurance',
+			'cat:taxe_fonciere',
+			'cat:teom',
+			'cat:works'
+		);
+		if ($chargesrowkey !== '') {
+			$computes[] = array('sign' => -1, 'key' => $chargesrowkey);
+		} else {
+			foreach ($chargekeys as $chargekey) {
+				$computes[] = array('sign' => -1, 'key' => $chargekey);
+			}
+		}
+		if (ImoFiscalProfile::mechanismActive($profile, 'scpi_ifu_report')) {
+			$computes[] = array('sign' => 1, 'key' => 'figure:scpi_foncier');
+			$computes[] = array('sign' => -1, 'key' => 'figure:scpi_interest');
+		}
+		return $computes;
+	}
+
+	/**
+	 * The value the composition terms of a block rebuild: a term
+	 * citing the rowkey of a row of the same report reads the
+	 * amount of that row, a figure: term reads the figure of the
+	 * year and a cat: term the category sum, the terms never
+	 * recomputing anything the report did not already record.
+	 *
+	 * @param  array<int, array{sign: int, key: string}> $computes  The composition terms of a computed row
+	 * @param  array<string, mixed>                      $figures   The figures of a year and owner
+	 * @param  array<string, float>                       $rowamounts The amounts of the rows of the same report keyed by their rowkey
+	 * @return float                                     The rebuilt value of the terms
+	 */
+	public static function computeTerms(array $computes, array $figures, array $rowamounts): float
+	{
+		$value = 0.0;
+		foreach ($computes as $term) {
+			$key = (string) $term['key'];
+			$sign = (int) $term['sign'] >= 0 ? 1 : -1;
+			if (array_key_exists($key, $rowamounts)) {
+				$value += $sign * (float) $rowamounts[$key];
+			} elseif (strpos($key, 'figure:') === 0) {
+				$value += $sign * self::f($figures, substr($key, 7));
+			} elseif (strpos($key, 'cat:') === 0) {
+				$value += $sign * self::category($figures, substr($key, 4));
+			}
+		}
+		return $value;
+	}
+
+	/**
+	 * The value a justification block rebuilds from its own detail:
+	 * the sum of its pieces when the case cites pieces, the sum of
+	 * its composition terms when the case computes itself, null
+	 * when the case justifies itself through a rate or a stored
+	 * snapshot. The caller compares the value with the amount of
+	 * the case, the gap of more than half a cent reading as a
+	 * failed internal check.
+	 *
+	 * @param  array<string, mixed> $block      A justification block of the report
+	 * @param  array<string, mixed> $figures    The figures of a year and owner
+	 * @param  array<string, float> $rowamounts The amounts of the rows of the same report keyed by their rowkey
+	 * @return float|null            The rebuilt value of the block, null when the block carries no detail
+	 */
+	public static function blockValue(array $block, array $figures, array $rowamounts): ?float
+	{
+		/** @var array<int, array<string, mixed>> $pieces */
+		$pieces = is_array($block['pieces']) ? $block['pieces'] : array();
+		if (count($pieces) > 0) {
+			$sum = 0.0;
+			foreach ($pieces as $piece) {
+				$sum += (float) $piece['amount'];
+			}
+			return $sum;
+		}
+		/** @var array<int, array{sign: int, key: string}> $computes */
+		$computes = is_array($block['computes']) ? $block['computes'] : array();
+		if (count($computes) > 0) {
+			return self::computeTerms($computes, $figures, $rowamounts);
+		}
+		return null;
+	}
+
+	/**
 	 * The rows of a declaration form: every row carries the form
 	 * and the box it feeds, its label from the profile mapping, its
-	 * computed amount, an optional note key the page translates and
-	 * the source keys the justification of the row reads.
+	 * computed amount, an optional note key the page translates,
+	 * the source keys the justification of the row reads, a rowkey
+	 * naming the row in the exports and, on a computed row, the
+	 * composition terms that rebuild its amount (a term citing the
+	 * rowkey of another row of the same form or a figure through
+	 * its figure: or cat: key), so the exports rebuild the amount
+	 * from the cells instead of printing a literal.
 	 *
 	 * @param  array<string, mixed>  $profile The loaded year profile
 	 * @param  array<string, mixed>  $figures The figures of a year and owner
@@ -145,7 +259,7 @@ class ImoFiscalReport
 		// A row of the form, the profile mapping carrying the label
 		// and the box, a note key translated by the page and the
 		// source keys the justification of the row reads.
-		$mappingRow = function (string $category, float $amount, string $notekey = '', array $sources = array()) use (&$rows, $profile, $form) {
+		$mappingRow = function (string $rowkey, string $category, float $amount, string $notekey = '', array $sources = array()) use (&$rows, $profile, $form) {
 			$box = ImoFiscalProfile::boxForCategory($profile, $category);
 			$rows[] = array(
 				'form' => ($box !== null ? $box['form'] : $form),
@@ -154,32 +268,49 @@ class ImoFiscalReport
 				'labelkey' => '',
 				'amount' => $amount,
 				'notekey' => $notekey,
-				'sources' => $sources
+				'sources' => $sources,
+				'rowkey' => $rowkey,
+				'computes' => array()
 			);
 			return $box;
 		};
 
 		if ($form === '2044') {
-			$mappingRow('rents', $rents, '', array('rents'));
-			$mappingRow('management_fees', self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics'), '', array('category:management_fees', 'category:legal', 'category:diagnostics'));
-			$mappingRow('pno_insurance', self::category($figures, 'pno_insurance'), '', array('category:pno_insurance'));
-			$mappingRow('taxe_fonciere', self::category($figures, 'taxe_fonciere') + self::category($figures, 'teom'), '', array('category:taxe_fonciere', 'category:teom'));
-			$mappingRow('frais_gestion_forfait', self::f($figures, 'frais_gestion_forfait'), 'ImmoFiscalForfaitPerLocal', array('forfait'));
-			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
-			$mappingRow('works', self::category($figures, 'works'), '', array('category:works'));
+			$mappingRow('rents', 'rents', $rents, '', array('rents'));
+			$mappingRow('management_fees', 'management_fees', self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics'), '', array('category:management_fees', 'category:legal', 'category:diagnostics'));
+			$mappingRow('pno_insurance', 'pno_insurance', self::category($figures, 'pno_insurance'), '', array('category:pno_insurance'));
+			$mappingRow('taxe_fonciere', 'taxe_fonciere', self::category($figures, 'taxe_fonciere') + self::category($figures, 'teom'), '', array('category:taxe_fonciere', 'category:teom'));
+			$mappingRow('frais_gestion_forfait', 'frais_gestion_forfait', self::f($figures, 'frais_gestion_forfait'), 'ImmoFiscalForfaitPerLocal', array('forfait'));
+			$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			$mappingRow('works', 'works', self::category($figures, 'works'), '', array('category:works'));
 			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
 				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
 				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
 				+ self::category($figures, 'teom') + self::category($figures, 'works');
-			$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array());
+			$rows[] = array(
+				'form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array(),
+				'rowkey' => 'totalcharges',
+				'computes' => array(
+					array('sign' => 1, 'key' => 'loan_interest'),
+					array('sign' => 1, 'key' => 'frais_gestion_forfait'),
+					array('sign' => 1, 'key' => 'management_fees'),
+					array('sign' => 1, 'key' => 'pno_insurance'),
+					array('sign' => 1, 'key' => 'taxe_fonciere'),
+					array('sign' => 1, 'key' => 'works')
+				)
+			);
 			if ($imputable > 0.0) {
-				$rows[] = array('form' => '2044', 'box' => '470', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote', 'sources' => array());
+				$rows[] = array('form' => '2044', 'box' => '470', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote', 'sources' => array(), 'rowkey' => 'deficit_imputable', 'computes' => array());
 			}
 			if ($reportable > 0.0) {
-				$rows[] = array('form' => '2044', 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '', 'sources' => array());
+				$rows[] = array('form' => '2044', 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '', 'sources' => array(), 'rowkey' => 'deficit_reportable', 'computes' => array());
 			}
 			if ($result > 0.0) {
-				$rows[] = array('form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array());
+				$rows[] = array(
+					'form' => '2044', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array(),
+					'rowkey' => 'result',
+					'computes' => self::resultComputes($profile, 'rents', 'totalcharges')
+				);
 			}
 			return $rows;
 		}
@@ -190,16 +321,20 @@ class ImoFiscalReport
 				$notekey = 'ImmoFiscalScpiNote';
 			}
 			if ($result > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BA', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => $notekey, 'sources' => array());
+				$rows[] = array(
+					'form' => $form, 'box' => '4BA', 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => $notekey, 'sources' => array(),
+					'rowkey' => 'result',
+					'computes' => self::resultComputes($profile, '', '')
+				);
 			}
 			if ($imputable > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BB', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote', 'sources' => array());
+				$rows[] = array('form' => $form, 'box' => '4BB', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitImputable', 'amount' => -$imputable, 'notekey' => 'ImmoFiscalDeficitCapNote', 'sources' => array(), 'rowkey' => 'deficit_imputable', 'computes' => array());
 			}
 			if ($reportable > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '', 'sources' => array());
+				$rows[] = array('form' => $form, 'box' => '4BC', 'label' => '', 'labelkey' => 'ImmoFiscalDeficitReportable', 'amount' => -$reportable, 'notekey' => '', 'sources' => array(), 'rowkey' => 'deficit_reportable', 'computes' => array());
 			}
 			if (ImoFiscalProfile::mechanismActive($profile, 'micro_foncier') && $rents > 0.0) {
-				$rows[] = array('form' => $form, 'box' => '4BE', 'label' => '', 'labelkey' => 'ImmoFiscalRents', 'amount' => $rents, 'notekey' => 'ImmoFiscalMicroFoncierNote', 'sources' => array('rents'));
+				$rows[] = array('form' => $form, 'box' => '4BE', 'label' => '', 'labelkey' => 'ImmoFiscalRents', 'amount' => $rents, 'notekey' => 'ImmoFiscalMicroFoncierNote', 'sources' => array('rents'), 'rowkey' => 'micro_foncier', 'computes' => array());
 			}
 			return $rows;
 		}
@@ -207,14 +342,32 @@ class ImoFiscalReport
 		// The SCI forms: the aggregates of the SCI holdings, the
 		// pages composing the quote-parts of the associes.
 		if ($form === '2072-S' || $form === '2072-C-SD') {
-			$mappingRow('rents', $rents, '', array('rents'));
+			$mappingRow('rents', 'rents', $rents, '', array('rents'));
 			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
 				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
 				+ self::category($figures, 'pno_insurance') + self::category($figures, 'taxe_fonciere')
 				+ self::category($figures, 'teom') + self::category($figures, 'works');
-			$rows[] = array('form' => $form, 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array());
-			$mappingRow('loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
-			$rows[] = array('form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array());
+			$rows[] = array(
+				'form' => $form, 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalTotalCharges', 'amount' => $totalcharges, 'notekey' => '', 'sources' => array(),
+				'rowkey' => 'totalcharges',
+				'computes' => array(
+					array('sign' => 1, 'key' => 'loan_interest'),
+					array('sign' => 1, 'key' => 'figure:frais_gestion_forfait'),
+					array('sign' => 1, 'key' => 'cat:management_fees'),
+					array('sign' => 1, 'key' => 'cat:legal'),
+					array('sign' => 1, 'key' => 'cat:diagnostics'),
+					array('sign' => 1, 'key' => 'cat:pno_insurance'),
+					array('sign' => 1, 'key' => 'cat:taxe_fonciere'),
+					array('sign' => 1, 'key' => 'cat:teom'),
+					array('sign' => 1, 'key' => 'cat:works')
+				)
+			);
+			$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			$rows[] = array(
+				'form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array(),
+				'rowkey' => 'result',
+				'computes' => self::resultComputes($profile, 'rents', 'totalcharges')
+			);
 			return $rows;
 		}
 
@@ -240,13 +393,13 @@ class ImoFiscalReport
 				return array();
 			}
 			$rows = array();
-			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiPropertyPart', 'amount' => (float) ($snapshot->property_part !== null ? $snapshot->property_part : 0), 'notekey' => '', 'sources' => array('ifi'));
-			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiScpiPart', 'amount' => (float) ($snapshot->scpi_part !== null ? $snapshot->scpi_part : 0), 'notekey' => '', 'sources' => array('ifi'));
-			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiDebtPart', 'amount' => (float) ($snapshot->debt_part !== null ? $snapshot->debt_part : 0), 'notekey' => '', 'sources' => array('ifi'));
-			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiTaxableBase', 'amount' => (float) ($snapshot->taxable_base !== null ? $snapshot->taxable_base : 0), 'notekey' => '', 'sources' => array('ifi'));
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiPropertyPart', 'amount' => (float) ($snapshot->property_part !== null ? $snapshot->property_part : 0), 'notekey' => '', 'sources' => array('ifi'), 'rowkey' => 'ifi_property', 'computes' => array());
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiScpiPart', 'amount' => (float) ($snapshot->scpi_part !== null ? $snapshot->scpi_part : 0), 'notekey' => '', 'sources' => array('ifi'), 'rowkey' => 'ifi_scpi', 'computes' => array());
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiDebtPart', 'amount' => (float) ($snapshot->debt_part !== null ? $snapshot->debt_part : 0), 'notekey' => '', 'sources' => array('ifi'), 'rowkey' => 'ifi_debt', 'computes' => array());
+			$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoIfiTaxableBase', 'amount' => (float) ($snapshot->taxable_base !== null ? $snapshot->taxable_base : 0), 'notekey' => '', 'sources' => array('ifi'), 'rowkey' => 'ifi_taxable_base', 'computes' => array());
 			$seuil = ImoFiscalProfile::rate($profile, 'ifi_seuil');
 			if ($seuil !== null) {
-				$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalIfiSeuil', 'amount' => $seuil, 'notekey' => '', 'sources' => array('ifi'));
+				$rows[] = array('form' => '2725', 'box' => '', 'label' => '', 'labelkey' => 'ImmoFiscalIfiSeuil', 'amount' => $seuil, 'notekey' => '', 'sources' => array('ifi'), 'rowkey' => 'ifi_seuil', 'computes' => array());
 			}
 			return $rows;
 		}
@@ -259,9 +412,9 @@ class ImoFiscalReport
 				$box = $lmnpbox['box'];
 			}
 			$rows = array();
-			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalCollected', 'amount' => self::f($figures, 'meuble_collected'), 'notekey' => '', 'sources' => array('meuble_collected'));
-			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalCommission', 'amount' => self::f($figures, 'meuble_commission'), 'notekey' => '', 'sources' => array('meuble_commission'));
-			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalTaxeSejour', 'amount' => self::f($figures, 'meuble_taxe_sejour'), 'notekey' => '', 'sources' => array('meuble_taxe_sejour'));
+			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalCollected', 'amount' => self::f($figures, 'meuble_collected'), 'notekey' => '', 'sources' => array('meuble_collected'), 'rowkey' => 'meuble_collected', 'computes' => array());
+			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalCommission', 'amount' => self::f($figures, 'meuble_commission'), 'notekey' => '', 'sources' => array('meuble_commission'), 'rowkey' => 'meuble_commission', 'computes' => array());
+			$rows[] = array('form' => $form, 'box' => $box, 'label' => '', 'labelkey' => 'ImmoFiscalTaxeSejour', 'amount' => self::f($figures, 'meuble_taxe_sejour'), 'notekey' => '', 'sources' => array('meuble_taxe_sejour'), 'rowkey' => 'meuble_taxe_sejour', 'computes' => array());
 			return $rows;
 		}
 
