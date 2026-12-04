@@ -2779,7 +2779,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$sheet2 = (string) $zip->getFromName('xl/worksheets/sheet2.xml');
 		$this->assertStringContainsString('UITEST-FISCAL-JUST-RECEIPT-1', $sheet2, 'The pieces sheet must carry the piece reference');
 		$this->assertStringContainsString('Déclaration éè', $workbook, 'The workbook must keep the accented sheet name');
-		$this->assertStringContainsString("'Déclaration éè'!$A$2", $workbook, 'The defined name must cite its sheet between quotes');
+		$this->assertStringContainsString('\'Déclaration éè\'!$A$2', $workbook, 'The defined name must cite its sheet between quotes');
 		$zip->close();
 		unlink($tmpfile);
 	}
