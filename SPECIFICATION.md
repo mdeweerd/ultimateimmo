@@ -761,6 +761,29 @@ same commit:
 
 Update history:
 
+- 2026-12-04: PLAN step 18, the bo review fixes: the owner card
+  guards the thirdparty link (the warning read on a record without
+  a linked thirdparty), the admin dictionary menu entry reads
+  last and the duplicate IFI snapshot menu entry goes away. Every
+  class points its picto at an icon the module ships: the fiscal
+  lot classes (the copropriete lot and the syndic calls at the
+  building, the loan, the amortissement, the transfer, the SCPI,
+  the valuation and the IFI at the property, the meuble statement
+  at the receipt) and the part 1 classes at their object_ icons,
+  which ends the 404 of the missing immocoprolot.png and of every
+  other missing icon. The declarations page reads its year and
+  owner selectors on one compact line, its tabs carry short
+  titles and, with an owner selected, only the declarations of
+  the regime of its fiscal class stay listed (the IFI always):
+  the map reads the dictionary ref live, so a class change of the
+  owner applies without any stored activation. The smoke covers
+  every page again: the runner follows the redirect of the old
+  fiscal report stubs and judges the declarations tab it lands
+  on, and the inventory adds those stubs, the 2042SPE tab and
+  the bare property card. The bo review items that need their own
+  design land as the steps 19 to 22 of TODO.md (the fiscal data
+  under its records, the diagnostics overhaul, the demo data
+  over three years, the lot and rent rules).
 - 2026-12-03: PLAN step 17, the demo test case of the bo: the
   fiscalite index links the demo page (fiscal/immodemo.php), a
   concrete SCI test case the create button builds with every

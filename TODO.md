@@ -1183,6 +1183,47 @@ makes it possible.
       case with its dependencies, every identifier dynamic; the
       PHPUnit case creates and removes the case; the smoke run
       opens the demo page.
+- [x] Step 18, the bo review fixes: the owner card guards the
+      thirdparty link of a record without a linked thirdparty, the
+      admin dictionary menu entry reads last, the duplicate IFI
+      snapshot menu entry goes away, every class points its picto
+      at an icon the module ships (the fiscal lot at the building,
+      property, receipt icons, the part 1 classes at their
+      object_ icons), the declarations page reads its year and owner
+      selectors on one compact line, its tabs carry short titles
+      and, with an owner selected, only the declarations of the
+      regime of its fiscal class stay listed (the IFI always, the
+      map read live so a class change applies without any stored
+      activation), and the smoke covers every page again: the old
+      fiscal report stubs enter the inventory with their redirect
+      followed to the declarations tab, the 2042SPE tab and the
+      bare property card enter it too.
+- [ ] Step 19, the fiscal data under its records: the
+      amortissement and the emprunt open as tabs of the property
+      card, the copropriete lots and the fiscal lots attach to the
+      property (one property may hold several fiscal lots, a
+      dependance with its own value), the global lists (loans,
+      amortissements) read under a left menu family of their own,
+      the receipts also open under the rent, the valuation sources
+      apply per zone in their own tab and the milliemes
+      repartition links to the charges repartition.
+- [ ] Step 20, the diagnostics overhaul: the seller obligations
+      read first, several documents per type with upload, the
+      official reference and the establishment date, the validity
+      computed and editable, the missing documents in red, the
+      validity durations updated with the laws, the direct
+      external links (the ADEME DPE file), the document code in
+      the first column of the tables, the seller DPE read as the
+      lessor DPE.
+- [ ] Step 21, the demo data over three years: the demo case
+      generates the current year and the two years before for every
+      property, with kept and changed renters, a sale, optional
+      loans, SCPI, copropriete lots, counter values,
+      amortissements, a valuation evolution and a declaration
+      history, so no category stays empty.
+- [ ] Step 22, the lot and rent rules: a lot may hold several
+      tantiemes and a lot may be excluded from a rent (the lessor
+      keeps the use of it).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
