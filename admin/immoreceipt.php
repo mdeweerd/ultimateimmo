@@ -127,7 +127,7 @@ if ($action == 'updateMask') {
 		$module = new $classname($db);
 
 		if ($module->write_file($receipt, $langs) > 0) {
-			header("Location: " . DOL_URL_ROOT . "/document.php?modulepart=ultimateimmo&file=SPECIMEN.pdf");
+			header("Location: " . DOL_URL_ROOT . "/document.php?modulepart=ultimateimmo&file=SPECIMEN.pdf&attachment=0");
 			return;
 		} else {
 			setEventMessages($module->error, null, 'errors');
@@ -397,7 +397,7 @@ foreach ($dirmodels as $reldir) {
 								// Preview
 								print '<td align="center">';
 								if ($module->type == 'pdf') {
-									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=specimen&module=' . $name . '&token='.newToken().'">' . img_object($langs->trans("Preview"), 'intervention') . '</a>';
+									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=specimen&module=' . $name . '&token='.newToken().'" target="_blank">' . img_object($langs->trans("Preview"), 'intervention') . ' ' . $langs->trans("Preview") . '</a>';
 								} else {
 									print img_object($langs->trans("PreviewNotAvailable"), 'generic');
 								}
