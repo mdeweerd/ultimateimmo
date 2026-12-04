@@ -240,6 +240,28 @@ Step 36. Investment simulator, gated on an explicit
   with ROI and the indicators of opportunity; the step starts
   only after an explicit confirmation and never advises.
 
+Step 37. Demo families of the rental chain (SPEC: Fiscalite
+  part 2, the demo test case). The demo case of the bo covers
+  the families the case left empty: two fictional renters (a
+  natural person and the gerant of a fictional company), a
+  residential lease on the lodging of the natural person and
+  a commercial lease on the building of the SCI IS with their
+  five linked receipts and their four payments (the december
+  receipt staying unpaid), the meters (three demo types of
+  the compteur dictionary, seven readings on three properties,
+  the annual cost rows of the demo year), the rental charges
+  (the teom recovered on the tenant, the entretien of the
+  commercial building) and the calls of funds of the
+  copropriete with their lines, the second call carrying the
+  classification conflict and the reconciliation gap the
+  error report lists. The properties of the SCI IR stay out
+  of the rental chain: the figures of their declarations
+  keep their asserted rents and costs. The removals take
+  every family away, the orphan renters follow their leases
+  and the demo meter types stay with the fiscal classes.
+  PHPUnit: the families of the case, the error report of the
+  two calls and the removals.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

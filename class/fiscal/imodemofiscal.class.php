@@ -54,6 +54,13 @@ dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
+dol_include_once('/ultimateimmo/class/immorenter.class.php');
+dol_include_once('/ultimateimmo/class/immorent.class.php');
+dol_include_once('/ultimateimmo/class/immopayment.class.php');
+dol_include_once('/ultimateimmo/class/immocompteur.class.php');
+dol_include_once('/ultimateimmo/class/immocompteur_cost.class.php');
+dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
+dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
 
 class ImoDemoFiscal
 {
@@ -323,6 +330,213 @@ class ImoDemoFiscal
 			return -1;
 		}
 
+		// The rental chain of the case: two fictional renters (a
+		// natural person and the gerant of a fictional company),
+		// a residential lease on the lodging of the natural
+		// person and a commercial lease on the building of the SCI
+		// IS, five linked receipts with the payments of the paid
+		// ones, the december receipt staying unpaid. The
+		// properties of the SCI IR stay out of the chain: the
+		// figures of its declarations keep their asserted rents
+		// and costs.
+		$renterpid = $this->createDemoRenter($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-LOCATAIRE-LOGEMENT',
+			'firstname' => 'Locataire',
+			'lastname' => 'Fictif Demo Logement',
+			'email' => 'demo-locataire-logement@example.com',
+			'birth' => array(1990, 6, 12),
+		));
+		if ($renterpid <= 0) {
+			return -1;
+		}
+		$renterisid = $this->createDemoRenter($user, array(
+			'ref' => 'ULTIMATEIMMO-DEMO-LOCATAIRE-COMMERCE',
+			'firstname' => 'Gerant',
+			'lastname' => 'Fictif Demo Commerce',
+			'email' => 'demo-locataire-commerce@example.com',
+			'birth' => array(1985, 3, 25),
+			'societe' => 'Societe Fictive Demo SARL',
+		));
+		if ($renterisid <= 0) {
+			return -1;
+		}
+
+		// The two leases of the chain, one residential and one
+		// commercial.
+		$rentpid = $this->createDemoRent($user, array(
+			'fk_property' => $propertypid,
+			'fk_owner' => $proprioid,
+			'fk_renter' => $renterpid,
+			'location_type_id' => 1,
+			'rentamount' => '950',
+			'chargesamount' => '120',
+			'deposit' => '950',
+			'date_start' => array($year, 1, 5),
+			'date_end' => array($year + 3, 1, 4),
+		));
+		if ($rentpid <= 0) {
+			return -1;
+		}
+		$rentisid = $this->createDemoRent($user, array(
+			'fk_property' => $propertyisid,
+			'fk_owner' => $sciisid,
+			'fk_renter' => $renterisid,
+			'location_type_id' => 1,
+			'rentamount' => '2000',
+			'chargesamount' => '300',
+			'deposit' => '4000',
+			'date_start' => array($year, 2, 1),
+			'date_end' => array($year + 9, 1, 31),
+		));
+		if ($rentisid <= 0) {
+			return -1;
+		}
+
+		// The linked receipts of the two leases inside the civil
+		// year of the case, with the payments of the paid ones:
+		// a payment comes the month after the echeance of its
+		// receipt, by transfer, the whole receipt (the rent and
+		// the charges).
+		$paymentmodeid = $this->fetchPaymentModeId('VIR');
+		if ($paymentmodeid < 0) {
+			return -1;
+		}
+		$numpayment = 0;
+		$rentreceiptspecs = array(
+			array('ULTIMATEIMMO-DEMO-LOCATION-RECEIPT-1', 'Loyer octobre logement', $propertypid, $proprioid, 10, 31, '950', '120', $rentpid, $renterpid, 1),
+			array('ULTIMATEIMMO-DEMO-LOCATION-RECEIPT-2', 'Loyer novembre logement', $propertypid, $proprioid, 11, 30, '950', '120', $rentpid, $renterpid, 1),
+			array('ULTIMATEIMMO-DEMO-LOCATION-RECEIPT-3', 'Loyer decembre logement', $propertypid, $proprioid, 12, 31, '950', '120', $rentpid, $renterpid, 0),
+			array('ULTIMATEIMMO-DEMO-COMMERCE-RECEIPT-1', 'Loyer mars commerce', $propertyisid, $sciisid, 3, 31, '2000', '300', $rentisid, $renterisid, 1),
+			array('ULTIMATEIMMO-DEMO-COMMERCE-RECEIPT-2', 'Loyer septembre commerce', $propertyisid, $sciisid, 9, 30, '2000', '300', $rentisid, $renterisid, 1),
+		);
+		foreach ($rentreceiptspecs as $rentreceiptspec) {
+			$receiptid = $this->createDemoReceipt(
+				$user,
+				$rentreceiptspec[0],
+				$rentreceiptspec[1],
+				$rentreceiptspec[2],
+				$rentreceiptspec[3],
+				$rentreceiptspec[4],
+				$rentreceiptspec[5],
+				$rentreceiptspec[6],
+				$year,
+				$rentreceiptspec[8],
+				$rentreceiptspec[9],
+				$rentreceiptspec[7],
+				$rentreceiptspec[10]
+			);
+			if ($receiptid <= 0) {
+				return -1;
+			}
+			if ($rentreceiptspec[10] == 1) {
+				$numpayment++;
+				$paymentid = $this->createDemoPayment(
+					$user,
+					$receiptid,
+					$rentreceiptspec[8],
+					$rentreceiptspec[9],
+					$rentreceiptspec[2],
+					$rentreceiptspec[3],
+					$rentreceiptspec[6],
+					$rentreceiptspec[7],
+					$rentreceiptspec[4],
+					$year,
+					$paymentmodeid,
+					'VIR-DEMO-' . $numpayment
+				);
+				if ($paymentid <= 0) {
+					return -1;
+				}
+			}
+		}
+
+		// The meters of the case: three demo types of the compteur
+		// dictionary, seven dated readings on three properties
+		// (the water and the electricity of the lodging, the
+		// electricity of the commercial building, the water of the
+		// Olivet building) and the annual cost rows of the demo
+		// year. The types stay when the case goes, the way the
+		// fiscal classes stay.
+		$cpteautypeid = $this->ensureCompteurType('ULTIMATEIMMO-DEMO-CPT-TYPE-EAU', 'Eau (demo)');
+		if ($cpteautypeid <= 0) {
+			return -1;
+		}
+		$cptelectypeid = $this->ensureCompteurType('ULTIMATEIMMO-DEMO-CPT-TYPE-ELEC', 'Electricite (demo)');
+		if ($cptelectypeid <= 0) {
+			return -1;
+		}
+		$cptchautypeid = $this->ensureCompteurType('ULTIMATEIMMO-DEMO-CPT-TYPE-CHAUFFAGE', 'Chauffage (demo)');
+		if ($cptchautypeid <= 0) {
+			return -1;
+		}
+		$compteurspecs = array(
+			array($cpteautypeid, $propertypid, 'Compteur eau logement (demo)', array($year, 1, 15), '96'),
+			array($cpteautypeid, $propertypid, 'Compteur eau logement (demo)', array($year, 12, 15), '138'),
+			array($cptelectypeid, $propertypid, 'Compteur electricite logement (demo)', array($year, 1, 15), '2104'),
+			array($cptelectypeid, $propertypid, 'Compteur electricite logement (demo)', array($year, 12, 15), '2462'),
+			array($cptelectypeid, $propertyisid, 'Compteur electricite commerce (demo)', array($year, 1, 20), '5310'),
+			array($cptelectypeid, $propertyisid, 'Compteur electricite commerce (demo)', array($year, 12, 20), '6188'),
+			array($cpteautypeid, $propertyir2id, 'Compteur eau Olivet (demo)', array($year, 6, 30), '52'),
+		);
+		foreach ($compteurspecs as $compteurspec) {
+			$compteurid = $this->createDemoCompteur($user, $compteurspec[0], $compteurspec[1], $compteurspec[2], $compteurspec[3], $compteurspec[4]);
+			if ($compteurid <= 0) {
+				return -1;
+			}
+		}
+		$compteurcostid = $this->createDemoCompteurCost($user, $cpteautypeid, $year, '180');
+		if ($compteurcostid <= 0) {
+			return -1;
+		}
+		$compteurcostid = $this->createDemoCompteurCost($user, $cptelectypeid, $year, '950');
+		if ($compteurcostid <= 0) {
+			return -1;
+		}
+
+		// The rental charges of the case: the teom of the lodging
+		// recovered on the tenant, the entretien of the commercial
+		// building carried by the call of funds of the copro, its
+		// recovery split shared. The cost types read from the
+		// dictionary the activation seeds, recorded here the way
+		// the fiscal classes are recorded.
+		$teomtypeid = $this->ensureCostType('COSTTYPE004', 'Teom (demo)');
+		if ($teomtypeid <= 0) {
+			return -1;
+		}
+		$teomcostid = $this->createDemoCost($user, 'ULTIMATEIMMO-DEMO-CHARGE-TEOM', 'ULTIMATEIMMO-DEMO Teom logement', $propertypid, $proprioid, $teomtypeid, '180', $year, 1, 2);
+		if ($teomcostid <= 0) {
+			return -1;
+		}
+		$entretientypeid = $this->ensureCostType('COSTTYPE001', 'Entretien (demo)');
+		if ($entretientypeid <= 0) {
+			return -1;
+		}
+		$entretiencostid = $this->createDemoCost($user, 'ULTIMATEIMMO-DEMO-CHARGE-ENTRETIEN', 'ULTIMATEIMMO-DEMO Entretien commerce', $propertyisid, $sciisid, $entretientypeid, '350', $year, 2, 3);
+		if ($entretiencostid <= 0) {
+			return -1;
+		}
+
+		// The calls of funds of the copropriete, two calls of the
+		// demo year on the building of the SCI IR: the first one
+		// clean and validated, the second one carrying the errors
+		// the error report lists (one classification conflict and
+		// one reconciliation gap).
+		$call1id = $this->createDemoSyndicCall($user, 'ULTIMATEIMMO-DEMO-APPEL-1', 'Appel de fonds T1 (demo)', $propertyirid, array($year, 3, 31), '1500', array(
+			array('Entretien ascenseur (demo)', '600', 'Recuperable locataire', 'locataire', 'locataire', 1),
+			array('Travaux ravalement facade (demo)', '900', 'Non recuperable bailleur', 'bailleur', 'bailleur', 1),
+		));
+		if ($call1id <= 0) {
+			return -1;
+		}
+		$call2id = $this->createDemoSyndicCall($user, 'ULTIMATEIMMO-DEMO-APPEL-2', 'Appel de fonds T3 (demo)', $propertyirid, array($year, 9, 30), '2000', array(
+			array('Entretien immeuble (demo)', '800', 'Recuperable locataire', 'locataire', 'locataire', 0),
+			array('Honoraires syndic (demo)', '700', 'Recuperable locataire', '', 'bailleur', 0),
+			array('Provision chauffage (demo)', '400', 'Provision', '', 'locataire', 0),
+		));
+		if ($call2id <= 0) {
+			return -1;
+		}
+
 		// The valuations of the four properties, three per property:
 		// the purchase price and the two yearly agency estimates,
 		// the values the valuation charts read. The valuations carry
@@ -395,6 +609,17 @@ class ImoDemoFiscal
 			}
 			$removed++;
 		}
+
+		// The annual meter costs of the case: they hang on the
+		// demo meter types of the dictionary, the types staying the
+		// way the fiscal classes stay.
+		$sqlc = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur_cost"
+			. " WHERE fk_immocompteur_type IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type"
+			. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-CPT-TYPE-%')";
+		if (!$this->db->query($sqlc)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
 		return $removed;
 	}
 
@@ -456,6 +681,16 @@ class ImoDemoFiscal
 			return -1;
 		}
 
+		// The demo payments and the demo leases of the owner: the
+		// rental chain goes before the renters, the orphans the
+		// cleanup below takes.
+		if ($this->deleteDemoRows('ultimateimmo_immopayment', 'fk_owner', $ownerId) < 0) {
+			return -1;
+		}
+		if ($this->deleteDemoRows('ultimateimmo_immorent', 'fk_owner', $ownerId) < 0) {
+			return -1;
+		}
+
 		// The valuations of the demo properties: no extrafields
 		// table, the ref prefix of the case carries the scope.
 		if (count($propertyids) > 0) {
@@ -465,6 +700,12 @@ class ImoDemoFiscal
 				$this->error = $this->db->lasterror();
 				return -1;
 			}
+		}
+
+		// The meters of the demo properties: the readings carry
+		// the demo flag, the properties scope them.
+		if ($this->deleteDemoRowsIn('ultimateimmo_immocompteur', 'fk_immoproperty', $propertyids) < 0) {
+			return -1;
 		}
 
 		// The copropriete lots of the case: the lots the owner owns
@@ -481,6 +722,13 @@ class ImoDemoFiscal
 			return -1;
 		}
 
+		// The calls of funds on the demo properties of the owner
+		// and their lines: no extrafields table, the ref prefix of
+		// the case carries the scope.
+		if ($this->deleteDemoSyndicCalls($propertyids) < 0) {
+			return -1;
+		}
+
 		// The demo properties of the owner, then the owner row with
 		// its demo marker.
 		if ($this->deleteDemoRows('ultimateimmo_immoproperty', 'fk_owner', $ownerId) < 0) {
@@ -494,6 +742,13 @@ class ImoDemoFiscal
 		$sqlm = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_extrafields WHERE rowid = " . $markerrowid;
 		if (!$this->db->query($sqlm)) {
 			$this->error = $this->db->lasterror();
+			return -1;
+		}
+
+		// The demo renters no lease reads anymore: the rental chain
+		// of the owner went, the renters of the case without any
+		// remaining lease follow.
+		if ($this->deleteOrphanDemoRenters() < 0) {
 			return -1;
 		}
 
@@ -669,19 +924,29 @@ class ImoDemoFiscal
 	 * @param  int     $day        The day of the echeance date
 	 * @param  string  $amount     The rent amount
 	 * @param  int     $year       The civil year of the case
+	 * @param  int     $rentid     The rowid of the lease of the receipt, 0 when the receipt stands alone
+	 * @param  int     $renterid   The rowid of the renter of the receipt, 0 when the receipt stands alone
+	 * @param  string  $charges    The charges amount of the receipt
+	 * @param  int     $paye       The paid flag of the receipt, 1 paid and 0 unpaid
 	 * @return int                 The rowid of the receipt, strictly negative on error
 	 */
-	private function createDemoReceipt(User $user, string $ref, string $label, int $propertyid, int $ownerid, int $month, int $day, string $amount, int $year): int
+	private function createDemoReceipt(User $user, string $ref, string $label, int $propertyid, int $ownerid, int $month, int $day, string $amount, int $year, int $rentid = 0, int $renterid = 0, string $charges = '0', int $paye = 1): int
 	{
 		$receipt = new ImmoReceipt($this->db);
 		$receipt->ref = $ref;
 		$receipt->label = 'ULTIMATEIMMO-DEMO ' . $label;
 		$receipt->fk_property = $propertyid;
 		$receipt->fk_owner = $ownerid;
+		if ($rentid > 0) {
+			$receipt->fk_rent = $rentid;
+		}
+		if ($renterid > 0) {
+			$receipt->fk_renter = $renterid;
+		}
 		$receipt->date_echeance = dol_mktime(12, 0, 0, $month, $day, $year);
 		$receipt->rentamount = $amount;
-		$receipt->chargesamount = '0';
-		$receipt->paye = 1;
+		$receipt->chargesamount = $charges;
+		$receipt->paye = $paye;
 		$receiptid = $receipt->create($user);
 		if (!$receiptid || $receiptid < 0) {
 			$this->error = $receipt->error . ($receiptid < 0 ? ' (' . $receiptid . ')' : '');
@@ -695,8 +960,8 @@ class ImoDemoFiscal
 	}
 
 	/**
-	 * Create one taxe fonciere cost line of the case and set its
-	 * demo flag.
+	 * Create one cost line of the case (a taxe fonciere line or a
+	 * rental charge) and set its demo flag.
 	 *
 	 * @param  User   $user       The user asking for the case
 	 * @param  string $ref        The ref of the cost line
@@ -706,9 +971,11 @@ class ImoDemoFiscal
 	 * @param  int    $costtypeid The rowid of the taxe fonciere cost type
 	 * @param  string $amount     The amount of the cost
 	 * @param  int    $year       The civil year of the case
+	 * @param  int    $support    The support of the charge (1 invoice, 2 copro call, 3 provision)
+	 * @param  int    $recovery   The recovery of the charge (1 bailleur, 2 locataire, 3 shared)
 	 * @return int                The rowid of the cost, strictly negative on error
 	 */
-	private function createDemoCost(User $user, string $ref, string $label, int $propertyid, int $ownerid, int $costtypeid, string $amount, int $year): int
+	private function createDemoCost(User $user, string $ref, string $label, int $propertyid, int $ownerid, int $costtypeid, string $amount, int $year, int $support = 1, int $recovery = 1): int
 	{
 		$cost = new ImmoCost($this->db);
 		$cost->ref = $ref;
@@ -717,8 +984,8 @@ class ImoDemoFiscal
 		$cost->fk_owner = $ownerid;
 		$cost->fk_cost_type = $costtypeid;
 		$cost->amount = $amount;
-		$cost->support = 1;
-		$cost->recovery = 1;
+		$cost->support = $support;
+		$cost->recovery = $recovery;
 		$cost->vat_recoverable = 0;
 		$cost->date_start = dol_mktime(12, 0, 0, 10, 15, $year);
 		$cost->date_end = dol_mktime(12, 0, 0, 10, 15, $year);
@@ -872,6 +1139,493 @@ class ImoDemoFiscal
 		}
 		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . $table . "_extrafields WHERE fk_object IN (" . $idlist . ")";
 		if (!$this->db->query($sqle)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		return 1;
+	}
+
+	/**
+	 * Create one renter of the case, a fictional natural person
+	 * (the gerant of a fictional company when the societe is
+	 * given), and set its demo flag.
+	 *
+	 * @param  User   $user The user asking for the case
+	 * @param  array  $spec The renter fields: ref, firstname,
+	 *                     lastname, email, birth (year, month,
+	 *                     day) and the optional societe
+	 * @return int         The rowid of the renter, strictly negative on error
+	 */
+	private function createDemoRenter(User $user, array $spec): int
+	{
+		$renter = new ImmoRenter($this->db);
+		$renter->ref = $spec['ref'];
+		$renter->civility_id = '3';
+		$renter->firstname = $spec['firstname'];
+		$renter->lastname = $spec['lastname'];
+		$renter->email = $spec['email'];
+		$renter->birth = dol_mktime(12, 0, 0, (int) $spec['birth'][1], (int) $spec['birth'][2], (int) $spec['birth'][0]);
+		if (!empty($spec['societe'])) {
+			$renter->societe = $spec['societe'];
+		}
+		$renter->status = 1;
+		$renterid = $renter->create($user);
+		if (!$renterid || $renterid < 0) {
+			$this->error = $renter->error . ($renterid < 0 ? ' (' . $renterid . ')' : '');
+			return -1;
+		}
+		$renterid = (int) $renterid;
+		if ($this->markDemo('ultimateimmo_immorenter', $renterid) < 0) {
+			return -1;
+		}
+		return $renterid;
+	}
+
+	/**
+	 * Create one lease of the case and set its demo flag: the
+	 * create of the module rewrites the ref to the rowid, the
+	 * amounts the receipts of the chain read.
+	 *
+	 * @param  User   $user The user asking for the case
+	 * @param  array  $spec The lease fields: fk_property, fk_owner,
+	 *                     fk_renter, location_type_id,
+	 *                     rentamount, chargesamount, deposit and
+	 *                     date_start, date_end (year, month, day)
+	 * @return int         The rowid of the lease, strictly negative on error
+	 */
+	private function createDemoRent(User $user, array $spec): int
+	{
+		$rent = new ImmoRent($this->db);
+		$rent->fk_property = (int) $spec['fk_property'];
+		$rent->fk_owner = (int) $spec['fk_owner'];
+		$rent->fk_renter = (int) $spec['fk_renter'];
+		$rent->location_type_id = (int) $spec['location_type_id'];
+		$rent->rentamount = $spec['rentamount'];
+		$rent->chargesamount = $spec['chargesamount'];
+		$rent->totalamount = (string) ((float) $spec['rentamount'] + (float) $spec['chargesamount']);
+		$rent->deposit = $spec['deposit'];
+		$rent->date_start = dol_mktime(12, 0, 0, (int) $spec['date_start'][1], (int) $spec['date_start'][2], (int) $spec['date_start'][0]);
+		$rent->date_end = dol_mktime(12, 0, 0, (int) $spec['date_end'][1], (int) $spec['date_end'][2], (int) $spec['date_end'][0]);
+		$rent->status = 1;
+		$rentid = $rent->create($user);
+		if (!$rentid || $rentid < 0) {
+			$this->error = $rent->error . ($rentid < 0 ? ' (' . $rentid . ')' : '');
+			return -1;
+		}
+		$rentid = (int) $rentid;
+		if ($this->markDemo('ultimateimmo_immorent', $rentid) < 0) {
+			return -1;
+		}
+		return $rentid;
+	}
+
+	/**
+	 * Create the payment of one paid receipt of the case and set
+	 * its demo flag: by transfer, the month after the echeance,
+	 * the whole receipt (the rent and the charges). The create of
+	 * the payment opens its own transaction, the case never runs
+	 * inside a wrapping one.
+	 *
+	 * @param  User    $user       The user asking for the case
+	 * @param  int     $receiptid  The rowid of the paid receipt
+	 * @param  int     $rentid     The rowid of the lease of the receipt
+	 * @param  int     $renterid   The rowid of the renter of the receipt
+	 * @param  int     $propertyid The rowid of the property the receipt rents
+	 * @param  int     $ownerid    The rowid of the owner the receipt pays
+	 * @param  string  $rent       The rent amount of the receipt
+	 * @param  string  $charges    The charges amount of the receipt
+	 * @param  int     $month      The month of the echeance date
+	 * @param  int     $year       The civil year of the case
+	 * @param  int     $modeid     The rowid of the payment mode (0 when unknown)
+	 * @param  string  $number     The reference of the transfer
+	 * @return int                 The rowid of the payment, strictly negative on error
+	 */
+	private function createDemoPayment(User $user, int $receiptid, int $rentid, int $renterid, int $propertyid, int $ownerid, string $rent, string $charges, int $month, int $year, int $modeid, string $number): int
+	{
+		$total = (string) ((float) $rent + (float) $charges);
+		$payment = new ImmoPayment($this->db);
+		$payment->fk_receipt = $receiptid;
+		$payment->fk_rent = $rentid;
+		$payment->fk_renter = $renterid;
+		$payment->fk_property = $propertyid;
+		$payment->fk_owner = $ownerid;
+		$payment->date_payment = dol_mktime(12, 0, 0, $month + 1, 5, $year);
+		$payment->amount = $total;
+		$payment->amounts = array($receiptid => (float) $total);
+		$payment->fk_mode_reglement = $modeid;
+		$payment->num_payment = $number;
+		$paymentid = $payment->create($user);
+		if (!$paymentid || $paymentid < 0) {
+			$this->error = $payment->error . ($paymentid < 0 ? ' (' . $paymentid . ')' : '');
+			return -1;
+		}
+		$paymentid = (int) $paymentid;
+		if ($this->markDemo('ultimateimmo_immopayment', $paymentid) < 0) {
+			return -1;
+		}
+		return $paymentid;
+	}
+
+	/**
+	 * Read the rowid of one payment mode of the core dictionary,
+	 * 0 when the mode stays unknown.
+	 *
+	 * @param  string $code The code of the payment mode (VIR, ...)
+	 * @return int          The rowid of the payment mode, 0 when missing
+	 */
+	private function fetchPaymentModeId(string $code): int
+	{
+		$sql = "SELECT p.rowid AS rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "c_paiement AS p";
+		$sql .= " WHERE p.code = '" . $this->db->escape($code) . "' AND p.active = 1";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$modeid = 0;
+		if ($obj) {
+			$modeid = (int) $obj->rowid;
+		}
+		$this->db->free($resql);
+		return $modeid;
+	}
+
+	/**
+	 * Read or create one meter type of the compteur dictionary
+	 * for the case, the way the fiscal classes are recorded: the
+	 * dictionary row stays when the case goes.
+	 *
+	 * @param  string $ref   The ref of the meter type
+	 * @param  string $label The label of the meter type
+	 * @return int           The rowid of the meter type, strictly negative on error
+	 */
+	private function ensureCompteurType(string $ref, string $label): int
+	{
+		global $conf;
+		$typeid = $this->fetchCompteurTypeId($ref);
+		if ($typeid > 0) {
+			return $typeid;
+		}
+		$sqlt = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type (ref, entity, label, active)"
+			. " VALUES ('" . $this->db->escape($ref) . "', " . (int) $conf->entity . ", '" . $this->db->escape($label) . "', 1)";
+		if (!$this->db->query($sqlt)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$typeid = (int) $this->db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type");
+		if ($typeid <= 0) {
+			$this->error = 'ImmoFiscalDemoNoCompteurType';
+			return -1;
+		}
+		return $typeid;
+	}
+
+	/**
+	 * Read the rowid of one meter type of the compteur
+	 * dictionary, 0 when the ref stays unknown.
+	 *
+	 * @param  string $ref The ref of the meter type
+	 * @return int         The rowid of the meter type, 0 when missing
+	 */
+	private function fetchCompteurTypeId(string $ref): int
+	{
+		global $conf;
+		$sql = "SELECT t.rowid AS rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type AS t";
+		$sql .= " WHERE t.ref = '" . $this->db->escape($ref) . "' AND t.entity = " . (int) $conf->entity;
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$typeid = 0;
+		if ($obj) {
+			$typeid = (int) $obj->rowid;
+		}
+		$this->db->free($resql);
+		return $typeid;
+	}
+
+	/**
+	 * Create one meter reading of the case and set its demo
+	 * flag: the create of the module rewrites the ref to the
+	 * rowid, the readings of one counter spread over the year
+	 * build its history.
+	 *
+	 * @param  User   $user       The user asking for the case
+	 * @param  int    $typeid     The rowid of the meter type
+	 * @param  int    $propertyid The rowid of the property the meter reads
+	 * @param  string $label      The label of the meter
+	 * @param  array  $date       The reading date (year, month, day)
+	 * @param  string $qty        The index of the reading
+	 * @return int                The rowid of the reading, strictly negative on error
+	 */
+	private function createDemoCompteur(User $user, int $typeid, int $propertyid, string $label, array $date, string $qty): int
+	{
+		$compteur = new ImmoCompteur($this->db);
+		$compteur->ref = 'ULTIMATEIMMO-DEMO-CPT';
+		$compteur->compteur_type_id = $typeid;
+		$compteur->label = $label;
+		$compteur->fk_immoproperty = $propertyid;
+		$compteur->date_relever = dol_mktime(12, 0, 0, (int) $date[1], (int) $date[2], (int) $date[0]);
+		$compteur->qty = $qty;
+		$compteurid = $compteur->create($user);
+		if (!$compteurid || $compteurid < 0) {
+			$this->error = $compteur->error . ($compteurid < 0 ? ' (' . $compteurid . ')' : '');
+			return -1;
+		}
+		$compteurid = (int) $compteurid;
+		if ($this->markDemo('ultimateimmo_immocompteur', $compteurid) < 0) {
+			return -1;
+		}
+		return $compteurid;
+	}
+
+	/**
+	 * Create one annual meter cost of the case: the costs hang on
+	 * the demo meter types of the dictionary, they carry no
+	 * extrafields table and the removals scope them by their type.
+	 *
+	 * @param  User   $user   The user asking for the case
+	 * @param  int    $typeid The rowid of the meter type
+	 * @param  int    $year   The civil year of the case
+	 * @param  string $amount The annual amount of the meter
+	 * @return int            The rowid of the cost, strictly negative on error
+	 */
+	private function createDemoCompteurCost(User $user, int $typeid, int $year, string $amount): int
+	{
+		$compteurcost = new ImmoCompteur_Cost($this->db);
+		$compteurcost->fk_immocompteur_type = $typeid;
+		$compteurcost->cost_year = $year;
+		$compteurcost->amount = $amount;
+		$compteurcost->status = 1;
+		$compteurcostid = $compteurcost->create($user);
+		if (!$compteurcostid || $compteurcostid < 0) {
+			$this->error = $compteurcost->error . ($compteurcostid < 0 ? ' (' . $compteurcostid . ')' : '');
+			return -1;
+		}
+		return (int) $compteurcostid;
+	}
+
+	/**
+	 * Read or create one cost type of the dictionary for the
+	 * case, the way the fiscal classes are recorded: a fresh
+	 * installation carries the seeded type, an installation
+	 * activated with an older version records it here.
+	 *
+	 * @param  string $ref   The ref of the cost type (COSTTYPE004, ...)
+	 * @param  string $label The label of the cost type
+	 * @return int           The rowid of the cost type, strictly negative on error
+	 */
+	private function ensureCostType(string $ref, string $label): int
+	{
+		global $conf;
+		$costtypeid = $this->fetchCostTypeId($ref);
+		if ($costtypeid > 0) {
+			return $costtypeid;
+		}
+		$sqlt = "INSERT INTO " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type"
+			. " (entity, ref, label, famille, fk_user_create, status, date_creation, tms)"
+			. " VALUES (" . (int) $conf->entity . ", '" . $this->db->escape($ref) . "', '" . $this->db->escape($label) . "', 'Charge recuperable/locative', 1, 1, NOW(), NOW())";
+		if (!$this->db->query($sqlt)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$costtypeid = (int) $this->db->last_insert_id(MAIN_DB_PREFIX . "ultimateimmo_immocost_type");
+		if ($costtypeid <= 0) {
+			$this->error = 'ImmoFiscalDemoNoCostType';
+			return -1;
+		}
+		return $costtypeid;
+	}
+
+	/**
+	 * Create one call of funds of the case with its lines: no
+	 * extrafields table, the ref prefix of the case carries the
+	 * scope of the removals. The lines read their syndic
+	 * classification, the definitive classification of the
+	 * module and the proposal of the engine, so the error report
+	 * of the copropriete reads a clean call and a call carrying
+	 * its classification conflict and its reconciliation gap.
+	 *
+	 * @param  User   $user            The user asking for the case
+	 * @param  string $ref             The ref of the call of funds
+	 * @param  string $label           The label of the call of funds
+	 * @param  int    $propertyid      The rowid of the copropriete property
+	 * @param  array  $date            The date of the call (year, month, day)
+	 * @param  string $amountinvoiced  The total invoiced by the syndic
+	 * @param  array  $lines           The lines of the call: label, amount,
+	 *                                syndic class, module class, ai
+	 *                                proposal, validated
+	 * @return int                     The rowid of the call, strictly negative on error
+	 */
+	private function createDemoSyndicCall(User $user, string $ref, string $label, int $propertyid, array $date, string $amountinvoiced, array $lines): int
+	{
+		$call = new ImmoSyndicCall($this->db);
+		$call->ref = $ref;
+		$call->label = $label;
+		$call->fk_property = $propertyid;
+		$call->date_call = dol_mktime(12, 0, 0, (int) $date[1], (int) $date[2], (int) $date[0]);
+		$call->amount_invoiced = $amountinvoiced;
+		$call->status = 1;
+		$callid = $call->create($user);
+		if (!$callid || $callid < 0) {
+			$this->error = $call->error . ($callid < 0 ? ' (' . $callid . ')' : '');
+			return -1;
+		}
+		$callid = (int) $callid;
+		$linenumber = 0;
+		foreach ($lines as $linespec) {
+			$linenumber++;
+			$callline = new ImmoSyndicCall_Line($this->db);
+			$callline->ref = $ref . '-L' . $linenumber;
+			$callline->label = $linespec[0];
+			$callline->fk_syndiccall = $callid;
+			$callline->amount = $linespec[1];
+			$callline->syndic_class = $linespec[2];
+			$callline->module_class = $linespec[3];
+			$callline->ai_proposal = $linespec[4];
+			$callline->validated = $linespec[5];
+			$callline->status = 1;
+			$calllineid = $callline->create($user);
+			if (!$calllineid || $calllineid < 0) {
+				$this->error = $callline->error . ($calllineid < 0 ? ' (' . $calllineid . ')' : '');
+				return -1;
+			}
+		}
+		return $callid;
+	}
+
+	/**
+	 * Remove the demo rows of a table under one column against a
+	 * list of values, with their extrafields rows: only the rows
+	 * the demo flag mark.
+	 *
+	 * @param  string $table  The table element (ultimateimmo_immocompteur, ...)
+	 * @param  string $column The column the list reads (fk_immoproperty)
+	 * @param  array  $values The rowids of the scope
+	 * @return int            1 on success, strictly negative on error
+	 */
+	private function deleteDemoRowsIn(string $table, string $column, array $values): int
+	{
+		if (count($values) == 0) {
+			return 1;
+		}
+		$rowids = array();
+		$sql = "SELECT t.rowid AS rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . $table . " AS t";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . $table . "_extrafields AS e ON e.fk_object = t.rowid";
+		$sql .= " WHERE t." . $column . " IN (" . join(',', $values) . ") AND e.demo = 1";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$rowids[] = (int) $obj->rowid;
+		}
+		$this->db->free($resql);
+		if (count($rowids) == 0) {
+			return 1;
+		}
+
+		$idlist = join(',', $rowids);
+		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . $table . " WHERE rowid IN (" . $idlist . ")";
+		if (!$this->db->query($sqld)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . $table . "_extrafields WHERE fk_object IN (" . $idlist . ")";
+		if (!$this->db->query($sqle)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		return 1;
+	}
+
+	/**
+	 * Remove the demo renters no lease reads anymore, with their
+	 * extrafields rows: the rental chain went, the renters of
+	 * the case follow.
+	 *
+	 * @return int 1 on success, strictly negative on error
+	 */
+	private function deleteOrphanDemoRenters(): int
+	{
+		$renterids = array();
+		$sql = "SELECT r.rowid AS rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter AS r";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorenter_extrafields AS e ON e.fk_object = r.rowid";
+		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent AS t ON t.fk_renter = r.rowid";
+		$sql .= " WHERE e.demo = 1 AND t.rowid IS NULL";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$renterids[] = (int) $obj->rowid;
+		}
+		$this->db->free($resql);
+		if (count($renterids) == 0) {
+			return 1;
+		}
+
+		$idlist = join(',', $renterids);
+		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE rowid IN (" . $idlist . ")";
+		if (!$this->db->query($sqld)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter_extrafields WHERE fk_object IN (" . $idlist . ")";
+		if (!$this->db->query($sqle)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		return 1;
+	}
+
+	/**
+	 * Remove the demo calls of funds on a list of properties
+	 * with their lines: no extrafields table, the ref prefix of
+	 * the case carries the scope.
+	 *
+	 * @param  array $propertyids The rowids of the demo properties
+	 * @return int                1 on success, strictly negative on error
+	 */
+	private function deleteDemoSyndicCalls(array $propertyids): int
+	{
+		if (count($propertyids) == 0) {
+			return 1;
+		}
+		$callids = array();
+		$sql = "SELECT c.rowid AS rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c";
+		$sql .= " WHERE c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%' AND c.fk_property IN (" . join(',', $propertyids) . ")";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$callids[] = (int) $obj->rowid;
+		}
+		$this->db->free($resql);
+		if (count($callids) == 0) {
+			return 1;
+		}
+
+		$idlist = join(',', $callids);
+		$sqll = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line WHERE fk_syndiccall IN (" . $idlist . ")";
+		if (!$this->db->query($sqll)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$sqlc = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall WHERE rowid IN (" . $idlist . ")";
+		if (!$this->db->query($sqlc)) {
 			$this->error = $this->db->lasterror();
 			return -1;
 		}
