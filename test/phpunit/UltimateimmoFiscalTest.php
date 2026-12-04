@@ -2795,8 +2795,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(array('amount' => 60.0), array('amount' => 40.0)),
 			'computes' => array()
 		);
-		$check = ImmoFiscalReport::checkBlock($block, array(), array());
-		$this->assertSame(ImmoFiscalReport::CHECK_OK, $check['state'], 'The closing pieces must verify the case');
+		$check = ImoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImoFiscalReport::CHECK_OK, $check['state'], 'The closing pieces must verify the case');
 		$this->assertSame(100.0, $check['value'], 'The rebuilt value must close on the declared amount');
 		$this->assertSame(0.0, $check['gap'], 'The gap of a verified case reads zero');
 
@@ -2808,8 +2808,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(array('amount' => 50.0)),
 			'computes' => array()
 		);
-		$check = ImmoFiscalReport::checkBlock($block, array(), array());
-		$this->assertSame(ImmoFiscalReport::CHECK_FAILED, $check['state'], 'A gap of more than half a cent must fail the case');
+		$check = ImoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImoFiscalReport::CHECK_FAILED, $check['state'], 'A gap of more than half a cent must fail the case');
 		$this->assertSame(-50.0, $check['gap'], 'The gap must read the rebuilt value minus the declared amount');
 
 		// A case composed of other cases: the composition terms read
@@ -2820,8 +2820,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(),
 			'computes' => array(array('sign' => 1, 'key' => 'rents'))
 		);
-		$check = ImmoFiscalReport::checkBlock($block, array(), array('rents' => 120.0));
-		$this->assertSame(ImmoFiscalReport::CHECK_OK, $check['state'], 'The composition of a case must verify through its terms');
+		$check = ImoFiscalReport::checkBlock($block, array(), array('rents' => 120.0));
+		$this->assertSame(ImoFiscalReport::CHECK_OK, $check['state'], 'The composition of a case must verify through its terms');
 		$this->assertSame(120.0, $check['value'], 'The composition terms must rebuild the declared amount');
 
 		// A case justified by a rate or a stored snapshot: no second
@@ -2832,8 +2832,8 @@ final class UltimateimmoFiscalTest extends TestCase
 			'pieces' => array(),
 			'computes' => array()
 		);
-		$check = ImmoFiscalReport::checkBlock($block, array(), array());
-		$this->assertSame(ImmoFiscalReport::CHECK_NONE, $check['state'], 'A case without pieces nor composition reads none');
+		$check = ImoFiscalReport::checkBlock($block, array(), array());
+		$this->assertSame(ImoFiscalReport::CHECK_NONE, $check['state'], 'A case without pieces nor composition reads none');
 		$this->assertNull($check['value'], 'The value of a case without a second computation reads null');
 	}
 
