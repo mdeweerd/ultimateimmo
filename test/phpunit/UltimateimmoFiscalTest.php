@@ -2675,7 +2675,25 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertContains($marker . '-JUST-COST-1', $costrefs, 'The taxe fonciere block carries the reference of the cost piece');
 		$this->assertSame(array('ImmoFiscalJustForfait'), $blockbycase['2044 231']['notekeys'], 'The forfait block cites the rate of the profile');
 		$this->assertSame(array(), $blockbycase['2044 231']['pieces'], 'The forfait carries no stored piece');
-		$this->assertSame(array('ImmoFiscalJustTotal'), $blockbycase['2044']['notekeys'], 'The computed total carries its computation note');
+
+		// The computed rows of the 2044 carry no box: their case
+		// reads the form alone, so the total and the result blocks
+		// are told apart by their label key, each carrying its own
+		// computation note.
+		$totalblock = null;
+		$resultblock = null;
+		foreach ($blocks as $block) {
+			if ((string) $block['labelkey'] === 'ImmoFiscalTotalCharges') {
+				$totalblock = $block;
+			}
+			if ((string) $block['labelkey'] === 'ImmoFiscalResult') {
+				$resultblock = $block;
+			}
+		}
+		$this->assertNotNull($totalblock, 'The computed total carries its block');
+		$this->assertSame(array('ImmoFiscalJustTotal'), $totalblock['notekeys'], 'The computed total carries its computation note');
+		$this->assertNotNull($resultblock, 'The computed result carries its block');
+		$this->assertSame(array('ImmoFiscalJustResult'), $resultblock['notekeys'], 'The computed result carries its computation note');
 
 		$db->rollback();
 	}
