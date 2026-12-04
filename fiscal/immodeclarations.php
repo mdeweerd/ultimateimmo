@@ -297,6 +297,37 @@ if ((string) $current['key'] === 'IFI') {
 	$rows = ImoFiscalReport::tabRows($profile, $figures, (string) $current['key']);
 }
 
+// The justification blocks of every case and the internal check:
+// every case rebuilt through its second computation (its piece
+// detail or its composition terms, a path quite different from
+// the SQL aggregates that produced the declared amount), the
+// verdict reading ok, failed (probably a bug) or none when the
+// case justifies itself through a rate or a stored snapshot.
+$justification = new ImoFiscalJustification($db);
+$blocks = $justification->blocks($profile, $rows, $fk_owner, $year);
+$rowamounts = array();
+foreach ($blocks as $block) {
+	$rowamounts[(string) $block['rowkey']] = (float) $block['amount'];
+}
+$checkstates = array();
+$checkcounters = array(
+	ImmoFiscalReport::CHECK_OK => 0,
+	ImmoFiscalReport::CHECK_FAILED => 0,
+	ImmoFiscalReport::CHECK_NONE => 0
+);
+foreach ($blocks as $block) {
+	$check = ImmoFiscalReport::checkBlock($block, $figures, $rowamounts);
+	$checkstates[] = $check;
+	$checkcounters[$check['state']]++;
+}
+if (count($blocks) > 0) {
+	if ($checkcounters[ImmoFiscalReport::CHECK_FAILED] > 0) {
+		print '<div class="error">' . $langs->trans("ImmoFiscalCheckSummaryFailed", $checkcounters[ImmoFiscalReport::CHECK_FAILED]) . '</div>';
+	} else {
+		print '<div class="ok">' . $langs->trans("ImmoFiscalCheckSummary", count($blocks), $checkcounters[ImmoFiscalReport::CHECK_OK], $checkcounters[ImmoFiscalReport::CHECK_NONE], $checkcounters[ImmoFiscalReport::CHECK_FAILED]) . '</div>';
+	}
+}
+
 if (count($rows) > 0) {
 	print '<div class="div-table-responsive">';
 	print '<table class="noborder centpercent">';
@@ -382,8 +413,6 @@ if ((string) $current['key'] === '2072S') {
 // The justification of every case of the open tab: the trace a
 // fiscal control asks for, the note keys explaining the figure and
 // the source pieces carrying their references.
-$justification = new ImoFiscalJustification($db);
-$blocks = $justification->blocks($profile, $rows, $fk_owner, $year);
 if (count($blocks) > 0) {
 	print load_fiche_titre($langs->trans("ImmoFiscalJustifications"), '', '');
 	print '<div class="div-table-responsive">';
@@ -428,14 +457,11 @@ if (count($blocks) > 0) {
 
 	// The debit and credit detail of every case that cites pieces:
 	// every piece on its direction column, the running total
-	// closing on the amount of the case, the internal check of the
-	// generation printing the gap in red when the closing fails.
-	$rowamounts = array();
-	foreach ($blocks as $block) {
-		$rowamounts[(string) $block['rowkey']] = (float) $block['amount'];
-	}
+	// closing on the amount of the case, the verdict of the internal
+	// check reading under the closing line, the failures carrying
+	// their gap in red.
 	$blocksdetails = 0;
-	foreach ($blocks as $block) {
+	foreach ($blocks as $blockindex => $block) {
 		$blockdetail = is_array($block['pieces']) ? $block['pieces'] : array();
 		if (count($blockdetail) === 0) {
 			continue;
@@ -481,13 +507,52 @@ if (count($blocks) > 0) {
 		print '<td class="right">&nbsp;</td>';
 		print '<td class="right">' . price((float) $block['amount']) . '</td>';
 		print '</tr>';
-		$rebuilt = ImoFiscalReport::blockValue($block, $figures, $rowamounts);
-		if ($rebuilt !== null && abs($rebuilt - (float) $block['amount']) >= 0.005) {
-			print '<tr class="oddeven"><td colspan="4" class="error">' . $langs->trans("ImmoFiscalCheckGap", price($rebuilt - (float) $block['amount'])) . '</td></tr>';
+		$check = $checkstates[$blockindex];
+		if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
+			print '<tr class="oddeven"><td colspan="4" class="error">' . $langs->trans("ImmoFiscalCheckFailed", price($check['gap'])) . '</td></tr>';
+		} else {
+			print '<tr class="oddeven"><td colspan="4" class="opacitymedium">' . $langs->trans("ImmoFiscalCheckOk") . '</td></tr>';
 		}
 		print '</table>';
 		print '</div>';
 	}
+
+	// The internal check of every case of the open tab: the declared
+	// amount against the value the second computation rebuilds, the
+	// verdict reading ok, failed (probably a bug) or none when the
+	// case justifies itself through a rate or a stored snapshot, the
+	// failures carrying their gap in red.
+	print load_fiche_titre($langs->trans("ImmoFiscalInternalCheck"), '', '');
+	print '<div class="div-table-responsive">';
+	print '<table class="noborder centpercent">';
+	print '<tr class="liste_titre">';
+	print '<td>' . $langs->trans("ImmoFiscalJustCase") . '</td>';
+	print '<td>' . $langs->trans("ImmoFiscalLabel") . '</td>';
+	print '<td class="right">' . $langs->trans("ImmoFiscalAmountHt") . '</td>';
+	print '<td class="right">' . $langs->trans("ImmoFiscalRebuilt") . '</td>';
+	print '<td class="right">' . $langs->trans("ImmoFiscalCheck") . '</td>';
+	print '<td>' . $langs->trans("ImmoFiscalVerdict") . '</td>';
+	print '</tr>';
+	foreach ($blocks as $blockindex => $block) {
+		$check = $checkstates[$blockindex];
+		$blocklabeltext = ((string) $block['labelkey'] !== '' ? $langs->trans((string) $block['labelkey']) : (string) $block['label']);
+		print '<tr class="oddeven">';
+		print '<td>' . dol_escape_htmltag((string) $block['case']) . '</td>';
+		print '<td>' . dol_escape_htmltag($blocklabeltext) . '</td>';
+		print '<td class="right">' . price((float) $block['amount']) . '</td>';
+		print '<td class="right">' . ($check['value'] !== null ? price($check['value']) : '-') . '</td>';
+		print '<td class="right">' . ($check['value'] !== null ? price($check['gap']) : '-') . '</td>';
+		if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
+			print '<td class="error">' . $langs->trans("ImmoFiscalCheckFailed", price($check['gap'])) . '</td>';
+		} elseif ($check['state'] === ImmoFiscalReport::CHECK_NONE) {
+			print '<td class="opacitymedium">' . $langs->trans("ImmoFiscalCheckNone") . '</td>';
+		} else {
+			print '<td>' . $langs->trans("ImmoFiscalCheckOk") . '</td>';
+		}
+		print '</tr>';
+	}
+	print '</table>';
+	print '</div>';
 }
 
 print dol_get_fiche_end();

@@ -1440,6 +1440,23 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
+		// The history of the copropriete charges joins the copro
+		// family: the bailleur and tenant shares of every year.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro',
+			'type' => 'left',
+			'titre' => 'ImmoSyndicCallStats',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immosyndiccall_stats',
+			'url' => '/ultimateimmo/copro/immosyndiccall_stats.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			'type' => 'left',
@@ -1498,6 +1515,24 @@ class modUltimateimmo extends DolibarrModules
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The data export and import page joins the fiscal family:
+		// the whole module data travels between environments,
+		// anonymised or not.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'ImmoDataTitle',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immodata',
+			'url' => '/ultimateimmo/admin/immodata.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
 			'target' => '',
 			'user' => 2
 		);

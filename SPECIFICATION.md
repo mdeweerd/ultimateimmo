@@ -761,6 +761,41 @@ same commit:
 
 Update history:
 
+- 2026-12-04: the declarations verify themselves and the data
+  travels. Internal check: every case of the open tab rebuilds
+  through its second computation (the pieces sum or the compute
+  terms, ImmoFiscalReport::checkBlock under blockValue, a path
+  quite different from the SQL aggregates that produced the
+  declared amount), the verdict reads ok, failed (probably a
+  bug, red with the gap, threshold 0.005) or none when the case
+  justifies itself through a rate or a stored snapshot; the
+  declarations page prints a summary banner and a check table
+  per case (declared amount, rebuilt value, gap, verdict), the
+  PDF dossier and the ZIP manifest carry the same verdicts and
+  their own summary banner. Data transfer: the whole module
+  data exports to a JSON file (format ultimateimmo-data-1, 56
+  covered tables in the write order of the import, the parents
+  before the children), anonymised or not (pseudonyms Anonyme-N
+  on the names, the personal columns blank, the references, the
+  amounts, the dates and the categories stay, so the
+  declarations of an anonymised file read like the ones of the
+  source), the import replaces the data of the covered tables
+  inside one transaction owned by the caller (the foreign key
+  checks stay quiet during the swap, the entity column rewrites
+  to the target entity, an explicit confirmation on
+  admin/immodata.php), the round trip test rolls the swap back.
+  Copropriete charges: the new page
+  copro/immosyndiccall_stats.php aggregates the syndic call
+  lines per year with the lessor and tenant shares in absolute
+  and in percent (the classification of
+  ImoSyndicClassification, the unclassified lines reading as
+  their own share, a stacked SVG chart, a property filter),
+  under a menu entry of the copropriete family. Backlog: the
+  fiscal reading of the charges put on the tenant by convention
+  (the recovery, vat_recoverable, support and recovery_clause
+  columns of the cost lines exist since the fiscal step 3, the
+  declarations do not read them yet).
+
 - 2026-12-04: the justified cases read as debit and credit with
   named formulas. The case detail of the declarations page shows
   every piece in a table with a debit column, a credit column

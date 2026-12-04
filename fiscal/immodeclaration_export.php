@@ -112,9 +112,10 @@ function immo_declaration_export_properties($ownerId)
 
 /**
  * The PDF bytes of the declaration report: the report table, the
- * recall of the biens, the justification of every case with its
- * debit and credit detail closing on the amount of the case, the
- * gap printed in red when the internal check fails.
+ * recall of the biens, the internal check summarised and read
+ * per case, the justification of every case with its debit and
+ * credit detail closing on the amount of the case, the verdict of
+ * the internal check printed under the case, red when it fails.
  *
  * @param  string $filename   The base name of the export
  * @param  string $tabtitle   The title of the open tab
@@ -124,10 +125,11 @@ function immo_declaration_export_properties($ownerId)
  * @param  array  $blocklabels The labels of the blocks
  * @param  array<int, array{ref: string, label: string}> $properties The biens of the owner
  * @param  array<string, float> $rowamounts The amounts of the rows keyed by rowkey
+ * @param  array<int, array{state: string, value: float|null, gap: float}> $checkstates The internal check of every block
  * @param  array<string, mixed> $figures The figures of the year and owner
  * @return string The PDF bytes
  */
-function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, array $blocks, array $blocklabels, array $properties, array $rowamounts, array $figures)
+function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, array $blocks, array $blocklabels, array $properties, array $rowamounts, array $checkstates, array $figures)
 {
 	global $langs, $db;
 
@@ -178,6 +180,23 @@ function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, ar
 	$pdf->SetFont($font, 'B', 11);
 	$pdf->Write(6, $langs->trans("ImmoFiscalJustifications"), '', false, '', 'L');
 	$pdf->Ln(7);
+	$pdfcheckcounters = array(
+		ImmoFiscalReport::CHECK_OK => 0,
+		ImmoFiscalReport::CHECK_FAILED => 0,
+		ImmoFiscalReport::CHECK_NONE => 0
+	);
+	foreach ($checkstates as $checkstate) {
+		$pdfcheckcounters[$checkstate['state']]++;
+	}
+	$pdf->SetFont($font, 'B', 8);
+	if ($pdfcheckcounters[ImmoFiscalReport::CHECK_FAILED] > 0) {
+		$pdf->SetTextColor(255, 0, 0);
+		$pdf->Write(4, $langs->trans("ImmoFiscalCheckSummaryFailed", $pdfcheckcounters[ImmoFiscalReport::CHECK_FAILED]), '', false, '', 'L');
+		$pdf->SetTextColor(0, 0, 0);
+	} else {
+		$pdf->Write(4, $langs->trans("ImmoFiscalCheckSummary", count($blocks), $pdfcheckcounters[ImmoFiscalReport::CHECK_OK], $pdfcheckcounters[ImmoFiscalReport::CHECK_NONE], $pdfcheckcounters[ImmoFiscalReport::CHECK_FAILED]), '', false, '', 'L');
+	}
+	$pdf->Ln(5);
 	$pdf->SetFont($font, '', 8);
 	foreach ($blocks as $index => $block) {
 		$justtexts = array();
@@ -203,8 +222,8 @@ function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, ar
 
 		// The debit and credit detail of the case: every piece on
 		// its direction, the running total closing on the amount
-		// of the case, the internal check printing the gap in red
-		// when the closing fails.
+		// of the case, the verdict of the internal check reading
+		// under the detail, red with the gap when it fails.
 		/** @var array<int, array<string, mixed>> $detailpieces */
 		$detailpieces = is_array($block['pieces']) ? $block['pieces'] : array();
 		if (count($detailpieces) > 0) {
@@ -234,14 +253,24 @@ function immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, ar
 			$pdf->Cell(95, 4, $langs->trans("ImmoFiscalCaseTotal") . ' ' . (string) $block['case'], 0, 0, 'L', false, '', 0, false, 'T', 'M');
 			$pdf->Cell(50, 4, '', 0, 0, 'R', false, '', 0, false, 'T', 'M');
 			$pdf->Cell(30, 4, number_format((float) $block['amount'], 2, ',', ' '), 0, 1, 'R', false, '', 0, false, 'T', 'M');
-			$rebuilt = ImoFiscalReport::blockValue($block, $figures, $rowamounts);
-			if ($rebuilt !== null && abs($rebuilt - (float) $block['amount']) >= 0.005) {
-				$pdf->SetTextColor(255, 0, 0);
-				$pdf->Cell(0, 4, $langs->trans("ImmoFiscalCheckGap", number_format((float) ($rebuilt - (float) $block['amount']), 2, ',', ' ')), 0, 1, 'L', false, '', 0, false, 'T', 'M');
-				$pdf->SetTextColor(0, 0, 0);
-			}
 			$pdf->SetFont($font, '', 8);
 		}
+		// The verdict of the internal check of the case, printed for
+		// every case: ok, failed (probably a bug, in red with the gap)
+		// or none when the case justifies itself through a rate or a
+		// stored snapshot.
+		$pdfcheck = $checkstates[$index];
+		$pdf->SetFont($font, '', 7);
+		if ($pdfcheck['state'] === ImmoFiscalReport::CHECK_FAILED) {
+			$pdf->SetTextColor(255, 0, 0);
+			$pdf->Cell(0, 4, $langs->trans("ImmoFiscalCheckFailed", number_format((float) $pdfcheck['gap'], 2, ',', ' ')), 0, 1, 'L', false, '', 0, false, 'T', 'M');
+			$pdf->SetTextColor(0, 0, 0);
+		} elseif ($pdfcheck['state'] === ImmoFiscalReport::CHECK_NONE) {
+			$pdf->Cell(0, 4, $langs->trans("ImmoFiscalCheckNone"), 0, 1, 'L', false, '', 0, false, 'T', 'M');
+		} else {
+			$pdf->Cell(0, 4, $langs->trans("ImmoFiscalCheckOk"), 0, 1, 'L', false, '', 0, false, 'T', 'M');
+		}
+		$pdf->SetFont($font, '', 8);
 		$pdf->Ln(2);
 	}
 
@@ -344,6 +373,21 @@ foreach ($blocks as $block) {
 	$rowamounts[(string) $block['rowkey']] = (float) $block['amount'];
 }
 
+// The internal check of every case: the second computation of the
+// generation against the declared amount, the verdict reading ok,
+// failed (probably a bug) or none, the failures counted for the
+// summary banners of the exports.
+/** @var array<int, array{state: string, value: float|null, gap: float}> $checkstates */
+$checkstates = array();
+$failedblocks = 0;
+foreach ($blocks as $block) {
+	$check = ImoFiscalReport::checkBlock($block, $figures, $rowamounts);
+	$checkstates[] = $check;
+	if ($check['state'] === ImmoFiscalReport::CHECK_FAILED) {
+		$failedblocks++;
+	}
+}
+
 $tabtitle = $langs->trans((string) $current['titlekey']);
 $filename = 'declaration_' . strtolower(str_replace(array('-', 'SPE'), array('', 'spe'), (string) $current['key'])) . '_' . $year . '_' . $fk_owner;
 
@@ -356,7 +400,7 @@ foreach ($blocks as $block) {
 if ($action === 'pdf') {
 	// The PDF download: the report bytes built once, the ZIP
 	// dossier reusing them.
-	$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels, $properties, $rowamounts, $figures);
+	$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels, $properties, $rowamounts, $checkstates, $figures);
 	header('Content-Type: application/pdf');
 	header('Content-Disposition: attachment; filename="' . $filename . '.pdf"');
 	header('Content-Length: ' . strlen($pdfbytes));
@@ -566,7 +610,7 @@ if ($action === 'xlsx') {
 // directory, the PDF and the spreadsheet travel beside it and
 // every family of pieces reads its own page with the anchor of
 // every piece, the manifest linking the references.
-$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels, $properties, $rowamounts, $figures);
+$pdfbytes = immo_declaration_export_pdf($filename, $tabtitle, $ownername, $year, $blocks, $blocklabels, $properties, $rowamounts, $checkstates, $figures);
 if ($xlsx === '' || $pdfbytes === '') {
 	immo_declaration_export_refuse($langs->trans("ImmoFiscalExportZipNoZip"));
 }
@@ -668,8 +712,17 @@ $manifest .= '<li><a href="' . immo_declaration_export_htmlesc($filename . '.pdf
 $manifest .= '<li><a href="' . immo_declaration_export_htmlesc($filename . '.xlsx') . '">' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalExportXlsx")) . '</a></li>' . "\n";
 $manifest .= '</ul>' . "\n";
 $manifest .= '<h2>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustifications")) . '</h2>' . "\n";
+$manifestcounters = array(
+	ImmoFiscalReport::CHECK_OK => 0,
+	ImmoFiscalReport::CHECK_FAILED => 0,
+	ImmoFiscalReport::CHECK_NONE => 0
+);
+foreach ($checkstates as $checkstate) {
+	$manifestcounters[$checkstate['state']]++;
+}
+$manifest .= '<p' . ($failedblocks > 0 ? ' style="color: red"' : '') . '><b>' . ($failedblocks > 0 ? immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckSummaryFailed", $failedblocks)) : immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckSummary", count($blocks), $manifestcounters[ImmoFiscalReport::CHECK_OK], $manifestcounters[ImmoFiscalReport::CHECK_NONE], $manifestcounters[ImmoFiscalReport::CHECK_FAILED]))) . '</b></p>' . "\n";
 $manifest .= '<table border="1" cellpadding="4" cellspacing="0">' . "\n";
-$manifest .= '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustCase")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalLabel")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalAmountHt")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustification")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustPieces")) . '</th></tr>' . "\n";
+$manifest .= '<tr><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustCase")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalLabel")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalAmountHt")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustification")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalJustPieces")) . '</th><th>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalVerdict")) . '</th></tr>' . "\n";
 foreach ($blocks as $index => $block) {
 	$justtexts = array();
 	foreach ($block['notekeys'] as $notekey) {
@@ -691,13 +744,23 @@ foreach ($blocks as $index => $block) {
 		$piecestd .= $refanchorhtml($pieceref);
 		$firstref = false;
 	}
-	$manifest .= '<tr><td>' . immo_declaration_export_htmlesc((string) $block['case']) . '</td><td>' . immo_declaration_export_htmlesc($blocklabels[$index]) . '</td><td>' . immo_declaration_export_htmlesc(number_format((float) $block['amount'], 2, ',', ' ')) . '</td><td>' . immo_declaration_export_htmlesc(join(' ', $justtexts)) . '</td><td>' . $piecestd . '</td></tr>' . "\n";
+	$manifestcheck = $checkstates[$index];
+	$manifestverdict = '';
+	if ($manifestcheck['state'] === ImmoFiscalReport::CHECK_FAILED) {
+		$manifestverdict = '<span style="color: red"><b>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckFailed", number_format((float) $manifestcheck['gap'], 2, ',', ' '))) . '</b></span>';
+	} elseif ($manifestcheck['state'] === ImmoFiscalReport::CHECK_NONE) {
+		$manifestverdict = immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckNone"));
+	} else {
+		$manifestverdict = immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckOk"));
+	}
+	$manifest .= '<tr><td>' . immo_declaration_export_htmlesc((string) $block['case']) . '</td><td>' . immo_declaration_export_htmlesc($blocklabels[$index]) . '</td><td>' . immo_declaration_export_htmlesc(number_format((float) $block['amount'], 2, ',', ' ')) . '</td><td>' . immo_declaration_export_htmlesc(join(' ', $justtexts)) . '</td><td>' . $piecestd . '</td><td>' . $manifestverdict . '</td></tr>' . "\n";
 }
 $manifest .= '</table>' . "\n";
 
 // The debit and credit detail of every case that cites pieces: the
-// running total closing on the amount of the case, the internal
-// check printing the gap in red when the closing fails.
+// running total closing on the amount of the case, the verdict of
+// the internal check reading under the closing line, red with the
+// gap when it fails.
 $detailblocks = 0;
 foreach ($blocks as $index => $block) {
 	/** @var array<int, array<string, mixed>> $detailpieces */
@@ -725,9 +788,13 @@ foreach ($blocks as $index => $block) {
 		$manifest .= '<td>' . immo_declaration_export_htmlesc(number_format($running, 2, ',', ' ')) . '</td></tr>' . "\n";
 	}
 	$manifest .= '<tr><td colspan="3"><b>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCaseTotal") . ' ' . (string) $block['case']) . '</b></td><td colspan="2"></td><td><b>' . immo_declaration_export_htmlesc(number_format((float) $block['amount'], 2, ',', ' ')) . '</b></td></tr>' . "\n";
-	$rebuilt = ImoFiscalReport::blockValue($block, $figures, $rowamounts);
-	if ($rebuilt !== null && abs($rebuilt - (float) $block['amount']) >= 0.005) {
-		$manifest .= '<tr><td colspan="6" style="color: red"><b>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckGap", number_format((float) ($rebuilt - (float) $block['amount']), 2, ',', ' '))) . '</b></td></tr>' . "\n";
+	$manifestdetailcheck = $checkstates[$index];
+	if ($manifestdetailcheck['state'] === ImmoFiscalReport::CHECK_FAILED) {
+		$manifest .= '<tr><td colspan="6" style="color: red"><b>' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckFailed", number_format((float) $manifestdetailcheck['gap'], 2, ',', ' '))) . '</b></td></tr>' . "\n";
+	} elseif ($manifestdetailcheck['state'] === ImmoFiscalReport::CHECK_NONE) {
+		$manifest .= '<tr><td colspan="6" style="color: #888888">' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckNone")) . '</td></tr>' . "\n";
+	} else {
+		$manifest .= '<tr><td colspan="6">' . immo_declaration_export_htmlesc($langs->trans("ImmoFiscalCheckOk")) . '</td></tr>' . "\n";
 	}
 	$manifest .= '</table>' . "\n";
 }

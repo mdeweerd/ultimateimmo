@@ -5,6 +5,7 @@
 /custom/ultimateimmo/admin/gmaps.php
 /custom/ultimateimmo/admin/immobuilding_extrafields.php
 /custom/ultimateimmo/admin/immocompteur_cost_extrafields.php
+/custom/ultimateimmo/admin/immodata.php
 /custom/ultimateimmo/admin/immoindice_extrafields.php
 /custom/ultimateimmo/admin/immopayment.php
 /custom/ultimateimmo/admin/immoreceipt.php
@@ -106,6 +107,7 @@
 /custom/ultimateimmo/copro/immocoprolot_card.php?action=create
 /custom/ultimateimmo/copro/immocoprolot_list.php
 /custom/ultimateimmo/copro/immosyndiccall_report.php
+/custom/ultimateimmo/copro/immosyndiccall_stats.php
 /custom/ultimateimmo/transfer/immoproperty_transfer_card.php
 /custom/ultimateimmo/transfer/immoproperty_transfer_card.php?action=create
 /custom/ultimateimmo/transfer/immoproperty_transfer_list.php
