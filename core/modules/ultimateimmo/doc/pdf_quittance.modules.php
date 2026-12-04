@@ -282,7 +282,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 			$paiement = new ImmoPayment($this->db);
 			$result = $paiement->fetch_by_loyer((int) $object->rowid);
 
-			if (!empty($object->id)) {
+			if (!empty($object->id) || !empty($object->specimen)) {
 				// New page
 				$pdf->AddPage();
 				$pagenb++;
