@@ -58,7 +58,7 @@ class ImmoPropertyAmort extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immoproperty_amort.png
 	 */
-	public $picto = 'immoproperty_amort@ultimateimmo';
+	public $picto = 'immoproperty@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

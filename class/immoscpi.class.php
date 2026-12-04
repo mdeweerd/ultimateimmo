@@ -51,7 +51,7 @@ class ImmoScpi extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immoscpi.png
 	 */
-	public $picto = 'immoscpi@ultimateimmo';
+	public $picto = 'immoproperty@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

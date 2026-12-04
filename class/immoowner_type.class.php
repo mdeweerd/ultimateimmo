@@ -53,7 +53,7 @@ class ImmoOwner_Type extends CommonObject
 	/**
 	 * @var string String with name of icon for immorenter_type. Must be the part after the 'object_' into object_immorenter_type.png
 	 */
-	public $picto = 'immoowner_type@ultimateimmo';
+	public $picto = 'object_immoowner_type@ultimateimmo';
 
 
 	/**

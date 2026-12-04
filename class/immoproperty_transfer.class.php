@@ -52,7 +52,7 @@ class ImmoPropertyTransfer extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immopropertytransfer.png
 	 */
-	public $picto = 'immopropertytransfer@ultimateimmo';
+	public $picto = 'immoproperty@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

@@ -50,7 +50,7 @@ class ImmoCoproLot extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immocoprolot.png
 	 */
-	public $picto = 'immocoprolot@ultimateimmo';
+	public $picto = 'building@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

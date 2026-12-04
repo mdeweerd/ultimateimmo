@@ -61,7 +61,7 @@ class ImmoPayment extends CommonObject
 	/**
 	 * @var string String with name of icon for immopayment. Must be the part after the 'object_' into object_immopayment.png
 	 */
-	public $picto = 'immopayment@ultimateimmo';
+	public $picto = 'object_immopayment@ultimateimmo';
 
 
 	/**

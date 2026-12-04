@@ -52,7 +52,7 @@ class ImmoValuation extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immovaluation.png
 	 */
-	public $picto = 'immovaluation@ultimateimmo';
+	public $picto = 'immoproperty@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

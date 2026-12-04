@@ -52,7 +52,7 @@ class ImmoMeubleStatement_Line extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immomeublestatement_line.png
 	 */
-	public $picto = 'immomeublestatement_line@ultimateimmo';
+	public $picto = 'immoreceipt@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

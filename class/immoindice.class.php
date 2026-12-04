@@ -62,7 +62,7 @@ class ImmoIndice extends CommonObject
 	/**
 	 * @var string String with name of icon for immoindice. Must be the part after the 'object_' into object_immoindice.png
 	 */
-	public $picto = 'immoindice@ultimateimmo';
+	public $picto = 'object_immoindice@ultimateimmo';
 
 
 	const STATUS_DRAFT = 0;

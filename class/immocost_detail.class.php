@@ -56,7 +56,7 @@ class ImmoCost_Detail extends CommonObject
 	/**
 	 * @var string String with name of icon for immocost_detail. Must be the part after the 'object_' into object_immocost_detail.png
 	 */
-	public $picto = 'immocost_detail@ultimateimmo';
+	public $picto = 'object_immocost_detail@ultimateimmo';
 
 
 	/**

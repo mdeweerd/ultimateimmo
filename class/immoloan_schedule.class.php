@@ -52,7 +52,7 @@ class ImmoLoan_Schedule extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immoloan_schedule.png
 	 */
-	public $picto = 'immoloan@ultimateimmo';
+	public $picto = 'immoproperty@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

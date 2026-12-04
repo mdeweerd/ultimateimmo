@@ -51,7 +51,7 @@ class ImmoIfi extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immoifi.png
 	 */
-	public $picto = 'immoifi@ultimateimmo';
+	public $picto = 'immoproperty@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

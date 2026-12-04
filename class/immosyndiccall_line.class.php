@@ -52,7 +52,7 @@ class ImmoSyndicCall_Line extends CommonObject
 	/**
 	 * @var string String with name of icon. Must be the part after the 'object_' into object_immosyndiccall_line.png
 	 */
-	public $picto = 'immosyndiccall_line@ultimateimmo';
+	public $picto = 'building@ultimateimmo';
 
 	// BEGIN MODULEBUILDER PROPERTIES
 	/**

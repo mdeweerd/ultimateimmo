@@ -60,7 +60,7 @@ class ImmoCost extends CommonObject
 	/**
 	 * @var string String with name of icon for immocost. Must be the part after the 'object_' into object_immocost.png
 	 */
-	public $picto = 'immocost@ultimateimmo';
+	public $picto = 'object_immocost@ultimateimmo';
 
 	const STATUS_DRAFT = 0;
 	const STATUS_VALIDATED = 1;
