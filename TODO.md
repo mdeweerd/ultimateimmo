@@ -1102,3 +1102,371 @@ implementation steps, each one its own commit:
 
 Note: the renter type card checks no permission at all today (an
 upstream defect; the API requires the module level rights and is
+stricter than the page); the page fix travels as an upstream PR
+item when the API lands.
+
+## Fiscalite (backlog, specification in SPECIFICATION.md, plan in PLAN.md)
+
+Recorded 2026-12-02 in SPECIFICATION.md, planned 2026-12-03 in
+PLAN.md: the steps below mirror the PLAN.md steps, each one its own
+commit, every SPEC test-fixture scenario landing with the step that
+makes it possible.
+
+- [x] Step 1, lessor charge categories: the missing French lessor
+      categories (fiscal stamps and taxes, lease and litigation
+      legal fees, diagnostics and leak search, PNO insurance) join
+      the activation seed of the cost types; PHPUnit asserts the
+      seeded codes.
+- [x] Step 2, owner fiscal class: dictionary
+      c_ultimateimmo_owner_fiscal_class seeded at activation,
+      fk_fiscal_class on the owner, selector on the owner card.
+- [x] Step 3, ImmoCost line additions: support (direct invoice,
+      copro call of funds, provision regularisation), recovery
+      (bailleur, locataire, shared) with the bail clause
+      reference, vat_recoverable flag; PHPUnit readback.
+- [x] Step 4, loan: immoloan and the stored immoloan_schedule
+      lines, yearly interest total helper, pages under loan/; the
+      loan fixture.
+- [x] Step 5, amortissement register: immoproperty_amort and the
+      yearly lines, double-count guard, pages under amort/.
+- [x] Step 6, works register: works_class enum on the work cost
+      lines (repair deductible, improvement, energy renovation);
+      the works mix fixture.
+- [x] Step 7, copropriete objects: syndic call of funds header and
+      lines, lot with the tantiemes per owner; the copropriete
+      fixture.
+- [x] Step 8, repartition engine: pure computation of the tantieme
+      split and of the taxe fonciere (TEOM recoverable, frais de
+      gestion never, prorata temporis, commercial bail clause);
+      the split fixtures.
+- [x] Step 9, syndic classification, error report and account
+      reconciliation: the definitive classification next to the
+      syndic one, rule engine default, AI proposal optional and
+      never definitive.
+- [x] Step 10, property transfer: the sale prorata event; the
+      mid-year sale fixture.
+- [x] Step 11, short-term furnished rental: meuble de tourisme
+      lease type, platform and classement, imports with the taxe
+      de sejour, statement reconciliation; the platform fixture.
+- [x] Step 12, SCPI: parts register, IFU import, cessions; the
+      SCPI fixture.
+- [x] Step 13, valuation, IFI and indicators: dated valuation
+      records with proofs, IFI snapshot at the 1st of January,
+      gross and net yield, TRI, value graph, valuation source
+      registry; the IFI fixture.
+- [x] Step 14, year profiles: one data file per year (boxes, rates
+      with sources, category-to-box mapping, mechanisms with
+      stable keys and legal references), loader with the closest
+      lower fallback and the no-profile refusal.
+- [x] Step 15, fiscalite reports: the report generator class, the
+      fiscalite menu family, the fiscal/ pages (every declaration
+      type the profile lists, the 2042SPE first, then the 2072-S of
+      the SCI-IR and the 2072-C-SD, then 2044, 2042 zone 4, IFI,
+      furnished), social levies and declaration
+      mapping through the profile; the SCI three-associes fixture;
+      smoke of every new page.
+- [x] Step 16, fiscalite menu regrouping: everything fiscalite
+      under the Fiscalite menu as two entries, the Declarations
+      page (the year and owner selectors, then one tab per
+      declaration type in the recorded order, the 2042SPE first,
+      then the 2072-S, the 2072-C-SD, the 2044, the 2042 zone 4,
+      the IFI and the furnished) and the Photographie IFI; the old
+      fiscal/ report pages redirect to their tab; the tab list and
+      the active flags covered by PHPUnit; the smoke run opens the
+      page and every tab.
+- [x] Step 17, the demo test case of the bo: the demo page
+      (fiscal/immodemo.php, linked from the fiscalite index) with
+      its create button, the demo boolean extrafield on the owners,
+      the properties, the receipts and the costs (created at the
+      activation), the owner card removal button on the marked
+      entries, the cascade removal of one entry and of the whole
+      case with its dependencies, every identifier dynamic; the
+      PHPUnit case creates and removes the case; the smoke run
+      opens the demo page.
+- [x] Step 18, the bo review fixes: the owner card guards the
+      thirdparty link of a record without a linked thirdparty, the
+      admin dictionary menu entry reads last, the duplicate IFI
+      snapshot menu entry goes away, every class points its picto
+      at an icon the module ships (the fiscal lot at the building,
+      property, receipt icons, the part 1 classes at their
+      object_ icons), the declarations page reads its year and owner
+      selectors on one compact line, its tabs carry short titles
+      and, with an owner selected, only the declarations of the
+      regime of its fiscal class stay listed (the IFI always, the
+      map read live so a class change applies without any stored
+      activation), and the smoke covers every page again: the old
+      fiscal report stubs enter the inventory with their redirect
+      followed to the declarations tab, the 2042SPE tab and the
+      bare property card enter it too.
+- [x] Step 19, the second bo review pass of the owner record:
+      the country of the owner card reads as the core select of
+      the country dictionary instead of a free integer that asked
+      for a rowid by hand, the Societe text and the note publique
+      and note privee fields leave the card forms and lists for
+      the linked thirdparty and the Note tab (the columns and the
+      stored values stay, the tab already shipped), and the note,
+      document and agenda pages of the owner guard the thirdparty
+      banner the way the card learned at step 18. PHPUnit proves
+      the thirdparty and the country widgets render a select on
+      both versions of the CI matrix.
+- [x] Step 20, the specimen and the demo regeneration: the
+      preview of a receipt template writes the SPECIMEN at the
+      root of the module documents, the pattern of the core
+      (the document.php link of the admin page asks the root,
+      the quittance template alone still wrote it under
+      receipt, so the preview of an activated template answered
+      that the file does not exist), and the preview
+      regenerates the file at every click, on demand like the
+      core invoices. The demo page gains the one click
+      recreation of the test case: the removal of every demo
+      entry then the create again, so an installed case
+      follows a code change of the generator.
+- [x] Step 21, the syndic calls under the property record and
+      the left menu families: the property card opens the
+      Appels de fonds tab (property/syndiccall.php), the calls
+      of the record with their lines count and their total, the
+      create of a call pre-filled with the property and the link
+      to the list of every property; the copro list renders the
+      property and the syndic as their record links and carries
+      the error report button. The left menu regroups under one
+      family per working domain (the flat 21 top entries of the
+      descriptor read as 11 families): the copropriete family
+      carries the lots and the syndic calls with the error
+      report, the fiscalite family carries the demo case, the
+      results, the fiscal lots, the loans, the amortissements,
+      the transfers, the furnished statements, the SCPI and the
+      valuations, and the repartition reads under the costs; the
+      fiscalite index page lists the pages of its family, and
+      the menu rows of an installation refresh at the
+      reactivation of the module (the init of the descriptor
+      rebuilds them). The parked steps renumber (the fiscal
+      data under its records, the diagnostics overhaul, the demo
+      data over three years, the lot and rent rules: 21-24 to
+      22-25) and the selector and banner audit of the whole
+      module parks as the step 26.
+- [x] Step 22, the declarations under the owner record and the
+      justified exports: the owner card opens the Declarations tab
+      (fiscal/immodeclarations.php preselected on the record), the
+      year and owner selectors read as GET so the reload keeps them
+      in the URL (the POST lost the query string of the address
+      bar), the tab bar of the page renders through the Dolibarr
+      tab head (the homemade bar conflicted with the report
+      tables) with the owner and the year recalled above the
+      report, every case of the report carries its justification
+      and the references of its source pieces (the receipts, the
+      charge lines, the loan instalments, the SCPI IFU and the
+      platform statements), and the exports land in PDF through
+      the core TCPDF and in spreadsheet through a minimal xlsx
+      writer (the workbook carries the declaration sheet with the
+      justifications and the pieces sheet with the detail of the
+      computation). The declarations page already reads under the
+      fiscalite family of the left menu.
+- [x] The specimen previews of the receipt templates open in a
+      popup: the preview link of the template table shows its
+      label next to the icon and opens a new window, and the
+      specimen action redirects at document.php with the
+      attachment flag off (the core document.php answers with
+      the download dialog without the flag), so the browser
+      renders the specimen inline in the popup and the admin
+      page stays open behind it.
+- [x] The Lot fiscal button of the property card stopped
+      answering the CSRF refusal: the core refuses every GET
+      action outside its exempt list under the default
+      MAIN_SECURITY_CSRF_WITH_TOKEN 3, and the Lot fiscal, Clone
+      and Delete links of the card carried no token (the Lot
+      fiscal one also doubled its id parameter and the redirect
+      of the action never ended the request). The three links
+      carry their token, the redirect exits, and the page smoke
+      walks the action bar of the property card on seeded data
+      (the UITESTBUTTON owner and property of
+      .ci/scripts/seed-button-data.php): every button opens with
+      the session that rendered the page and answers no refusal,
+      no PHP error and the Dolibarr main area, the walk requires
+      the three CSRF-sensitive buttons to render, and it fails the
+      day a button loses its token again. The same walk for the
+      button bars of the other menu pages stays parked.
+- [x] The export buttons of the declarations page and the
+      generic button crawl: the export PDF and export spreadsheet
+      links of the open report carried no CSRF token and answered
+      the refusal of the core the same way as the Lot fiscal
+      button did (every GET action outside the exempt list needs
+      its token under the default MAIN_SECURITY_CSRF_WITH_TOKEN
+      3), and both links carry their token now. The page smoke
+      replaces the property card walk with a generic crawl: it
+      seeds its UITESTBUTTON owner and property, opens the
+      property card and the 2042SPE and IFI tabs of the
+      declarations page, then follows every button the visited
+      pages render (the anchors of the butAction family), page
+      after page up to two levels in one session, judging every
+      answer: the HTML pages carry the Dolibarr main area, no
+      CSRF refusal and no PHP error, and the streamed downloads
+      (the PDF and the spreadsheet exports) answer non-empty,
+      every page opening once whatever token its link carried. A
+      new button joins the test the day its page joins the crawl
+      entries, a button that loses its token fails the run, and
+      the crawl entries stay extendable to the other menu pages.
+- [ ] Step 23, the fiscal data under its records: the
+      amortissement and the emprunt open as tabs of the property
+      card, the copropriete lots and the fiscal lots attach to the
+      property (one property may hold several fiscal lots, a
+      dependance with its own value), the receipts also open
+      under the rent, the valuation sources apply per zone in
+      their own tab and the milliemes repartition links to the
+      charges repartition.
+- [ ] Step 24, the diagnostics overhaul: the seller obligations
+      read first, several documents per type with upload, the
+      official reference and the establishment date, the validity
+      computed and editable, the missing documents in red, the
+      validity durations updated with the laws, the direct
+      external links (the ADEME DPE file), the document code in
+      the first column of the tables, the seller DPE read as the
+      lessor DPE.
+- [ ] Step 25, the demo data over three years: the demo case
+      generates the current year and the two years before for every
+      property, with kept and changed renters, a sale, optional
+      loans, SCPI, copropriete lots, counter values,
+      amortissements, a valuation evolution and a declaration
+      history, so no category stays empty.
+- [ ] Step 26, the lot and rent rules: a lot may hold several
+      tantiemes and a lot may be excluded from a rent (the lessor
+      keeps the use of it).
+- [ ] Step 27, the selector and banner audit of the whole module:
+      every field that stores a reference and renders a free
+      input reads as the select of its target (the civility of
+      the owner and the renter first, then the same country and
+      reference fields of the other cards), and the thirdparty
+      banner guard of the owner pages sweeps every card page the
+      upstream template copied it into.
+
+## PR to propose upstream (Darkjeff/ultimateimmo)
+
+To prepare when the `mdeweerd` branch is green; implement nothing
+before. Base: the default branch of the upstream (not `main_php8`,
+which fixes none of these defects). Real module defects, independent
+of the CI:
+
+1. `fa5e109` - `RenterStats::getNbByMonth()` / `getAmountByMonth()`
+   signatures: add the `$format` parameter expected by the `Stats`
+   parents (identical in Dolibarr 20.0.4 and 24.0.4); fixes two
+   non-ignorable phpstan errors.
+2. `ccf0b43` - `indice/immoindice_list.php`: require of the class at
+   a nonexistent path -> fatal error; replaced by
+   `dol_include_once('/ultimateimmo/class/immoindice.class.php')`.
+3. `33ee1e7` - `cost/cost_supplier.php`: `if ($year == 0)` wrong on
+   PHP 8 when `year` is missing (`'' == 0` is false since PHP 8) ->
+   fatal `TypeError` on the year navigation; replaced by
+   `if (empty($year))`.
+4. `ImmoPayment::create()` fix (case 12 above): NOT NULL columns
+   `ref`, `status`, `fk_payment` missing from the INSERT -> rejected
+   in strict sql_mode (default on MariaDB 11.4 and MySQL 5.7+),
+   recording a payment impossible.
+5. `ImmoBuilding` fix (case 13 above): `$fields` does not cover the
+   `date_creation` and `fk_user_creat` NOT NULL columns that
+   `sql/update.sql` adds to `llx_ultimateimmo_building` -> building
+   creation fails on any strict sql_mode database.
+6. `ImmoRenter::create()` fix (case 14 above):
+   `$this->birth = $this->db->jdate($res->birth)` reads a property of
+   the INSERT result instead of a data row -> PHP warning and `birth`
+   overwritten to null right after the creation.
+7. `tms` schema fix (case 15 above): `llx_ultimateimmo_immopayment`
+   and `llx_ultimateimmo_immocost` declare `tms timestamp NOT NULL`
+   without `default CURRENT_TIMESTAMP`, unlike every other table of
+   the module -> any INSERT without `tms` is rejected in strict
+   sql_mode (MariaDB 11.4 and MySQL 5.7+ default), so creating a
+   payment or a cost is impossible.
+8. Missing `llx_ultimateimmo_building_extrafields` table fix (case 16
+   above): `ImmoBuilding` declares `isextrafieldmanaged = 1` but the
+   extrafields table is not shipped -> any building deletion fails
+   with "Table ... doesn't exist".
+9. PHP 8 warning fixes (cases 17 to 22, 24, 25 above): `$module->nom`,
+   undefined `$backtopage`, undefined `$nbpayments` in the PDF
+   modules, `$user->rights->ultimateimmo->creer`,
+   `ULTIMATEPAYMENT_ADDON_NUMBER` typo, deprecated `strftime()`,
+   unguarded `$conf->global->` reads, undefined `$valuetoshow`/`$class`
+   in `dict.php`, `target` value -1 rendering an empty option.
+10. Translation and data fixes (cases 26 to 29 above): French labels
+    of the property type dictionary, module keys for the extrafields
+    admin pages, `DoliDB` docblocks, translatable
+    `MissingTypeCostForAdjust` message.
+11. Missing descriptor permissions (case 31 above): the code checks
+    `immobuilding`, `immoindice` and `immocost` rights the descriptor
+    never declares (PHP 8 warnings, checks always false); plus the
+    phantom `creer`/`create` right reads of case 20.
+13. Dict row action links without token (case 47 above): the
+    activate/disable/edit/delete links of dict.php carry no
+    token, and Dolibarr 19+ answers 403 to a sensitive GET action
+    without one, so disabling or deleting a dictionary row has
+    been impossible through the page; the core admin/dict.php
+    carries the token on the same links.
+12. Rights migration on reactivation (case 32 above): permissions
+    declared by a newer version are registered but granted to nobody
+    on an installation that activated the module earlier; grant them
+    in `init()` to every user holding an older permission of the
+    module.
+
+14. Menu and dashboard links on a non-whitelisted GET action
+    (case 48 above): "Generate receipts" and "Add all payments"
+    and the renter dashboard box answer 403 to a user with
+    MAIN_SECURITY_CSRF_WITH_TOKEN at 3; the receipt card must
+    default to its generation form and the payment entry must
+    carry a parameter the CSRF check never reads.
+
+15. GET action links without token on the card and list pages
+    (cases 47 and 48 above): validate, regulcharge and builddoc
+    on the receipt card, clone, delete, enable, disable and
+    revel_indice on the rent and cost_type cards, and the row
+    action links of the list pages; Dolibarr 19+ answers 403
+    without a token, and the delete and clone ones write through
+    a plain GET.
+
+16. The compteur card create of case 49: the ref of ImmoCompteur
+    (notnull, visible 2, no default) made every form create fail on
+    ErrorFieldRequired, and the plus buttons of the compteur_type_id
+    and property_type_id selectors linked to card pages the module
+    has never shipped.
+
+17. The preadcharges stub of case 50: the year form of
+    cost/immopreadcharges_card.php posts action=add with no
+    handler behind it, and the repartition screen the page
+    announces does not exist; the submit lands on an empty
+    center for every user, and does on upstream main as well
+    (the identical stub).
+
+18. The create return of case 51: ImmoCompteur::create() and
+    ImmoProperty::create() return the result of the ref update
+    (1) instead of the rowid, so the __ID__ placeholder of the
+    create-form backtopage redirects every form create to
+    record 1.
+
+19. The undefined $lineid of case 52: eleven card pages read
+    $lineid in their hook parameters without defining it, which
+    answers a PHP warning on every card render that passes
+    there.
+
+20. The menu rows of an upgraded installation (case 53): Dolibarr
+    inserts module menus once and never refreshes them on upgrade,
+    so the receipt "Generate" (action=createall) and "Validate
+    payments" (action=validaterent) entries of the upstream
+    descriptor answer 403 to a hardened user forever, even after
+    the descriptor is fixed; the module init must rebuild its menu
+    rows, and the upstream URLs need the case 48 treatment first.
+
+21. The extrafields flags of case 54: ImmoIndice,
+    ImmoCompteur_Cost and ImmoCost_Detail declare
+    isextrafieldmanaged 1 while the module creates no matching
+    extrafields table, which breaks deleteCommon on every delete
+    of these records on any Dolibarr version; upstream main
+    carries the same defect.
+
+A second PR, a reformatting one this time, to propose only after
+discussion (wide change, 111 pages): the conversion to the
+`core/bootstrap.php` bootstrap (`c21a815` + fixups `01bc213` and
+`112c544`, removal of the root `main.inc.php` `0bb6b63`), which makes
+loading `main.inc.php` independent of the working directory of the
+server and of the deployment plug (`htdocs/custom/ultimateimmo` or
+`htdocs/ultimateimmo`). The dead `$i++` cleanup (`result.php`,
+`result2.php`, `cost_renter.php`) travels in the same PR.
+
+The CI itself (workflows, baselines, smoke) stays fork-only as long as
+the matrix is not green end to end; cases 1 to 11 above, once fixed,
+will feed the next PRs.
