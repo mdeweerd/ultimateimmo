@@ -2366,7 +2366,7 @@ final class UltimateimmoFiscalTest extends TestCase
 				}
 				$db->free($resqllines);
 			}
-			$errors = ImoSyndicClassification::errors($demolines, $democall['invoiced']);
+			$errors = ImmoSyndicClassification::errors($demolines, $democall['invoiced']);
 			if ($democall['ref'] === 'ULTIMATEIMMO-DEMO-APPEL-1') {
 				$this->assertSame(array(), $errors, 'The first call of funds carries no error');
 			} else {

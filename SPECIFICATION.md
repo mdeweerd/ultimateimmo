@@ -113,6 +113,17 @@ removed: no page may include it directly anymore. CLI scripts
      authentication (`QUERY_STRING`, `SERVER_ADMIN`,
      `dol_loginmesg`), those lines belong to Dolibarr, not to
      this module.
+  5. failure log publish, the last step of the job, only on
+     failure: every log the red leg produced (the setup, the
+     activation, the mcp smoke, the phpunit, the functional
+     rental and the page smoke logs, plus a trace of the work
+     directory) lands under `ci-logs/<Dolibarr ref>/` on the
+     `ci-logs-20.0.4` / `ci-logs-24.0.4` branches; an orphan
+     commit holds only the log files, because the push of the
+     leg commit itself would carry the workflow files and the
+     server refuses a workflow change without the workflows
+     grant the token does not hold; the token commit never
+     triggers another run.
 
 GitHub Actions annotations are capped at 10 per job: a
 "complete" failure list from annotations alone is always suspect;
@@ -2977,3 +2988,21 @@ Update history:
   and the removals take every family away, the orphan renters
   following their leases, the demo meter types staying with the
   fiscal classes; TODO.md step 37 and PLAN.md follow.
+
+- 2026-12-04: demo case repair and failure logs recorded: the
+  demo payment mode query reads `id` as the rowid of the core
+  `c_paiement` dictionary (its primary key is `id`, not `rowid`,
+  the CI legs died with `Unknown column 'p.rowid' in 'SELECT'`),
+  the demo case test calls `ImmoSyndicClassification` with its
+  two ms in both copies, the typed docblocks of the renter and
+  lease helpers carry their `$spec` variable on the closing line
+  of their array shape (a phpstan parse error otherwise), the
+  phan baseline grows by three `PhanTypePossiblyInvalidDimOffset`
+  entries on the bail vide and etat paiement templates because
+  the analyse run updated its phan phar (the written reason
+  lives in TODO.md case 66), the red legs of the test workflow
+  publish their failure logs to the `ci-logs-20.0.4` /
+  `ci-logs-24.0.4` branches, and the test job runs again on the
+  pushes of the default branch (its `if` read a misspelled
+  context path since the publisher commit); TODO.md cases 66 and
+  67 follow.

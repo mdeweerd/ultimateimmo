@@ -1152,10 +1152,9 @@ class ImoDemoFiscal
 	 *
 	 * @param  User   $user The user asking for the case
 	 * @param  array{ref: string, firstname: string, lastname: string,
-	 *            email: string, birth: array<int, int>, societe?: string}
-	 *          $spec  The renter fields: ref, firstname, lastname,
-	 *                 email, birth (year, month, day) and the
-	 *                 optional societe
+	 *            email: string, birth: array<int, int>, societe?: string} $spec
+	 *          The renter fields: ref, firstname, lastname, email,
+	 *                 birth (year, month, day) and the optional societe
 	 * @return int         The rowid of the renter, strictly negative on error
 	 */
 	private function createDemoRenter(User $user, array $spec): int
@@ -1192,11 +1191,10 @@ class ImoDemoFiscal
 	 * @param  array{fk_property: int, fk_owner: int, fk_renter: int,
 	 *            location_type_id: int, rentamount: string,
 	 *            chargesamount: string, deposit: string,
-	 *            date_start: array<int, int>, date_end: array<int, int>}
-	 *          $spec  The lease fields: fk_property, fk_owner,
-	 *                 fk_renter, location_type_id, rentamount,
-	 *                 chargesamount, deposit and date_start,
-	 *                 date_end (year, month, day)
+	 *            date_start: array<int, int>, date_end: array<int, int>} $spec
+	 *          The lease fields: fk_property, fk_owner, fk_renter,
+	 *                 location_type_id, rentamount, chargesamount,
+	 *                 deposit and date_start, date_end (year, month, day)
 	 * @return int         The rowid of the lease, strictly negative on error
 	 */
 	private function createDemoRent(User $user, array $spec): int
