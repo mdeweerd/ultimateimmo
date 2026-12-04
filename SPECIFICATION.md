@@ -861,6 +861,52 @@ Implementation conventions: the same as the fiscalite lot; the
 step lands in PLAN.md and TODO.md with this SPEC reference.
 
 
+## The card presentation of the owner (specification recorded 2026-12-04, the owner card implemented, the other cards pending)
+
+Purpose: the card of a record answers in one screen what the
+record links, the copropriete shares of an owner first, so the
+card of a person states the SCIs it is an associe of instead of
+hiding them behind the lots.
+
+Baseline recorded from the owner card (owner/immoowner_card.php
+and class/immoowner.class.php): the card prints its fields in one
+column, the copropriete links of an owner exist only through the
+lots (the lot carries its owner and its property, the property
+its own owner), and nothing on the owner card reads them. The
+fiscalite report class already computes the associes of a SCI for
+the declarations (ImoFiscalReport::associes), never the reverse
+list of the ownerships of an associe.
+
+- Memberships query: the owner class reads its copropriete
+  memberships through its lots: every lot the owner carries on
+  a property of another owner is one share of that copropriete,
+  the row carrying the co-owner (the SCI), the property, the
+  lot, the tantiemes of the lot and the tantiemes of the whole
+  copropriete; a lot on its own property reads nowhere.
+- Associes query: the owner class reads the associes of its own
+  properties: every lot another owner carries on one of its
+  properties is one associe share, the row carrying the same
+  links and totals.
+- Card presentation: the fields of the card read in the left
+  column (fichehalfleft), the copropriete shares of the owner
+  (the memberships and the associes, one table each with the
+  links to the co-owner, the property and the lot) and the
+  latest events of the record (the agenda entries, ten at most,
+  with the SeeAll link of the agenda page) read in the right
+  column (fichehalfright) above the buttons; the documents and
+  the linked objects stay under the buttons.
+- Banner: the banner of the owner card links the owners of the
+  coproprietes the owner is an associe of (the SCIs), one link
+  each beside the thirdparty and the project.
+- Extension pending: the other cards of the module (the renter,
+  the property, the receipt, the rent, the cost, the payment)
+  read the same two-column presentation, every family carrying
+  the objects the record links.
+
+Implementation conventions: the same as the fiscalite lot; the
+step lands in PLAN.md and TODO.md with this SPEC reference.
+
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -2792,4 +2838,13 @@ Update history:
   family reading last, and the dictionaries read as a tab of
   the module setup beside its admin tabs, the dictionaries
   page carrying the same bar; TODO.md step 31 and PLAN.md
+  follow.
+- 2026-12-04: owner card presentation recorded and implemented:
+  the copropriete shares of an owner (the SCIs it is an associe
+  of through its lots, the associes of its own properties) read
+  in the right column of the owner card with the latest events,
+  the fields staying in the left column and the banner linking
+  the SCIs; the memberships and associes queries land in the
+  owner class and PHPUnit covers them, the extension to the
+  other cards stays pending; TODO.md steps 32 and 33 and PLAN.md
   follow.
