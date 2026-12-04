@@ -22,10 +22,11 @@
  *              (SPECIFICATION.md, the fiscalite menu and the
  *              year-profile reports): the button that creates the
  *              concrete test case of the declarations, the demo
- *              entries the case leaves and the removal of one entry
- *              or of every entry with its dependencies. Every
- *              identifier stays dynamic, the demo extrafield marks
- *              what the case creates.
+ *              entries the case leaves, the removal of one entry
+ *              or of every entry with its dependencies and the
+ *              recreation that removes every entry then builds
+ *              the case again. Every identifier stays dynamic,
+ *              the demo extrafield marks what the case creates.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
@@ -79,6 +80,25 @@ if ($action == 'createdemo' && $permissiontoedit && GETPOST('token', 'alpha') ==
 		setEventMessages(demoErrorMessage($langs, $democase->error), null, 'errors');
 	} else {
 		setEventMessages($langs->trans("ImmoFiscalDemoCreated", $sciid), null);
+	}
+	header('Location: ' . $_SERVER['PHP_SELF']);
+	exit;
+}
+
+// The recreation of the case: the removal of every demo entry
+// then the create of the case again, asked when the entries of
+// an installed case stay behind a code change of the generator.
+if ($action == 'recreatedemo' && $permissiontoedit && GETPOST('token', 'alpha') == newToken()) {
+	$result = $democase->deleteAll();
+	if ($result < 0) {
+		setEventMessages(demoErrorMessage($langs, $democase->error), null, 'errors');
+	} else {
+		$sciid = $democase->createCase($user);
+		if ($sciid < 0) {
+			setEventMessages(demoErrorMessage($langs, $democase->error), null, 'errors');
+		} else {
+			setEventMessages($langs->trans("ImmoFiscalDemoRecreated", $sciid), null);
+		}
 	}
 	header('Location: ' . $_SERVER['PHP_SELF']);
 	exit;
@@ -174,6 +194,11 @@ if (count($ownerarray) == 0) {
 	print '</table>';
 	print '</div>';
 	print '<br>';
+	print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '">';
+	print '<input type="hidden" name="token" value="' . newToken() . '">';
+	print '<input type="hidden" name="action" value="recreatedemo">';
+	print '<input type="submit" class="button" value="' . $langs->trans("ImmoFiscalDemoRecreate") . '"' . (empty($permissiontoedit) ? ' disabled' : '') . '>';
+	print '</form>';
 	print dolGetButtonAction($langs->trans("ImmoFiscalDemoDeleteAll"), '', 'delete', $_SERVER['PHP_SELF'] . '?action=deletealldemo&token=' . newToken(), '', $permissiontoedit);
 }
 
