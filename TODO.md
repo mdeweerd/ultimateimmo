@@ -1285,6 +1285,26 @@ makes it possible.
       the three CSRF-sensitive buttons to render, and it fails the
       day a button loses its token again. The same walk for the
       button bars of the other menu pages stays parked.
+- [x] The export buttons of the declarations page and the
+      generic button crawl: the export PDF and export spreadsheet
+      links of the open report carried no CSRF token and answered
+      the refusal of the core the same way as the Lot fiscal
+      button did (every GET action outside the exempt list needs
+      its token under the default MAIN_SECURITY_CSRF_WITH_TOKEN
+      3), and both links carry their token now. The page smoke
+      replaces the property card walk with a generic crawl: it
+      seeds its UITESTBUTTON owner and property, opens the
+      property card and the 2042SPE and IFI tabs of the
+      declarations page, then follows every button the visited
+      pages render (the anchors of the butAction family), page
+      after page up to two levels in one session, judging every
+      answer: the HTML pages carry the Dolibarr main area, no
+      CSRF refusal and no PHP error, and the streamed downloads
+      (the PDF and the spreadsheet exports) answer non-empty,
+      every page opening once whatever token its link carried. A
+      new button joins the test the day its page joins the crawl
+      entries, a button that loses its token fails the run, and
+      the crawl entries stay extendable to the other menu pages.
 - [ ] Step 23, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the

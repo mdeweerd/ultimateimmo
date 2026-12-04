@@ -522,91 +522,130 @@ compteur_workflow() {
 }
 compteur_workflow
 
-# The button walk of the property card: the CSRF protection of the
+# The button crawl of the module pages: the CSRF protection of the
 # core (MAIN_SECURITY_CSRF_WITH_TOKEN at its default 3 on both
 # versions of the matrix) refuses every GET action outside a short
 # exempt list (create, edit, presend, preview and friends), so an
 # action button without its token answers the refusal page instead
-# of its feature: the Lot fiscal button of the property card
-# answered the refusal this way. The walk seeds one owner and one
-# validated property through the class API, opens the card in one
-# session, requires the CSRF-sensitive buttons to carry their
-# token, then requests every button of the action bar with the
-# session that rendered the page and judges each answer: no
-# refusal, no PHP error and the Dolibarr main area of a page that
-# worked. The walk fails the run the day a button loses its token
-# again.
-buttonseed=$(php "$(dirname "$0")/seed-button-data.php" 2>&1) || {
-	echo "${buttonseed}"
-	echo "ERROR: the button walk cannot seed its owner and property"
+# of its feature: the Lot fiscal button of the property card and
+# the export buttons of the declarations page answered the refusal
+# this way. The crawl is generic on purpose: it seeds one owner
+# and one validated property through the class API, opens the
+# entry pages in one session (the property card, the 2042SPE and
+# the IFI tabs of the declarations page of the seeded owner),
+# then follows EVERY button the module pages render (the anchors
+# of the butAction family), page after page up to two levels,
+# judging each answer: the HTML pages carry the Dolibarr main
+# area, no refusal and no PHP error, and the streamed downloads
+# (the PDF and spreadsheet exports) answer non-empty. A button
+# without its token fails the crawl with its refusal, so the run
+# stays green only while every button the module renders works,
+# the buttons of a new page enter the crawl the day the page
+# joins the entries.
+crawlseed=$(php "$(dirname "$0")/seed-button-data.php" 2>&1) || {
+	echo "${crawlseed}"
+	echo "ERROR: the button crawl cannot seed its owner and property"
 	failed=1
-	buttonseed=""
+	crawlseed=""
 }
-if [ -n "${buttonseed}" ]; then
-	buttonproperty=${buttonseed##*PROPERTYID=}
-	buttonproperty=${buttonproperty%%[!0-9]*}
-	buttonjar="${tmp}/button-jar.txt"
-	buttoncard="${tmp}/button-card.html"
-	buttonhrefs="${tmp}/button-hrefs.txt"
-	code=$(curl -sS -o "${buttoncard}" -w '%{http_code}' -c "${buttonjar}" -b "${buttonjar}" "${base}/custom/ultimateimmo/property/immoproperty_card.php?id=${buttonproperty}")
-	if [ "${code}" != "200" ] || ! grep -qF -- 'id="id-right"' "${buttoncard}"; then
-		echo "ERROR: the property card of the button walk (id ${buttonproperty}) answered ${code} without its page"
+crawldir="${tmp}/crawl"
+mkdir -p "${crawldir}"
+: > "${crawldir}/seen.txt"
+crawljar="${crawldir}/jar.txt"
+crawlyear=$(date +%Y)
+crawlqueue=()
+if [ -n "${crawlseed}" ]; then
+	crawlowner=${crawlseed##*OWNERID=}
+	crawlowner=${crawlowner%%[!0-9]*}
+	crawlproperty=${crawlseed##*PROPERTYID=}
+	crawlproperty=${crawlproperty%%[!0-9]*}
+	crawlqueue=(
+		"0|${base}/custom/ultimateimmo/property/immoproperty_card.php?id=${crawlproperty}"
+		"0|${base}/custom/ultimateimmo/fiscal/immodeclarations.php?form=2042SPE&year=${crawlyear}&fk_owner=${crawlowner}"
+		"0|${base}/custom/ultimateimmo/fiscal/immodeclarations.php?form=IFI&year=${crawlyear}&fk_owner=${crawlowner}"
+	)
+fi
+crawlcount=0
+crawlopened=0
+while [ "${#crawlqueue[@]}" -gt 0 ] && [ "${crawlcount}" -lt 60 ]; do
+	crawlentry="${crawlqueue[0]}"
+	crawlqueue=("${crawlqueue[@]:1}")
+	crawldepth="${crawlentry%%|*}"
+	crawlurl="${crawlentry#*|}"
+	# Every page opens once, whatever token its link carried: the
+	# key strips the token and the anchor of the address.
+	crawlkey=$(printf '%s' "${crawlurl}" | sed -e 's/[?&]token=[0-9a-f]*$//' -e 's/[?&]token=[0-9a-f]*&/\&/g' -e 's/#.*//')
+	if grep -qxF -- "${crawlkey}" "${crawldir}/seen.txt"; then
+		continue
+	fi
+	echo "${crawlkey}" >> "${crawldir}/seen.txt"
+	crawlcount=$((crawlcount + 1))
+	crawlfile="${crawldir}/page-$(echo "${crawlkey}" | tr '/?=&' '____').html"
+	crawlanswer=$(curl -sS -L -o "${crawlfile}" -w '%{http_code} %{content_type}' -b "${crawljar}" -c "${crawljar}" "${crawlurl}")
+	crawlcode="${crawlanswer%% *}"
+	crawltype="${crawlanswer#* }"
+	if [ "${crawlcode}" != "200" ]; then
+		echo "ERROR: the button page ${crawlkey} answered ${crawlcode}"
 		failed=1
-	else
-		# The hrefs of the action bar only: the walk clicks the
-		# buttons of the page, not its tabs or its lists.
-		perl -0777 -ne 'if (/class="tabsAction"[^>]*>(.*?)<\/div>/s) { $b=$1; while ($b =~ /href="([^"]*)"/g) { print "$1\n"; } }' "${buttoncard}" > "${buttonhrefs}"
-		buttoncount=0
-		while IFS= read -r href; do
-			[ -n "${href}" ] || continue
-			# Every action outside the exempt list of the core
-			# carries its token on the link.
-			case "${href}" in
-				*action=edit*|*action=create*|*action=presend*) ;;
-				*)
-				if ! grep -qF -- 'token=' <<<"${href}"; then
-					echo "ERROR: the button ${href} carries no CSRF token"
-					failed=1
-					continue
-				fi
-				;;
-			esac
-			url=${href//&amp;/&}
-			case "${url}" in
-				/*) url="${base}${url}" ;;
-			esac
-			buttonfile="${tmp}/button-$(echo "${url}" | tr '/?=&' '____').html"
-			code=$(curl -sS -L -o "${buttonfile}" -w '%{http_code}' -b "${buttonjar}" -c "${buttonjar}" "${url}")
-			if [ "${code}" != "200" ]; then
-				echo "ERROR: the button ${href} answered ${code}"
-				failed=1
-			elif grep -qiE 'refused by CSRF protection' "${buttonfile}"; then
-				echo "ERROR: the button ${href} answers the CSRF refusal"
-				failed=1
-			elif grep -qiE '(Fatal error|Parse error|Uncaught [A-Za-z]*(Error|Exception)|(Warning|Deprecated|Notice):.*on line)' "${buttonfile}"; then
-				echo "ERROR: the button ${href} answers a PHP error or warning"
-				failed=1
-			elif ! grep -qF -- 'id="id-right"' "${buttonfile}"; then
-				echo "ERROR: the button ${href} answers without the Dolibarr main area"
-				failed=1
-			else
-				echo "  200  ${href}  ($(wc -c < "${buttonfile}") bytes)"
-				buttoncount=$((buttoncount + 1))
-			fi
-		done < "${buttonhrefs}"
-		# The bar holds the Send, Modify, Lot fiscal, Clone and
-		# Delete buttons on the seeded record, and the walk fails
-		# the day one of them stops rendering.
-		for buttonaction in makebuilding clone delete; do
-			if ! grep -qF -- "action=${buttonaction}" "${buttonhrefs}"; then
-				echo "ERROR: the action bar of the property card carries no action=${buttonaction} button"
-				failed=1
-			fi
-		done
-		if [ "${buttoncount}" -lt 4 ]; then
-			echo "ERROR: the button walk opened only ${buttoncount} button(s) of the property card"
+		continue
+	fi
+	case "${crawltype}" in
+		text/html*)
+		if grep -qiE 'refused by CSRF protection' "${crawlfile}"; then
+			echo "ERROR: the button page ${crawlkey} answers the CSRF refusal (a link to it carries no token)"
 			failed=1
+		elif grep -qiE '(Fatal error|Parse error|Uncaught [A-Za-z]*(Error|Exception)|(Warning|Deprecated|Notice):.*on line)' "${crawlfile}"; then
+			echo "ERROR: the button page ${crawlkey} holds a PHP error or warning"
+			failed=1
+		elif ! grep -qF -- 'id="id-right"' "${crawlfile}"; then
+			echo "ERROR: the button page ${crawlkey} answers without the Dolibarr main area"
+			failed=1
+		else
+			echo "  200  ${crawlkey}  ($(wc -c < "${crawlfile}") bytes)"
+			crawlopened=$((crawlopened + 1))
+			# The buttons the page renders continue the crawl, the
+			# anchors of the butAction family only: the walk clicks
+			# the buttons of the module, not its tabs or its lists.
+			if [ "${crawldepth}" -lt 2 ]; then
+				perl -0777 -ne 'while (/<a\b([^>]*)>/g) { $t=$1; if ($t =~ /class="[^"]*butAction/ && $t =~ /href="([^"]*)"/) { my $h=$1; print "$h\n" unless $h =~ /^#/; } }' "${crawlfile}" > "${crawldir}/hrefs.txt"
+				while IFS= read -r crawlhref; do
+					[ -n "${crawlhref}" ] || continue
+					crawlhref=${crawlhref//&amp;/\&}
+					case "${crawlhref}" in
+						/custom/ultimateimmo/*) ;;
+						*) continue ;;
+					esac
+					crawlqueue+=("$((crawldepth + 1))|${base}${crawlhref}")
+				done < "${crawldir}/hrefs.txt"
+			fi
 		fi
+		;;
+		*)
+		if [ "$(wc -c < "${crawlfile}")" -lt 100 ]; then
+			echo "ERROR: the button page ${crawlkey} streams only $(wc -c < "${crawlfile}") byte(s) of ${crawltype}"
+			failed=1
+		else
+			echo "  200  ${crawlkey}  (download ${crawltype%,} $(wc -c < "${crawlfile}") bytes)"
+			crawlopened=$((crawlopened + 1))
+		fi
+		;;
+	esac
+done
+# The two reported regressions stay under a structural check as
+# well: the property card renders the Lot fiscal button with its
+# token and the declarations page renders the exports with theirs.
+if [ -n "${crawlseed}" ]; then
+	if ! grep -rqF -- 'action=makebuilding&amp;token=' "${crawldir}"; then
+		echo "ERROR: the crawl found no Lot fiscal button with its CSRF token"
+		failed=1
+	fi
+	if ! grep -rqF -- 'action=pdf&amp;token=' "${crawldir}"; then
+		echo "ERROR: the crawl found no PDF export button with its CSRF token"
+		failed=1
+	fi
+	if [ "${crawlopened}" -lt 8 ]; then
+		echo "ERROR: the button crawl opened only ${crawlopened} page(s) of the module, the walk expects the cards and the exports of the seeded record"
+		failed=1
 	fi
 fi
 
