@@ -1269,6 +1269,22 @@ makes it possible.
       the download dialog without the flag), so the browser
       renders the specimen inline in the popup and the admin
       page stays open behind it.
+- [x] The Lot fiscal button of the property card stopped
+      answering the CSRF refusal: the core refuses every GET
+      action outside its exempt list under the default
+      MAIN_SECURITY_CSRF_WITH_TOKEN 3, and the Lot fiscal, Clone
+      and Delete links of the card carried no token (the Lot
+      fiscal one also doubled its id parameter and the redirect
+      of the action never ended the request). The three links
+      carry their token, the redirect exits, and the page smoke
+      walks the action bar of the property card on seeded data
+      (the UITESTBUTTON owner and property of
+      .ci/scripts/seed-button-data.php): every button opens with
+      the session that rendered the page and answers no refusal,
+      no PHP error and the Dolibarr main area, the walk requires
+      the three CSRF-sensitive buttons to render, and it fails the
+      day a button loses its token again. The same walk for the
+      button bars of the other menu pages stays parked.
 - [ ] Step 23, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the

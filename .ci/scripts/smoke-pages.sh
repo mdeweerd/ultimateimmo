@@ -522,6 +522,94 @@ compteur_workflow() {
 }
 compteur_workflow
 
+# The button walk of the property card: the CSRF protection of the
+# core (MAIN_SECURITY_CSRF_WITH_TOKEN at its default 3 on both
+# versions of the matrix) refuses every GET action outside a short
+# exempt list (create, edit, presend, preview and friends), so an
+# action button without its token answers the refusal page instead
+# of its feature: the Lot fiscal button of the property card
+# answered the refusal this way. The walk seeds one owner and one
+# validated property through the class API, opens the card in one
+# session, requires the CSRF-sensitive buttons to carry their
+# token, then requests every button of the action bar with the
+# session that rendered the page and judges each answer: no
+# refusal, no PHP error and the Dolibarr main area of a page that
+# worked. The walk fails the run the day a button loses its token
+# again.
+buttonseed=$(php "$(dirname "$0")/seed-button-data.php" 2>&1) || {
+	echo "${buttonseed}"
+	echo "ERROR: the button walk cannot seed its owner and property"
+	failed=1
+	buttonseed=""
+}
+if [ -n "${buttonseed}" ]; then
+	buttonproperty=${buttonseed##*PROPERTYID=}
+	buttonproperty=${buttonproperty%%[!0-9]*}
+	buttonjar="${tmp}/button-jar.txt"
+	buttoncard="${tmp}/button-card.html"
+	buttonhrefs="${tmp}/button-hrefs.txt"
+	code=$(curl -sS -o "${buttoncard}" -w '%{http_code}' -c "${buttonjar}" -b "${buttonjar}" "${base}/custom/ultimateimmo/property/immoproperty_card.php?id=${buttonproperty}")
+	if [ "${code}" != "200" ] || ! grep -qF -- 'id="id-right"' "${buttoncard}"; then
+		echo "ERROR: the property card of the button walk (id ${buttonproperty}) answered ${code} without its page"
+		failed=1
+	else
+		# The hrefs of the action bar only: the walk clicks the
+		# buttons of the page, not its tabs or its lists.
+		perl -0777 -ne 'if (/class="tabsAction"[^>]*>(.*?)<\/div>/s) { $b=$1; while ($b =~ /href="([^"]*)"/g) { print "$1\n"; } }' "${buttoncard}" > "${buttonhrefs}"
+		buttoncount=0
+		while IFS= read -r href; do
+			[ -n "${href}" ] || continue
+			# Every action outside the exempt list of the core
+			# carries its token on the link.
+			case "${href}" in
+				*action=edit*|*action=create*|*action=presend*) ;;
+				*)
+				if ! grep -qF -- 'token=' <<<"${href}"; then
+					echo "ERROR: the button ${href} carries no CSRF token"
+					failed=1
+					continue
+				fi
+				;;
+			esac
+			url=${href//&amp;/&}
+			case "${url}" in
+				/*) url="${base}${url}" ;;
+			esac
+			buttonfile="${tmp}/button-$(echo "${url}" | tr '/?=&' '____').html"
+			code=$(curl -sS -L -o "${buttonfile}" -w '%{http_code}' -b "${buttonjar}" -c "${buttonjar}" "${url}")
+			if [ "${code}" != "200" ]; then
+				echo "ERROR: the button ${href} answered ${code}"
+				failed=1
+			elif grep -qiE 'refused by CSRF protection' "${buttonfile}"; then
+				echo "ERROR: the button ${href} answers the CSRF refusal"
+				failed=1
+			elif grep -qiE '(Fatal error|Parse error|Uncaught [A-Za-z]*(Error|Exception)|(Warning|Deprecated|Notice):.*on line)' "${buttonfile}"; then
+				echo "ERROR: the button ${href} answers a PHP error or warning"
+				failed=1
+			elif ! grep -qF -- 'id="id-right"' "${buttonfile}"; then
+				echo "ERROR: the button ${href} answers without the Dolibarr main area"
+				failed=1
+			else
+				echo "  200  ${href}  ($(wc -c < "${buttonfile}") bytes)"
+				buttoncount=$((buttoncount + 1))
+			fi
+		done < "${buttonhrefs}"
+		# The bar holds the Send, Modify, Lot fiscal, Clone and
+		# Delete buttons on the seeded record, and the walk fails
+		# the day one of them stops rendering.
+		for buttonaction in makebuilding clone delete; do
+			if ! grep -qF -- "action=${buttonaction}" "${buttonhrefs}"; then
+				echo "ERROR: the action bar of the property card carries no action=${buttonaction} button"
+				failed=1
+			fi
+		done
+		if [ "${buttoncount}" -lt 4 ]; then
+			echo "ERROR: the button walk opened only ${buttoncount} button(s) of the property card"
+			failed=1
+		fi
+	fi
+fi
+
 # The REST routes of the module run against the same instance, the
 # way an api client does (the router serves the api entry with the
 # PATH_INFO of its routes): the status of the core api, the
