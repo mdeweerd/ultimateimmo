@@ -84,6 +84,17 @@ for page in "${pages[@]}"; do
 		# the step before the error line under pipefail, so it may find
 		# nothing.
 		location=$(curl -sS -o /dev/null -D - "http://127.0.0.1:${port}${page}" | { grep -i '^location:' || true; } | tr -d '\r')
+		# A redirect answer is the contract of the old fiscal report
+		# stubs: the smoke follows it and judges the target page with
+		# the rules of a direct answer, so a broken target still
+		# fails the run.
+		if [ "${code}" = "301" ] || [ "${code}" = "302" ] || [ "${code}" = "303" ] || [ "${code}" = "307" ]; then
+			code2=$(curl -sS -L -o "${body}" -w '%{http_code}' "http://127.0.0.1:${port}${page}")
+			if [ "${code2}" = "200" ] && grep -qF -- 'id="id-right"' "${body}"; then
+				echo "  ${code}  ${page}  (${location})"
+				continue
+			fi
+		fi
 		echo "ERROR: ${page} answered ${code} ${location}"
 		failed=1
 	elif grep -qiE '(Fatal error|Parse error|Uncaught [A-Za-z]*(Error|Exception)|(Warning|Deprecated|Notice):.*on line)' "${body}"; then

@@ -25,7 +25,9 @@
  *              recorded build order, the 2042SPE of the
  *              non-resident lessors first. A tab the profile of
  *              the year does not activate stays listed and carries
- *              the inactive message in its body.
+ *              the inactive message in its body. With an owner
+ *              selected, the fiscal class of the owner keeps only
+ *              the tabs of its regime plus the IFI.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
@@ -77,6 +79,55 @@ if (!empty($profile['fallback'])) {
 // 2042SPE first, a tab the profile does not activate staying listed
 // with its flag down.
 $forms = ImoFiscalReport::declarationForms($profile);
+
+// Only the declarations the selected owner needs: without an owner
+// the page keeps every tab, with an owner the fiscal class of the
+// owner keeps the tabs of its regime plus the IFI. The map reads
+// the dictionary ref live, so a class change of the owner applies
+// at once, without any stored activation.
+if ($fk_owner > 0) {
+	$regimetabs = array(
+		'SCI_IR' => array('2072S', 'IFI'),
+		'SCI_IS' => array('2072CSD', 'IFI'),
+		'SOCIETE' => array('2072CSD', 'IFI'),
+		'MICRO_FONCIER' => array('2042', 'IFI'),
+		'LMNP' => array('MEUBLE', 'IFI'),
+		'REEL' => array('2044', '2042', 'IFI'),
+		'INDIVISION' => array('2044', '2042', 'IFI')
+	);
+	$regimekeys = null;
+	$sql = "SELECT c.ref AS ref";
+	$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o";
+	$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class as c";
+	$sql .= " ON c.rowid = o.fk_fiscal_class";
+	$sql .= " WHERE o.rowid = " . (int) $fk_owner;
+	$resql = $db->query($sql);
+	if ($resql) {
+		$obj = $db->fetch_object($resql);
+		if ($obj !== false && !is_null($obj)) {
+			$regimeref = strtoupper(trim((string) $obj->ref));
+			if (isset($regimetabs[$regimeref])) {
+				$regimekeys = $regimetabs[$regimeref];
+			}
+		}
+		$db->free($resql);
+	}
+	if (!is_array($regimekeys)) {
+		// An owner without a known regime reads the foncier forms of
+		// a resident lessor.
+		$regimekeys = array('2044', '2042', 'IFI');
+	}
+	$filtered = array();
+	foreach ($forms as $candidate) {
+		if (in_array((string) $candidate['key'], $regimekeys, true)) {
+			$filtered[] = $candidate;
+		}
+	}
+	if (count($filtered) > 0) {
+		$forms = $filtered;
+	}
+}
+
 $current = null;
 foreach ($forms as $candidate) {
 	if ((string) $candidate['key'] === $formkey) {
@@ -105,29 +156,18 @@ if ($resql) {
 print '<form method="POST" action="' . $_SERVER["PHP_SELF"] . '">';
 print '<input type="hidden" name="token" value="' . newToken() . '">';
 print '<input type="hidden" name="form" value="' . dol_escape_htmltag((string) $current['key']) . '">';
-print '<div class="div-table-responsive">';
-print '<table class="noborder centpercent">';
-print '<tr class="liste_titre">';
-print '<td>' . $langs->trans("ImmoFiscalYear") . '</td>';
-print '<td>' . $langs->trans("ImmoFiscalOwner") . '</td>';
-print '<td>&nbsp;</td>';
-print '</tr>';
-print '<tr class="oddeven">';
-print '<td><select name="year">';
+print '<span>' . $langs->trans("ImmoFiscalYear") . ':</span> <select name="year">';
 foreach (ImoFiscalProfile::availableYears() as $profileyear) {
 	print '<option value="' . $profileyear . '"' . ($profileyear == $year ? ' selected' : '') . '>' . $profileyear . '</option>';
 }
-print '</select></td>';
-print '<td><select name="fk_owner">';
+print '</select>';
+print ' <span>' . $langs->trans("ImmoFiscalOwner") . ':</span> <select name="fk_owner">';
 print '<option value="0">&nbsp;</option>';
 foreach ($ownerarray as $owneridopt => $ownerlabel) {
 	print '<option value="' . $owneridopt . '"' . ($owneridopt == $fk_owner ? ' selected' : '') . '">' . dol_escape_htmltag($ownerlabel) . '</option>';
 }
-print '</select></td>';
-print '<td><input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '"></td>';
-print '</tr>';
-print '</table>';
-print '</div>';
+print '</select>';
+print ' <input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '">';
 print '</form>';
 
 // The tab bar: one tab per declaration type, the open tab keeping

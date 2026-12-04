@@ -124,12 +124,23 @@
 /custom/ultimateimmo/ifi/imoifi_snapshot.php
 /custom/ultimateimmo/fiscal/immoindex.php
 /custom/ultimateimmo/fiscal/immodeclarations.php
+/custom/ultimateimmo/fiscal/immodeclarations.php?form=2042SPE
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=2072S
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=2072CSD
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=2044
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=2042
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=IFI
 /custom/ultimateimmo/fiscal/immodeclarations.php?form=MEUBLE
+# The old fiscal report pages answer their redirect to their tab of
+# the declarations page: the smoke follows the redirect and judges
+# the target tab, a broken target still fails the run.
+/custom/ultimateimmo/fiscal/immo2042.php
+/custom/ultimateimmo/fiscal/immo2042spe.php
+/custom/ultimateimmo/fiscal/immo2044.php
+/custom/ultimateimmo/fiscal/immo2072csd.php
+/custom/ultimateimmo/fiscal/immo2072s.php
+/custom/ultimateimmo/fiscal/immoifi_report.php
+/custom/ultimateimmo/fiscal/immomeuble.php
 /custom/ultimateimmo/fiscal/immodemo.php
 /custom/ultimateimmo/indice/immoindice_card.php
 /custom/ultimateimmo/indice/immoindice_list.php
@@ -158,6 +169,7 @@
 # used to hold undefined variable/property warnings the plain card
 # URL never exercised.
 /custom/ultimateimmo/owner/immoowner_card.php?action=create
+/custom/ultimateimmo/property/immoproperty_card.php
 /custom/ultimateimmo/property/immoproperty_card.php?action=create
 /custom/ultimateimmo/renter/immorenter_card.php?action=create
 /custom/ultimateimmo/rent/immorent_card.php?action=create
