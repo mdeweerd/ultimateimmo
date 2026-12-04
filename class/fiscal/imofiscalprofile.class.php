@@ -238,4 +238,39 @@ class ImoFiscalProfile
 		/** @var array<string, mixed> $entry */
 		return $entry;
 	}
+
+	/**
+	 * The line of the cadre VII of the annexe 1 of a SCI form the
+	 * profile records: the annexe the rows cite, the box and the
+	 * label of the line, null when the profile records no SCI
+	 * line. The data lives in the profile (the sci_lines section),
+	 * so an amendment of a form stays a data change.
+	 *
+	 * @param  array<string, mixed> $profile The loaded profile
+	 * @param  string              $form    The SCI declaration form (2072-S, 2072-C-SD)
+	 * @param  string              $rowkey  The row key (rents, total_charges, loan_interest, result)
+	 * @return array{form: string, box: string, label: string}|null The annexe, box and label of the line, null when unknown
+	 */
+	public static function sciLine(array $profile, string $form, string $rowkey): ?array
+	{
+		/** @var mixed $scilines */
+		$scilines = $profile['sci_lines'] ?? null;
+		if (!is_array($scilines) || !array_key_exists($form, $scilines)) {
+			return null;
+		}
+		/** @var mixed $lines */
+		$lines = $scilines[$form];
+		if (!is_array($lines) || !array_key_exists($rowkey, $lines)) {
+			return null;
+		}
+		/** @var mixed $line */
+		$line = $lines[$rowkey];
+		if (!is_array($line) || !array_key_exists('box', $line) || !is_string($line['box'])) {
+			return null;
+		}
+		/** @var mixed $label */
+		$label = array_key_exists('label', $line) ? $line['label'] : '';
+		$annexe = (array_key_exists('annexe', $lines) && is_string($lines['annexe']) ? $lines['annexe'] : $form);
+		return array('form' => $annexe, 'box' => $line['box'], 'label' => (is_string($label) ? $label : ''));
+	}
 }

@@ -715,6 +715,15 @@ Test fixtures:
   interests: an owner without a loan, or whose loan ended,
   carries no box 250 of the 2044 and no loan row of the 2072 at
   zero; the total and the result rows stay exact.
+- The SCI declaration rows cite their annexe: every row of the
+  2072-S and the 2072-C-SD carries the annexe 1 of its form
+  (2072-S-A1-SD, 2072-C-A1-SD) and its line of the cadre VII
+  through the sci_lines of the year profile (rents VII-1,
+  deductions total VII-16 and VII-17, interests VII-17 and
+  VII-20, result VII-23 and VII-26 of the official annexes), the
+  deductions total reading without the loan interests the way
+  the cadre totals them and the result subtracting the interests
+  apart.
 - A base report generator class under class/fiscal/ takes the
   year and the owner, assembles the figures from the part 1
   data through the year profile, and renders the HTML page and
@@ -3027,3 +3036,15 @@ Update history:
   carrying no box 250 of the 2044 and no loan row of the 2072 at
   zero, the total and the result rows staying exact; TODO.md
   step 38 and PLAN.md follow.
+
+- 2026-12-04: SCI rows of the declarations recorded and fixed:
+  the 2072-S and 2072-C-SD declaration rows cite the annexe 1 of
+  their form and their line of the cadre VII through the
+  sci_lines of the year profiles (rents VII-1, deductions total
+  VII-16 and VII-17, interests VII-17 and VII-20, result VII-23
+  and VII-26 of the official annexes of the impots gouv fr 2026
+  folder), the deductions total reading without the loan
+  interests the way the cadre totals them and the result
+  subtracting the interests apart, the obsolete 2072-S box 204
+  entry of the boxes lists replaced by the two result lines;
+  TODO.md case 69 and step 39 follow.
