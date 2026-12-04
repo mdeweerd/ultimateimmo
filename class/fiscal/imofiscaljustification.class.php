@@ -30,8 +30,8 @@
  *
  * The reader never computes: every line cites a stored piece of the
  * part 1 (a receipt, a charge line, a loan instalment, a SCPI IFU or
- * a platform statement) with its reference, its property, its date
- * and its amount. The report rows carry the source keys that feed
+ * a platform statement) with its reference, its property, its date,
+ * its amount and the url of its card. The report rows carry the source keys that feed
  * them and the blocks assemble both into the justification of every
  * case of a form, the module documents the figures, it never files
  * and never decides.
@@ -112,13 +112,14 @@ class ImoFiscalJustification
 
 	/**
 	 * The detail lines of the figures of a year and an owner: every
-	 * line a stored piece with its reference, its property, its date
-	 * and its amount, keyed by the source the report rows cite.
+	 * line a stored piece with its reference, its property, its date,
+	 * its amount and the url of its card, keyed by the source the
+	 * report rows cite.
 	 *
 	 * @param  array<string, mixed> $profile The loaded year profile
 	 * @param  int                  $ownerId The owner the figures belong to
 	 * @param  int                  $year    The fiscal year
-	 * @return array<string, array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float}>> The lines per source
+	 * @return array<string, array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float, url: string}>> The lines per source
 	 */
 	public function details(array $profile, int $ownerId, int $year): array
 	{
@@ -129,7 +130,7 @@ class ImoFiscalJustification
 
 		// The receipts of the year: the piece of every rent, the
 		// module never invents a reference.
-		$sql = "SELECT r.ref AS ref, r.label AS label, p.ref AS propertyref, r.date_echeance AS piecedate, r.total_amount AS amount";
+		$sql = "SELECT r.rowid AS rowid, r.ref AS ref, r.label AS label, p.ref AS propertyref, r.date_echeance AS piecedate, r.total_amount AS amount";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as r";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON r.fk_property = p.rowid";
 		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
@@ -144,7 +145,8 @@ class ImoFiscalJustification
 					'label' => (string) ($obj->label !== null ? $obj->label : ''),
 					'property' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
 					'date' => substr((string) ($obj->piecedate !== null ? $obj->piecedate : ''), 0, 10),
-					'amount' => (float) ($obj->amount !== null ? $obj->amount : 0)
+					'amount' => (float) ($obj->amount !== null ? $obj->amount : 0),
+					'url' => dol_buildpath('/ultimateimmo/receipt/immoreceipt_card.php', 1) . '?id=' . (int) $obj->rowid
 				);
 			}
 			$this->db->free($resql);
@@ -154,7 +156,7 @@ class ImoFiscalJustification
 		// of the profile, keyed by the category they feed.
 		/** @var mixed $costtypes */
 		$costtypes = $profile['cost_types'] ?? null;
-		$sql = "SELECT c.ref AS ref, c.label AS label, t.ref AS costtype, p.ref AS propertyref, c.date_start AS piecedate, c.amount AS amount";
+		$sql = "SELECT c.rowid AS rowid, c.ref AS ref, c.label AS label, t.ref AS costtype, p.ref AS propertyref, c.date_start AS piecedate, c.amount AS amount";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as c";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type as t ON c.fk_cost_type = t.rowid";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON c.fk_property = p.rowid";
@@ -175,7 +177,8 @@ class ImoFiscalJustification
 							'label' => (string) ($obj->label !== null ? $obj->label : ''),
 							'property' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
 							'date' => substr((string) ($obj->piecedate !== null ? $obj->piecedate : ''), 0, 10),
-							'amount' => (float) ($obj->amount !== null ? $obj->amount : 0)
+							'amount' => (float) ($obj->amount !== null ? $obj->amount : 0),
+							'url' => dol_buildpath('/ultimateimmo/cost/immocost_card.php', 1) . '?id=' . (int) $obj->rowid
 						);
 					}
 				}
@@ -185,7 +188,7 @@ class ImoFiscalJustification
 
 		// The loan instalments of the year from the stored schedule,
 		// the interests the figures read, never recomputed.
-		$sql = "SELECT s.ref AS ref, l.label AS label, p.ref AS propertyref, s.date_payment AS piecedate, s.interest AS amount";
+		$sql = "SELECT l.rowid AS loanrowid, s.ref AS ref, l.label AS label, p.ref AS propertyref, s.date_payment AS piecedate, s.interest AS amount";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule as s";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoloan as l ON s.fk_loan = l.rowid";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON l.fk_property = p.rowid";
@@ -201,7 +204,8 @@ class ImoFiscalJustification
 					'label' => (string) ($obj->label !== null ? $obj->label : ''),
 					'property' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
 					'date' => substr((string) ($obj->piecedate !== null ? $obj->piecedate : ''), 0, 10),
-					'amount' => (float) ($obj->amount !== null ? $obj->amount : 0)
+					'amount' => (float) ($obj->amount !== null ? $obj->amount : 0),
+					'url' => dol_buildpath('/ultimateimmo/loan/immoloan_card.php', 1) . '?id=' . (int) $obj->loanrowid
 				);
 			}
 			$this->db->free($resql);
@@ -209,7 +213,7 @@ class ImoFiscalJustification
 
 		// The SCPI IFU of the year: the quote-parts the societe de
 		// gestion declares, the module records them as data.
-		$sql = "SELECT i.ref AS ref, i.label AS label, s.ref AS scpiref, i.foncier_amount AS foncier, i.deductible_interest AS interest";
+		$sql = "SELECT s.rowid AS scpirowid, i.ref AS ref, i.label AS label, s.ref AS scpiref, i.foncier_amount AS foncier, i.deductible_interest AS interest";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi_ifu as i";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoscpi as s ON i.fk_scpi = s.rowid";
 		$sql .= " WHERE s.fk_owner = " . (int) $ownerId;
@@ -225,7 +229,8 @@ class ImoFiscalJustification
 					'label' => (string) ($obj->label !== null ? $obj->label : ''),
 					'property' => $scpiref,
 					'date' => (string) $year,
-					'amount' => (float) ($obj->foncier !== null ? $obj->foncier : 0)
+					'amount' => (float) ($obj->foncier !== null ? $obj->foncier : 0),
+					'url' => dol_buildpath('/ultimateimmo/scpi/immoscpi_card.php', 1) . '?id=' . (int) $obj->scpirowid
 				);
 				$lines['scpi_interest'][] = array(
 					'typekey' => 'ImmoFiscalPieceScpi',
@@ -233,7 +238,8 @@ class ImoFiscalJustification
 					'label' => (string) ($obj->label !== null ? $obj->label : ''),
 					'property' => $scpiref,
 					'date' => (string) $year,
-					'amount' => (float) ($obj->interest !== null ? $obj->interest : 0)
+					'amount' => (float) ($obj->interest !== null ? $obj->interest : 0),
+					'url' => dol_buildpath('/ultimateimmo/scpi/immoscpi_card.php', 1) . '?id=' . (int) $obj->scpirowid
 				);
 			}
 			$this->db->free($resql);
@@ -241,7 +247,7 @@ class ImoFiscalJustification
 
 		// The platform statements of the civil year, the furnished
 		// figures the reports read.
-		$sql = "SELECT st.ref AS ref, st.label AS label, st.platform AS platform, st.amount_collected AS collected, st.amount_commission AS commission, st.amount_taxe_sejour AS sejour";
+		$sql = "SELECT st.rowid AS rowid, st.ref AS ref, st.label AS label, st.platform AS platform, st.amount_collected AS collected, st.amount_commission AS commission, st.amount_taxe_sejour AS sejour";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immomeuble_statement as st";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent as r ON st.fk_rent = r.rowid";
 		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
@@ -259,7 +265,8 @@ class ImoFiscalJustification
 					'label' => $statementlabel,
 					'property' => $statementplatform,
 					'date' => (string) $year,
-					'amount' => (float) ($obj->collected !== null ? $obj->collected : 0)
+					'amount' => (float) ($obj->collected !== null ? $obj->collected : 0),
+					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid
 				);
 				$lines['meuble_commission'][] = array(
 					'typekey' => 'ImmoFiscalPieceMeuble',
@@ -267,7 +274,8 @@ class ImoFiscalJustification
 					'label' => $statementlabel,
 					'property' => $statementplatform,
 					'date' => (string) $year,
-					'amount' => (float) ($obj->commission !== null ? $obj->commission : 0)
+					'amount' => (float) ($obj->commission !== null ? $obj->commission : 0),
+					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid
 				);
 				$lines['meuble_taxe_sejour'][] = array(
 					'typekey' => 'ImmoFiscalPieceMeuble',
@@ -275,7 +283,8 @@ class ImoFiscalJustification
 					'label' => $statementlabel,
 					'property' => $statementplatform,
 					'date' => (string) $year,
-					'amount' => (float) ($obj->sejour !== null ? $obj->sejour : 0)
+					'amount' => (float) ($obj->sejour !== null ? $obj->sejour : 0),
+					'url' => dol_buildpath('/ultimateimmo/meuble/immo_meuble_statement_card.php', 1) . '?id=' . (int) $obj->rowid
 				);
 			}
 			$this->db->free($resql);
@@ -294,7 +303,7 @@ class ImoFiscalJustification
 	 * @param  array<int, array{form: string, box: string, label: string, labelkey: string, amount: float, notekey: string, sources: array<int, string>}> $rows The rows of the open form
 	 * @param  int                  $ownerId The owner the figures belong to
 	 * @param  int                  $year    The fiscal year
-	 * @return array<int, array{case: string, labelkey: string, label: string, amount: float, notekeys: array<int, string>, pieces: array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float}>}> The blocks
+	 * @return array<int, array{case: string, labelkey: string, label: string, amount: float, notekeys: array<int, string>, pieces: array<int, array{typekey: string, ref: string, label: string, property: string, date: string, amount: float, url: string}>}> The blocks
 	 */
 	public function blocks(array $profile, array $rows, int $ownerId, int $year): array
 	{

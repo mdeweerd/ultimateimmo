@@ -26,7 +26,9 @@
  *              through the Dolibarr tab bar, the owner and the
  *              year recalled above the report, every case carries
  *              its justification and the references of its source
- *              pieces, and the exports land in PDF and spreadsheet.
+ *              pieces, every piece keeping the link of its card, and
+ *              the exports land in PDF, spreadsheet and the ZIP
+ *              dossier of the justification.
  *              With an owner selected, the fiscal class of the
  *              owner keeps only the tabs of its regime plus the
  *              IFI.
@@ -208,6 +210,7 @@ $exporturl = dol_buildpath('/ultimateimmo/fiscal/immodeclaration_export.php', 1)
 print '<div class="centpercent">';
 print '<a class="butAction" href="' . $exporturl . '&amp;action=pdf&amp;token=' . newToken() . '">' . $langs->trans("ImmoFiscalExportPdf") . '</a>';
 print ' <a class="butAction" href="' . $exporturl . '&amp;action=xlsx&amp;token=' . newToken() . '">' . $langs->trans("ImmoFiscalExportXlsx") . '</a>';
+print ' <a class="butAction" href="' . $exporturl . '&amp;action=zip&amp;token=' . newToken() . '">' . $langs->trans("ImmoFiscalExportZip") . '</a>';
 print '</div>';
 
 // The rows of the open tab: every row cites the form and the box it
@@ -351,16 +354,29 @@ if (count($blocks) > 0) {
 		foreach ($block['notekeys'] as $notekey) {
 			$justtexts[] = $langs->trans((string) $notekey);
 		}
-		$refs = array();
+		$refurls = array();
 		foreach ($block['pieces'] as $piece) {
-			if ((string) $piece['ref'] !== '' && !in_array((string) $piece['ref'], $refs, true)) {
-				$refs[] = (string) $piece['ref'];
+			$pieceref = (string) $piece['ref'];
+			if ($pieceref !== '' && !array_key_exists($pieceref, $refurls)) {
+				$refurls[$pieceref] = (string) ($piece['url'] ?? '');
 			}
 		}
 		print '<tr class="oddeven">';
 		print '<td>' . dol_escape_htmltag((string) $block['case']) . '</td>';
 		print '<td>' . dol_escape_htmltag(join(' ', $justtexts)) . '</td>';
-		print '<td>' . (count($refs) > 0 ? dol_escape_htmltag(join(', ', $refs)) : '&nbsp;') . '</td>';
+		if (count($refurls) > 0) {
+			$reflinks = array();
+			foreach ($refurls as $pieceref => $pieceurl) {
+				if ($pieceurl !== '') {
+					$reflinks[] = '<a href="' . dol_escape_htmltag($pieceurl) . '">' . dol_escape_htmltag($pieceref) . '</a>';
+				} else {
+					$reflinks[] = dol_escape_htmltag($pieceref);
+				}
+			}
+			print '<td>' . join(', ', $reflinks) . '</td>';
+		} else {
+			print '<td>&nbsp;</td>';
+		}
 		print '</tr>';
 	}
 	print '</table>';
