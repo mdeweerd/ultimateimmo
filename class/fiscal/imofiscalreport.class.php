@@ -274,7 +274,10 @@ class ImoFiscalReport
 	 * composition terms that rebuild its amount (a term citing the
 	 * rowkey of another row of the same form or a figure through
 	 * its figure: or cat: key), so the exports rebuild the amount
-	 * from the cells instead of printing a literal.
+	 * from the cells instead of printing a literal. The loan
+	 * interest row reads only when the year carries interests: an
+	 * owner without a loan, or whose loan ended, carries no box
+	 * at zero.
 	 *
 	 * @param  array<string, mixed>  $profile The loaded year profile
 	 * @param  array<string, mixed>  $figures The figures of a year and owner
@@ -320,7 +323,9 @@ class ImoFiscalReport
 			$mappingRow('pno_insurance', 'pno_insurance', self::category($figures, 'pno_insurance'), '', array('category:pno_insurance'));
 			$mappingRow('taxe_fonciere', 'taxe_fonciere', self::category($figures, 'taxe_fonciere') + self::category($figures, 'teom'), '', array('category:taxe_fonciere', 'category:teom'));
 			$mappingRow('frais_gestion_forfait', 'frais_gestion_forfait', self::f($figures, 'frais_gestion_forfait'), 'ImmoFiscalForfaitPerLocal', array('forfait'));
-			$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			if (self::f($figures, 'loan_interest') != 0.0) {
+				$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			}
 			$mappingRow('works', 'works', self::category($figures, 'works'), '', array('category:works'));
 			$totalcharges = self::f($figures, 'loan_interest') + self::f($figures, 'frais_gestion_forfait')
 				+ self::category($figures, 'management_fees') + self::category($figures, 'legal') + self::category($figures, 'diagnostics')
@@ -401,7 +406,9 @@ class ImoFiscalReport
 					array('sign' => 1, 'key' => 'cat:works')
 				)
 			);
-			$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			if (self::f($figures, 'loan_interest') != 0.0) {
+				$mappingRow('loan_interest', 'loan_interest', self::f($figures, 'loan_interest'), 'ImmoFiscalInterestSchedule', array('loan_interest'));
+			}
 			$rows[] = array(
 				'form' => $form, 'box' => ($form === '2072-S' ? '204' : ''), 'label' => '', 'labelkey' => 'ImmoFiscalResult', 'amount' => $result, 'notekey' => '', 'sources' => array(),
 				'rowkey' => 'result',

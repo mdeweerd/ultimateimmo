@@ -711,6 +711,10 @@ Test fixtures:
   previous calendar year) and an owner (or SCI) selector; the
   data shown is read-only derived data, the sources stay the
   cards and the lists.
+- The loan interest box reads only when the year carries
+  interests: an owner without a loan, or whose loan ended,
+  carries no box 250 of the 2044 and no loan row of the 2072 at
+  zero; the total and the result rows stay exact.
 - A base report generator class under class/fiscal/ takes the
   year and the owner, assembles the figures from the part 1
   data through the year profile, and renders the HTML page and
@@ -3016,3 +3020,10 @@ Update history:
   `Unknown column 't.model_pdfef.demo'`; the five loops read
   the `, ef.` pattern of the other list pages; TODO.md case 68
   follows.
+
+- 2026-12-04: loan box condition recorded and implemented: the
+  declaration rows of the loan interests read only when the year
+  carries interests, an owner without a loan or whose loan ended
+  carrying no box 250 of the 2044 and no loan row of the 2072 at
+  zero, the total and the result rows staying exact; TODO.md
+  step 38 and PLAN.md follow.

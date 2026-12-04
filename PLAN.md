@@ -262,6 +262,14 @@ Step 37. Demo families of the rental chain (SPEC: Fiscalite
   PHPUnit: the families of the case, the error report of the
   two calls and the removals.
 
+Step 38. The loan box only when the year carries interests (SPEC:
+  Fiscalite part 2). The declaration rows of the loan interests
+  read only when the stored schedule of the year carries
+  interests: an owner without a loan, or whose loan ended,
+  carries no box 250 of the 2044 and no loan row of the 2072 at
+  zero, the total and the result rows rebuilding their amounts
+  without the loan term. PHPUnit: the 2044 without interests.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

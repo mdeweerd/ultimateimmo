@@ -1587,6 +1587,13 @@ makes it possible.
       lists), and the removals take every family away (SPEC:
       Fiscalite part 2, the demo test case).
 
+- [x] Step 38, the loan box of the declarations reads only when
+      the year carries interests: an owner without a loan, or
+      whose loan ended, keeps the box 250 of the 2044 and the
+      loan row of the 2072 away instead of a row at zero, the
+      total and the result rows rebuilding their amounts without
+      the loan term (SPEC: Fiscalite part 2).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing
