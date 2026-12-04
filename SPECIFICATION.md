@@ -721,6 +721,59 @@ Test fixtures:
   the sweep below), phan and phpstan stay clean at the
   committed baselines.
 
+## Bail premises and the contract particular conditions (specification recorded 2026-12-04, implementation pending)
+
+Purpose: the premises and common equipment the generated bail
+contracts enumerate read from the data of the leased property,
+every premise carries its emplacement, and the same data feeds
+the particular conditions of the contracts, so a contract never
+prints an enumeration line the record does not carry.
+
+Baseline recorded from the template (the file
+core/modules/ultimateimmo/doc/pdf_bail_vide.modules.php): the
+enumeration of the parties and common equipment prints a fixed
+list of eight checkboxes (gardiennage, interphone, ascenseur,
+vide-ordures, antenne TV collective, espaces verts, chauffage
+collectif, eau chaude collective), each ticked from a global
+setup constant ULTIMATE_IMMO_EQUIPEMENT_* that no admin page
+writes: nothing is added automatically from the record of the
+leased property. The local velo and the local poussette, the
+premises that exist as distinct locaux including the ones a
+copropriete AG creates or allocates, appear nowhere, and the
+commented reference text of the template (the official bail
+form) carries them at its point D next to the ICT access
+equipment of its point E. No emplacement exists anywhere: the
+dependences print their Garage, Place de stationnement and Cave
+numbers with dotted blanks to fill in by hand.
+
+- Premises of the property: the property record describes its
+  premises as distinct locaux, the local velo and the local
+  poussette included, also when a copropriete AG created or
+  allocated them, so the bail enumeration lists exactly the
+  premises the leased property carries, ticked from the record
+  and not from a global constant.
+- Emplacement: every premise line carries a complementary
+  free-text emplacement field (where the premise sits: building,
+  floor, door), printed next to the premise in the enumeration.
+- ICT access (fibre): open question, no decision taken: whether
+  the fibre access of the official form point E enters the
+  enumeration as an equipment of the property or as free text
+  stays to decide, and nothing is implemented before the choice
+  is written here.
+- Particular conditions: the premises with their emplacement flow
+  into the particular conditions of the generated contracts, the
+  same reading for the bail and for every other contract the
+  module generates from the property, never a static text the
+  data cannot change.
+- Property card: a locations/tenants tab lists the rentals
+  attached to the property and the active tenant(s), the reading
+  the card lacks today.
+
+Implementation conventions: the same as the fiscalite lot (new
+tables prefixed llx_ultimateimmo_, GETPOSTINT and GETPOSTFLOAT,
+phan and phpstan clean at the committed baselines); the steps
+land in PLAN.md and TODO.md with this SPEC reference.
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -2612,3 +2665,14 @@ Update history:
   on the 2042SPE the way a resident does on the 2042 zone 4, so
   the step 15 pages under fiscal/ mirror the 2042SPE sections
   too, and TODO.md follows.
+
+- 2026-12-04: bail premises recorded: the enumeration of the
+  parties and common equipment of the bail templates reads as a
+  fixed eight-checkbox list ticked from global constants no
+  admin page writes, so the local velo, the local poussette and
+  the emplacement of every premise appear nowhere in the
+  contracts. The new section records the per-property premises,
+  their free-text emplacement, the carry-over into the
+  particular conditions of the contracts, the open question of
+  the fibre and the locations/tenants tab of the property card;
+  TODO.md steps 28 and 29 and PLAN.md follow.

@@ -1456,6 +1456,22 @@ makes it possible.
       banner guard of the owner pages sweeps every card page the
       upstream template copied it into.
 
+- [ ] Step 28, the bail premises and their emplacement: the
+      enumeration of the parties and common equipment of the
+      generated bail reads the premises of the leased property
+      (the local velo and the local poussette as distinct
+      locaux, the ones a copropriete AG creates or allocates
+      included), every premise carries its free-text
+      emplacement, the premises and their emplacements feed the
+      particular conditions of the contracts, and the fibre
+      stays an open question until decided (SPEC: bail premises
+      and the contract particular conditions).
+
+- [ ] Step 29, the locations and tenants tab of the property
+      card: the rentals attached to the property and the active
+      tenant(s) read in one tab of the property card (SPEC:
+      bail premises and the contract particular conditions).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing

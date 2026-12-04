@@ -136,6 +136,29 @@ Step 15. Fiscalite reports (SPEC: part 2 menu and reports).
   micro-foncier comparison, 2072-C-SD frames for the SCI. PHPUnit
   and smoke of every page; the SCI fixture with three associes.
 
+Steps 16 to 27 of the bo review lot live in TODO.md only; the
+next planned steps continue the TODO numbering.
+
+Step 28. Bail premises, emplacement and the particular
+  conditions (SPEC: bail premises and the contract particular
+  conditions). The property record describes its premises as
+  distinct locaux (local velo, local poussette, including the
+  ones a copropriete AG creates or allocates), every premise
+  carries a free-text emplacement, the bail enumeration reads
+  the premises of the leased property instead of the global
+  ULTIMATE_IMMO_EQUIPEMENT_* constants, the premises and their
+  emplacements feed the particular conditions of the generated
+  contracts, and the fibre stays an open question until decided.
+  PHPUnit: a property with a local velo carrying an emplacement
+  renders its enumeration line and its particular-conditions
+  text.
+
+Step 29. Locations and tenants tab of the property card (SPEC:
+  bail premises and the contract particular conditions). The
+  property card lists the rentals attached to the property and
+  the active tenant(s) in one tab. PHPUnit and smoke of the tab
+  with an active rental and a past one.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
