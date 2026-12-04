@@ -22,7 +22,7 @@
  *              of the admin head: the regeneration and the removal
  *              of the demo test case of the fiscalite family, the
  *              demo entries the case leaves and the buttons that
- *              manage them. Every operation reuses ImoDemoFiscal
+ *              manage them. Every operation reuses ImmoDemoFiscal
  *              and stays under the write and delete rights next
  *              to the admin access of the module.
  */
@@ -32,7 +32,7 @@ require_once __DIR__ . '/../core/bootstrap.php';
 
 require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
 dol_include_once('/ultimateimmo/lib/ultimateimmo.lib.php');
-dol_include_once('/ultimateimmo/class/fiscal/imodemofiscal.class.php');
+dol_include_once('/ultimateimmo/class/fiscal/immodemofiscal.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -48,7 +48,7 @@ if (!$user->admin) {
 }
 $permissiontoedit = $user->rights->ultimateimmo->write && $user->rights->ultimateimmo->delete;
 
-$democase = new ImoDemoFiscal($db);
+$democase = new ImmoDemoFiscal($db);
 
 /**
  * The message of a failed demo operation: the class records either
