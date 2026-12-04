@@ -2101,7 +2101,8 @@ final class UltimateimmoFiscalTest extends TestCase
 
 	/**
 	 * Step 17, the demo test case of the bo (PLAN.md): the button of
-	 * the demo page creates the concrete SCI case, every identifier
+	 * the demo page creates the concrete case of the two SCI, their
+	 * associes and the natural person, every identifier
 	 * dynamic and every record carrying the demo extrafield, and the
 	 * removals delete one entry then the whole case with their
 	 * dependencies.
@@ -2124,18 +2125,19 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertGreaterThanOrEqual(0, $democase->deleteAll(), 'The cleanup of the previous demo cases must run: ' . $democase->error);
 
 		// The case lands through the class the page button calls:
-		// the SCI, its three associes, the lots, the property, the
-		// two receipts and the taxe fonciere, the identifiers all
-		// dynamic.
+		// the SCI of the IR with its associes and its two properties,
+		// the SCI of the IS, the natural person, the lots, the five
+		// receipts and the two taxe fonciere lines, the identifiers
+		// all dynamic.
 		$sciid = $democase->createCase($user);
 		$this->assertGreaterThan(0, $sciid, 'The demo case create must succeed: ' . $democase->error);
 
-		// The demo markers: the four owners, the property, the two
-		// receipts and the cost line.
-		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immoowner'), 'The demo case marks the SCI and its three associes');
-		$this->assertSame(1, $this->countDemoRows('ultimateimmo_immoproperty'), 'The demo case marks one property');
-		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its two receipts');
-		$this->assertSame(1, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its taxe fonciere');
+		// The demo markers: the six owners, the four properties, the
+		// five receipts and the two cost lines.
+		$this->assertSame(6, $this->countDemoRows('ultimateimmo_immoowner'), 'The demo case marks the two SCI, their associes and the natural person');
+		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immoproperty'), 'The demo case marks its four properties');
+		$this->assertSame(5, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its five receipts');
+		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its two taxe fonciere lines');
 
 		// The figures of the demo SCI for the previous civil year
 		// through the year profile, the closest lower applying.
@@ -2178,7 +2180,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		}
 		$this->assertGreaterThan(0, $associeid, 'The first associe of the demo case must read through its demo flag');
 		$this->assertSame(1, $democase->deleteOwner($associeid), 'The removal of the associe must succeed: ' . $democase->error);
-		$this->assertSame(3, $this->countDemoRows('ultimateimmo_immoowner'), 'The removal of the associe leaves the SCI and the two other associes');
+		$this->assertSame(5, $this->countDemoRows('ultimateimmo_immoowner'), 'The removal of the associe leaves the two SCI, the two other associes and the natural person');
 		$associesdb = $report->associes((int) $sciid);
 		$this->assertCount(2, $associesdb, 'The removal of the associe takes its lot away from the quote-parts');
 		$totaltantiemes = 0;
@@ -2189,7 +2191,7 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		// The removal of everything the case leaves, the delete all
 		// button of the demo page.
-		$this->assertSame(3, $democase->deleteAll(), 'The removal of the remaining demo entries must delete the SCI and the two associes');
+		$this->assertSame(5, $democase->deleteAll(), 'The removal of the remaining demo entries must delete the two SCI, the two associes and the natural person');
 		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoowner'), 'No demo owner stays after the removal of the case');
 		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoproperty'), 'No demo property stays after the removal of the case');
 		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoreceipt'), 'No demo receipt stays after the removal of the case');
