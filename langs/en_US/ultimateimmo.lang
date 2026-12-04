@@ -395,6 +395,9 @@ ImmoTargetRent = Rent
 ImmoTargetSale = Sale
 ImmoTargetOther = Other
 
+TypeCostForAdjust = Cost types for adjustment
+TypeCostForAdjustHelp = The cost types kept here delimit the common costs the annual repartition walks through: the Repartition charges page of the menu only offers the years that carry at least one cost of one of these types, and picking a year opens the cost list of that year. Example: check Common-area utilities and Insurance premiums; a cost of one of these types recorded in 2025 makes the year 2025 appear in the page selector and opens the cost list of 2025.
+
 # Cost types for adjustment are not configured
 MissingTypeCostForAdjust = The cost types for adjustment are not configured. Set them in the module setup (TypeCostForAdjust).
 
