@@ -1440,6 +1440,23 @@ class modUltimateimmo extends DolibarrModules
 			'user' => 2
 		);
 
+		// The history of the copropriete charges joins the copro
+		// family: the bailleur and tenant shares of every year.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immocopro',
+			'type' => 'left',
+			'titre' => 'ImmoSyndicCallStats',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immosyndiccall_stats',
+			'url' => '/ultimateimmo/copro/immosyndiccall_stats.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties',
 			'type' => 'left',
@@ -1498,6 +1515,24 @@ class modUltimateimmo extends DolibarrModules
 			'position' => 1100 + $r,
 			'enabled' => '$conf->ultimateimmo->enabled',
 			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		// The data export and import page joins the fiscal family:
+		// the whole module data travels between environments,
+		// anonymised or not.
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'ImmoDataTitle',
+			'mainmenu' => 'properties',
+			'leftmenu' => 'ultimateimmo_immodata',
+			'url' => '/ultimateimmo/admin/immodata.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '$user->rights->ultimateimmo->fiscal->read',
 			'target' => '',
 			'user' => 2
 		);
@@ -1862,6 +1897,20 @@ class modUltimateimmo extends DolibarrModules
 			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immorent ADD COLUMN classement integer NULL");
 			dolibarr_set_const($this->db, 'ULTIMATEIMMO_MEUBLE_RENT', 1, 'chaine', 0, '', $conf->entity);
 			$conf->global->ULTIMATEIMMO_MEUBLE_RENT = 1;
+		}
+
+		// The display order of the biens: a position column on the
+		// property, the interface lists, the declarations and the
+		// pieces reading the biens in the order the lessor defined.
+		// Same rule as the columns above: the sql file carries the
+		// column on a fresh installation, the migration adds it to
+		// an installation activated with an older version, guarded
+		// by its own const, and the duplicate column error of a
+		// fresh installation is ignored.
+		if (empty($conf->global->ULTIMATEIMMO_PROPERTY_POSITION)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ADD COLUMN position integer NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_PROPERTY_POSITION', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_PROPERTY_POSITION = 1;
 		}
 
 		// The meuble de tourisme joins the dictionary of the lease

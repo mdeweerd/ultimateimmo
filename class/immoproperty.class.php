@@ -108,6 +108,7 @@ class ImmoProperty extends CommonObject
 		'juridique_id'  => array('type' => 'integer', 'label' => 'Juridique', 'enabled' => 1, 'visible' => 1, 'position' => 32, 'notnull' => -1, 'arrayofkeyval' => array('1' => 'MonoPropriete', '2' => 'Copropriete')),
 		'datebuilt'     => array('type' => 'integer', 'label' => 'DateBuilt', 'enabled' => 1, 'visible' => 1, 'position' => 35, 'notnull' => -1, 'arrayofkeyval' => array('1' => 'DateBuilt1', '2' => 'DateBuilt2', '3' => 'DateBuilt3', '4' => 'DateBuilt4', '5' => 'DateBuilt5'), 'help' => 'ImmoPropertyDateBuiltInfo'),
 		'target'        => array('type' => 'integer', 'label' => 'Target', 'enabled' => 1, 'visible' => 1, 'position' => 40, 'notnull' => -1, 'arrayofkeyval' => array('1' => 'ImmoTargetRent', '2' => 'ImmoTargetSale', '3' => 'ImmoTargetOther'), 'comment' => "Rent or sale"),
+		'position'      => array('type' => 'integer', 'label' => 'ImmoPropertyPosition', 'enabled' => 1, 'visible' => 1, 'position' => 42, 'notnull' => -1, 'help' => 'ImmoPropertyPositionInfo', 'comment' => "Display order of the property"),
 		'fk_owner'      => array('type' => 'integer:ImmoOwner:ultimateimmo/owner/class/immoowner.class.php:1:(status:=:1)', 'label' => 'Owner', 'enabled' => 1, 'visible' => 1, 'position' => 45, 'notnull' => 1, 'index' => 1, 'help' => "LinkToOwner"),
 		'fk_soc' 	=> array('type' => 'integer:Societe:societe/class/societe.class.php:1:(status:=:1)', 'label' => 'ThirdParty', 'visible' => 1, 'enabled' => 1, 'position' => 46, 'notnull' => -1, 'index' => 1, 'help' => 'LinkToThirdparty'),
 		//'prix_achat'	=> array('type' => 'varchar(32)', 'label' => 'Prix achat', 'enabled' => 1, 'visible' => 1, 'position' => 47, 'notnull' => -1),
@@ -182,6 +183,11 @@ class ImmoProperty extends CommonObject
 	 * @var int Target (rent or sale)
 	 */
 	public $target;
+
+	/**
+	 * @var int|null Display order of the property
+	 */
+	public $position;
 
 	/**
 	 * @var int Owner ID

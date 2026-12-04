@@ -3,7 +3,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -21,17 +21,23 @@
  * \brief       Minimal spreadsheet writer of the fiscalite
  *              exports (SPECIFICATION.md, part 2): a plain xlsx
  *              through the zip extension of PHP, no library, the
- *              declaration sheet with the justifications and the
- *              pieces sheet with the detail of the computation.
+ *              declaration sheet with the justifications, the
+ *              pieces sheet with the detail of the computation and
+ *              the directory of the biens, the cells of the
+ *              amounts carrying a defined name and the computed
+ *              cells a formula over the named cells.
  */
 
 /**
  * Minimal xlsx writer of the fiscalite exports.
  *
- * The writer stays dumb: the caller carries the sheets as arrays
- * of rows of scalars, a string reads as inline text and a number as
- * the numeric value of the cell. The workbook carries no style and
- * no formula, the report pages stay the single source of the
+ * The writer stays dumb: the caller carries the sheets as arrays of
+ * rows, a scalar cell reads as inline text or the numeric value of
+ * the cell, an array cell carries a formula over the named cells
+ * and the optional defined name of the cell itself. The defined
+ * names land in the workbook, the full recalculation on load
+ * makes every formula read its value at open. The workbook carries
+ * no style, the report pages stay the single source of the
  * figures.
  */
 class ImoFiscalXlsx
@@ -56,6 +62,22 @@ class ImoFiscalXlsx
 	}
 
 	/**
+	 * The xml of a formula cell: the formula without its leading
+	 * equal sign, the reader of the workbook recalculating every
+	 * formula at open through the calcPr of the workbook.
+	 *
+	 * @param  int    $col     The column index, one based
+	 * @param  int    $row     The row index, one based
+	 * @param  string $formula The escaped formula, without the leading equal sign
+	 * @return string The cell xml
+	 */
+	private static function formulaCell(int $col, int $row, string $formula): string
+	{
+		$ref = chr(64 + $col) . $row;
+		return '<c r="' . $ref . '"><f>' . $formula . '</f></c>';
+	}
+
+	/**
 	 * Escape a text of the xml of the workbook.
 	 *
 	 * @param  string $value The raw text
@@ -67,12 +89,32 @@ class ImoFiscalXlsx
 	}
 
 	/**
+	 * The safe form of a defined name: the letters, the digits and
+	 * the underscores of the raw name, a name starting with a digit
+	 * read with the N prefix so it never collides with a cell
+	 * reference.
+	 *
+	 * @param  string $name The raw name
+	 * @return string The safe name, empty when nothing remains
+	 */
+	private static function safeName(string $name): string
+	{
+		$safe = preg_replace('/[^A-Za-z0-9_]/', '', $name);
+		if ($safe === null || $safe === '' || !preg_match('/^[A-Za-z_]/', $safe)) {
+			return $safe === null || $safe === '' ? '' : 'N' . $safe;
+		}
+		return $safe;
+	}
+
+	/**
 	 * Build the bytes of a workbook: one sheet per entry, the rows
-	 * arrays of scalars. The writer returns an empty string when
+	 * arrays of scalars or of cell descriptors (a formula over the
+	 * named cells with f, the value with v and the defined name of
+	 * the cell with name). The writer returns an empty string when
 	 * the zip extension of PHP is off or the workbook cannot land
 	 * on the temporary directory.
 	 *
-	 * @param  array<int, array{name: string, rows: array<int, array<int, string|int|float|null>>}> $sheets The sheets of the workbook
+	 * @param  array<int, array{name: string, rows: array<int, array<int, string|int|float|null|array{f?: string, v?: string|int|float|null, name?: string}>>}> $sheets The sheets of the workbook
 	 * @return string The workbook bytes, empty on failure
 	 */
 	public static function build(array $sheets): string
@@ -84,6 +126,7 @@ class ImoFiscalXlsx
 		$sheetxml = array();
 		$overrides = '';
 		$sheetrels = '';
+		$definednames = array();
 		$workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
 			. '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
 			. ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>';
@@ -97,7 +140,7 @@ class ImoFiscalXlsx
 			$xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
 				. '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
 			$rowindex = 0;
-			/** @var array<int, array<int, string|int|float|null>> $rows */
+			/** @var array<int, array<int, string|int|float|null|array{f?: string, v?: string|int|float|null, name?: string}>> $rows */
 			$rows = is_array($sheet['rows']) ? $sheet['rows'] : array();
 			foreach ($rows as $row) {
 				$rowindex++;
@@ -105,10 +148,41 @@ class ImoFiscalXlsx
 				$colindex = 0;
 				foreach ($row as $value) {
 					$colindex++;
-					if (is_int($value) || is_float($value)) {
-						$xml .= self::cell($colindex, $rowindex, (string) $value, true);
+					$formula = '';
+					$cellname = '';
+					$numeric = false;
+					$cellvalue = '';
+					if (is_array($value)) {
+						if (array_key_exists('f', $value) && is_string($value['f']) && $value['f'] !== '') {
+							// The formula travels with its equal sign on
+							// the caller side for readability, the cell
+							// stores it without.
+							$formula = self::esc(preg_replace('/^=/', '', $value['f']) ?? '');
+						}
+						/** @var string|int|float|null $rawvalue */
+						$rawvalue = array_key_exists('v', $value) ? $value['v'] : null;
+						if (is_int($rawvalue) || is_float($rawvalue)) {
+							$numeric = true;
+							$cellvalue = (string) $rawvalue;
+						} else {
+							$cellvalue = self::esc((string) $rawvalue);
+						}
+						if (array_key_exists('name', $value) && is_string($value['name'])) {
+							$cellname = self::safeName($value['name']);
+						}
+					} elseif (is_int($value) || is_float($value)) {
+						$numeric = true;
+						$cellvalue = (string) $value;
 					} else {
-						$xml .= self::cell($colindex, $rowindex, self::esc((string) $value), false);
+						$cellvalue = self::esc((string) $value);
+					}
+					if ($formula !== '') {
+						$xml .= self::formulaCell($colindex, $rowindex, $formula);
+					} else {
+						$xml .= self::cell($colindex, $rowindex, $cellvalue, $numeric);
+					}
+					if ($cellname !== '') {
+						$definednames[$cellname] = $name . '!$' . chr(64 + $colindex) . '$' . $rowindex;
 					}
 				}
 				$xml .= '</row>';
@@ -122,7 +196,19 @@ class ImoFiscalXlsx
 				. ' Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"'
 				. ' Target="worksheets/sheet' . $index . '.xml"/>';
 		}
-		$workbook .= '</sheets></workbook>';
+		$workbook .= '</sheets>';
+		if (count($definednames) > 0) {
+			$workbook .= '<definedNames>';
+			foreach ($definednames as $definedname => $definedref) {
+				$workbook .= '<definedName name="' . self::esc($definedname) . '">' . $definedref . '</definedName>';
+			}
+			$workbook .= '</definedNames>';
+		}
+		// The full recalculation at open: the formula cells carry no
+		// cached value, the reader of the workbook computes them at
+		// load so the formulas stay readable and alive.
+		$workbook .= '<calcPr calcId="171027" fullCalcOnLoad="1"/>';
+		$workbook .= '</workbook>';
 
 		$contenttypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
 			. '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'

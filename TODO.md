@@ -1373,6 +1373,67 @@ makes it possible.
       lessor DPE. The old ULTIMATE_IMMO_DIAGNOSTIC_* constants
       stay untouched in the database, superseded without
       migration.
+- [x] The justified cases read as debit and credit with named
+      formulas: every case detail of the declarations page and of
+      the exports shows its pieces in a table with a debit column,
+      a credit column and a running total, the case total closing
+      the table, the amounts read HT (the TTC amounts and the VAT
+      of the SCI come in a later step), and the generation checks
+      itself (ImmoFiscalReport::blockValue rebuilds every case from
+      its pieces and its compute terms, an internal check prints
+      the gap in red when the rebuilt total differs from the case
+      amount by more than half a cent). The exported spreadsheet
+      carries formulas instead of literals: every piece cell and
+      every computed amount cell of the Declaration sheet holds a
+      unique defined name (PReceipt_xxx for the pieces, D_2044_xxx
+      for the cases), the amount of a case with pieces reads as a
+      SUM over its named piece cells, the amount of a computed
+      case (the foncier result for example) reads as its compute
+      formula over the named case cells, a Check column shows the
+      gap, a Properties sheet recalls the property indices and
+      labels, and the workbook recomputes on open. The properties
+      gain a display order: a position column on the property
+      (field on the card, migration of the module descriptor,
+      ordered in the lists, in the pieces, in the properties
+      recall of the declarations page and of the declaration
+      exports), the properties without order reading first.
+- [x] The declarations verify themselves and the data travels:
+      every case rebuilds through a second computation quite
+      different from the SQL aggregates that produced it (the
+      pieces sum or the compute terms), the verdict printing ok,
+      failed (probably a bug, in red with the gap) or none (a
+      case justified by a rate or a stored snapshot), a summary
+      banner and a per-case check table on the declarations page
+      (ImmoFiscalReport::checkBlock under blockValue, gap
+      threshold 0.005), the PDF dossier and the ZIP manifest
+      carrying the same verdicts and their own summary. The
+      module data exports and imports: a JSON file of every
+      covered table (56 tables, the parents before the children),
+      with or without anonymisation of the personal columns
+      (pseudonyms Anonyme-N, the contact columns blank, the
+      references, the amounts, the dates and the categories
+      stay, so the declarations of an anonymised file read like
+      the ones of the source), the import replacing the data of
+      the covered tables inside one transaction with an explicit
+      confirmation (admin/immodata.php, class ImmoData, a round
+      trip test). The copropriete charges gain their history: a
+      page aggregating the syndic call lines per year with the
+      lessor and tenant shares in absolute and in percent (a
+      stacked SVG chart, the unclassified lines reading as their
+      own share, a property filter, copro/immosyndiccall_stats.php)
+      and its menu entry. The PHPUnit menu test stays at 11
+      families, the two new pages join the smoke run.
+- [ ] The TTC amounts and the VAT of the SCI in the pieces and the
+      exports: the declarations show the amounts TTC beside the HT
+      amounts and the SCI subject to the VAT reads its deductible
+      VAT (the review defers it to a later step).
+- [ ] The fiscal reading of the charges put on the tenant by
+      convention: the recovery, vat_recoverable, support and
+      recovery_clause columns of the cost lines exist since the
+      fiscal step 3, the declarations do not read them yet (the
+      exclusion of the refactured charges from the foncier result,
+      the refacturing to the tenant, the VAT of the recoverable
+      charges following its own rules).
 - [ ] The annual review of the diagnostic validity durations: the
       VALIDITY_MONTHS constant of class/immodiagnostic.class.php
       reads back against the service-public pages at least once a

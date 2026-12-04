@@ -761,6 +761,74 @@ same commit:
 
 Update history:
 
+- 2026-12-04: the declarations verify themselves and the data
+  travels. Internal check: every case of the open tab rebuilds
+  through its second computation (the pieces sum or the compute
+  terms, ImmoFiscalReport::checkBlock under blockValue, a path
+  quite different from the SQL aggregates that produced the
+  declared amount), the verdict reads ok, failed (probably a
+  bug, red with the gap, threshold 0.005) or none when the case
+  justifies itself through a rate or a stored snapshot; the
+  declarations page prints a summary banner and a check table
+  per case (declared amount, rebuilt value, gap, verdict), the
+  PDF dossier and the ZIP manifest carry the same verdicts and
+  their own summary banner. Data transfer: the whole module
+  data exports to a JSON file (format ultimateimmo-data-1, 56
+  covered tables in the write order of the import, the parents
+  before the children), anonymised or not (pseudonyms Anonyme-N
+  on the names, the personal columns blank, the references, the
+  amounts, the dates and the categories stay, so the
+  declarations of an anonymised file read like the ones of the
+  source), the import replaces the data of the covered tables
+  inside one transaction owned by the caller (the foreign key
+  checks stay quiet during the swap, the entity column rewrites
+  to the target entity, an explicit confirmation on
+  admin/immodata.php), the round trip test rolls the swap back.
+  Copropriete charges: the new page
+  copro/immosyndiccall_stats.php aggregates the syndic call
+  lines per year with the lessor and tenant shares in absolute
+  and in percent (the classification of
+  ImoSyndicClassification, the unclassified lines reading as
+  their own share, a stacked SVG chart, a property filter),
+  under a menu entry of the copropriete family. Backlog: the
+  fiscal reading of the charges put on the tenant by convention
+  (the recovery, vat_recoverable, support and recovery_clause
+  columns of the cost lines exist since the fiscal step 3, the
+  declarations do not read them yet).
+
+- 2026-12-04: the justified cases read as debit and credit with
+  named formulas. The case detail of the declarations page shows
+  every piece in a table with a debit column, a credit column
+  (the rent, SCPI foncier and meuble collected pieces read as
+  credits, the rest as debits) and a running total, closed by the
+  case total; the same detail lands in the PDF dossier and in the
+  manifest of the ZIP export. The amounts read HT everywhere, the
+  TTC amounts and the VAT of the SCI stay deferred. The generation
+  checks itself: ImmoFiscalReport::blockValue rebuilds every case
+  from its pieces and its compute terms
+  (ImmoFiscalReport::computeTerms, rowkey terms resolved from the
+  case rows, figure: and cat: terms from the figures and the
+  categories) and the pages print the gap in red when the rebuilt
+  total differs from the case amount by more than half a cent
+  (0.005). The exported spreadsheet drops the literal amounts of
+  the Declaration sheet: every piece cell of the Pieces sheet
+  holds a unique defined name (PReceipt_xxx built from the source
+  and the piece reference, collisions suffixed), every amount
+  cell of a row with pieces reads as a SUM over its named piece
+  cells, every amount cell of a computed row (the foncier result
+  for example) reads as its compute formula over the named case
+  cells (D_2044_xxx), the literal stays only when no cell feeds
+  the formula, a Check column shows the gap, the workbook
+  recomputes on open (fullCalcOnLoad), and a Properties sheet
+  recalls the property indices and labels next to the Pieces and
+  Declaration sheets. The properties gain a display order: a
+  position column on llx_ultimateimmo_immoproperty (field on the
+  card, guarded migration of the module descriptor, the lists,
+  the pieces, the properties recall of the declarations page and
+  the declaration exports order by it), the properties without
+  order reading first. The TTC amounts and the VAT of the SCI
+  stay deferred to a later step (backlog of the TODO).
+
 - 2026-12-04: the diagnostics become documents with a computed
   validity, the lessor obligations reading first (the initial plan
   read the seller first, the correction comes from the review):
