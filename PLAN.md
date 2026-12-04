@@ -170,6 +170,19 @@ Step 30. Receipt categories of the quittance (SPEC: the receipt
   amount. PHPUnit: a receipt carrying the five categories stores
   and reads them back, its quittance detail lists them.
 
+Step 31. Left menu order and setup tab of the dictionaries
+  (SPEC: the left menu order and the setup tab of the
+  dictionaries). The family heads of the descriptor carry
+  explicit positions so the left menu reads the hierarchical
+  order of the rental work: the owners, the properties, the
+  copropriete, the rentals, the tenants, the receipts, the
+  payments, the charges, the meters, then the fiscalite family;
+  the dictionary family becomes the setup family reading last,
+  its page the dictionaries one, and the admin head gains the
+  dictionaries tab, the dictionaries page carrying the same
+  bar. PHPUnit: the family order, the setup family and its
+  dictionaries tab.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
