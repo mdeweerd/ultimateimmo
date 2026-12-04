@@ -188,6 +188,7 @@ if ($propertyid <= 0) {
 $renter = new ImmoRenter($db);
 $renter->ref = $marker . '-RENTER';
 $renter->civility_id = 3;
+$renter->birth = 631152000;
 $renter->firstname = 'Bouton';
 $renter->lastname = $marker . '-Locataire';
 $renter->email = strtolower($marker) . '-renter@example.com';
