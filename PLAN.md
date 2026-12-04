@@ -200,6 +200,46 @@ Step 33. Two-column presentation of the other cards (SPEC: the
   their buttons, every family carrying the objects the record
   links.
 
+Step 34. Rent cap of the encadrement zones (SPEC: the rent cap
+  and the Jeanbrun tax regimes). The property card carries a
+  checkbox marking the encadrement zone; when checked the card
+  asks the dated loyer de reference and loyer de reference
+  majore of the property and the contract asks the complement
+  de loyer with its written justification. The validation of a
+  rent compares the base rent with the majore cap and the
+  complement with its rules (base rent at the cap, justified
+  characteristics, DPE F or G excluded); a discrepancy opens a
+  popup the user can ignore, the check and its outcome stay in
+  the record. The DPE class of the property reads the
+  interdiction dates (G since 1 January 2025, F from 1 January
+  2028, E from 1 January 2034) and warns when a contract starts
+  after the deadline of its class; the cap applies until 24
+  November 2028.
+
+Step 35. Tax regimes of the property as declaration inputs
+  (SPEC: the rent cap and the Jeanbrun tax regimes). The
+  property carries the dispositif that applies to it (Jeanbrun
+  intermediate, social or very social, Loc'Avantages,
+  Denormandie, none) with the dates of its engagement; the
+  fiscal dossier computes the Jeanbrun amortisation lines (80
+  percent of the acquisition price net of fees, the land
+  deducted at a 20 percent forfait, 3.5 / 4.5 / 5.5 percent a
+  year per the location type, 9 years, the Loc'Avantages rent
+  caps, no cumul with Denormandie, no micro-foncier) and the
+  annual GMBI declaration data of the encadrement zones from
+  1 January 2027 (the base rent and the complement). PHPUnit:
+  the amortisation lines and the declaration data of the marker
+  fixtures.
+
+Step 36. Investment simulator, gated on an explicit
+  confirmation (SPEC: the rent cap and the Jeanbrun tax
+  regimes). A future property (defined but not owned) carries
+  its assumptions (purchase price, costs, loans, rental value,
+  vacancy, dispositif, existing income, detention in own name,
+  SCI IR, SCI IS, LMNP) and the module compares the dispositifs
+  with ROI and the indicators of opportunity; the step starts
+  only after an explicit confirmation and never advises.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
