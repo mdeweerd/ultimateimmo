@@ -907,6 +907,92 @@ Implementation conventions: the same as the fiscalite lot; the
 step lands in PLAN.md and TODO.md with this SPEC reference.
 
 
+## The rent cap and the Jeanbrun tax regimes (specification recorded 2026-12-04, every feature pending)
+
+Purpose: the law of 21 November 2026 and the Jeanbrun regime
+of the finance law for 2026 carry caps and dates the module
+must read on the properties, the contracts and the fiscal
+dossier, so the record of a property states its rent cap
+zone, its dispositif and the deadlines its DPE class carries.
+
+Legal baseline (verified against the Service-public, ANIL and
+ministry of ecology pages on 2026-12-04):
+
+- Rent cap: the law 2026-1072 of 21 November 2026 (published
+  the 22 November 2026, applicable since the 23 November 2026)
+  extends the encadrement des loyers by two years, until
+  24 November 2028, at a constant perimeter; the base rent
+  stays capped at the loyer de reference majore (the reference
+  plus 20 percent), the complement de loyer only when the base
+  rent sits at the cap with justified localisation or comfort
+  characteristics, and a DPE of class F or G excludes the
+  complement (bails signed since 18 August 2022). The tenant
+  contests a complement within one year of the signature
+  before the commission departementale de conciliation, the
+  action en diminution prescribes by one year, and the
+  sanctions delegate to the mayors. The reference rents come
+  from the prefectoral arretes and the observatoires, no
+  official API publishes them.
+- Annual declaration: from 1 January 2027 the bailleurs of the
+  encadrement zones declare every year to the tax
+  administration the base rent and the complement de loyer
+  through the GMBI service (the obligation advanced from
+  1 January 2029 by article 106, II, 6 of the finance law for
+  2026, a 150 euros fine without declaration, CGI art. 1729
+  C).
+- Jeanbrun regime: article 47 of the finance law for 2026
+  (law 2026-103 of 19 February 2026, applicable since
+  21 February 2026, investments open until 31 December 2028)
+  amortises the acquisition price net of fees minus the land
+  (a 20 percent forfait, so 80 percent of the price) at
+  3.5 percent a year (intermediate location), 4.5 percent
+  (social) or 5.5 percent (very social), for a 9-year
+  engagement with the Loc'Avantages rent caps, no cumul with
+  Denormandie for a logement and no micro-foncier; the foncier
+  deficit imputes on the global income at 10 700 euros
+  (21 400 for the energy works passing a class E, F or G to D
+  or better, paid until 31 December 2027). The easing voted by
+  the Assembly (no works threshold in the old stock, close
+  relatives as tenants, SCPI) stayed pending after the failure
+  of the mixed committee of 2 December 2026.
+- DPE interdictions: class G unlocationable since 1 January
+  2025, class F from 1 January 2028, class E from 1 January
+  2034; the Assembly vote suppressing the calendar stayed
+  pending.
+
+Features:
+
+- Rent cap data, semi-automatic: the property card carries a
+  checkbox marking the encadrement zone; when checked the card
+  asks the dated loyer de reference and loyer de reference
+  majore of the property and the contract asks the complement
+  de loyer with its written justification. The values read a
+  manual entry, an import of the prefectoral arretes can come
+  later.
+- Validation: before validating a rent the module compares the
+  base rent with the majore cap and the complement with its
+  rules; a discrepancy opens a popup the user can ignore, the
+  check and its outcome stay in the record. The DPE class of
+  the property reads the interdiction dates and warns when a
+  contract starts after the deadline of its class.
+- Fiscal input: the property carries the dispositif that
+  applies to it (Jeanbrun intermediate, social or very social,
+  Loc'Avantages, Denormandie, none) with the engagement dates;
+  the fiscal dossier computes the Jeanbrun amortisation lines
+  and the annual GMBI declaration data (base rent, complement)
+  for the encadrement zones from 2027.
+- Investment simulator, gated: a later tranche compares the
+  dispositifs of a future property (defined but not owned:
+  purchase price, costs, loans, rental value, vacancy,
+  dispositif, existing income and the impact of the
+  complementary income, detention in own name, SCI IR, SCI IS,
+  LMNP) with ROI and the indicators of opportunity; it starts
+  only on an explicit confirmation and never advises.
+
+Implementation conventions: the same as the fiscalite lot; the
+steps land in PLAN.md and TODO.md with this SPEC reference.
+
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -2848,3 +2934,13 @@ Update history:
   owner class and PHPUnit covers them, the extension to the
   other cards stays pending; TODO.md steps 32 and 33 and PLAN.md
   follow.
+- 2026-12-04: rent cap and Jeanbrun tax regimes recorded, every
+  feature pending: the encadrement zones until 24 November 2028
+  (a checkbox on the property card, dated reference rents, an
+  ignorable popup at the validation of a rent, a DPE F or G
+  excluding the complement), the Jeanbrun amortisation (80
+  percent of the price, 3.5 / 4.5 / 5.5 percent, 9 years) and
+  the annual GMBI declaration from 1 January 2027 read as
+  inputs of the property and the fiscal dossier, and the
+  investment simulator stays gated on an explicit confirmation;
+  TODO.md steps 34, 35 and 36 and PLAN.md follow.

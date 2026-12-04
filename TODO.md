@@ -1506,6 +1506,37 @@ makes it possible.
       card, every family carrying the objects the record links
       (SPEC: the card presentation of the owner).
 
+- [ ] Step 34, the rent cap of the encadrement zones: a checkbox
+      on the property card marks the zone and asks the dated
+      loyer de reference and loyer de reference majore, the
+      contract asks the complement de loyer with its written
+      justification, the validation of a rent compares the base
+      rent with the cap and opens an ignorable popup on a
+      discrepancy, a DPE of class F or G excludes the complement
+      and the interdiction dates of the classes (G 2025, F 2028,
+      E 2034) read a warning on the contract dates (SPEC: the
+      rent cap and the Jeanbrun tax regimes).
+
+- [ ] Step 35, the tax regimes of the property as declaration
+      inputs: the property carries the dispositif that applies
+      to it (Jeanbrun intermediate, social or very social,
+      Loc'Avantages, Denormandie, none) with the engagement
+      dates, the fiscal dossier computes the Jeanbrun
+      amortisation (80 percent of the price, 3.5 / 4.5 / 5.5
+      percent a year, 9 years) and the annual GMBI declaration
+      data of the encadrement zones from 1 January 2027 (SPEC:
+      the rent cap and the Jeanbrun tax regimes).
+
+- [ ] Step 36, the investment simulator, gated on an explicit
+      confirmation: a future property (defined but not owned)
+      carries its assumptions (purchase price, costs, loans,
+      rental value, vacancy, dispositif, existing income and
+      the impact of the complementary income, detention in own
+      name, SCI IR, SCI IS, LMNP) and the module compares the
+      dispositifs with ROI and the indicators of opportunity
+      without ever advising (SPEC: the rent cap and the Jeanbrun
+      tax regimes).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing
