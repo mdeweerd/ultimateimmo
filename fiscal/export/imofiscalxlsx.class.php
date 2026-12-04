@@ -133,7 +133,11 @@ class ImoFiscalXlsx
 		$index = 0;
 		foreach ($sheets as $sheet) {
 			$index++;
-			$name = trim(str_replace(array('&', '\'', '<', '>', '"'), '', (string) $sheet['name']));
+			// The sheet name keeps its accents: the workbook reads
+			// UTF-8, only the characters a sheet name forbids leave
+			// and the name closes at the 31 characters of the format.
+			$name = trim(str_replace(array('&', '\'', '<', '>', '"', '[', ']', ':', '*', '?', '/', '\\'), '', (string) $sheet['name']));
+			$name = mb_substr($name, 0, 31, 'UTF-8');
 			if ($name === '') {
 				$name = 'Sheet' . $index;
 			}
@@ -182,7 +186,10 @@ class ImoFiscalXlsx
 						$xml .= self::cell($colindex, $rowindex, $cellvalue, $numeric);
 					}
 					if ($cellname !== '') {
-						$definednames[$cellname] = $name . '!$' . chr(64 + $colindex) . '$' . $rowindex;
+						// The reference quotes its sheet name: the translated
+						// names carry accents the readers accept inside the
+						// quotes.
+						$definednames[$cellname] = "'" . str_replace("'", "''", $name) . "'!$" . chr(64 + $colindex) . '$' . $rowindex;
 					}
 				}
 				$xml .= '</row>';

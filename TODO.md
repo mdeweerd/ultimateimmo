@@ -1472,6 +1472,15 @@ makes it possible.
       tenant(s) read in one tab of the property card (SPEC:
       bail premises and the contract particular conditions).
 
+- [ ] Step 30, the receipt categories of the rental quittance:
+      the receipt stores the charges regularisation, the
+      security deposit adjustment and the rent increase
+      catch-up beside the loyer and the charges, the total
+      reading the sum of the stored categories, the card
+      carrying the input of every category and the quittance
+      printing the detail (SPEC: the receipt categories of the
+      rental quittance).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing

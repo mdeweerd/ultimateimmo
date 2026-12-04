@@ -678,6 +678,36 @@ ImmoFiscalJustTotal = Gesamt der abgezogenen Kosten: die Summe der Kostenfelder 
 ImmoFiscalJustResult = Ertrags-Ergebnis des Jahres: die Einnahmen minus der abgezogenen Kosten, die Berechnung folgt dem Jahresprofil
 ImmoFiscalJustDeficit = Defizit des Jahres: der anrechenbare Teil folgt der Obergrenze des Jahresprofils, der Rest traegt vor
 ImmoFiscalJustIfi = Gespeicherte IFI-Aufnahme des 1. Januar: die Immobilienanteile und die Schulden aus der Tabelle der IFI-Aufnahmen, der Schwellenwert folgt dem Jahresprofil
+ImmoFiscalExportZip = ZIP-Export
+ImmoFiscalExportZipNoZip = Der ZIP-Export erfordert die zip-Erweiterung von PHP
+ImmoFiscalZipManifest = Manifest des Dossiers
+ImmoFiscalZipExports = Exporte
+ImmoFiscalAmountHt = Betrag ohne MwSt
+ImmoFiscalDebit = Soll
+ImmoFiscalCredit = Haben
+ImmoFiscalSens = Richtung
+ImmoFiscalRunningTotal = Laufende Summe
+ImmoFiscalCheck = Kontrolle
+ImmoFiscalCheckGap = Abweichung: %s
+ImmoFiscalCaseTotal = Fallgesamt
+ImmoFiscalJustDetails = Falldetails
+ImmoFiscalProperties = Objekte
+ImmoFiscalPropertyIndex = Index
+ImmoFiscalBien = Objekt
+ImmoPropertyPosition = Anzeigereihenfolge
+ImmoPropertyPositionInfo = Aufsteigende Reihenfolge der Objekte in den Listen und der Erklaerung (Objekte ohne Reihenfolge zuerst)
+ImmoFiscalInternalCheck = Interne Kontrolle
+ImmoFiscalCheckOk = Interne Kontrolle: OK
+ImmoFiscalCheckFailed = Interne Kontrolle: NICHT OK - vermutlich ein Fehler, Abweichung: %s
+ImmoFiscalCheckNone = Ohne Belang: durch einen Satz oder einen gespeicherten Wert gerechtfertigt
+ImmoFiscalCheckSummary = Interne Kontrolle: %s Faelle geprueft, %s OK, %s ohne Belang, %s fehlgeschlagen
+ImmoFiscalCheckSummaryFailed = Interne Kontrolle: %s Fall/faelle fehlgeschlagen, vermutlich ein Fehler, die Abweichungen in Rot
+ImmoFiscalRebuilt = Neuberechnung
+ImmoFiscalVerdict = Ergebnis
+ImmoFiscalSheetDeclaration = Erklaerung
+ImmoFiscalSheetPieces = Belege
+ImmoFiscalSheetProperties = Objekte
+ImmoFiscalZipDocuments = Dokumente der Mietquittungen
 
 
 # Fiscalite part 2: the demo test case

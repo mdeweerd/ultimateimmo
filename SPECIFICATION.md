@@ -774,6 +774,49 @@ tables prefixed llx_ultimateimmo_, GETPOSTINT and GETPOSTFLOAT,
 phan and phpstan clean at the committed baselines); the steps
 land in PLAN.md and TODO.md with this SPEC reference.
 
+## The receipt categories of the rental quittance (specification recorded 2026-12-04, implementation pending)
+
+Purpose: the quittance of a rental period states what the tenant
+pays and why, every category of the period visible on the
+document, so the tenant and the lessor read the same detail the
+record stores.
+
+Baseline recorded from the schema (class/immoreceipt.class.php
+and the sql of the table): a receipt carries rentamount (the
+loyer nu), chargesamount (the provisions of charges),
+total_amount, partial_payment and balance, and the quittance
+template core/modules/ultimateimmo/doc/pdf_quittance.modules.php
+prints the loyer nu, the TVA, the charges and the total. The
+regularisation of the provisions of charges, the adjustment of
+the security deposit and the catch-up of a rent increase the
+lease authorises appear nowhere: a real quittance that carries
+them has no column to read.
+
+- Charges regularisation: the receipt stores the regularisation
+  of the provisions of the period, a credit back or a
+  supplement, a decimal amount column beside chargesamount.
+- Security deposit adjustment: the receipt stores the adjustment
+  of the security deposit of the period, a top-up or a release
+  the bail contract asks, a decimal amount column.
+- Rent increase catch-up: the receipt stores the catch-up of the
+  rent increase applied when the lease authorises it, the
+  difference recovered on the period, a decimal amount column;
+  the module records the amount, the authorisation stays a term
+  of the bail record.
+- Quittance detail: the template prints every category that
+  carries a non-zero amount, the total closing on total_amount,
+  the stored sum of the categories.
+- Fiscal reading: the receipt pieces of the declaration dossier
+  keep reading the receipt total, the new categories change
+  nothing of the fiscal figures.
+
+Implementation conventions: the same as the fiscalite lot (the
+columns land in the sql file of a fresh installation and in a
+migration guarded by its own const for an older one, GETPOSTINT
+and GETPOSTFLOAT, phan and phpstan clean at the committed
+baselines); the step lands in PLAN.md and TODO.md with this SPEC
+reference.
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -2676,3 +2719,23 @@ Update history:
   particular conditions of the contracts, the open question of
   the fibre and the locations/tenants tab of the property card;
   TODO.md steps 28 and 29 and PLAN.md follow.
+
+- 2026-12-04: export dossier hardened: the spreadsheet sheets
+  read their translated names (the accents stay, the writer
+  quoting the sheet of every defined name), every translation
+  of the export travels through transnoentities so no HTML
+  entity of a lang string reaches the spreadsheet, the PDF or
+  the dossier pages, the receipt documents already generated
+  (the quittance, the appel de loyer) join the ZIP beside
+  their family page, linked from their piece line and the
+  manifest, and the German lang file regains the export keys
+  the last export steps had left behind.
+
+- 2026-12-04: receipt categories recorded: the quittance of a
+  rental period states the loyer, the charges, the
+  regularisation of the charges, the adjustment of the
+  security deposit and the catch-up of a rent increase the
+  lease authorises, the last three carrying no column in the
+  current schema. The new section records the three amount
+  columns, the quittance detail and the fiscal reading;
+  TODO.md step 30 and PLAN.md follow.
