@@ -1818,6 +1818,19 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_DEMO_EXTRAFIELDS = 1;
 		}
 
+		// The rental families of the demo case carry the same demo
+		// flag: the renters, the leases, the payments and the meters.
+		// Same rule as the block above: the guard keeps the creation
+		// once per entity.
+		if (empty($conf->global->ULTIMATEIMMO_DEMO_RENTAL_EXTRAFIELDS)) {
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immorenter', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immorent', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immopayment', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			$extrafields->addExtraField('demo', "Demo", 'boolean', 100, '', 'ultimateimmo_immocompteur', 0, 0, '', '', 1, '', 0, 0, '', '', 'ultimateimmo@ultimateimmo');
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_DEMO_RENTAL_EXTRAFIELDS', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_DEMO_RENTAL_EXTRAFIELDS = 1;
+		}
+
 		// The fiscal lot reads the tax regime of a lessor from a
 		// fk_fiscal_class column of the owner table. The sql file
 		// of a fresh installation already carries the column, but

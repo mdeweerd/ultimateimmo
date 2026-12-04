@@ -2103,8 +2103,9 @@ final class UltimateimmoFiscalTest extends TestCase
 	/**
 	 * Step 17, the demo test case of the bo (PLAN.md): the button of
 	 * the demo page creates the concrete case of the two SCI, their
-	 * associes, the natural person and the valuations of the four
-	 * properties, every identifier dynamic and every record carrying
+	 * associes, the natural person, the valuations of the four
+	 * properties, the rental chain, the meters and the calls of
+	 * funds, every identifier dynamic and every record carrying
 	 * the demo extrafield or the demo ref prefix, and the removals
 	 * delete one entry then the whole case with their dependencies.
 	 */
@@ -2118,27 +2119,28 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
 		$user->loadRights();
 
-		$db->begin();
-
-		// Wipe the leftovers of a previous run, everything the demo
-		// flag marks.
+		// The payments of the case write their own transaction, so
+		// the case never runs inside a wrapping one: the cleanup of
+		// the previous leftovers and the removals below leave the
+		// instance without any demo row.
 		$democase = new ImoDemoFiscal($db);
 		$this->assertGreaterThanOrEqual(0, $democase->deleteAll(), 'The cleanup of the previous demo cases must run: ' . $democase->error);
 
 		// The case lands through the class the page button calls:
 		// the SCI of the IR with its associes and its two properties,
-		// the SCI of the IS, the natural person, the lots, the five
-		// receipts, the two taxe fonciere lines and the twelve
-		// valuations, the identifiers all dynamic.
+		// the SCI of the IS, the natural person, the lots, the ten
+		// receipts (five fiscal, five of the rental chain), the
+		// four cost lines, the meters and the calls of funds, the
+		// identifiers all dynamic.
 		$sciid = $democase->createCase($user);
 		$this->assertGreaterThan(0, $sciid, 'The demo case create must succeed: ' . $democase->error);
 
-		// The demo markers: the six owners, the four properties, the
-		// five receipts and the two cost lines.
+		// The demo markers: the six owners, the four properties,
+		// the ten receipts and the four cost lines.
 		$this->assertSame(6, $this->countDemoRows('ultimateimmo_immoowner'), 'The demo case marks the two SCI, their associes and the natural person');
 		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immoproperty'), 'The demo case marks its four properties');
-		$this->assertSame(5, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its five receipts');
-		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its two taxe fonciere lines');
+		$this->assertSame(10, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its five fiscal receipts and its five rental receipts');
+		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its two taxe fonciere lines and its two rental charge lines');
 
 		// The valuations of the four properties, three per property:
 		// the purchase price and the two agency estimates, the
@@ -2245,8 +2247,162 @@ final class UltimateimmoFiscalTest extends TestCase
 			$db->free($resqll);
 		}
 		$this->assertSame(0, $nblots, 'No lot of the demo case stays after the removal');
+	}
 
-		$db->rollback();
+	/**
+	 * Step 37, the demo families of the rental chain (PLAN.md):
+	 * the case covers the renters, the leases, the receipts with
+	 * their payments, the meters, the rental charges and the
+	 * calls of funds with their lines, the error report of the
+	 * second call listing its conflict and its reconciliation
+	 * gap, and the removals take every family away.
+	 *
+	 * @return void
+	 */
+	public function testDemoCaseCoversTheRentalFamilies()
+	{
+		global $conf, $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		// The case runs outside any wrapping transaction: the
+		// payments of the chain open their own one.
+		$democase = new ImoDemoFiscal($db);
+		$this->assertGreaterThanOrEqual(0, $democase->deleteAll(), 'The cleanup of the previous demo cases must run: ' . $democase->error);
+
+		$sciid = $democase->createCase($user);
+		$this->assertGreaterThan(0, $sciid, 'The demo case create must succeed: ' . $democase->error);
+
+		// The markers of the rental families: two renters, two
+		// leases, ten receipts (five fiscal, five of the chain),
+		// the four payments of the paid receipts, the seven
+		// meter readings and the four cost lines.
+		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immorenter'), 'The demo case marks its two renters');
+		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immorent'), 'The demo case marks its two leases');
+		$this->assertSame(10, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its five fiscal receipts and its five rental receipts');
+		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immopayment'), 'The demo case marks the payments of its four paid receipts');
+		$this->assertSame(7, $this->countDemoRows('ultimateimmo_immocompteur'), 'The demo case marks its seven meter readings');
+		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its two taxe fonciere lines and its two rental charges');
+
+		// The rental receipts link to their lease and their
+		// renter, the chain the quittance list reads.
+		$this->assertSame(5, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt AS r"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent AS t ON t.rowid = r.fk_rent"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorenter AS n ON n.rowid = r.fk_renter"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt_extrafields AS re ON re.fk_object = r.rowid"
+			. " WHERE re.demo = 1"
+		), 'The five rental receipts of the case link to their lease and their renter');
+
+		// The three demo meter types of the dictionary and the
+		// two annual meter costs of the demo year.
+		$this->assertSame(3, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type"
+			. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-CPT-TYPE-%'"
+		), 'The demo case keeps its three meter types in the dictionary');
+		$this->assertSame(2, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur_cost AS c"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type AS t ON t.rowid = c.fk_immocompteur_type"
+			. " WHERE t.ref LIKE 'ULTIMATEIMMO-DEMO-CPT-TYPE-%'"
+		), 'The demo case carries the annual costs of its water and electricity types');
+
+		// The two calls of funds on the copropriete and their
+		// five lines.
+		$this->assertSame(2, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty AS p ON p.rowid = c.fk_property"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_extrafields AS pe ON pe.fk_object = p.rowid"
+			. " WHERE pe.demo = 1 AND c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%'"
+		), 'The demo case carries its two calls of funds on the copropriete');
+		$this->assertSame(5, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line AS l"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c ON c.rowid = l.fk_syndiccall"
+			. " WHERE c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%'"
+		), 'The two calls of funds carry their two and three lines');
+
+		// The error report of the engine reads the lines stored
+		// by the case: the first call stays clean, the second one
+		// lists its classification conflict and its
+		// reconciliation gap.
+		$sqlcalls = "SELECT c.rowid AS rowid, c.ref AS ref, c.amount_invoiced AS invoiced"
+			. " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c"
+			. " WHERE c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%' ORDER BY c.ref";
+		$resqlcalls = $db->query($sqlcalls);
+		$this->assertTrue((bool) $resqlcalls, 'The demo call query must run: ' . $db->lasterror());
+		$democalls = array();
+		if ($resqlcalls) {
+			while ($objcall = $db->fetch_object($resqlcalls)) {
+				$democalls[] = array(
+					'rowid' => (int) $objcall->rowid,
+					'ref' => (string) $objcall->ref,
+					'invoiced' => (float) $objcall->invoiced
+				);
+			}
+			$db->free($resqlcalls);
+		}
+		$this->assertCount(2, $democalls, 'The two demo calls of funds must read');
+		foreach ($democalls as $democall) {
+			$demolines = array();
+			$sqllines = "SELECT l.label AS label, l.amount AS amount, l.syndic_class AS syndicclass,"
+				. " l.module_class AS moduleclass, l.ai_proposal AS aiproposal, l.validated AS validated"
+				. " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line AS l"
+				. " WHERE l.fk_syndiccall = " . $democall['rowid'];
+			$resqllines = $db->query($sqllines);
+			$this->assertTrue((bool) $resqllines, 'The demo call line query must run: ' . $db->lasterror());
+			if ($resqllines) {
+				while ($objline = $db->fetch_object($resqllines)) {
+					$demolines[] = array(
+					'label' => (string) $objline->label,
+					'amount' => (float) $objline->amount,
+					'syndic_class' => (string) $objline->syndicclass,
+					'module_class' => (string) $objline->moduleclass,
+					'ai_proposal' => (string) $objline->aiproposal,
+					'validated' => (bool) $objline->validated
+				);
+				}
+				$db->free($resqllines);
+			}
+			$errors = ImoSyndicClassification::errors($demolines, $democall['invoiced']);
+			if ($democall['ref'] === 'ULTIMATEIMMO-DEMO-APPEL-1') {
+				$this->assertSame(array(), $errors, 'The first call of funds carries no error');
+			} else {
+				$this->assertCount(2, $errors, 'The second call of funds carries its classification conflict and its reconciliation gap');
+				$joined = '';
+				foreach ($errors as $error) {
+					$joined .= ' ' . $error;
+				}
+				$this->assertStringContainsString('conflicts with the designation', $joined, 'The honoraires line conflicts with its syndic classification');
+				$this->assertStringContainsString('differs from the invoiced total', $joined, 'The stored total of the call differs from the invoiced one');
+			}
+		}
+
+		// The removal of everything the case leaves: every demo
+		// family follows, the orphan renters included.
+		$this->assertSame(6, $democase->deleteAll(), 'The removal of the demo entries must delete the six owners of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immorenter'), 'No demo renter stays after the removal of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immorent'), 'No demo lease stays after the removal of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immopayment'), 'No demo payment stays after the removal of the case');
+		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immocompteur'), 'No demo meter stays after the removal of the case');
+		$this->assertSame(0, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur_cost AS c"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type AS t ON t.rowid = c.fk_immocompteur_type"
+			. " WHERE t.ref LIKE 'ULTIMATEIMMO-DEMO-CPT-TYPE-%'"
+		), 'No demo meter cost stays after the removal of the case');
+		$this->assertSame(0, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty AS p ON p.rowid = c.fk_property"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_extrafields AS pe ON pe.fk_object = p.rowid"
+			. " WHERE pe.demo = 1 AND c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%'"
+		), 'No demo call of funds stays after the removal of the case');
+		$this->assertSame(0, $this->countSqlRows(
+			"SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line AS l"
+			. " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c ON c.rowid = l.fk_syndiccall"
+			. " WHERE c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%'"
+		), 'No demo call of funds line stays after the removal of the case');
 	}
 
 	/**
@@ -3124,6 +3280,28 @@ final class UltimateimmoFiscalTest extends TestCase
 		$sql = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . $table . " AS t"
 			. " INNER JOIN " . MAIN_DB_PREFIX . $table . "_extrafields AS e ON e.fk_object = t.rowid"
 			. " WHERE e.demo = 1";
+		$resql = $db->query($sql);
+		$nb = 0;
+		if ($resql) {
+			$obj = $db->fetch_object($resql);
+			if ($obj) {
+				$nb = (int) $obj->nb;
+			}
+			$db->free($resql);
+		}
+		return $nb;
+	}
+
+	/**
+	 * Count the rows of one raw sql count query, the scalar its
+	 * COUNT(*) AS nb column reads.
+	 *
+	 * @param  string $sql The count query, its column named nb
+	 * @return int          The number of rows read
+	 */
+	private function countSqlRows($sql)
+	{
+		global $db;
 		$resql = $db->query($sql);
 		$nb = 0;
 		if ($resql) {

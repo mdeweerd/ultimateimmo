@@ -720,6 +720,28 @@ Test fixtures:
   decimal reads go through GETPOSTINT and GETPOSTFLOAT (see
   the sweep below), phan and phpstan stay clean at the
   committed baselines.
+- The demo test case of the fiscalite part 2 (the page
+  fiscal/immodemo.php and its generator class) covers the
+  families of the rental chain, not only the fiscal figures:
+  two fictional renters (a natural person and the gerant of a
+  fictional company), a residential lease on the lodging of
+  the natural person and a commercial lease on the building
+  of the SCI IS with their linked receipts and their payments
+  (the december receipt staying unpaid), the meters (three
+  demo types of the compteur dictionary, seven dated readings
+  on three properties and the annual cost rows of the demo
+  year), the rental charges (the teom recovered on the
+  tenant, the entretien of the commercial building) and the
+  calls of funds of the copropriete with their lines, one
+  call clean and validated, the other carrying the
+  classification conflict and the reconciliation gap the
+  error report lists. The properties of the SCI IR stay out
+  of the rental chain: the figures of their declarations
+  keep their asserted rents and costs. Every row carries the
+  demo flag or the demo ref prefix, the removals take every
+  family away, the orphan renters follow their leases, and
+  the demo fiscal classes and the demo meter types stay the
+  way the dictionary rows stay.
 
 ## Bail premises and the contract particular conditions (specification recorded 2026-12-04, implementation pending)
 
@@ -2944,3 +2966,14 @@ Update history:
   inputs of the property and the fiscal dossier, and the
   investment simulator stays gated on an explicit confirmation;
   TODO.md steps 34, 35 and 36 and PLAN.md follow.
+- 2026-12-04: demo families of the rental chain recorded and
+  implemented: the demo case of the fiscalite part 2 creates
+  its two fictional renters, its two leases with their five
+  linked receipts and their four payments, its three meter
+  types with their seven dated readings and their annual cost
+  rows, its two rental charges and its two calls of funds with
+  their lines (the second call carrying the classification
+  conflict and the reconciliation gap the error report lists),
+  and the removals take every family away, the orphan renters
+  following their leases, the demo meter types staying with the
+  fiscal classes; TODO.md step 37 and PLAN.md follow.

@@ -1537,6 +1537,15 @@ makes it possible.
       without ever advising (SPEC: the rent cap and the Jeanbrun
       tax regimes).
 
+- [x] Step 37, the demo families of the rental chain: the demo
+      case creates its two renters, its two leases with their
+      five linked receipts and their four payments, its three
+      meter types with their seven readings and their annual
+      costs, its two rental charges and its two calls of funds
+      with their lines (one call carrying the errors the report
+      lists), and the removals take every family away (SPEC:
+      Fiscalite part 2, the demo test case).
+
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
 To prepare when the `mdeweerd` branch is green; implement nothing
