@@ -761,6 +761,24 @@ same commit:
 
 Update history:
 
+- 2026-12-04: PLAN step 19, the second bo review pass of the
+  owner record: the country of the owner card reads as the core
+  select of the country dictionary instead of a free integer, the
+  Societe text and the note publique and note privee leave the
+  card forms and lists for the linked thirdparty and the Note tab
+  (the columns and the stored values stay, the tab already
+  shipped), the note, document and agenda pages of the owner
+  guard the thirdparty banner the way the card learned at step
+  18, and PHPUnit proves the thirdparty and the country widgets
+  render a select on both versions of the CI matrix (the fk_soc
+  type was already the modulebuilder standard; an instance that
+  shows a text input instead runs the autocomplete mode of the
+  core constant COMPANY_USE_SEARCH_TO_SELECT, an install setting
+  that replaces every thirdparty select of the instance). The
+  parked steps renumber (the fiscal data under its records, the
+  diagnostics overhaul, the demo data over three years, the lot
+  and rent rules: 19-22 to 20-23) and the selector and banner
+  audit of the whole module parks as the step 24.
 - 2026-12-04: PLAN step 18, the bo review fixes: the owner card
   guards the thirdparty link (the warning read on a record without
   a linked thirdparty), the admin dictionary menu entry reads
@@ -783,7 +801,8 @@ Update history:
   the bare property card. The bo review items that need their own
   design land as the steps 19 to 22 of TODO.md (the fiscal data
   under its records, the diagnostics overhaul, the demo data
-  over three years, the lot and rent rules).
+  over three years, the lot and rent rules), renumbered to 20-23
+  by the step 19 entry above.
 - 2026-12-03: PLAN step 17, the demo test case of the bo: the
   fiscalite index links the demo page (fiscal/immodemo.php), a
   concrete SCI test case the create button builds with every

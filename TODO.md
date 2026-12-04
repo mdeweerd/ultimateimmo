@@ -1198,7 +1198,18 @@ makes it possible.
       fiscal report stubs enter the inventory with their redirect
       followed to the declarations tab, the 2042SPE tab and the
       bare property card enter it too.
-- [ ] Step 19, the fiscal data under its records: the
+- [x] Step 19, the second bo review pass of the owner record:
+      the country of the owner card reads as the core select of
+      the country dictionary instead of a free integer that asked
+      for a rowid by hand, the Societe text and the note publique
+      and note privee fields leave the card forms and lists for
+      the linked thirdparty and the Note tab (the columns and the
+      stored values stay, the tab already shipped), and the note,
+      document and agenda pages of the owner guard the thirdparty
+      banner the way the card learned at step 18. PHPUnit proves
+      the thirdparty and the country widgets render a select on
+      both versions of the CI matrix.
+- [ ] Step 20, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the
       property (one property may hold several fiscal lots, a
@@ -1207,7 +1218,7 @@ makes it possible.
       the receipts also open under the rent, the valuation sources
       apply per zone in their own tab and the milliemes
       repartition links to the charges repartition.
-- [ ] Step 20, the diagnostics overhaul: the seller obligations
+- [ ] Step 21, the diagnostics overhaul: the seller obligations
       read first, several documents per type with upload, the
       official reference and the establishment date, the validity
       computed and editable, the missing documents in red, the
@@ -1215,15 +1226,22 @@ makes it possible.
       external links (the ADEME DPE file), the document code in
       the first column of the tables, the seller DPE read as the
       lessor DPE.
-- [ ] Step 21, the demo data over three years: the demo case
+- [ ] Step 22, the demo data over three years: the demo case
       generates the current year and the two years before for every
       property, with kept and changed renters, a sale, optional
       loans, SCPI, copropriete lots, counter values,
       amortissements, a valuation evolution and a declaration
       history, so no category stays empty.
-- [ ] Step 22, the lot and rent rules: a lot may hold several
+- [ ] Step 23, the lot and rent rules: a lot may hold several
       tantiemes and a lot may be excluded from a rent (the lessor
       keeps the use of it).
+- [ ] Step 24, the selector and banner audit of the whole module:
+      every field that stores a reference and renders a free
+      input reads as the select of its target (the civility of
+      the owner and the renter first, then the same country and
+      reference fields of the other cards), and the thirdparty
+      banner guard of the owner pages sweeps every card page the
+      upstream template copied it into.
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 

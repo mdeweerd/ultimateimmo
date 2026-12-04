@@ -2214,6 +2214,40 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 19, the owner form bo review (TODO.md): the card reads
+	 * its thirdparty and country fields as core selects, the free
+	 * Societe text goes away for the linked thirdparty and the
+	 * note fields leave the card forms for the Note tab.
+	 *
+	 * @return void
+	 */
+	public function testOwnerCardSelectorsReadCoreLists()
+	{
+		global $db;
+
+		$object = new ImmoOwner($db);
+
+		// The thirdparty selector renders through the core
+		// selectForForms on both versions of the test matrix.
+		$out = $object->showInputField($object->fields['fk_soc'], 'fk_soc', '');
+		$this->assertStringContainsString('<select', $out, 'The thirdparty field must render as a select');
+		$this->assertStringContainsString('name="fk_soc"', $out, 'The thirdparty select must post fk_soc');
+
+		// The country selector reads the country dictionary.
+		$out = $object->showInputField($object->fields['country_id'], 'country_id', '');
+		$this->assertStringContainsString('<select', $out, 'The country field must render as a select');
+		$this->assertStringContainsString('name="country_id"', $out, 'The country select must post country_id');
+		$this->assertStringContainsString('France', $out, 'The country select must list the dictionary rows');
+
+		// The Societe text and the note fields leave the card
+		// forms: the company reads on the linked thirdparty, the
+		// notes on the Note tab.
+		$this->assertSame(0, (int) $object->fields['societe']['visible'], 'The societe text must stay off the card forms');
+		$this->assertSame(0, (int) $object->fields['note_public']['visible'], 'The public note must stay off the card forms');
+		$this->assertSame(0, (int) $object->fields['note_private']['visible'], 'The private note must stay off the card forms');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count
