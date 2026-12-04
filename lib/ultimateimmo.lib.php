@@ -41,6 +41,11 @@ function ultimateimmoAdminPrepareHead()
 	$head[$h][2] = 'quittance';
 	$h++;
 
+	$head[$h][0] = dol_buildpath("/ultimateimmo/admin/immodemo.php", 1);
+	$head[$h][1] = $langs->trans("ImmoDemoTab");
+	$head[$h][2] = 'demo';
+	$h++;
+
 	$head[$h][0] = dol_buildpath("/ultimateimmo/admin/gmaps.php", 1);
 	$head[$h][1] = $langs->trans("Google Maps");
 	$head[$h][2] = 'gmaps';

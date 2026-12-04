@@ -858,3 +858,4 @@ ImmoFiscalDemoNotDemo = This entry does not carry the demo flag
 ImmoFiscalDemoNoFiscalClass = A fiscal class required by the demo case is not recorded
 ImmoFiscalDemoNoCostType = No property tax cost type recorded
 ImmoFiscalDemoError = The operation on the demo case failed
+ImmoDemoTab = Demo
