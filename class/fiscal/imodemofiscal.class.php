@@ -24,9 +24,8 @@
  *              the declarations, a SCI at the income tax with
  *              its three associes, a SCI at the corporate tax,
  *              a natural person at the micro foncier, four
- *              properties at real addresses with their
- *              valuations, and the receipts and the property
- *              taxes of the previous civil year.
+ *              properties at real addresses and the receipts and
+ *              the property taxes of the previous civil year.
  *              Every identifier stays dynamic, it depends on the
  *              installation, and every record the case creates
  *              carries the demo extrafield so the demo page and
@@ -53,7 +52,6 @@ dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
-dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 
 class ImoDemoFiscal
 {
@@ -85,10 +83,8 @@ class ImoDemoFiscal
 	 * natural person owner of the MICRO_FONCIER regime with its
 	 * lodging at the Jardin du Luxembourg, the lots of the associes
 	 * (600, 250 and 150 tantiemes), the five receipts and the two
-	 * taxe fonciere cost lines of the previous civil year, and the
-	 * valuations of its four properties: the purchase price and
-	 * the yearly agency estimates, every proof clearly fictive.
-	 * The addresses are real public places (public streets without a
+	 * taxe fonciere cost lines of the previous civil year. The
+	 * addresses are real public places (public streets without a
 	 * number, the public park and the seat of the Dolibarr
 	 * association at Olivet, a public registry address) so the price
 	 * search sources of the specification resolve them, the
@@ -323,50 +319,13 @@ class ImoDemoFiscal
 			return -1;
 		}
 
-		// The valuations of the four properties, three per property:
-		// the purchase price and the two yearly agency estimates,
-		// the values the valuation charts read. The valuations carry
-		// no extrafields table, the ref prefix of the case carries
-		// the scope of the removals.
-		$valspecs = array(
-			array('A1', $propertyirid, 'Achat fictif Rue de Rivoli (demo)', 'purchase_price', 2019, 3, 12, '2400000'),
-			array('A2', $propertyirid, 'Estimation fictive 2024 Rue de Rivoli (demo)', 'agency_estimate', 2024, 1, 1, '2600000'),
-			array('A3', $propertyirid, 'Estimation fictive 2025 Rue de Rivoli (demo)', 'agency_estimate', 2025, 1, 1, '2700000'),
-			array('B1', $propertyir2id, 'Achat fictif Olivet (demo)', 'purchase_price', 2018, 5, 20, '180000'),
-			array('B2', $propertyir2id, 'Estimation fictive 2024 Olivet (demo)', 'agency_estimate', 2024, 1, 1, '190000'),
-			array('B3', $propertyir2id, 'Estimation fictive 2025 Olivet (demo)', 'agency_estimate', 2025, 1, 1, '195000'),
-			array('C1', $propertyisid, 'Achat fictif Nice (demo)', 'purchase_price', 2021, 2, 10, '450000'),
-			array('C2', $propertyisid, 'Estimation fictive 2024 Nice (demo)', 'agency_estimate', 2024, 1, 1, '480000'),
-			array('C3', $propertyisid, 'Estimation fictive 2025 Nice (demo)', 'agency_estimate', 2025, 1, 1, '495000'),
-			array('D1', $propertypid, 'Achat fictif Jardin du Luxembourg (demo)', 'purchase_price', 2017, 6, 15, '320000'),
-			array('D2', $propertypid, 'Estimation fictive 2024 Jardin du Luxembourg (demo)', 'agency_estimate', 2024, 1, 1, '340000'),
-			array('D3', $propertypid, 'Estimation fictive 2025 Jardin du Luxembourg (demo)', 'agency_estimate', 2025, 1, 1, '350000')
-		);
-		foreach ($valspecs as $valspec) {
-			$valuationid = $this->createDemoValuation(
-				$user,
-				'ULTIMATEIMMO-DEMO-VAL-' . $valspec[0],
-				$valspec[2],
-				$valspec[1],
-				$valspec[3],
-				$valspec[4],
-				$valspec[5],
-				$valspec[6],
-				$valspec[7]
-			);
-			if ($valuationid <= 0) {
-				return -1;
-			}
-		}
-
 		return $sciirid;
 	}
 
 	/**
 	 * Remove every demo entry of the module and its dependencies:
-	 * the costs, the receipts, the valuations, the copropriete
-	 * lots, the properties and the owners the demo flag marks,
-	 * dictionary rows staying.
+	 * the costs, the receipts, the copropriete lots, the properties
+	 * and the owners the demo flag marks, dictionary rows staying.
 	 *
 	 * @return int The number of demo owners removed, strictly negative on error
 	 */
@@ -400,10 +359,9 @@ class ImoDemoFiscal
 
 	/**
 	 * Remove one demo owner and its dependencies: its demo costs,
-	 * its demo receipts, the valuations of its demo properties,
-	 * the copropriete lots it owns or that hang on its demo
-	 * properties, its demo properties, then the owner row itself
-	 * with its demo marker.
+	 * its demo receipts, the copropriete lots it owns or that hang
+	 * on its demo properties, its demo properties, then the owner
+	 * row itself with its demo marker.
 	 *
 	 * @param  int $ownerId The demo owner to remove
 	 * @return int          1 on success, strictly negative on error
@@ -454,17 +412,6 @@ class ImoDemoFiscal
 		}
 		if ($this->deleteDemoRows('ultimateimmo_immoreceipt', 'fk_owner', $ownerId) < 0) {
 			return -1;
-		}
-
-		// The valuations of the demo properties: no extrafields
-		// table, the ref prefix of the case carries the scope.
-		if (count($propertyids) > 0) {
-			$sqlv = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immovaluation"
-				. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-VAL-%' AND fk_property IN (" . join(',', $propertyids) . ")";
-			if (!$this->db->query($sqlv)) {
-				$this->error = $this->db->lasterror();
-				return -1;
-			}
 		}
 
 		// The copropriete lots of the case: the lots the owner owns
@@ -581,8 +528,8 @@ class ImoDemoFiscal
 	 * real public address and the fictional natural persons carry
 	 * none, a fictional person never sits at a real dwelling.
 	 *
-	 * @param  User  $user The user asking for the case
-	 * @param  array $spec The fields of the owner (ref, firstname, lastname, email, address, zip, town, countryid, classid)
+	 * @param  User                      $user The user asking for the case
+	 * @param  array<string, string|int> $spec The fields of the owner (ref, firstname, lastname, email, address, zip, town, countryid, classid)
 	 * @return int         The rowid of the owner, strictly negative on error
 	 */
 	private function createDemoOwner(User $user, array $spec): int
@@ -623,8 +570,8 @@ class ImoDemoFiscal
 	 * removals never rely on the ref: the demo extrafield carries
 	 * the marker.
 	 *
-	 * @param  User  $user The user asking for the case
-	 * @param  array $spec The fields of the property (ref, fk_owner, address, zip, town, countryid, area)
+	 * @param  User                      $user The user asking for the case
+	 * @param  array<string, string|int> $spec The fields of the property (ref, fk_owner, address, zip, town, countryid, area)
 	 * @return int         The rowid of the property, strictly negative on error
 	 */
 	private function createDemoProperty(User $user, array $spec): int
@@ -733,41 +680,6 @@ class ImoDemoFiscal
 			return -1;
 		}
 		return $costid;
-	}
-
-	/**
-	 * Create one valuation of the case: the valuations carry no
-	 * extrafields table, the ref prefix of the case carries the
-	 * scope of the removals, every proof clearly fictive.
-	 *
-	 * @param  User   $user       The user asking for the case
-	 * @param  string $ref        The ref of the valuation
-	 * @param  string $label      The label of the valuation
-	 * @param  int    $propertyid The rowid of the valued property
-	 * @param  string $method     The valuation method
-	 * @param  int    $year       The year of the valuation date
-	 * @param  int    $month      The month of the valuation date
-	 * @param  int    $day        The day of the valuation date
-	 * @param  string $value      The valued amount
-	 * @return int                The rowid of the valuation, strictly negative on error
-	 */
-	private function createDemoValuation(User $user, string $ref, string $label, int $propertyid, string $method, int $year, int $month, int $day, string $value): int
-	{
-		$valuation = new ImmoValuation($this->db);
-		$valuation->ref = $ref;
-		$valuation->label = $label;
-		$valuation->fk_property = $propertyid;
-		$valuation->valuation_date = dol_mktime(12, 0, 0, $month, $day, $year);
-		$valuation->value = $value;
-		$valuation->method = $method;
-		$valuation->proof = 'Fictif (demo)';
-		$valuation->status = 1;
-		$valuationid = $valuation->create($user);
-		if (!$valuationid || $valuationid < 0) {
-			$this->error = $valuation->error . ($valuationid < 0 ? ' (' . $valuationid . ')' : '');
-			return -1;
-		}
-		return (int) $valuationid;
 	}
 
 	/**
