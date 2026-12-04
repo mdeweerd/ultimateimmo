@@ -1007,6 +1007,37 @@ Warning/Deprecated/Notice now failures):
     argument mismatches went from 70+ to 210+ occurrences, the
     calls the analysers can finally type-check for real.
 
+66. Demo case repair, four defects of the step 37 session: the
+    demo payment mode query read `p.rowid` from the core
+    `c_paiement` dictionary whose primary key is `id` (both CI
+    legs died with `Unknown column 'p.rowid' in 'SELECT'`), so
+    the query reads `p.id AS rowid`; the demo case test called
+    `ImoSyndicClassification` (one m) at its call of funds
+    checks, a PHP fatal the real class name
+    `ImmoSyndicClassification` fixes in both copies of the test;
+    the renter and lease helper docblocks carried their array
+    shapes across lines with the `$spec` variable alone on its
+    own line, a phpstan `phpDoc.parseError` (the parser reads
+    `Unexpected token ... expected variable`), the variable
+    moves on the closing line of the shape the way the call of
+    funds shape already reads and the four baseline entries the
+    invalid docblocks created leave the baseline; and the
+    regenerated phan baseline carries three new
+    `PhanTypePossiblyInvalidDimOffset` entries on the
+    pdf_bail_vide and pdf_etatpaiement templates: the written
+    reason of the growth is the analyse run updating its phan
+    phar to the latest release, the new phar reading the
+    template arrays that way.
+67. The test workflow skipped every push run since the failure
+    log publisher commit: the `if` of the phpunit-smoke job read
+    `github.event_repository.default_branch` (one dot missing),
+    a property access on an undefined context object, so both
+    legs answered skipped in seconds while the pull_request runs
+    kept running (their first operand short-circuits the
+    condition); the job reads
+    `github.event.repository.default_branch` again, so the
+    pushes on the default branch run the legs.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
