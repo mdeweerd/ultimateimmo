@@ -1048,6 +1048,20 @@ Warning/Deprecated/Notice now failures):
     page smoke of both legs; the five loops read the `, ef.`
     pattern of the other list pages.
 
+69. The SCI declaration rows cited the boxes of the 2044 mapping
+    (rents 211, interests 250) and a bare form name on the total
+    and the result rows: the rows of the 2072-S and the 2072-C-SD
+    now read the sci_lines of the year profiles, every row citing
+    the annexe 1 of its form and its line of the cadre VII (rents
+    VII-1, deductions total VII-16 of the 2072-S-A1-SD and VII-17
+    of the 2072-C-A1-SD, interests VII-17 and VII-20, result
+    VII-23 and VII-26, per the official PDFs of the annexes of
+    the impots gouv fr 2026 folder), the deductions total reading
+    without the loan interests the way the cadre totals them and
+    the result subtracting the interests apart, the obsolete
+    2072-S box 204 entry of the boxes lists replaced by the two
+    result lines.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
@@ -1593,6 +1607,16 @@ makes it possible.
       loan row of the 2072 away instead of a row at zero, the
       total and the result rows rebuilding their amounts without
       the loan term (SPEC: Fiscalite part 2).
+
+- [x] Step 39, the SCI rows cite their annexe: the declaration
+      rows of the 2072-S and the 2072-C-SD read the sci_lines of
+      the year profile, every row carrying the annexe 1 of its
+      form (2072-S-A1-SD, 2072-C-A1-SD) and its line of the cadre
+      VII instead of the boxes of the 2044 mapping, the total of
+      the deductions reading without the loan interests the way
+      the cadre totals them and the result subtracting the
+      interests apart (SPEC: Fiscalite part 2, the year-profile
+      reports).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 

@@ -1816,6 +1816,40 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame('4BE', (string) $rows2042[1]['box'], 'The micro-foncier comparison feeds the 4BE');
 		$this->assertSame(10000.0, (float) $rows2042[1]['amount'], 'The 4BE carries the gross rents of the comparison');
 
+		// The SCI rows cite the annexe 1 of their form: the cadre
+		// VII of the 2072-S-A1-SD and the 2072-C-A1-SD carries the
+		// lines the module rows read, the total of the deductions
+		// reading without the loan interests the way the cadre
+		// totals them.
+		$rowssci = ImoFiscalReport::formRows($profile, $figures, '2072-S');
+		$this->assertCount(4, $rowssci, 'The 2072-S carries its rents, its charges total, its interests and its result');
+		foreach ($rowssci as $row) {
+			$this->assertSame('2072-S-A1-SD', (string) $row['form'], 'Every row of the 2072-S cites the annexe 1 of the form');
+		}
+		$this->assertSame('VII-1', (string) $rowssci[0]['box'], 'The rents read the line 1 of the cadre VII');
+		$this->assertSame(10000.0, (float) $rowssci[0]['amount'], 'The line 1 carries the gross rents');
+		$this->assertSame('VII-16', (string) $rowssci[1]['box'], 'The charges total reads the line 16 of the cadre VII');
+		$this->assertSame(2140.0, (float) $rowssci[1]['amount'], 'The charges total reads without the loan interests');
+		$this->assertSame('VII-17', (string) $rowssci[2]['box'], 'The interests read the line 17 of the cadre VII');
+		$this->assertSame(500.0, (float) $rowssci[2]['amount'], 'The line 17 carries the stored loan interests');
+		$this->assertSame('VII-23', (string) $rowssci[3]['box'], 'The result reads the line 23 of the cadre VII');
+		$this->assertSame(7610.0, (float) $rowssci[3]['amount'], 'The result carries the foncier result');
+		$this->assertSame(2140.0, ImoFiscalReport::computeTerms($rowssci[1]['computes'], $figures, array()), 'The composition terms rebuild the charges total without the interests');
+		$this->assertSame(7610.0, ImoFiscalReport::computeTerms($rowssci[3]['computes'], $figures, array('rents' => 10000.0, 'totalcharges' => 2140.0)), 'The composition terms rebuild the result from its rows');
+		$rowsscic = ImoFiscalReport::formRows($profile, $figures, '2072-C-SD');
+		$this->assertCount(4, $rowsscic, 'The 2072-C-SD carries its rents, its charges total, its interests and its result');
+		foreach ($rowsscic as $row) {
+			$this->assertSame('2072-C-A1-SD', (string) $row['form'], 'Every row of the 2072-C-SD cites the annexe 1 of the form');
+		}
+		$this->assertSame('VII-17', (string) $rowsscic[1]['box'], 'The charges total reads the line 17 of the cadre VII of the 2072-C');
+		$this->assertSame(2140.0, (float) $rowsscic[1]['amount'], 'The charges total of the 2072-C reads without the loan interests');
+		$this->assertSame('VII-20', (string) $rowsscic[2]['box'], 'The interests read the line 20 of the cadre VII of the 2072-C');
+		$this->assertSame('VII-26', (string) $rowsscic[3]['box'], 'The result reads the line 26 of the cadre VII of the 2072-C');
+		$this->assertSame(7610.0, (float) $rowsscic[3]['amount'], 'The result of the 2072-C carries the foncier result');
+		$rowssciloan0 = ImoFiscalReport::formRows($profile, $noloanfigures, '2072-S');
+		$this->assertCount(3, $rowssciloan0, 'The 2072-S without loan interests carries no interests line');
+		$this->assertSame(8110.0, (float) $rowssciloan0[2]['amount'], 'The result without interests stays the foncier result');
+
 		// The deficit split along the ceiling of the profile.
 		$deficitfigures = array('rents' => 1000.0, 'categories' => array('taxe_fonciere' => 2000.0));
 		$this->assertSame(-1000.0, ImoFiscalReport::reelResult($profile, $deficitfigures), 'The charges over the rents leave a deficit');
