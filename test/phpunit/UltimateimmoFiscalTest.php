@@ -2102,10 +2102,10 @@ final class UltimateimmoFiscalTest extends TestCase
 	/**
 	 * Step 17, the demo test case of the bo (PLAN.md): the button of
 	 * the demo page creates the concrete case of the two SCI, their
-	 * associes and the natural person, every identifier
-	 * dynamic and every record carrying the demo extrafield, and the
-	 * removals delete one entry then the whole case with their
-	 * dependencies.
+	 * associes, the natural person and the valuations of the four
+	 * properties, every identifier dynamic and every record carrying
+	 * the demo extrafield or the demo ref prefix, and the removals
+	 * delete one entry then the whole case with their dependencies.
 	 */
 	public function testDemoFiscalCaseCreateAndDelete()
 	{
@@ -2127,8 +2127,8 @@ final class UltimateimmoFiscalTest extends TestCase
 		// The case lands through the class the page button calls:
 		// the SCI of the IR with its associes and its two properties,
 		// the SCI of the IS, the natural person, the lots, the five
-		// receipts and the two taxe fonciere lines, the identifiers
-		// all dynamic.
+		// receipts, the two taxe fonciere lines and the twelve
+		// valuations, the identifiers all dynamic.
 		$sciid = $democase->createCase($user);
 		$this->assertGreaterThan(0, $sciid, 'The demo case create must succeed: ' . $democase->error);
 
@@ -2138,6 +2138,24 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(4, $this->countDemoRows('ultimateimmo_immoproperty'), 'The demo case marks its four properties');
 		$this->assertSame(5, $this->countDemoRows('ultimateimmo_immoreceipt'), 'The demo case marks its five receipts');
 		$this->assertSame(2, $this->countDemoRows('ultimateimmo_immocost'), 'The demo case marks its two taxe fonciere lines');
+
+		// The valuations of the four properties, three per property:
+		// the purchase price and the two agency estimates, the
+		// valuations carrying no extrafields table so the ref prefix
+		// of the case carries the scope.
+		$sqlv = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immovaluation"
+			. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-VAL-%'";
+		$resqlv = $db->query($sqlv);
+		$this->assertTrue((bool) $resqlv, 'The valuation query must run: ' . $db->lasterror());
+		$nbvaluations = 0;
+		if ($resqlv) {
+			$objv = $db->fetch_object($resqlv);
+			if ($objv) {
+				$nbvaluations = (int) $objv->nb;
+			}
+			$db->free($resqlv);
+		}
+		$this->assertSame(12, $nbvaluations, 'The demo case values its four properties three times each');
 
 		// The figures of the demo SCI for the previous civil year
 		// through the year profile, the closest lower applying.
@@ -2196,6 +2214,19 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoproperty'), 'No demo property stays after the removal of the case');
 		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immoreceipt'), 'No demo receipt stays after the removal of the case');
 		$this->assertSame(0, $this->countDemoRows('ultimateimmo_immocost'), 'No demo cost stays after the removal of the case');
+		$sqlv0 = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immovaluation"
+			. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-VAL-%'";
+		$resqlv0 = $db->query($sqlv0);
+		$this->assertTrue((bool) $resqlv0, 'The valuation cleanup query must run: ' . $db->lasterror());
+		$nbvaluations0 = 0;
+		if ($resqlv0) {
+			$objv0 = $db->fetch_object($resqlv0);
+			if ($objv0) {
+				$nbvaluations0 = (int) $objv0->nb;
+			}
+			$db->free($resqlv0);
+		}
+		$this->assertSame(0, $nbvaluations0, 'No demo valuation stays after the removal of the case');
 
 		// The lots hang on the property of the case: none stays.
 		$sqll = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot AS l"
