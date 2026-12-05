@@ -728,3 +728,17 @@ Step 70. The dependency numbers of the property (report of the
   carries none, and the PHPUnit suite runs the create, fetch,
   update, fetch, delete round trip of a property carrying the
   three numbers.
+
+Step 71. The specimen of the bail prints its title block apart
+  (report of the maintenance chat of the 2026-12-05): the
+  HABITATION PRINCIPALE and PROFESSIONNEL ET HABITATION
+  PRINCIPALE options printed at the same height, the second one
+  right aligned inside a cell that wrapped it over the first
+  one, and the Entre les soussignes line of the sender block sat
+  at its fixed height so the wrapped PRINCIPALE cut it. The two
+  options stack one per line (checkbox at the left margin, label
+  left aligned across the writable width), the sender block
+  starts at the larger of its historical height and the bottom
+  of the stacked options plus its gap, and the PHPUnit suite
+  guards the stacked layout and the adaptive sender on the
+  source of the template.

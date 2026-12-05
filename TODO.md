@@ -1754,10 +1754,16 @@ makes it possible.
       of a carried dependency and keeps its dotted blank when
       the record carries none, and the PHPUnit suite runs the
       round trip of a property carrying the three numbers.
-      and the PHPUnit suite guards the mentions on the source.
-      only writes itself at the first activation, so the instances
-      activated earlier never saw it), and the data page itself
-      prints the tab bar with its data tab selected.
+- [x] Step 71, the specimen of the bail prints its title block
+      apart: the two location options of the first page printed
+      at the same height (the second one right aligned inside a
+      cell that wrapped it over the first one) and the Entre
+      les soussignes line of the sender block sat at its fixed
+      height, so the wrapped PRINCIPALE cut it; the two options
+      stack one per line now and the sender block starts at the
+      larger of its historical height and the bottom of the
+      stacked options, and the PHPUnit suite guards the stacked
+      layout on the source of the template.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

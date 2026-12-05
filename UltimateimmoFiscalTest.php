@@ -4734,6 +4734,24 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * The location options of the bail title stack one per line
+	 * and the sender block keeps its place under them: the
+	 * specimen printed its second option wrapped over the first
+	 * one and over Entre les soussignes.
+	 *
+	 * @return void
+	 */
+	public function testBailTemplateStacksItsLocationOptions()
+	{
+		$template = file_get_contents(__DIR__ . '/../core/modules/ultimateimmo/doc/pdf_bail_vide.modules.php');
+		$this->assertIsString($template, 'The bail template source must read');
+
+		$this->assertStringContainsString("MultiCell(\$this->page_largeur - \$this->marge_gauche - \$this->marge_droite - 6, 4, \$outputlangs->convToOutputCharset('PROFESSIONNEL ET HABITATION PRINCIPALE'), 0, 'L')", $template, 'The second location option must print on its own left aligned line');
+		$this->assertStringNotContainsString("convToOutputCharset('PROFESSIONNEL ET HABITATION PRINCIPALE'), 0, 'R')", $template, 'The second location option must never print right aligned on the line of the first one');
+		$this->assertStringContainsString('if ($posysender < $posy + 12)', $template, 'The sender block must never start above the stacked options');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count
