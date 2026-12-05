@@ -4504,3 +4504,12 @@ Update history:
   unquoted escapes, and the loop that fills the checked sql
   dictionary arrays renames its value the tmpval way; the batch
   leaves the phan baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the twentieth fix batch protects the
+  receipt, renter and property pages (task of the maintenance
+  chat of the 2026-12-05): the receipt card casts the receipt
+  identifier of its payment lookup, the renter list sanitizes
+  the country filter of its IN clause, and the property card
+  splits the escaped address of its map window from the raw link
+  echo; the batch leaves the phan baseline at its next
+  placeholder dance.
