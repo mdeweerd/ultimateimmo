@@ -517,3 +517,37 @@ Step 56. The owner card and the valuation charts (request of the
   and the banner of the record.
   PHPUnit: testOwnerOtherInfoCarriesItsAssociates and
   testValuationChartYearWindow.
+
+Step 57. The co-owners of the record and the merged card table
+  (request of the maintenance chat of the 2026-12-05). The Other
+  info tab of the owner card reads the holders of a record of
+  several holders (an SCI, an indivision): one
+  llx_ultimateimmo_immoassociate row per holder (ImmoAssociate)
+  carries its bare ownership and usufruct tantiemes, the usufruct
+  defaulting to the bare ownership, the tab editing them inline
+  (one form per row), removing a share with its confirmation and
+  creating the owner record of a new holder under its + (the
+  record answering the SCI or the indivision, never a building).
+  The denominator of the shares reads the tantiemes_total column
+  of the record (default 1000, the millieme total of
+  ImmoCoproLot), an indivision reading a fixed 100 (its shares
+  read as percentages), every column warning beside the title
+  when its sum differs from the denominator and reading in red
+  when it exceeds it. A record without a fiscal class reads a
+  message on the tab instead of its shares
+  (ImmoOwner::fetchFiscalClassRef, c_ultimateimmo_owner_fiscal_class).
+  The card reads its properties and renters in one merged table
+  (ImmoOwner::fetchPropertyRenters), the label of the property
+  clickable, every renter of one property in the same cell and
+  the balance of every renter (its receipts minus its payments)
+  in the last column, red when negative; the SeeAll links and the
+  events block stay, the renters block alone staying for a record
+  without any property. The valuation charts keep their scope and
+  their selectors through RECHARGER, the selector form stays
+  printed for an empty scope (ImmoValuationChartNoData) and the
+  scope, its window and its reference year read above the graphs.
+  The demo case recreates its SCI_IR record with its three
+  shares.
+  PHPUnit: testOwnerOtherInfoCarriesItsCoOwners,
+  testOwnerCardMergesItsRentersAndBalances and
+  testValuationChartYearWindow.

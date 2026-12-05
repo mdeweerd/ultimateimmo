@@ -1609,6 +1609,31 @@ makes it possible.
       PHPUnit testOwnerOtherInfoCarriesItsAssociates and
       testValuationChartYearWindow with the root copy
       byte-identical.
+- [x] Step 57, the co-owners and the merged card table (request
+      of the maintenance chat of the 2026-12-05): the Other info
+      tab of the owner card reads the co-owners of the record,
+      one immoassociate row per holder with its bare ownership
+      and usufruct tantiemes (the usufruct defaulting to the bare
+      ownership), their inline edit (one form per row), their
+      removal with its confirmation and the + that creates the
+      owner record of a new holder right there; the denominator
+      of the shares reads the tantiemes_total column of the
+      record (default 1000), an indivision reading a fixed 100,
+      and every column warns beside the title when its sum
+      differs from the denominator and reads in red when it
+      exceeds it; a record without a fiscal class reads a
+      message instead of its shares; the owner card reads its
+      properties and renters in one merged table (the label of
+      the property clickable, every renter of one property in
+      the same cell, the balance of every renter in the last
+      column, red when negative), the SeeAll links and the
+      events block staying; the valuation charts keep their scope
+      and their selectors through RECHARGER, the selector form
+      stays printed for an empty scope and the scope recap reads
+      above the graphs; the demo case recreates its SCI with its
+      three shares; PHPUnit testOwnerOtherInfoCarriesItsCoOwners
+      and testOwnerCardMergesItsRentersAndBalances with the root
+      copy byte-identical.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
