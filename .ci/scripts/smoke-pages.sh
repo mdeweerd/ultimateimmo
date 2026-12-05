@@ -703,6 +703,27 @@ if [ -n "${crawlseed}" ]; then
 	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
 	seededcard 'payment card' "/custom/ultimateimmo/payment/immopayment_card.php?id=${crawlpayment}"
 	seededcard 'value evolution graph of the property' "/custom/ultimateimmo/valuation/immovaluation_graph.php?id=${crawlproperty}"
+	# The DolGraph of the core builds the html of its charts
+	# without printing them: the pages print what their draw
+	# built, so the rendered html must carry the placeholder div
+	# of every chart family (the reported charts page answered
+	# its filters without any chart).
+	graphfile=$(ls "${tmp}"/seeded-_custom_ultimateimmo_valuation_immovaluation_graph.php_id_*.html 2>/dev/null | head -1)
+	if [ -n "${graphfile}" ]; then
+		if ! grep -q -- 'placeholder_' "${graphfile}"; then
+			echo "ERROR: the value evolution graph page holds no chart div, the draw of the DolGraph must print its show"
+			failed=1
+		fi
+	fi
+	seededcard 'valuation charts of the property' "/custom/ultimateimmo/valuation/immovaluation_charts.php?scope=property&id=${crawlproperty}"
+	chartsfile=$(ls "${tmp}"/seeded-_custom_ultimateimmo_valuation_immovaluation_charts.php_scope_property_id_*.html 2>/dev/null | head -1)
+	if [ -n "${chartsfile}" ]; then
+		chartscount=$(grep -o -- 'placeholder_' "${chartsfile}" | wc -l)
+		if [ "${chartscount}" -lt 3 ]; then
+			echo "ERROR: the valuation charts page holds ${chartscount} chart div, the absolute, base 100 and sum charts must print their DolGraph"
+			failed=1
+		fi
+	fi
 	seededcard 'meter note' "/custom/ultimateimmo/compteur/immocompteur_note.php?id=${crawlcompteur}"
 	crawlbuilding=$(grep -rhoE 'immobuilding_card\.php\?id=[0-9]+' "${crawldir}" 2>/dev/null | head -1 | grep -oE '[0-9]+$' || true)
 	if [ -n "${crawlbuilding}" ]; then

@@ -4440,6 +4440,37 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 64 (PLAN.md): the valuation charts print their DolGraph.
+	 * The draw of the DolGraph of the core builds the html of the
+	 * chart into a private member without printing it, so a page
+	 * keeps its chart only when it prints the string its draw
+	 * built (the reported charts page answered its filters without
+	 * any chart). The case draws the chart the two valuation pages
+	 * draw and requires the html the smoke looks for.
+	 *
+	 * @return void
+	 */
+	public function testValuationChartDrawBuildsItsShow()
+	{
+		include_once DOL_DOCUMENT_ROOT . '/core/class/dolgraph.class.php';
+
+		$px = new DolGraph();
+		$this->assertSame('', (string) $px->isGraphKo(), 'The bundled chart library of the core must answer available');
+
+		$data = array(array('2024', 100.0), array('2025', 120.0));
+		$px->SetData($data);
+		$px->SetLegend(array('serie'));
+		$px->SetType(array('lines'));
+		$px->SetMaxValue($px->GetCeilMaxValue());
+		$px->SetHeight('300');
+		$px->draw(sys_get_temp_dir() . '/uitestvaluationchart.png', '');
+
+		$html = $px->show();
+		$this->assertStringContainsString('placeholder_', $html, 'The built html must carry the placeholder div of the chart');
+		$this->assertStringContainsString('dolgraph', $html, 'The built html must carry the dolgraph class of the chart');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count
