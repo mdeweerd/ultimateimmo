@@ -155,7 +155,7 @@ if (GETPOST('actionadd', 'alpha') || GETPOST('actionmodify', 'alpha')) {
 		$newid = 0;
 		if ($tabrowid[$id]) {
 			// Recupere id libre pour insertion
-			$sql = "SELECT max(" . $tabrowid[$id] . ") newid from " . $tabname[$id];
+			$sql = "SELECT max(" . $tabrowid[$id] . ") newid from " . $db->sanitize($tabname[$id]);
 			$result = $db->query($sql);
 			if ($result) {
 				$obj = $db->fetch_object($result);
@@ -166,7 +166,7 @@ if (GETPOST('actionadd', 'alpha') || GETPOST('actionmodify', 'alpha')) {
 		}
 
 		// Add new entry
-		$sql = "INSERT INTO " . $tabname[$id] . " (";
+		$sql = "INSERT INTO " . $db->sanitize($tabname[$id]) . " (";
 		// List of fields
 		if ($tabrowid[$id] && !in_array($tabrowid[$id], $listfieldinsert)) {
 			$sql .= $tabrowid[$id] . ",";
@@ -177,7 +177,7 @@ if (GETPOST('actionadd', 'alpha') || GETPOST('actionmodify', 'alpha')) {
 
 		// List of values
 		if ($tabrowid[$id] && !in_array($tabrowid[$id], $listfieldinsert)) {
-			$sql .= $newid . ",";
+			$sql .= ((int) $newid) . ",";
 		}
 		$i = 0;
 		foreach ($listfieldinsert as $f => $value) {
@@ -228,7 +228,7 @@ if (GETPOST('actionadd', 'alpha') || GETPOST('actionmodify', 'alpha')) {
 		}
 
 		// Modify entry
-		$sql = "UPDATE " . $tabname[$id] . " SET ";
+		$sql = "UPDATE " . $db->sanitize($tabname[$id]) . " SET ";
 		// Modifie valeur des champs
 		if ($tabrowid[$id] && !in_array($tabrowid[$id], $listfieldmodify)) {
 			$sql .= $tabrowid[$id] . "=";
@@ -258,7 +258,7 @@ if (GETPOST('actionadd', 'alpha') || GETPOST('actionmodify', 'alpha')) {
 			//var_dump($listfieldvalue[$i]);
 			$i++;
 		}
-		$sql .= " WHERE " . $rowidcol . " = '" . $rowid . "'";
+		$sql .= " WHERE " . $db->sanitize($rowidcol) . " = '" . $db->escape($rowid) . "'";
 		if (in_array('entity', $listfieldmodify)) {
 			$sql .= " AND entity = '" . getEntity($tabname[$id]) . "'";
 		}
@@ -285,7 +285,7 @@ if ($action == 'confirm_delete' && $confirm == 'yes')       // delete
 		$rowidcol = "rowid";
 	}
 
-	$sql = "DELETE FROM " . $tabname[$id] . " WHERE " . $rowidcol . "='" . $rowid . "'" . (GETPOSTISSET('entity') ? " AND entity = " . (int)$entity : '');
+	$sql = "DELETE FROM " . $db->sanitize($tabname[$id]) . " WHERE " . $db->sanitize($rowidcol) . "='" . $db->escape($rowid) . "'" . (GETPOSTISSET('entity') ? " AND entity = " . (int)$entity : '');
 
 	dol_syslog("delete", LOG_DEBUG);
 	$result = $db->query($sql);
@@ -307,7 +307,7 @@ if ($action == $acts[0]) {
 	}
 
 	if ($rowid) {
-		$sql = "UPDATE " . $tabname[$id] . " SET active = 1 WHERE " . $rowidcol . "='" . $rowid . "'" . (GETPOSTISSET('entity') ? " AND entity = " . (int)$entity : '');
+		$sql = "UPDATE " . $db->sanitize($tabname[$id]) . " SET active = 1 WHERE " . $db->sanitize($rowidcol) . "='" . $db->escape($rowid) . "'" . (GETPOSTISSET('entity') ? " AND entity = " . (int)$entity : '');
 	} else {
 		$sql = null;
 	}
@@ -331,7 +331,7 @@ if ($action == $acts[1]) {
 	}
 
 	if ($rowid) {
-		$sql = "UPDATE " . $tabname[$id] . " SET active = 0 WHERE " . $rowidcol . "='" . $rowid . "'" . (GETPOSTISSET('entity') ? " AND entity = " . (int)$entity : '');
+		$sql = "UPDATE " . $db->sanitize($tabname[$id]) . " SET active = 0 WHERE " . $db->sanitize($rowidcol) . "='" . $db->escape($rowid) . "'" . (GETPOSTISSET('entity') ? " AND entity = " . (int)$entity : '');
 	} else {
 		$sql = null;
 	}
@@ -409,9 +409,9 @@ if ($id) {
 
 
 	if ($sortfield) {
-		$sql .= " ORDER BY " . $db->escape($sortfield);
+		$sql .= " ORDER BY " . $sortfield;
 		if ($sortorder) {
-			$sql .= " " . strtoupper($db->escape($sortorder));
+			$sql .= " " . strtoupper($sortorder);
 		}
 		$sql .= ", ";
 		// Clear the required sort criteria for the tabsqlsort to be able to force it with selected value
@@ -988,7 +988,7 @@ function complete_dictionary_with_ultimateimmo(&$taborder, &$tabname, &$tablib, 
 						}
 
 						if (!empty($objMod->dictionaries)) {
-							$nbtabname = $nbtablib = $nbtabsql = $nbtabsqlsort = $nbtabfield = $nbtabfieldvalue = $nbtabfieldinsert = $nbtabrowid = $nbtabcond = $nbtabfieldcheck = $nbtabhelp = 0;
+							$nbtabname = $nbtablib = $nbtabsqlsort = $nbtabfield = $nbtabfieldvalue = $nbtabfieldinsert = $nbtabrowid = $nbtabcond = $nbtabfieldcheck = $nbtabhelp = $nbtabsql = 0;
 							foreach ($objMod->dictionaries['tabname'] as $val) {
 								$nbtabname++;
 								$taborder[] = max($taborder) + 1;
@@ -998,13 +998,13 @@ function complete_dictionary_with_ultimateimmo(&$taborder, &$tabname, &$tablib, 
 								$nbtablib++;
 								$tablib[] = $val;
 							}
-							foreach ($objMod->dictionaries['tabsql'] as $val) {
+							foreach ($objMod->dictionaries['tabsql'] as $tmpval) {
 								$nbtabsql++;
-								$tabsql[] = $val;
+								$tabsql[] = $tmpval;
 							}
-							foreach ($objMod->dictionaries['tabsqlsort'] as $val) {
+							foreach ($objMod->dictionaries['tabsqlsort'] as $tmpval) {
 								$nbtabsqlsort++;
-								$tabsqlsort[] = $val;
+								$tabsqlsort[] = $tmpval;
 							}
 							foreach ($objMod->dictionaries['tabfield'] as $val) {
 								$nbtabfield++;
@@ -1014,13 +1014,13 @@ function complete_dictionary_with_ultimateimmo(&$taborder, &$tabname, &$tablib, 
 								$nbtabfieldvalue++;
 								$tabfieldvalue[] = $val;
 							}
-							foreach ($objMod->dictionaries['tabfieldinsert'] as $val) {
+							foreach ($objMod->dictionaries['tabfieldinsert'] as $tmpval) {
 								$nbtabfieldinsert++;
-								$tabfieldinsert[] = $val;
+								$tabfieldinsert[] = $tmpval;
 							}
-							foreach ($objMod->dictionaries['tabrowid'] as $val) {
+							foreach ($objMod->dictionaries['tabrowid'] as $tmpval) {
 								$nbtabrowid++;
-								$tabrowid[] = $val;
+								$tabrowid[] = $tmpval;
 							}
 							foreach ($objMod->dictionaries['tabcond'] as $val) {
 								$nbtabcond++;
