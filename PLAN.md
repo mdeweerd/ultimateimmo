@@ -331,6 +331,20 @@ Step 43. The meters carry their identity (SPEC: the meters and
   localisation and its source, a meter without them keeping null
   values.
 
+Step 44. The lists read their action column at the place of the
+core (SPEC: the list pages of the object and scope). The property
+and owner lists place the column selector and the row checkboxes
+at the start of the line when the core setting
+MAIN_CHECKBOX_LEFT_COLUMN reads on (the default of the covered 24,
+an older core keeping them on the action column the way its own
+lists read), and the property list keeps only its main columns on
+first use (ref, label, owner, address, zip, town, status), its
+secondary field specs reading visible -1 the way the owner list
+already reads.
+PHPUnit: the property field specs keep their main columns visible
+and their secondary columns selectable but hidden (TODO requests
+#93 and #94 of demandes.md).
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
