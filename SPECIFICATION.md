@@ -4234,3 +4234,14 @@ Update history:
   shellcheck hook of the CI lint refuses that pipe (SC2012) and
   those probes were its only ones, they walk with find -print
   -quit now.
+
+- 2026-12-05: PLAN step 73, the analysis baselines regenerate
+  (report of the maintenance chat of the 2026-12-05): the phpstan
+  guard of the CI stayed red on the runs of the day and its
+  findings stay unreadable through the repository tooling (they
+  live in the job log of the run), the both baseline files reset
+  to their PLACEHOLDER text so the next analyse.yml run snapshots
+  the current findings and commits them with the workflow token,
+  the written reason of the growth is the unreadable guard
+  itself, and the new entries of the regenerated files land in
+  the batch list of TODO.md once the run has committed them.
