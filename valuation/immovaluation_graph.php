@@ -153,6 +153,10 @@ if (count($data) == 0) {
 		$px->SetYLabel($langs->trans("Amount"));
 		$px->SetTitle($langs->trans("ImmoValueGraph"));
 		$px->draw($filename, $fileurl);
+		// The draw builds the html of the chart without printing
+		// it (the contract of the DolGraph of the core), the page
+		// prints what its draw built the way the stats pages do.
+		print $px->show();
 	} else {
 		print $mesg;
 	}

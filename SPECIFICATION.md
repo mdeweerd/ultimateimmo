@@ -1400,6 +1400,15 @@ owner and for the whole portfolio (request #1 of demandes.md).
   right), the link carrying its scope (owner or property), the
   head and the banner of the record framing the charts of the
   scope of the record.
+- Printed charts: the draw of the DolGraph of the core builds
+  the html of its chart into a private member without printing
+  it, the charts page and the value evolution graph print the
+  html their draw built (the reported charts page answered its
+  filters without any chart), the page smoke requiring the
+  placeholder div of the three chart families on the charts page
+  of its seeded property and the one of its evolution graph, a
+  PHPUnit case drawing the same chart and reading the placeholder
+  div and the dolgraph class of the html its draw built.
 
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
@@ -4033,3 +4042,15 @@ Update history:
   user saw on the renter of the demo), and the seeded card walk
   opens the documents page of its renter, so the guard stays
   visible when it leaves.
+
+- 2026-12-05: PLAN step 64, the valuation charts print their
+  DolGraph (report of the maintenance chat of the same day): the
+  draw of the DolGraph of the core builds the html of its chart
+  into a private member without printing it, the charts page and
+  the value evolution graph print the html their draw built (the
+  reported charts page answered its filters without any chart),
+  the page smoke requires the placeholder div of the three chart
+  families on the charts page of its seeded property and the one
+  of its evolution graph, and a PHPUnit case draws the same chart
+  and reads the placeholder div and the dolgraph class of the
+  html its draw built.

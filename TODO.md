@@ -1688,6 +1688,14 @@ makes it possible.
       read before it links the other rents (the reported warning
       read the id of a null societe) and the seeded card walk
       opens the documents page of its renter.
+- [x] Step 64, the valuation charts print their DolGraph: the
+      charts page and the value evolution graph print the html
+      their draw built (the draw alone printed nothing), the page
+      smoke requires the placeholder div of the three chart
+      families on the charts page of its seeded property and the
+      one of its evolution graph, and a PHPUnit case reads the
+      placeholder div and the dolgraph class of the html its draw
+      built.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
