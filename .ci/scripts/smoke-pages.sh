@@ -559,6 +559,16 @@ if [ -n "${crawlseed}" ]; then
 	crawlowner=${crawlowner%%[!0-9]*}
 	crawlproperty=${crawlseed##*PROPERTYID=}
 	crawlproperty=${crawlproperty%%[!0-9]*}
+	crawlrenter=${crawlseed##*RENTERID=}
+	crawlrenter=${crawlrenter%%[!0-9]*}
+	crawlrent=${crawlseed##*RENTID=}
+	crawlrent=${crawlrent%%[!0-9]*}
+	crawlreceipt=${crawlseed##*RECEIPTID=}
+	crawlreceipt=${crawlreceipt%%[!0-9]*}
+	crawlpayment=${crawlseed##*PAYMENTID=}
+	crawlpayment=${crawlpayment%%[!0-9]*}
+	crawlcompteur=${crawlseed##*COMPTEURID=}
+	crawlcompteur=${crawlcompteur%%[!0-9]*}
 	crawlqueue=(
 		"0|${base}/custom/ultimateimmo/property/immoproperty_card.php?id=${crawlproperty}"
 		"0|${base}/custom/ultimateimmo/fiscal/immodeclarations.php?form=2042SPE&year=${crawlyear}&fk_owner=${crawlowner}"
@@ -646,6 +656,36 @@ if [ -n "${crawlseed}" ]; then
 	if [ "${crawlopened}" -lt 8 ]; then
 		echo "ERROR: the button crawl opened only ${crawlopened} page(s) of the module, the walk expects the cards and the exports of the seeded record"
 		failed=1
+	fi
+fi
+
+# The seeded card walk of the rental chain: the plain walk of
+# .ci/smoke-pages.txt opens every page without its record id, so
+# the paths a fetched record runs never executed: the note pages
+# short-circuit their upload dir without an id and the renter
+# card never read its thirdparty, so the two warnings the review
+# reported stayed invisible to the smoke. The seed prints the ids
+# of the chain it builds and the walk opens each record the way a
+# user reaches it after the demo or a real entry: the cards of
+# the owner, the renter (whose record carries no thirdparty), the
+# lease, the receipt and the payment, and the note page of the
+# meter, each judged on its body the way the crawl judges its
+# pages. The building the Lot button of the crawl created joins
+# the walk: its note page carries the same guard.
+if [ -n "${crawlseed}" ]; then
+	seededcard() {
+		# seededcard <label> <path>
+		dict_request "${tmp}/seeded-$(echo "$2" | tr '/?=&' '____').html" "the seeded ${1}" "$2" -b "${crawljar}" -c "${crawljar}"
+	}
+	seededcard 'owner card' "/custom/ultimateimmo/owner/immoowner_card.php?id=${crawlowner}"
+	seededcard 'renter card without thirdparty' "/custom/ultimateimmo/renter/immorenter_card.php?id=${crawlrenter}"
+	seededcard 'lease card' "/custom/ultimateimmo/rent/immorent_card.php?id=${crawlrent}"
+	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
+	seededcard 'payment card' "/custom/ultimateimmo/payment/immopayment_card.php?id=${crawlpayment}"
+	seededcard 'meter note' "/custom/ultimateimmo/compteur/immocompteur_note.php?id=${crawlcompteur}"
+	crawlbuilding=$(grep -rhoE 'immobuilding_card\.php\?id=[0-9]+' "${crawldir}" 2>/dev/null | head -1 | grep -oE '[0-9]+$' || true)
+	if [ -n "${crawlbuilding}" ]; then
+		seededcard 'building note of the Lot button' "/custom/ultimateimmo/building/immobuilding_note.php?id=${crawlbuilding}"
 	fi
 fi
 
