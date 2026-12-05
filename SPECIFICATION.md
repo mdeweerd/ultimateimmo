@@ -25,6 +25,10 @@ Darkjeff/ultimateimmo. Managed entities and page families:
   `addPaymentToBank()`.
 - Costs: `ImmoCost`, `ImmoCost_Detail`, `ImmoCost_Type`, `cost/`,
   `cost_detail/`, `cost_type/`.
+- Diagnostics: `ImmoDiagnostic`, `ImmoDiagnosticDoc`,
+  `property/diagnostic.php` (the diagnostic tab of the property
+  card, the uploaded files read apart from the occurrences, see
+  the Diagnostic documents section).
 - Meters and related costs: `ImmoCompteur`, `ImmoCompteur_Cost`,
   `compteur/`, `compteurcost/`.
 - Indices (annuity): `Immoindice`, `indice/`.
@@ -1253,7 +1257,105 @@ owner and for the whole portfolio (request #1 of demandes.md).
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
-## Local LLM prompt (specification recorded 2026-12-05, implemented 2026-12-05)
+## Diagnostic documents (specification recorded 2026-12-05, implemented 2026-12-05)
+
+Purpose: the diagnostic tab of the property card separates the
+uploaded files from the occurrences that read them, because one
+file often carries several diagnostics (one PDF holding the DPE
+and the CREP) and one file serves several types (request of the
+maintenance chat of the 2026-12-05, follow-up of the diagnostics
+overhaul of the 2026-12-04).
+
+Model:
+
+- `llx_ultimateimmo_diagnostic_doc`: one row per uploaded file of
+  a property (label, filename, the standard record columns,
+  `ImmoDiagnosticDoc`); the files stay under
+  `property/<ref>/diagnostic/` and download through the plain
+  core document.php as before.
+- `llx_ultimateimmo_diagnostic`: one row per diagnostic
+  occurrence (type, official reference, establishment date,
+  validity end), gains `fk_doc` (the shared file) and
+  `fk_replaces` (the occurrence this one replaces); the inline
+  `filename` column stays filled so the rows written before the
+  split keep reading either way.
+- Migration at the reactivation of the module, guarded by the
+  `ULTIMATEIMMO_DIAG_SCHEMA` const: the two columns and the doc
+  table, then one doc row per legacy occurrence carrying its
+  file inline (no deduplication: two legacy occurrences sharing
+  a filename read two doc rows, the merge stays manual).
+- A validity end left empty reads as a definite validity: the
+  types without legal duration and the Definite checkbox of the
+  dialog write the same state.
+- The occurrences carry no section: the deposit dialog computes
+  the duration of the section it was opened from (the DPE reads
+  ten years in both, the electricity reads three years from the
+  seller dialog and six from the lessor dialog), the occurrence
+  then shows in both sections.
+
+Deposit dialog (one per section, opened by the + of a type line,
+pre-activated for that type, or by the + at the end of the
+section):
+
+- Shared fields: the source (a new upload or the reuse of a file
+  already uploaded for the property), the label of the document,
+  the official reference renamed document identifier with its
+  tooltip (the unique number of the diagnostic dedicated to the
+  premises, for example the ADEME number of a DPE), the
+  establishment date chosen once above the table.
+- One line per type of the section: code, description, the
+  shared establishment date, the duration with the core duration
+  picker (`Form::selectTypeDuration`, the years and months
+  kept), the computed validity end, the Definite checkbox, the
+  Replace checkbox (when the type carries an active occurrence)
+  and the activate button. The default duration reads the legal
+  duration of the type.
+- The duration and the validity end stay bidirectional: changing
+  the duration recomputes the end from the establishment date,
+  changing the end recomputes the duration and its unit (whole
+  years when the months divide by twelve). The date and duration
+  inputs of a Definite line read disabled.
+- A selected line reads green when its validity end lies in the
+  future, orange when it passed, the unselected lines normal.
+- The server keeps the authority: the posted validity end wins,
+  then the establishment date plus the posted duration in
+  months, then the definite (empty) validity.
+- Replacement: the new occurrence references the replaced one
+  through `fk_replaces`, the replaced occurrence reads the
+  status 2 (replaced, added to the arrayofkeyval of the status
+  field) and stays listed greyed under its type with its file
+  reachable.
+- Deletion: deleting an occurrence deletes only the occurrence;
+  the file and its doc row go away when no occurrence references
+  them anymore (`ImmoDiagnosticDoc::countOccurrences`); the
+  legacy rows without `fk_doc` keep taking their inline file
+  with them.
+
+Required column:
+
+- The toggle of the core (`ajax_constantonoff`, its no
+  javascript fallback handled by the page with a
+  `ULTIMATE_IMMO_DIAGNOSTIC` prefix guard) writes the same
+  constants as the historical diagnostic page:
+  `ULTIMATE_IMMO_DIAGNOSTIC_<NAME>_<id>` for the seller section,
+  `ULTIMATE_IMMO_DIAGNOSTIC_LESSOR_<NAME>_<id>` for the lessor
+  section, so the setups made before the rewrite survive it
+  (`ImmoDiagnostic::requiredConstName`, `ImmoDiagnostic::TYPE_CONSTS`).
+- A type without its constant reads not applicable (neutral); a
+  required type without an active occurrence reads missing in
+  red, a required type whose active occurrences all expired
+  reads expired in red.
+- The legal duration of every type reads as a small line under
+  its label, no legal duration included.
+
+Tests: PHPUnit `testDiagnosticDocsCarryTheirOccurrences` (the
+required constant names, the month duration split, the shared
+file, the replacement, the file kept while referenced and deleted
+with its last occurrence). The smoke keeps opening the page
+without id (the NoRecordFound branch).
+
+Implementation conventions: the same as the fiscalite lot; the
+steps land in PLAN.md and TODO.md with this SPEC reference.
 
 The ready-to-use prompt for a locally executed LLM reads
 provided and maintained as skills outside this repository; the
@@ -3524,3 +3626,32 @@ Update history:
   instead of a repository file, `PROMPT.md` removed from the
   root, the Local LLM prompt section and the TODO case updated
   accordingly.
+
+- 2026-12-05: the diagnostics read their documents apart (request
+  of the maintenance chat, follow-up of the diagnostics overhaul
+  of the 2026-12-04, PLAN step 55): the uploaded files move to
+  `llx_ultimateimmo_diagnostic_doc` (one row per file,
+  `ImmoDiagnosticDoc`), the occurrences gain `fk_doc` and
+  `fk_replaces` and keep their inline filename so the rows
+  written before the split keep reading, the migration guarded by
+  the `ULTIMATEIMMO_DIAG_SCHEMA` const backfills one doc row per
+  legacy occurrence; the deposit dialog of a section opens by the
+  + of a type line (pre-activated) or of the section, reads a
+  shared establishment date, the source (upload or reuse of a
+  file of the property), the label and the document identifier
+  (renamed with its tooltip), one line per type with the core
+  duration picker (`Form::selectTypeDuration`), the bidirectional
+  duration and validity end, the Definite checkbox and the
+  Replace checkbox, the selected lines green (future end) or
+  orange (passed end); a replacement marks the old occurrence
+  replaced (status 2, greyed with its file reachable) and the new
+  one references it; deleting an occurrence keeps the file while
+  another occurrence references it; the Required column carries
+  the core toggle over the same constants as the historical page
+  (`ULTIMATE_IMMO_DIAGNOSTIC_<NAME>_<id>`,
+  `ULTIMATE_IMMO_DIAGNOSTIC_LESSOR_<NAME>_<id>`), a required type
+  missing or fully expired reads in red, a type without its
+  constant reads not applicable, and the legal duration reads
+  under every label; PHPUnit
+  `testDiagnosticDocsCarryTheirOccurrences`, the Diagnostic
+  documents section of this file stating the model.
