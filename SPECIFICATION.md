@@ -1215,7 +1215,7 @@ Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
 
-## Valuation graphs (specification recorded 2026-12-05, implementation pending)
+## Valuation graphs (specification recorded 2026-12-05, implemented)
 
 Purpose: the value of the properties and of the whole portfolio
 reads in graphs, for a single property, for the properties of one
@@ -1232,7 +1232,9 @@ owner and for the whole portfolio (request #1 of demandes.md).
 - Graph 2, base 100: the evolution of every property of the
   scope rebased to 100 at a chosen reference year.
 - Graph 3, stacked: the sum of the values of the properties of
-  the scope as a stacked graph.
+  the scope as a stacked graph (the DolGraph of the core carries
+  no stacked multi-series type, so the sum reads as one bar per
+  year).
 - Rendering: the existing Dolibarr graphs of the stats pages.
 
 Implementation conventions: the same as the fiscalite lot; the
@@ -3384,3 +3386,17 @@ Update history:
   and societe for a French company, the table filling only when
   still empty), and the fk_owner_type field explains itself through
   the key ImmoOwnerTypeInfo (fr/en/de) (PLAN step 47).
+
+- 2026-12-05: the valuation charts read their scope (#1 of
+  demandes.md): the page valuation/immovaluation_charts.php renders
+  the dated valuation records of the whole portfolio, of one owner
+  or of one property as the absolute values (one line per
+  property), the base 100 at a selectable reference year and the
+  yearly sum of the scope in bars (the DolGraph of the core carries
+  no stacked multi-series type, the sum reads as one bar per year),
+  the yearly points and the rebased series reading the pure helpers
+  ImmoIfiEngine::yearlyValueSeries and base100Series (a property
+  without value at the reference year reads out, PHPUnit
+  testValuationChartSeriesHelpers), the menu entry
+  MenuImmoValuationCharts under the fiscalite family and the fiscal
+  index listing the page, the smoke opening it (PLAN step 48).

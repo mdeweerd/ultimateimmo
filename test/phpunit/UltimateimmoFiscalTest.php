@@ -3860,6 +3860,41 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 48 (PLAN.md): the valuation charts read their yearly
+	 * points and their base 100 through the pure helpers of the
+	 * engine, without any database round trip.
+	 *
+	 * @return void
+	 */
+	public function testValuationChartSeriesHelpers()
+	{
+		// The entries read their dates as Unix timestamps.
+		$entries = array(
+			array('date' => dol_mktime(0, 0, 0, 6, 15, 2020), 'value' => 100000.0),
+			array('date' => dol_mktime(0, 0, 0, 6, 15, 2022), 'value' => 120000.0)
+		);
+
+		$yearly = ImmoIfiEngine::yearlyValueSeries($entries, 2020, 2023);
+		$this->assertSame(array(2020, 2021, 2022, 2023), array_keys($yearly), 'The yearly series must carry every year of the range');
+		$this->assertSame(100000.0, $yearly[2020], 'The year of the first valuation must read it');
+		$this->assertSame(100000.0, $yearly[2021], 'A year between two valuations must read the earlier one');
+		$this->assertSame(120000.0, $yearly[2022], 'The year of the second valuation must read it');
+		$this->assertSame(120000.0, $yearly[2023], 'The years after the last valuation must keep it');
+
+		$base = ImmoIfiEngine::base100Series($yearly, 2020);
+		$this->assertSame(100.0, $base[2020], 'The reference year must read 100');
+		$this->assertSame(120.0, $base[2022], 'The base 100 must carry the relative evolution');
+		$this->assertSame(array(), ImmoIfiEngine::base100Series($yearly, 2019), 'A reference year outside the series carries no base 100');
+
+		// A series whose reference value is not positive answers
+		// empty: the base-100 chart of a property without value at
+		// the reference year does not draw.
+		$zeroentries = array(array('date' => dol_mktime(0, 0, 0, 6, 15, 2021), 'value' => 0.0));
+		$zeroyearly = ImmoIfiEngine::yearlyValueSeries($zeroentries, 2020, 2021);
+		$this->assertSame(array(), ImmoIfiEngine::base100Series($zeroyearly, 2021), 'A reference value of zero carries no base 100');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count

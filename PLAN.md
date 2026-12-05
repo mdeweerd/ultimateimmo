@@ -382,6 +382,22 @@ ImmoOwnerTypeInfo (fr/en/de).
 PHPUnit: the owner creates and links its thirdparty, an owner
 that already carries one answers 0.
 
+Step 48. The valuation charts read their scope (TODO request #1
+of demandes.md, SPEC: Valuation graphs). The page
+valuation/immovaluation_charts.php renders the dated valuation
+records of a scope (the whole portfolio, the properties of one
+owner, one property) as the charts the stats pages already use:
+the absolute values (one line per property), the base 100 at a
+selectable reference year and the yearly sum of the scope in bars
+(the DolGraph of the core carries no stacked multi-series type),
+the yearly points and the rebased series reading the pure helpers
+ImmoIfiEngine::yearlyValueSeries and base100Series, the menu entry
+MenuImmoValuationCharts under the fiscalite family, the fiscal
+index listing the page.
+PHPUnit: the yearly series and the base 100 of the engine, the
+zero reference answering no chart.
+Smoke: the charts page joins the inventory.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

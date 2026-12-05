@@ -1704,6 +1704,21 @@ class modUltimateimmo extends DolibarrModules
 		);
 
 		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immoindex',
+			'type' => 'left',
+			'titre' => 'MenuImmoValuationCharts',
+			'mainmenu' => 'properties',
+			'leftmenu' => '',
+			'url' => '/ultimateimmo/valuation/immovaluation_charts.php',
+			'langs' => 'ultimateimmo@ultimateimmo',
+			'position' => 1100 + $r,
+			'enabled' => '$conf->ultimateimmo->enabled',
+			'perms' => '1',
+			'target' => '',
+			'user' => 2
+		);
+
+		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=properties,fk_leftmenu=ultimateimmo_immovaluation',
 			'type' => 'left',
 			'titre' => 'MenuNewImmoValuation',

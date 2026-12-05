@@ -123,6 +123,7 @@
 /custom/ultimateimmo/valuation/immovaluation_card.php?action=create
 /custom/ultimateimmo/valuation/immovaluation_list.php
 /custom/ultimateimmo/valuation/immovaluation_graph.php
+/custom/ultimateimmo/valuation/immovaluation_charts.php
 /custom/ultimateimmo/ifi/immoifi_snapshot.php
 /custom/ultimateimmo/fiscal/immoindex.php
 /custom/ultimateimmo/fiscal/immodeclarations.php
