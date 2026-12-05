@@ -123,7 +123,25 @@ if (empty($reshook)) {
 	include DOL_DOCUMENT_ROOT.'/core/actions_builddoc.inc.php';
 
 	if ($action == 'set_thirdparty' && $permissiontoadd) {
-		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', '', 'date', '', $user, 'IMMOOWNER_MODIFY');
+		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', null, '', 'rowid', $user, 'IMMOOWNER_MODIFY');
+	}
+	// Action to create and link the thirdparty of the owner from
+	// the card (request #23 of demandes.md): the societe reads the
+	// name and the contact columns of the owner through the class
+	// method, so the free-text societe column never duplicates
+	// what the thirdparty already carries.
+	if ($action == 'createthirdparty' && $permissiontoadd && $id > 0) {
+		if ($object->fetch($id) > 0) {
+			$socidcreated = $object->createThirdparty($user);
+			if ($socidcreated > 0) {
+				setEventMessages($langs->trans("ImmoOwnerThirdpartyCreated"), null);
+			} elseif ($socidcreated == 0) {
+				setEventMessages($langs->trans("ImmoOwnerThirdpartyExists"), null, 'warnings');
+			} else {
+				setEventMessages($object->error, $object->errors, 'errors');
+			}
+		}
+		$action = '';
 	}
 	if ($action == 'classin' && $permissiontoadd) {
 		$object->setProject(GETPOSTINT('projectid'));
@@ -492,6 +510,13 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			}
 
 			print dolGetButtonAction($langs->trans('Modify'), '', 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=edit&token='.newToken(), '', $permissiontoadd);
+
+			// The thirdparty of the owner reads its own creation
+			// button when the card carries none yet (request #23 of
+			// demandes.md).
+			if ((int) $object->fk_soc <= 0 && !empty($user->rights->societe->creer)) {
+				print dolGetButtonAction($langs->trans('ImmoOwnerCreateThirdparty'), '', 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=createthirdparty&token='.newToken(), '', $permissiontoadd);
+			}
 
 			// Clone
 			print dolGetButtonAction($langs->trans('ToClone'), '', 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.(!empty($object->socid)?'&socid='.$object->socid:'').'&action=clone&object=immoowner&token='.newToken(), '', $permissiontoadd);
