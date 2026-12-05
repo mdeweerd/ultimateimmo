@@ -9,6 +9,13 @@
 /custom/ultimateimmo/admin/immoindice_extrafields.php
 /custom/ultimateimmo/admin/immopayment.php
 /custom/ultimateimmo/admin/immoreceipt.php
+# The specimen previews of the document templates: each one writes
+# SPECIMEN.pdf then redirects to it, so the smoke follows the
+# redirect and requires the PDF magic of the target, the way the
+# Apercu link of the templates table opens its popup.
+/custom/ultimateimmo/admin/immoreceipt.php?action=specimen&module=bail_vide
+/custom/ultimateimmo/admin/immoreceipt.php?action=specimen&module=etatpaiement
+/custom/ultimateimmo/admin/immoreceipt.php?action=specimen&module=quittance
 /custom/ultimateimmo/admin/immospreadzone_extrafields.php
 /custom/ultimateimmo/admin/owner_extrafields.php
 /custom/ultimateimmo/admin/payment_extrafields.php
