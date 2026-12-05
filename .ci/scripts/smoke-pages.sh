@@ -668,9 +668,12 @@ fi
 # of the chain it builds and the walk opens each record the way a
 # user reaches it after the demo or a real entry: the cards of
 # the owner, the renter (whose record carries no thirdparty), the
-# lease, the receipt and the payment, and the note page of the
-# meter, each judged on its body the way the crawl judges its
-# pages. The building the Lot button of the crawl created joins
+# lease, the receipt and the payment, the note page of the meter
+# and the value evolution graph of the property (whose seed
+# valuation lets the page run its chart path, the plain walk
+# opening the same page without any id never reaching the engine
+# behind it), each judged on its body the way the crawl judges
+# its pages. The building the Lot button of the crawl created joins
 # the walk: its note page carries the same guard.
 if [ -n "${crawlseed}" ]; then
 	seededcard() {
@@ -682,6 +685,7 @@ if [ -n "${crawlseed}" ]; then
 	seededcard 'lease card' "/custom/ultimateimmo/rent/immorent_card.php?id=${crawlrent}"
 	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
 	seededcard 'payment card' "/custom/ultimateimmo/payment/immopayment_card.php?id=${crawlpayment}"
+	seededcard 'value evolution graph of the property' "/custom/ultimateimmo/valuation/immovaluation_graph.php?id=${crawlproperty}"
 	seededcard 'meter note' "/custom/ultimateimmo/compteur/immocompteur_note.php?id=${crawlcompteur}"
 	crawlbuilding=$(grep -rhoE 'immobuilding_card\.php\?id=[0-9]+' "${crawldir}" 2>/dev/null | head -1 | grep -oE '[0-9]+$' || true)
 	if [ -n "${crawlbuilding}" ]; then
