@@ -257,6 +257,11 @@ print ' <a class="butAction" href="' . $exporturl . '&amp;action=xlsx&amp;token=
 print ' <a class="butAction" href="' . $exporturl . '&amp;action=zip&amp;token=' . newToken() . '">' . $langs->trans("ImmoFiscalExportZip") . '</a>';
 print '</div>';
 
+// The place of the drafts: the exports of this page produce the
+// declaration of the open year and owner, the IFI snapshot reads
+// its own page (request #98 of demandes.md).
+print '<div class="opacitymedium">' . $langs->trans("ImmoFiscalDraftsWhere") . '</div>';
+
 // The rows of the open tab: every row cites the form and the box it
 // feeds, the sources stay the cards and the lists of the part 1.
 $report = new ImmoFiscalReport($db);

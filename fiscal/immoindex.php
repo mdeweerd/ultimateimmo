@@ -76,7 +76,8 @@ $familyarray = array(
 	array('MenuImmoPropertyTransfer', '/ultimateimmo/transfer/immoproperty_transfer_list.php'),
 	array('MenuImmoMeubleStatement', '/ultimateimmo/meuble/immo_meuble_statement_list.php'),
 	array('MenuImmoScpi', '/ultimateimmo/scpi/immoscpi_list.php'),
-	array('MenuImmoValuation', '/ultimateimmo/valuation/immovaluation_list.php')
+	array('MenuImmoValuation', '/ultimateimmo/valuation/immovaluation_list.php'),
+	array('MenuImmoValuationCharts', '/ultimateimmo/valuation/immovaluation_charts.php')
 );
 print '<div class="div-table-responsive">';
 print '<table class="noborder centpercent">';
