@@ -565,3 +565,12 @@ Step 58. The specimen previews of the document templates read
   a preview redirects to the PDF it built, the smoke follows the
   redirect and requires the %PDF magic of the target, so a
   broken build that renders the admin page back fails the run.
+
+Step 59. The specimen walk caught the template queries that no
+  page ever ran: the bail vide carried two dead SELECT blocks
+  (rows fetched, never read, one of them joining a table that
+  never existed) and the quittance sorted its prior balance
+  receipts by an echeance column that does not exist, its
+  paid-date fallback reading the same missing property on the
+  receipt object; the dead blocks leave and the reads point at
+  date_echeance.

@@ -1644,6 +1644,11 @@ makes it possible.
       the page smoke walks the three Apercu URLs of the receipt
       admin page, follows the redirect of a preview and requires
       the %PDF magic of its target.
+- [x] Step 59, the specimen walk caught the template queries that
+      no page ever ran: the two dead SELECT blocks of the bail
+      vide (one joining a table that never existed) leave, the
+      prior balance of the quittance sorts by date_echeance and
+      its paid-date fallback reads the same property.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
