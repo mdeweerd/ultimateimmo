@@ -1655,6 +1655,14 @@ makes it possible.
       seeded row on the page) and the rent and receipt lists open
       on their main columns only, the total of the rent and its
       charges reading Loy+Chg.
+- [x] Step 61, the owner card answers on its forms too: the
+      create and edit forms pick their thirdparty through the
+      searchable company select of the core and their owner type
+      through a select that reads the ref of the type with its
+      label beside it, the share inputs of the Other info tab
+      read maxwidth100, and the demo test case leaves the index
+      page of the fiscalite families (its left menu entry and its
+      own page stay).
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
