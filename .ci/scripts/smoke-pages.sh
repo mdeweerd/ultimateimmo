@@ -707,6 +707,22 @@ if [ -n "${crawlseed}" ]; then
 	if [ -n "${crawlbuilding}" ]; then
 		seededcard 'building note of the Lot button' "/custom/ultimateimmo/building/immobuilding_note.php?id=${crawlbuilding}"
 	fi
+
+	# The receipt list opens the way a user reaches it and must hold
+	# the rows the seed just created: the chained receipt carries no
+	# thirdparty and the standalone one carries no renter either, and
+	# the list used to inner-join both tables, hiding every receipt
+	# of the demo behind an empty page.
+	receiptlistfile="${tmp}/seeded-_custom_ultimateimmo_receipt_immoreceipt_list.php.html"
+	seededcard 'receipt list' "/custom/ultimateimmo/receipt/immoreceipt_list.php"
+	if [ -f "${receiptlistfile}" ]; then
+		for ref in UITESTBUTTON-RECEIPT UITESTBUTTON-STANDALONE; do
+			if ! grep -qF -- "${ref}" "${receiptlistfile}"; then
+				echo "ERROR: the receipt list holds no ${ref} row, a receipt without a thirdparty or a renter must stay listed"
+				failed=1
+			fi
+		done
+	fi
 fi
 
 # The REST routes of the module run against the same instance, the
