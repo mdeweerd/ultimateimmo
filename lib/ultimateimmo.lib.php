@@ -96,6 +96,15 @@ function ultimateimmoAdminPrepareHead()
 	$head[$h][2] = 'dict';
 	$h++;
 
+	// The data page joins the setup tabs: the left menu entry of
+	// the descriptor only writes itself at the first activation
+	// of the module, so the instances activated earlier need the
+	// tab bar to reach the export and the import.
+	$head[$h][0] = dol_buildpath("/ultimateimmo/admin/immodata.php", 1);
+	$head[$h][1] = $langs->trans("ImmoDataTitle");
+	$head[$h][2] = 'data';
+	$h++;
+
 	$head[$h][0] = dol_buildpath("/ultimateimmo/admin/about.php", 1);
 	$head[$h][1] = $langs->trans("About");
 	$head[$h][2] = 'about';
