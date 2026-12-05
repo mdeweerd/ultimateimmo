@@ -1856,6 +1856,48 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS = 1;
 		}
 
+		// The diagnostics read their documents apart
+		// (SPECIFICATION.md, diagnostics section): the uploaded
+		// files move to their own table, one row per file, because
+		// a single file often carries several diagnostics and one
+		// file can serve several types. The sql files carry the
+		// table and the fk_doc and fk_replaces columns on a fresh
+		// installation, the migration adds them to an installation
+		// activated with an older version, guarded by its own
+		// const, and the duplicate column and table errors of a
+		// fresh installation are ignored. The migration then
+		// backfills the doc rows from the legacy occurrences that
+		// carry their file inline: one doc row per legacy
+		// occurrence, the occurrence keeps its inline filename so
+		// the rows written before the split stay readable either
+		// way.
+		if (empty($conf->global->ULTIMATEIMMO_DIAG_SCHEMA)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_diagnostic ADD COLUMN fk_doc integer NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_diagnostic ADD COLUMN fk_replaces integer NULL");
+
+			$resql = $this->db->query("SELECT rowid, entity, fk_property, filename, fk_user_creat FROM " . MAIN_DB_PREFIX . "ultimateimmo_diagnostic"
+				. " WHERE fk_doc IS NULL AND filename IS NOT NULL AND filename <> ''");
+			if ($resql) {
+				while ($obj = $this->db->fetch_object($resql)) {
+					$entity = (isset($obj->entity) && (int) $obj->entity > 0) ? (int) $obj->entity : 1;
+					$this->db->query("INSERT INTO " . MAIN_DB_PREFIX . "ultimateimmo_diagnostic_doc"
+						. " (ref, entity, fk_property, label, filename, date_creation, fk_user_creat, status)"
+						. " VALUES ('', " . $entity . ", " . ((int) $obj->fk_property) . ", '"
+						. $this->db->escape($obj->filename) . "', '" . $this->db->escape($obj->filename) . "', '"
+						. $this->db->idate(dol_now()) . "', " . ((int) $obj->fk_user_creat) . ", 1)");
+					$docid = (int) $this->db->last_insert_id(MAIN_DB_PREFIX . "ultimateimmo_diagnostic_doc");
+					if ($docid > 0) {
+						$this->db->query("UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_diagnostic_doc SET ref = " . $docid . " WHERE rowid = " . $docid);
+						$this->db->query("UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_diagnostic SET fk_doc = " . $docid . " WHERE rowid = " . ((int) $obj->rowid));
+					}
+				}
+				$this->db->free($resql);
+			}
+
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_DIAG_SCHEMA', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_DIAG_SCHEMA = 1;
+		}
+
 		// The syndic classification of the fiscal lot (SPECIFICATION.md,
 		// Fiscalite section): the invoiced total read on the syndic
 		// invoice on the call of funds, and on each line the
