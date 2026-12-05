@@ -282,7 +282,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 			$paiement = new ImmoPayment($this->db);
 			$result = $paiement->fetch_by_loyer((int) $object->rowid);
 
-			if (!empty($object->id)) {
+			if (!empty($object->id) || !empty($object->specimen)) {
 				// New page
 				$pdf->AddPage();
 				$pagenb++;
@@ -304,12 +304,12 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$pdf->MultiCell($widthbox, 0, $outputlangs->convToOutputCharset($text), 0, 'R');
 
 				// Bloc Quittance de loyer
-				$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 15);
+				$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 13);
 				$pdf->SetXY($posX, $posY);
 				if ($object->paye != 1) {
-					$pdf->MultiCell($widthbox, 3, $outputlangs->convToOutputCharset('Appel de loyer'), 1, 'C');
+					$pdf->MultiCell($widthbox, 7, $outputlangs->convToOutputCharset('Appel de loyer'), 1, 'C');
 				} else {
-					$pdf->MultiCell($widthbox, 3, $outputlangs->convToOutputCharset('Quittance de loyer'), 1, 'C');
+					$pdf->MultiCell($widthbox, 7, $outputlangs->convToOutputCharset('Quittance de loyer'), 1, 'C');
 				}
 
 				$pdf->SetFont(pdf_getPDFFont($outputlangs), '', 13);
@@ -317,7 +317,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$pdf->SetXY($posX, $posY);
 
 				$period = $object->label;
-				$pdf->MultiCell($widthbox, 3, $period, 1, 'C', 0);
+				$pdf->MultiCell($widthbox, 7, $period, 1, 'C', 0);
 
 				/*
 				$pdf->SetFont(pdf_getPDFFont($outputlangs), 'ID', 13);
@@ -337,21 +337,56 @@ class pdf_quittance extends ModelePDFUltimateimmo
 					$amountalreadypaid = price($object->getSommePaiement(), 0, $outputlangs, 1, -1, -1, $conf->currency);
 				}
 				if ($amountalreadypaid  > 0) {
-					$text = 'Reçu de ' . $renter->civilite . '' . $renter->firstname . ' ' . $renter->lastname . ' la somme de ' . $amountalreadypaid . "\n";;
+					$text = 'Reçu de ' . $renter->getFullName($outputlangs) . ' la somme de ' . $amountalreadypaid . "\n";
 
 					$dtpaiement = $paiement->date_payment;
 
 					if (empty($dtpaiement)) {
-						$dtpaiement = $object->echeance;
+						$dtpaiement = $object->date_echeance;
 					}
-					$text .= 'le ' . dol_print_date($dtpaiement, 'day') . ' pour loyer et accessoires des locaux sis au : ' . $property->address . ' ' . $property->zip . ' ' . $property->town . ' en paiement du terme du ' . dol_print_date($object->date_start, 'daytext') . ' au ' . dol_print_date($object->date_end, 'daytext') . "\n";
+					if (!empty($dtpaiement)) {
+						$text .= 'le ' . dol_print_date($dtpaiement, 'day') . ' pour loyer et accessoires des locaux sis au : ' . $property->address . ' ' . $property->zip . ' ' . $property->town . "\n";
+					} else {
+						$text .= 'pour loyer et accessoires des locaux sis au : ' . $property->address . ' ' . $property->zip . ' ' . $property->town . "\n";
+					}
+					// The term reads only when the record carries it:
+					// dol_print_date on an empty timestamp logs a
+					// deprecation warning.
+					if (!empty($object->date_start) && !empty($object->date_end)) {
+						$text .= 'en paiement du terme du ' . dol_print_date($object->date_start, 'daytext') . ' au ' . dol_print_date($object->date_end, 'daytext') . "\n";
+					}
+					// The payment mode reads the way the invoices do:
+					// the stored payment carries its dictionary mode
+					// (fk_mode_reglement points at c_paiement) and
+					// its number (the cheque or the transfer
+					// reference).
+					if ($paiement->id > 0) {
+						$paymentfull = new ImmoPayment($this->db);
+						if ($paymentfull->fetch((int) $paiement->id) > 0 && !empty($paymentfull->fk_mode_reglement)) {
+							$sqlmode = "SELECT cp.libelle AS libelle";
+							$sqlmode .= " FROM " . MAIN_DB_PREFIX . "c_paiement AS cp";
+							$sqlmode .= " WHERE cp.id = " . (int) $paymentfull->fk_mode_reglement;
+							$resqlmode = $this->db->query($sqlmode);
+							if ($resqlmode) {
+								$objmode = $this->db->fetch_object($resqlmode);
+								$this->db->free($resqlmode);
+								if ($objmode && $objmode->libelle !== '') {
+									$text .= 'Mode de paiement : ' . $objmode->libelle;
+									if (!empty($paymentfull->num_payment)) {
+										$text .= ' (n° ' . $paymentfull->num_payment . ')';
+									}
+									$text .= "\n";
+								}
+							}
+						}
+					}
 
 					$pdf->MultiCell($widthbox, 0, $outputlangs->convToOutputCharset($text), 1, 'L');
 				}
 				$posY = $pdf->getY();
-				$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 15);
+				$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 13);
 				$pdf->SetXY($posX, $posY);
-				$pdf->MultiCell($widthbox, 3, $outputlangs->convToOutputCharset('Détail'), 1, 'C');
+				$pdf->MultiCell($widthbox, 7, $outputlangs->convToOutputCharset('Détail'), 1, 'C');
 
 				$posY = $pdf->getY();
 				$pdf->SetXY($posX, $posY);
@@ -366,20 +401,24 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				}
 				$text .= '<tr>';
 				$text .= '<td> ' . chr(127) . ' Loyer nu</td>';
-				$text .= '<td align="right">' . price($object->rentamount, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</td>';
+				$text .= '<td align="right"><b>' . price($object->rentamount, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</b></td>';
 				$text .= '</tr>';
-				if ($object->vat > 0) {
+				// The receipt table carries no vat column (the
+				// object reads vat_amount), so the plain read
+				// warns on a real receipt: the guard reads the
+				// way the other guarded blocks do.
+				if (!empty($object->vat)) {
 					$text .= '<tr>';
-					$text .= '<td> ' . chr(127) . ' TVA : ' . price($object->vat, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</td>';
+					$text .= '<td> ' . chr(127) . ' TVA : <b>' . price($object->vat, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</b></td>';
 					$text .= '</tr>';
 				}
 				$text .= '<tr>';
 				$text .= '<td> ' . chr(127) . ' Charges / Provisions de Charges</td>';
-				$text .= '<td align="right">' . price($object->chargesamount, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</td>';
+				$text .= '<td align="right"><b>' . price($object->chargesamount, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</b></td>';
 				$text .= '</tr>';
 				$text .= '<tr>';
 				$text .= '<td> ' . chr(127) . ' Montant total du terme</td>';
-				$text .= '<td align="right">' . price($object->total_amount, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</td>';
+				$text .= '<td align="right"><b>' . price($object->total_amount, 0, $outputlangs, 1, -1, -1, $conf->currency) . '</b></td>';
 				$text .= '</tr>';
 
 				$sql = "SELECT p.rowid, p.fk_receipt, p.date_payment as dp, p.amount, p.note_public as type, il.total_amount ";
@@ -441,7 +480,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as il";
 				$sql .= " WHERE il.balance<>0 AND paye=0 "; //AND date_start<'" . $this->db->idate($object->date_start) . "'";
 				$sql .= " AND fk_property=" . $object->fk_property . " AND fk_renter=" . $object->fk_renter;
-				$sql .= " ORDER BY echeance ASC";
+				$sql .= " ORDER BY il.date_echeance ASC";
 
 				dol_syslog(get_class($this) . ':: loyerAnterieur sql=' . $sql, LOG_DEBUG);
 				$resql = $this->db->query($sql);
@@ -460,10 +499,10 @@ class pdf_quittance extends ModelePDFUltimateimmo
 
 						$widthbox = $this->page_largeur - $this->marge_gauche - $this->marge_droite;
 
-						$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 15);
+						$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 13);
 						$pdf->SetXY($posX, $posY);
 						$pdf->MultiCell($widthbox,
-							3,
+							7,
 							$outputlangs->convToOutputCharset('Rappel Solde Anterieur'),
 							1,
 							'C'
@@ -482,7 +521,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 							$objp = $this->db->fetch_object($resql);
 
 							$text .= '<tr class="oddeven">';
-							$text .= '<td>' . $objp->name . "</td>";
+							$text .= '<td>' . $objp->label . "</td>";
 							$text .= "<td align=\"right\">" . price($objp->balance, 0, $outputlangs, 1, -1, -1, $conf->currency) . "</td>";
 							$text .= "</tr>";
 
@@ -527,7 +566,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 						$posY = $pdf->getY();
 						$widthbox = $this->page_largeur - $this->marge_gauche - $this->marge_droite;
 
-						$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 15);
+						$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 13);
 						$pdf->SetXY($posX, $posY);
 
 						if ($totaldue > 0) {
@@ -537,7 +576,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 						}
 
 						$pdf->MultiCell($widthbox,
-							3,
+							7,
 							$outputlangs->convToOutputCharset($title),
 							1,
 							'C'
@@ -741,7 +780,9 @@ class pdf_quittance extends ModelePDFUltimateimmo
 			$pdf->MultiCell($w, 3, $outputlangs->transnoentities("DateDue") . " : " . dol_print_date($object->date_echeance, "day", false, $outputlangs, true), '', 'R');
 		}
 
-		if ($object->thirdparty->code_client) {
+		// The specimen of a preview carries no thirdparty, and a
+		// receipt of a thirdparty holder may carry none either.
+		if (!empty($object->thirdparty->code_client)) {
 			$posy += 3;
 			$pdf->SetXY($posx, $posy);
 			$pdf->SetTextColor(0, 0, 60);
@@ -859,7 +900,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 	private function _pagefoot(&$pdf, $object, $outputlangs, $hidefreetext = 0)
 	{
 		global $conf;
-		$showdetails=$conf->global->MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS;
+		$showdetails = getDolGlobalString('MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS');
 		return pdf_pagefoot($pdf, $outputlangs, 'INVOICE_FREE_TEXT', $this->emetteur, $this->marge_basse, $this->marge_gauche, $this->page_hauteur, $object, $showdetails, $hidefreetext);
 	}
 
@@ -1007,7 +1048,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 			),
 			'border-left' => true, // add left line separator
 		);
-		if ($conf->global->PRODUCT_USE_UNITS) {
+		if (getDolGlobalInt('PRODUCT_USE_UNITS')) {
 			$this->cols['unit']['status'] = true;
 		}
 

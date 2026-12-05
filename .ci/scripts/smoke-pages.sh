@@ -75,6 +75,20 @@ tmp=$(mktemp -d)
 failed=0
 for page in "${pages[@]}"; do
 	body="${tmp}/page-$(echo "${page}" | tr '/?=&' '____').html"
+	# The marker every answer of the page must carry: the pages of
+	# the module print the Dolibarr main area (id-right), the css,
+	# js, ajax and public endpoints emit their own payload, and a
+	# specimen preview answers with the redirect to the PDF it
+	# just built, so its followed target must carry the PDF magic.
+	expect='id="id-right"'
+	case "${page}" in
+		/custom/ultimateimmo/css/*|/custom/ultimateimmo/js/*|/custom/ultimateimmo/ajax/*|/custom/ultimateimmo/public/*)
+			expect=''
+			;;
+		*action=specimen*)
+			expect='%PDF'
+			;;
+	esac
 	code=$(curl -sS -o "${body}" -w '%{http_code}' "http://127.0.0.1:${port}${page}")
 	# The built-in server writes the PHP errors to its own log, and
 	# Dolibarr prints them in the page as well when it is not in
@@ -90,7 +104,7 @@ for page in "${pages[@]}"; do
 		# fails the run.
 		if [ "${code}" = "301" ] || [ "${code}" = "302" ] || [ "${code}" = "303" ] || [ "${code}" = "307" ]; then
 			code2=$(curl -sS -L -o "${body}" -w '%{http_code}' "http://127.0.0.1:${port}${page}")
-			if [ "${code2}" = "200" ] && grep -qF -- 'id="id-right"' "${body}"; then
+			if [ "${code2}" = "200" ] && grep -qF -- "${expect}" "${body}"; then
 				echo "  ${code}  ${page}  (${location})"
 				continue
 			fi
@@ -103,18 +117,14 @@ for page in "${pages[@]}"; do
 		failed=1
 	else
 		# A page that answers 200 without its feature is the "200 with
-		# the error inside" failure the CI must catch. The pages of this
-		# module all print the Dolibarr main area (id-right), which a
-		# forbidden zone or an empty shell of main.inc.php does not;
-		# the endpoints that emit CSS/JS/JSON instead of a page (css,
-		# js, ajax, public) carry no such marker and only need the 200
-		# and the no-PHP-error checks above.
-		expect='id="id-right"'
-		case "${page}" in
-			/custom/ultimateimmo/css/*|/custom/ultimateimmo/js/*|/custom/ultimateimmo/ajax/*|/custom/ultimateimmo/public/*)
-				expect=''
-				;;
-		esac
+		# the error inside" failure the CI must catch. The pages of
+		# this module all print the Dolibarr main area, the id-right
+		# marker of the expect computed above, which a forbidden
+		# zone or an empty shell of main.inc.php does not; the
+		# endpoints that emit CSS/JS/JSON instead of a page carry no
+		# marker and only need the 200 and the no-PHP-error checks
+		# above, and a specimen preview that renders its admin page
+		# back instead of the PDF answers without its %PDF marker.
 		if [ -n "${expect}" ] && ! grep -qF -- "${expect}" "${body}"; then
 			# The page text says what the markers cannot: an empty shell
 			# of main.inc.php, a forbidden zone or an unexpected answer all
@@ -521,6 +531,221 @@ compteur_workflow() {
 	echo "  ok   the compteur card add, read, edit, delete (compteur id ${compteurid})"
 }
 compteur_workflow
+
+# The button crawl of the module pages: the CSRF protection of the
+# core (MAIN_SECURITY_CSRF_WITH_TOKEN at its default 3 on both
+# versions of the matrix) refuses every GET action outside a short
+# exempt list (create, edit, presend, preview and friends), so an
+# action button without its token answers the refusal page instead
+# of its feature: the Lot fiscal button of the property card and
+# the export buttons of the declarations page answered the refusal
+# this way. The crawl is generic on purpose: it seeds one owner
+# and one validated property through the class API, opens the
+# entry pages in one session (the property card, the 2042SPE and
+# the IFI tabs of the declarations page of the seeded owner),
+# then follows EVERY button the module pages render (the anchors
+# of the butAction family), page after page up to two levels,
+# judging each answer: the HTML pages carry the Dolibarr main
+# area, no refusal and no PHP error, and the streamed downloads
+# (the PDF and spreadsheet exports) answer non-empty. A button
+# without its token fails the crawl with its refusal, so the run
+# stays green only while every button the module renders works,
+# the buttons of a new page enter the crawl the day the page
+# joins the entries.
+crawlseed=$(php "$(dirname "$0")/seed-button-data.php" 2>&1) || {
+	echo "${crawlseed}"
+	echo "ERROR: the button crawl cannot seed its owner and property"
+	failed=1
+	crawlseed=""
+}
+crawldir="${tmp}/crawl"
+mkdir -p "${crawldir}"
+: > "${crawldir}/seen.txt"
+crawljar="${crawldir}/jar.txt"
+crawlyear=$(date +%Y)
+crawlqueue=()
+if [ -n "${crawlseed}" ]; then
+	crawlowner=${crawlseed##*OWNERID=}
+	crawlowner=${crawlowner%%[!0-9]*}
+	crawlproperty=${crawlseed##*PROPERTYID=}
+	crawlproperty=${crawlproperty%%[!0-9]*}
+	crawlrenter=${crawlseed##*RENTERID=}
+	crawlrenter=${crawlrenter%%[!0-9]*}
+	crawlrent=${crawlseed##*RENTID=}
+	crawlrent=${crawlrent%%[!0-9]*}
+	crawlreceipt=${crawlseed##*RECEIPTID=}
+	crawlreceipt=${crawlreceipt%%[!0-9]*}
+	crawlpayment=${crawlseed##*PAYMENTID=}
+	crawlpayment=${crawlpayment%%[!0-9]*}
+	crawlcompteur=${crawlseed##*COMPTEURID=}
+	crawlcompteur=${crawlcompteur%%[!0-9]*}
+	crawlqueue=(
+		"0|${base}/custom/ultimateimmo/property/immoproperty_card.php?id=${crawlproperty}"
+		"0|${base}/custom/ultimateimmo/fiscal/immodeclarations.php?form=2042SPE&year=${crawlyear}&fk_owner=${crawlowner}"
+		"0|${base}/custom/ultimateimmo/fiscal/immodeclarations.php?form=IFI&year=${crawlyear}&fk_owner=${crawlowner}"
+	)
+fi
+crawlcount=0
+crawlopened=0
+while [ "${#crawlqueue[@]}" -gt 0 ] && [ "${crawlcount}" -lt 60 ]; do
+	crawlentry="${crawlqueue[0]}"
+	crawlqueue=("${crawlqueue[@]:1}")
+	crawldepth="${crawlentry%%|*}"
+	crawlurl="${crawlentry#*|}"
+	# Every page opens once, whatever token its link carried: the
+	# key strips the token and the anchor of the address.
+	crawlkey=$(printf '%s' "${crawlurl}" | sed -e 's/[?&]token=[0-9a-f]*$//' -e 's/[?&]token=[0-9a-f]*&/\&/g' -e 's/#.*//')
+	if grep -qxF -- "${crawlkey}" "${crawldir}/seen.txt"; then
+		continue
+	fi
+	echo "${crawlkey}" >> "${crawldir}/seen.txt"
+	crawlcount=$((crawlcount + 1))
+	crawlfile="${crawldir}/page-$(echo "${crawlkey}" | tr '/?=&' '____').html"
+	crawlanswer=$(curl -sS -L -o "${crawlfile}" -w '%{http_code} %{content_type}' -b "${crawljar}" -c "${crawljar}" "${crawlurl}")
+	crawlcode="${crawlanswer%% *}"
+	crawltype="${crawlanswer#* }"
+	if [ "${crawlcode}" != "200" ]; then
+		echo "ERROR: the button page ${crawlkey} answered ${crawlcode}"
+		failed=1
+		continue
+	fi
+	case "${crawltype}" in
+		text/html*)
+		if grep -qiE 'refused by CSRF protection' "${crawlfile}"; then
+			echo "ERROR: the button page ${crawlkey} answers the CSRF refusal (a link to it carries no token)"
+			failed=1
+		elif grep -qiE '(Fatal error|Parse error|Uncaught [A-Za-z]*(Error|Exception)|(Warning|Deprecated|Notice):.*on line)' "${crawlfile}"; then
+			echo "ERROR: the button page ${crawlkey} holds a PHP error or warning"
+			failed=1
+		elif ! grep -qF -- 'id="id-right"' "${crawlfile}"; then
+			echo "ERROR: the button page ${crawlkey} answers without the Dolibarr main area"
+			failed=1
+		else
+			echo "  200  ${crawlkey}  ($(wc -c < "${crawlfile}") bytes)"
+			crawlopened=$((crawlopened + 1))
+			# The buttons the page renders continue the crawl, the
+			# anchors of the butAction family only: the walk clicks
+			# the buttons of the module, not its tabs or its lists.
+			if [ "${crawldepth}" -lt 2 ]; then
+				perl -0777 -ne 'while (/<a\b([^>]*)>/g) { $t=$1; if ($t =~ /class="[^"]*butAction/ && $t =~ /href="([^"]*)"/) { my $h=$1; print "$h\n" unless $h =~ /^#/; } }' "${crawlfile}" > "${crawldir}/hrefs.txt"
+				while IFS= read -r crawlhref; do
+					[ -n "${crawlhref}" ] || continue
+					crawlhref=${crawlhref//&amp;/\&}
+					case "${crawlhref}" in
+						/custom/ultimateimmo/*) ;;
+						*) continue ;;
+					esac
+					crawlqueue+=("$((crawldepth + 1))|${base}${crawlhref}")
+				done < "${crawldir}/hrefs.txt"
+			fi
+		fi
+		;;
+		*)
+		if [ "$(wc -c < "${crawlfile}")" -lt 100 ]; then
+			echo "ERROR: the button page ${crawlkey} streams only $(wc -c < "${crawlfile}") byte(s) of ${crawltype}"
+			failed=1
+		else
+			echo "  200  ${crawlkey}  (download ${crawltype%,} $(wc -c < "${crawlfile}") bytes)"
+			crawlopened=$((crawlopened + 1))
+		fi
+		;;
+	esac
+done
+# The two reported regressions stay under a structural check as
+# well: the property card renders the Lot fiscal button with its
+# token and the declarations page renders the exports with theirs.
+if [ -n "${crawlseed}" ]; then
+	if ! grep -rqF -- 'action=makebuilding&amp;token=' "${crawldir}"; then
+		echo "ERROR: the crawl found no Lot fiscal button with its CSRF token"
+		failed=1
+	fi
+	if ! grep -rqF -- 'action=pdf&amp;token=' "${crawldir}"; then
+		echo "ERROR: the crawl found no PDF export button with its CSRF token"
+		failed=1
+	fi
+	# The declarations page keeps its owner preselected from its
+	# fk_owner parameter.
+	if ! grep -rqF -- "<option value=\"${crawlowner}\" selected>" "${crawldir}"; then
+		echo "ERROR: the crawl found no declarations page with its owner preselected from the fk_owner parameter"
+		failed=1
+	fi
+	if [ "${crawlopened}" -lt 8 ]; then
+		echo "ERROR: the button crawl opened only ${crawlopened} page(s) of the module, the walk expects the cards and the exports of the seeded record"
+		failed=1
+	fi
+fi
+
+# The seeded card walk of the rental chain: the plain walk of
+# .ci/smoke-pages.txt opens every page without its record id, so
+# the paths a fetched record runs never executed: the note pages
+# short-circuit their upload dir without an id and the renter
+# card never read its thirdparty, so the two warnings the review
+# reported stayed invisible to the smoke. The seed prints the ids
+# of the chain it builds and the walk opens each record the way a
+# user reaches it after the demo or a real entry: the cards of
+# the owner, the renter (whose record carries no thirdparty), the
+# lease, the receipt and the payment, the note page of the meter
+# and the value evolution graph of the property (whose seed
+# valuation lets the page run its chart path, the plain walk
+# opening the same page without any id never reaching the engine
+# behind it), each judged on its body the way the crawl judges
+# its pages. The building the Lot button of the crawl created joins
+# the walk: its note page carries the same guard.
+if [ -n "${crawlseed}" ]; then
+	seededcard() {
+		# seededcard <label> <path>
+		dict_request "${tmp}/seeded-$(echo "$2" | tr '/?=&' '____').html" "the seeded ${1}" "$2" -b "${crawljar}" -c "${crawljar}"
+	}
+	seededcard 'owner card' "/custom/ultimateimmo/owner/immoowner_card.php?id=${crawlowner}"
+	seededcard 'renter card without thirdparty' "/custom/ultimateimmo/renter/immorenter_card.php?id=${crawlrenter}"
+	seededcard 'lease card' "/custom/ultimateimmo/rent/immorent_card.php?id=${crawlrent}"
+	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
+	seededcard 'payment card' "/custom/ultimateimmo/payment/immopayment_card.php?id=${crawlpayment}"
+	seededcard 'value evolution graph of the property' "/custom/ultimateimmo/valuation/immovaluation_graph.php?id=${crawlproperty}"
+	seededcard 'meter note' "/custom/ultimateimmo/compteur/immocompteur_note.php?id=${crawlcompteur}"
+	crawlbuilding=$(grep -rhoE 'immobuilding_card\.php\?id=[0-9]+' "${crawldir}" 2>/dev/null | head -1 | grep -oE '[0-9]+$' || true)
+	if [ -n "${crawlbuilding}" ]; then
+		seededcard 'building note of the Lot button' "/custom/ultimateimmo/building/immobuilding_note.php?id=${crawlbuilding}"
+	fi
+
+	# The receipt list opens the way a user reaches it and must hold
+	# the rows the seed just created: the chained receipt carries no
+	# thirdparty and the standalone one carries no renter either, and
+	# the list used to inner-join both tables, hiding every receipt
+	# of the demo behind an empty page.
+	receiptlistfile="${tmp}/seeded-_custom_ultimateimmo_receipt_immoreceipt_list.php.html"
+	seededcard 'receipt list' "/custom/ultimateimmo/receipt/immoreceipt_list.php"
+	if [ -f "${receiptlistfile}" ]; then
+		for ref in UITESTBUTTON-RECEIPT UITESTBUTTON-STANDALONE; do
+			if ! grep -qF -- "${ref}" "${receiptlistfile}"; then
+				echo "ERROR: the receipt list holds no ${ref} row, a receipt without a thirdparty or a renter must stay listed"
+				failed=1
+			fi
+		done
+	fi
+
+	# The Quittance button of the receipt card builds the PDF the
+	# way a user reads it (the maintenance chat of the 2026-12-05:
+	# the generation of a document never ran in the smoke, its
+	# warnings stayed invisible): the walk opens the card, takes
+	# the builddoc link with its token and follows it, the answer
+	# judged like any page, then requires the generated file listed
+	# by the documents area of the card.
+	receiptcardfile="${tmp}/seeded-_custom_ultimateimmo_receipt_immoreceipt_card.php_id_${crawlreceipt}.html"
+	builddochref=$(grep -oE 'action=builddoc&amp;id=[0-9]+&amp;token=[0-9a-f]+' "${receiptcardfile}" 2>/dev/null | head -1 || true)
+	if [ -z "${builddochref}" ]; then
+		echo "ERROR: the receipt card carries no builddoc link with its token, the Quittance button cannot generate"
+		failed=1
+	else
+		builddocurl="/custom/ultimateimmo/receipt/immoreceipt_card.php?${builddochref//&amp;/&}"
+		if dict_request "${tmp}/builddoc-receipt.html" "the quittance build of the seeded receipt" "${builddocurl}" -b "${crawljar}" -c "${crawljar}"; then
+			if ! grep -qF -- 'UITESTBUTTON-RECEIPT.pdf' "${tmp}/builddoc-receipt.html"; then
+				echo "ERROR: the answer of the quittance build lists no UITESTBUTTON-RECEIPT.pdf, the generation wrote no file"
+				failed=1
+			fi
+		fi
+	fi
+fi
 
 # The REST routes of the module run against the same instance, the
 # way an api client does (the router serves the api entry with the

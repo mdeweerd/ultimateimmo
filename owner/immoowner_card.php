@@ -123,7 +123,25 @@ if (empty($reshook)) {
 	include DOL_DOCUMENT_ROOT.'/core/actions_builddoc.inc.php';
 
 	if ($action == 'set_thirdparty' && $permissiontoadd) {
-		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', '', 'date', '', $user, 'IMMOOWNER_MODIFY');
+		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', null, '', 'rowid', $user, 'IMMOOWNER_MODIFY');
+	}
+	// Action to create and link the thirdparty of the owner from
+	// the card (request #23 of demandes.md): the societe reads the
+	// name and the contact columns of the owner through the class
+	// method, so the free-text societe column never duplicates
+	// what the thirdparty already carries.
+	if ($action == 'createthirdparty' && $permissiontoadd && $id > 0) {
+		if ($object->fetch($id) > 0) {
+			$socidcreated = $object->createThirdparty($user);
+			if ($socidcreated > 0) {
+				setEventMessages($langs->trans("ImmoOwnerThirdpartyCreated"), null);
+			} elseif ($socidcreated == 0) {
+				setEventMessages($langs->trans("ImmoOwnerThirdpartyExists"), null, 'warnings');
+			} else {
+				setEventMessages($object->error, $object->errors, 'errors');
+			}
+		}
+		$action = '';
 	}
 	if ($action == 'classin' && $permissiontoadd) {
 		$object->setProject(GETPOSTINT('projectid'));
@@ -268,6 +286,17 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	if ($socid > 0)
 		$res = $soc->fetch($socid);
 
+	// The copropriete shares of the owner read in one query for
+	// the banner and the tables below: the memberships (the lots
+	// the owner carries on the properties of another owner, the
+	// SCI of an associe the usual case) and the associes (the lots
+	// the other owners carry on its own properties).
+	$memberships = $object->fetchMemberships();
+	if ($memberships === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$memberships = array();
+	}
+
 	$morehtmlref = '<div class="refidno">';
 
 	// Thirdparty
@@ -305,6 +334,20 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		}
 	}
 
+	// The SCIs the owner is an associe of read in the banner:
+	// one link each, the shares tables below carry the detail.
+	if (count($memberships) > 0) {
+		$coseen = array();
+		$colinks = array();
+		foreach ($memberships as $membership) {
+			if (!isset($coseen[$membership['coid']])) {
+				$coseen[$membership['coid']] = true;
+				$colabel = $membership['coname'] !== '' ? $membership['coname'] : $membership['coref'];
+				$colinks[] = '<a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . $membership['coid'] . '">' . dol_escape_htmltag($colabel) . '</a>';
+			}
+		}
+		$morehtmlref .= '<br>' . $langs->trans('ImmoOwnerAssocieOf') . ' : ' . join(', ', $colinks);
+	}
 	$morehtmlref .= '</div>';
 
 	dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref);
@@ -325,6 +368,143 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_view.tpl.php';
 
 	print '</table>';
+	print '</div>';
+	print '<div class="fichehalfright">';
+	print '<div class="underbanner clearboth"></div>';
+
+	// The copropriete memberships of the owner: the lots it
+	// carries on the properties of another owner, the SCI of an
+	// associe the usual case, with their links and their
+	// tantiemes.
+	if (count($memberships) > 0) {
+		print load_fiche_titre($langs->trans('ImmoOwnerAssocieOf'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('ImmoOwnerCoOwner') . '</td>';
+		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
+		print '<td>' . $langs->trans('ImmoCoproLot') . '</td>';
+		print '<td class="right">' . $langs->trans('ImmoCoproLotTantiemes') . '</td>';
+		print '</tr>';
+		foreach ($memberships as $membership) {
+			$colabel = $membership['coname'] !== '' ? $membership['coname'] : $membership['coref'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . $membership['coid'] . '">' . dol_escape_htmltag($colabel) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $membership['propertyid'] . '">' . dol_escape_htmltag($membership['propertyref']) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/copro/immocoprolot_card.php', 1) . '?id=' . $membership['lotid'] . '">' . dol_escape_htmltag($membership['lotref']) . '</a></td>';
+			print '<td class="right">' . (int) $membership['tantiemes'] . ' / ' . (int) $membership['totaltantiemes'] . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	// The properties of the owner with their renters: the five
+	// first, the label opening the property card, every renter of a
+	// property in the same cell on its own line with the balance of
+	// its account beside it, the SeeAll links opening the property
+	// list filtered on the record and the renter list filtered on
+	// its leases.
+	$ownerproperties = $object->fetchProperties();
+	if ($ownerproperties === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$ownerproperties = array();
+	}
+	$propertyrenters = $object->fetchPropertyRenters();
+	if ($propertyrenters === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$propertyrenters = array();
+	}
+	if (count($ownerproperties) > 0) {
+		$morehtmlseeproperties = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/property/immoproperty_list.php', 1) . '?search_fk_owner=' . $object->id);
+		$morehtmlseeproperties .= ' ' . dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1) . '?ownerid=' . $object->id);
+		print load_fiche_titre($langs->trans('ImmoOwnerPropertiesAndRenters'), $morehtmlseeproperties, '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
+		print '<td>' . $langs->trans('Label') . '</td>';
+		print '<td>' . $langs->trans('ImmoRenter') . '</td>';
+		print '<td class="right">' . $langs->trans('ImmoRenterBalance') . '</td>';
+		print '</tr>';
+		foreach (array_slice($ownerproperties, 0, 5) as $ownerproperty) {
+			$propertylabel = $ownerproperty['propertylabel'] !== '' ? $ownerproperty['propertylabel'] : $ownerproperty['propertyref'];
+			$renterlinks = array();
+			$renterbalances = array();
+			foreach ($propertyrenters as $propertyrenter) {
+				if ((int) $propertyrenter['propertyid'] !== (int) $ownerproperty['propertyid']) {
+					continue;
+				}
+				$renterlabel = $propertyrenter['rentername'] !== '' ? $propertyrenter['rentername'] : $propertyrenter['renterref'];
+				$renterlinks[] = '<a href="' . dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?id=' . $propertyrenter['renterid'] . '">' . dol_escape_htmltag($renterlabel) . '</a>';
+				$renterbalance = (float) $propertyrenter['balance'];
+				$renterbalancetext = price($renterbalance);
+				if ($renterbalance < 0.0) {
+					$renterbalancetext = '<span class="error">' . $renterbalancetext . '</span>';
+				}
+				$renterbalances[] = $renterbalancetext;
+			}
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $ownerproperty['propertyid'] . '">' . dol_escape_htmltag($ownerproperty['propertyref']) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $ownerproperty['propertyid'] . '">' . dol_escape_htmltag($propertylabel) . '</a></td>';
+			print '<td>' . (count($renterlinks) > 0 ? implode('<br>', $renterlinks) : '&nbsp;') . '</td>';
+			print '<td class="right">' . (count($renterbalances) > 0 ? implode('<br>', $renterbalances) : '&nbsp;') . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	// The buildings of the owner: every building of the
+	// properties it owns, with the links to the building and the
+	// property cards, read above the events the way the shares
+	// do.
+	$ownerbuildings = $object->fetchBuildings();
+	if ($ownerbuildings === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$ownerbuildings = array();
+	}
+	if (count($ownerbuildings) > 0) {
+		print load_fiche_titre($langs->trans('ImmoOwnerBuildings'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('Building') . '</td>';
+		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
+		print '</tr>';
+		foreach ($ownerbuildings as $ownerbuilding) {
+			$buildinglabel = $ownerbuilding['buildinglabel'] !== '' ? $ownerbuilding['buildinglabel'] : '#' . $ownerbuilding['buildingid'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/building/immobuilding_card.php', 1) . '?id=' . $ownerbuilding['buildingid'] . '">' . dol_escape_htmltag($buildinglabel) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $ownerbuilding['propertyid'] . '">' . dol_escape_htmltag($ownerbuilding['propertyref']) . '</a></td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	// The renters of a record without any property of its own: the
+	// leases of the owner hang on the properties of another owner,
+	// the renters of its rentals read their own table then.
+	if (count($ownerproperties) == 0) {
+		$ownerrenters = $object->fetchRenters();
+		if ($ownerrenters === -1) {
+			setEventMessages($object->error, $object->errors, 'errors');
+			$ownerrenters = array();
+		}
+		if (count($ownerrenters) > 0) {
+			$morehtmlseerenters = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1) . '?ownerid=' . $object->id);
+			print load_fiche_titre($langs->trans('ImmoOwnerRenters'), $morehtmlseerenters, '');
+			print '<table class="noborder centpercent">';
+			print '<tr class="liste_titre">';
+			print '<td>' . $langs->trans('ImmoRenter') . '</td>';
+			print '<td>' . $langs->trans('Ref') . '</td>';
+			print '</tr>';
+			foreach (array_slice($ownerrenters, 0, 5) as $ownerrenter) {
+				$renterlabel = $ownerrenter['rentername'] !== '' ? $ownerrenter['rentername'] : $ownerrenter['renterref'];
+				print '<tr>';
+				print '<td><a href="' . dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?id=' . $ownerrenter['renterid'] . '">' . dol_escape_htmltag($renterlabel) . '</a></td>';
+				print '<td>' . dol_escape_htmltag($ownerrenter['renterref']) . '</td>';
+				print '</tr>';
+			}
+			print '</table>';
+		}
+	}
+
 	print '</div>';
 	print '</div>';
 
@@ -349,6 +529,13 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			}
 
 			print dolGetButtonAction($langs->trans('Modify'), '', 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=edit&token='.newToken(), '', $permissiontoadd);
+
+			// The thirdparty of the owner reads its own creation
+			// button when the card carries none yet (request #23 of
+			// demandes.md).
+			if ((int) $object->fk_soc <= 0 && !empty($user->rights->societe->creer)) {
+				print dolGetButtonAction($langs->trans('ImmoOwnerCreateThirdparty'), '', 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=createthirdparty&token='.newToken(), '', $permissiontoadd);
+			}
 
 			// Clone
 			print dolGetButtonAction($langs->trans('ToClone'), '', 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.(!empty($object->socid)?'&socid='.$object->socid:'').'&action=clone&object=immoowner&token='.newToken(), '', $permissiontoadd);
@@ -386,7 +573,10 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			$urlsource = $_SERVER["PHP_SELF"]."?id=".$object->id;
 			$genallowed = $permissiontoread; // If you can read, you can build the PDF to read content
 			$delallowed = $permissiontoadd; // If you can create/edit, you can remove a file on card
-			print $formfile->showdocuments('ultimateimmo:ImmoOwner', 'owner/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
+			// The object travels to showdocuments: the core lists
+			// the files of the record through its table element
+			// (the warning of files.lib.php on a null object).
+			print $formfile->showdocuments('ultimateimmo:ImmoOwner', 'owner/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang, '', $object);
 		}
 
 				// Show links to link elements
@@ -394,16 +584,18 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		$somethingshown = $form->showLinkedObjectBlock($object, $linktoelem);
 
 
-		print '</div><div class="fichehalfright">';
+		print '</div>';
 
+		// The latest events of the owner read under the buttons of
+		// the card, the agenda entries of the record, the agenda
+		// tab carrying the full list.
+		print '<div class="fichehalfright">';
+		print '<div class="underbanner clearboth"></div>';
 		$MAXEVENT = 10;
-
-		$morehtmlcenter = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/owner/immoowner_agenda.php', 1).'?id='.$object->id);
-
-		// List of actions on element
+		$morehtmlcenter = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/owner/immoowner_agenda.php', 1) . '?id=' . $object->id);
 		include_once DOL_DOCUMENT_ROOT . '/core/class/html.formactions.class.php';
 		$formactions = new FormActions($db);
-		$somethingshown = $formactions->showactions($object, $object->element.'@'.$object->module, (is_object($object->thirdparty) ? $object->thirdparty->id : 0), 1, '', $MAXEVENT, '', $morehtmlcenter);
+		$somethingshown = $formactions->showactions($object, $object->element . '@' . $object->module, (is_object($object->thirdparty) ? $object->thirdparty->id : 0), 1, '', $MAXEVENT, '', $morehtmlcenter);
 
 		print '</div></div>';
 	}
