@@ -299,6 +299,21 @@ Step 41. The Imo spellings read Immo (SPEC: the fiscalite part
   classification with its real name. PHPUnit: none, the renames
   keep the behavior, the test requires read the new paths.
 
+Step 42. The cards read their rental context (SPEC: the card
+  presentation of the owner and the rental context of the owner
+  and renter cards). The owner card lists the buildings of its
+  properties and the renters of its rentals above its latest
+  events, the renter card reads its fields in the left column
+  and its rental context in the right one (buildings, owner,
+  lease, account balance, charges, latest receipts and
+  payments, meters), the classes answering the lists, and the
+  note pages, the renter banner and the receipt banner read the
+  entity and thirdparty guards of the seeded card walk (TODO cases
+  72 and 73).
+  PHPUnit: the owner reads its buildings and renters, the renter
+  reads its rental context (the lists, the totals and the
+  account balance).
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

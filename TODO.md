@@ -1093,6 +1093,58 @@ Warning/Deprecated/Notice now failures):
     reason of the move is the file renames themselves, no new
     finding.
 
+72. The page smoke never opened a record with its id: the plain
+    walk reads .ci/smoke-pages.txt without parameters and the
+    button crawl follows the butAction links of a seeded owner
+    and property only, so the paths a fetched record runs stayed
+    invisible. Two warnings the review reported on a real record
+    stay hidden that way: the note pages of the meter and the
+    building read $conf->ultimateimmo->multidir_output[$object->entity]
+    on a fetched record whose class declares no entity field
+    (ImmoCompteur, ImmoBuilding), so the upload dir answers a
+    Warning: Undefined array key "" (the note pages of the cost
+    and the cost detail carry the same read, their classes
+    declaring entity today), and the renter card reads
+    $object->thirdparty->id beside its own is_object guard on a
+    renter without societe, a Warning: Attempt to read property
+    "id" on null. The seed of the crawl now builds the rental
+    chain of its property (a renter without any thirdparty, its
+    lease, one paid receipt, one payment and one meter, every row
+    wiped and rebuilt with the UITESTBUTTON marker) and prints the
+    ids of the chain, and a seeded card walk opens the cards of
+    the owner, the renter, the lease, the receipt and the payment
+    and the note page of the meter with their id, the building
+    note of the Lot button joining them: the walk fails on the
+    two warnings until the guards of this case land with it, the
+    note pages reading the upload dir under the entity guard of
+    the module cards (multidir_output[isset($object->entity) ?
+    $object->entity : 1], the cost and cost detail note pages
+    reading the same guard uniformly although their classes
+    declare entity today), the renter banner guarding its
+    thirdparty read before it links the societe and the receipt
+    banner guarding its thirdparty link the same way: the first
+    red run of the walk caught a fatal behind the two warnings,
+    the getNomUrl() of the receipt banner on a renter without
+    societe, and the second run caught the payment list of the
+    receipt card reading ref and num_paiement columns its SELECT
+    never selected (two Undefined property warnings on a paid
+    receipt), the payment list selecting them now, findings the
+    seeded card pages stay open after.
+
+73. The dictionaries page carried the admin tab bar of the
+    module (the dol_get_fiche_head of the setup tabs, Quittances
+    et Baux, Demo, Google Maps, Site public, the extrafields
+    pages and About) beside its dictionaries, so the page the
+    left menu opens read as a setup page although the
+    dictionaries ask for nothing of it. The page reads its
+    dictionaries only now: the bar and its lib include leave
+    dict.php, the two dead accountancy blocks of the core page
+    copy (the MenuVatAccounts and MenuTaxAccounts titles behind
+    the ids 10 and 7 no dictionary of this module holds) leaving
+    with it, the setup pages keeping the bar and the admin head
+    of the lib keeping its dict tab the way the owner type list
+    keeps its own.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
@@ -1663,6 +1715,27 @@ makes it possible.
       paths and the copro stats page calling the classification
       with its real name (TODO case 71, SPEC: the fiscalite
       part 2 and the year-profile reports).
+
+- [x] Step 42, the cards read their rental context: the owner
+      card lists the buildings of its properties and the renters
+      of its rentals above its latest events, the renter card
+      reads its plain fields in one left column and its rental
+      context in the right one (the buildings of its leases
+      with their property and owner, the lease with its dates
+      and amounts, the account balance, the rental charges, the
+      last four receipts and payments and the meters, every row
+      linking its card), the classes answering the lists
+      (ImmoOwner::fetchBuildings and fetchRenters, ImmoRenter::
+      fetchLatestRent, fetchRentBuildings, fetchLastReceipts,
+      fetchLastPayments, getAccountTotals and fetchRentCompteurs),
+      the renters of the owner and the whole context of the
+      renter reading through the lease rows (the fk_rent and
+      fk_owner columns of the renter read enabled 0, so the
+      generic layer never stores them, and the lease rows carry
+      the renter, the property and the owner), and the note
+      pages and the renter banner reading their entity and
+      thirdparty guards (TODO cases 72 and 73, SPEC: the rental
+      context of the owner and renter cards).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
