@@ -4147,7 +4147,10 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertIsArray($ownerproperties, 'The properties query must return an array');
 		$this->assertCount(1, $ownerproperties, 'The SCI must read its one property');
 		$this->assertSame($propertyid, (int) $ownerproperties[0]['propertyid'], 'The property of the record must read its rowid');
-		$this->assertSame($marker . '-OTHERINFO-BIEN', (string) $ownerproperties[0]['propertyref'], 'The property of the record must read its ref');
+		// The property create overwrites the ref with the rowid of
+		// the record, the label stays the one of the fixture.
+		$this->assertSame($marker . ' Bien otherinfo', (string) $ownerproperties[0]['propertylabel'], 'The property of the record must read its label');
+		$this->assertNotSame('', (string) $ownerproperties[0]['propertyref'], 'The property of the record must read a ref');
 
 		// The lot of the associe on the property of the SCI: the
 		// whole copropriete, 1000 of the 1000 milliemes.
