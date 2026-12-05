@@ -4540,3 +4540,12 @@ Update history:
   completion, which points the literal zero at the watched
   variable; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the last baseline dance resets the
+  phan baseline to its placeholder (task of the maintenance chat
+  of the 2026-12-05): the counter chain of the dictionary
+  completion now ordered like the core, the next analyse run of
+  the branch snapshots a phan baseline free of the whole sql
+  plugin family (the eight occurrences of the dictionary
+  completion function the previous dance had left); the
+  regenerated baseline commits back on the branch itself.
