@@ -1253,10 +1253,19 @@ owner and for the whole portfolio (request #1 of demandes.md).
   no stacked multi-series type, so the sum reads as one bar per
   year).
 - Rendering: the existing Dolibarr graphs of the stats pages.
-- Effective scope: a chosen owner or property wins over the scope
-  select, so the SeeAll links and a lone owner or property choice
-  land on their charts at once, the scope select reading the
-  effective scope back.
+- Effective scope: the scope select drives the page, a lone
+  owner or property choice switching the scope to its record, so
+  the SeeAll links and a record choice land on their charts at
+  once; RECHARGER posts the scope and the selectors it read, the
+  reload keeping them.
+- Permanent form: the selector form stays printed whatever the
+  data reads, a scope without any valuation record reading the
+  key ImmoValuationChartNoData instead of leaving the page, so
+  the scope changes without editing the URL.
+- Scope recap: the effective scope (the name of the owner, the
+  label of the property, or the whole portfolio), its year
+  window and its reference year read in one line above the graphs
+  (ImmoValuationChartWindow).
 - Property selector: the property list of the form stays
   constrained to the properties of the chosen owner, the owner
   and the property selectors keeping their GET values whatever
@@ -1268,45 +1277,73 @@ owner and for the whole portfolio (request #1 of demandes.md).
   window.
 - Card tabs: the owner card and the property card open the page
   under their valuation tab (guarded by the valuation read
-  right), the head and the banner of the record framing the
-  charts of the scope of the record.
+  right), the link carrying its scope (owner or property), the
+  head and the banner of the record framing the charts of the
+  scope of the record.
 
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
-## The associates of the owner under the Other info tab (specification recorded 2026-12-05, implemented 2026-12-05)
+## The co-owners of the owner and the merged card table (specification recorded 2026-12-05, implemented 2026-12-05)
 
-Purpose: the associates of an owner (the copropriete lots the
-other owners carry on its properties) carry their own management
-instead of a read-only table, and the card answers the rental
-context of the record.
+Purpose: the holders of an owner record of several holders (an
+SCI, an indivision) carry their own share model instead of the
+read-only lot table of the old tab, and the owner card answers
+the rental context of the record in one merged table (request of
+the maintenance chat of the 2026-12-05, follow-up of the Other
+info tab of the same day).
 
-Baseline recorded from the owner card: the associates table of
-the card reads its rows without any way to add or remove one, the
-lots living only on the copro pages, and the sum of the tantiemes
-of a property never checks against the millieme total.
+Baseline recorded from the old tab: the associates read the
+copropriete lots the other owners carry on the properties of the
+record, so a holder never reads its own share row, the shares
+never edit inline and their sum never checks against a denominator
+of the record.
 
-- Other info tab: the associates table moves from the card to the
-  tab (owner/immoowner_otherinfo.php, the label key
-  ImmoOwnerOtherInfo), the card reads the five first properties
-  and the five first renters of the record at the former place of
-  the table, the SeeAll link of each opening the property list
-  filtered on the owner (search_fk_owner) and the renter list
-  filtered on its leases (the ownerid GET filter reading the
-  lease rows), the latest ten events reading under the buttons of
-  the card the way the core cards print them.
-- Associates management: the tab adds an associate with one
-  property of the record, one other owner and the tantiemes of
-  its lot (one copropriete lot row, its ref defaulting to its
-  rowid), removes one by deleting its lot, the removal guarded to
-  the lots sitting on a property of the record.
-- Tantiemes check: the lots of a property sum to the millieme
-  total (ImmoCoproLot::TANTIEMES_TOTAL, 1000), the tab warns
-  beside the associates title for every property in error
-  (ImmoOwner::fetchTantiemesSums, the key ImmoOwnerTantiemesWarning).
+- Co-owner model: `llx_ultimateimmo_immoassociate`, one row per
+  holder (`fk_owner` the record of several holders, `fk_associate`
+  the owner record of the holder, `tantiemes_np` its bare
+  ownership, `tantiemes_usu` its usufruct, `ImmoAssociate`, the
+  ref defaulting to its rowid the way ImmoCoproLot does); the
+  holder stays attached to the record, never to a building, one
+  building possibly reading several owners outside this model.
+- Share editing: the tab adds a share with one existing owner
+  record and its bare ownership, the usufruct defaulting to the
+  bare ownership when left empty; the shares edit inline (one
+  form per row, the bare ownership and the usufruct of every
+  holder), and a share removes with its confirmation.
+- New holder: the + beside the title creates the owner record of
+  a new holder right there (its first and last name, its shares),
+  the record answering the SCI or the indivision.
+- Denominator: the `tantiemes_total` column of the owner record
+  carries the denominator of the shares (default 1000, the
+  millieme total of ImmoCoproLot), the tab storing it on the
+  record; an indivision reads a fixed 100 denominator, its shares
+  reading as percentages.
+- Sum check: the bare ownerships and the usufructs sum per
+  column against the denominator, the tab warning beside the
+  co-owners title when a sum differs (ImmoOwnerCoOwnersSumWarning)
+  and printing the column in red when it exceeds the denominator.
+- Nature guard: the fiscal class of the record
+  (`fk_fiscal_class`, `c_ultimateimmo_owner_fiscal_class`,
+  ImmoOwner::fetchFiscalClassRef) tells the SCI from the
+  indivision; a record without a fiscal class reads a message on
+  the tab (ImmoOwnerCoOwnersNeedType) instead of its shares.
+- Demo: the demo case of the fiscal part creates its SCI_IR
+  record with its three shares (400/300/300, the usufruct of
+  every share equal to its bare ownership).
+- Card table: the properties and the renters of the card read in
+  one merged table (ImmoOwner::fetchPropertyRenters, the ref and
+  the label of the property clickable), every renter of one
+  property reading in the same cell (one line per renter) and the
+  balance of every renter (its receipts minus its payments)
+  reading in the last column, red when negative; the SeeAll links
+  stay (the property list filtered on the owner, the renter list
+  filtered on its leases) and the events block stays under the
+  buttons, the renters block alone staying for a record without
+  any property (its leases on the buildings of others).
 
 Implementation conventions: the same as the fiscalite lot; the
-step lands in PLAN.md and TODO.md with this SPEC reference.
+steps land in PLAN.md and TODO.md with this SPEC reference.
 
 ## Diagnostic documents (specification recorded 2026-12-05, implemented 2026-12-05)
 
@@ -3734,3 +3771,33 @@ Update history:
   testOwnerOtherInfoCarriesItsAssociates and
   testValuationChartYearWindow, the sections of this file stating
   the model.
+
+- 2026-12-05: the holders of a record of several holders carry
+  their own share model and the card answers its rental context
+  (request of the maintenance chat, PLAN step 57): the associates
+  of the Other info tab become the co-owners of the record, one
+  llx_ultimateimmo_immoassociate row per holder (ImmoAssociate,
+  its bare ownership and usufruct tantiemes, the usufruct
+  defaulting to the bare ownership) added to an existing owner
+  record or to a new one created under the + of the tab, edited
+  inline (one form per row) and removed with its confirmation;
+  the denominator of the shares reads the tantiemes_total column
+  of the record (default 1000, an indivision reading a fixed
+  100), every column warning beside the title when its sum
+  differs from the denominator and reading in red when it
+  exceeds it, and a record without a fiscal class reading a
+  message instead of its shares (ImmoOwner::fetchFiscalClassRef);
+  the owner card reads its properties and renters in one merged
+  table (ImmoOwner::fetchPropertyRenters: the label clickable,
+  every renter of one property in the same cell, the balance of
+  every renter in the last column, red when negative), the SeeAll
+  links and the events block staying, the renters block alone
+  staying for a record without any property; the valuation charts
+  keep their scope and their selectors through RECHARGER, the
+  selector form stays printed for an empty scope
+  (ImmoValuationChartNoData) and the scope, its window and its
+  reference year read above the graphs; the demo case recreates
+  its SCI_IR record with its three shares; PHPUnit
+  testOwnerOtherInfoCarriesItsCoOwners and
+  testOwnerCardMergesItsRentersAndBalances, the sections of this
+  file stating the model.
