@@ -88,17 +88,17 @@ print '<table class="tagtable nobottomiftotal liste">'."\n";
 $sql = 'SELECT t.rowid, t.ref, t.label, t.qty, t.date_relever, t.compteur_type_id, t.fk_immoproperty, ict.label as compteur_type_label';
 $sql .= " FROM ".MAIN_DB_PREFIX.$compteurstatic->table_element." as t";
 $sql .= " LEFT JOIN ".MAIN_DB_PREFIX."c_ultimateimmo_immocompteur_type as ict ON ict.rowid=t.compteur_type_id";
-$conditions = array();
+$sqlwhere = array();
 if ($id > 0) {
-	$conditions[] = 't.fk_immoproperty = '.((int) $id);
+	$sqlwhere[] = 't.fk_immoproperty = '.((int) $id);
 } elseif (!empty($search['fk_immoproperty'])) {
-	$conditions[] = 't.fk_immoproperty = '.((int) $search['fk_immoproperty']);
+	$sqlwhere[] = 't.fk_immoproperty = '.((int) $search['fk_immoproperty']);
 }
 if (!empty($search['compteur_type_id'])) {
-	$conditions[] = 't.compteur_type_id = '.((int) $search['compteur_type_id']);
+	$sqlwhere[] = 't.compteur_type_id = '.((int) $search['compteur_type_id']);
 }
-if (count($conditions) > 0) {
-	$sql .= ' WHERE '.implode(' AND ', $conditions);
+if (count($sqlwhere) > 0) {
+	$sql .= ' WHERE '.implode(' AND ', $sqlwhere);
 }
 $sql .= $db->order('t.fk_immoproperty,date_relever');
 

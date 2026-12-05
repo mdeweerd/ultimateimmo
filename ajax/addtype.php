@@ -55,12 +55,12 @@ $ret = 0;
 $lastID = 0;
 
 if (!empty($inputType)) {
-    $sql = 'INSERT INTO '.MAIN_DB_PREFIX.'c_gestionparc_'.$objectType.'types (code, label, active)
-            VALUES (NULL, \''.$inputType.'\', \'1\');';
+    $sql = 'INSERT INTO '.MAIN_DB_PREFIX.'c_gestionparc_'.$db->sanitize($objectType).'types (code, label, active)
+            VALUES (NULL, \''.$db->escape($inputType).'\', \'1\');';
 
     $result = $db->query($sql);
     if ($result) {
-        $lastID = $db->last_insert_id(MAIN_DB_PREFIX.'c_gestionparc_'.$objectType.'types');
+        $lastID = $db->last_insert_id(MAIN_DB_PREFIX.'c_gestionparc_'.$db->sanitize($objectType).'types');
     }
 }
 

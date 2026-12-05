@@ -4477,3 +4477,12 @@ Update history:
   cast the month number of their monthly sums and the owner
   identifier of their filters; the batch leaves the phan baseline
   at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the seventeenth fix batch protects
+  the result, index, meter and type pages (task of the maintenance
+  chat of the 2026-12-05): the result pages cast the month number
+  of their monthly sums, the index page escapes its date filter,
+  the meter page of a property renames its where fragments the
+  checked sql way, and the ajax type page sanitizes its object
+  type and escapes its type label; the batch leaves the phan
+  baseline at its next placeholder dance.
