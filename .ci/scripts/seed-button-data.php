@@ -22,15 +22,17 @@
  *          the Lot fiscal button of the property card renders, and
  *          the rental chain of the property (one renter without
  *          any thirdparty, its lease, one paid receipt, one
- *          payment and one meter) so the card walk opens the
- *          cards of a fetched record, the note page of its meter
- *          and the rental context the renter card reads. Every row
+ *          payment, one meter and one valuation of the property)
+ *          so the card walk opens the cards of a fetched record,
+ *          the note page of its meter, the value evolution graph
+ *          of its property and the rental context the renter
+ *          card reads. Every row
  *          carries the UITESTBUTTON marker and the leftovers of a
  *          previous run are wiped first, so the walk is
  *          re-iterable. Prints OWNERID=<id>, PROPERTYID=<id>,
  *          RENTERID=<id>, RENTID=<id>, RECEIPTID=<id>,
- *          PAYMENTID=<id> and COMPTEURID=<id> on stdout for the
- *          smoke. Reads DOLIBARR_HTDOCS from the environment (see
+ *          PAYMENTID=<id>, COMPTEURID=<id> and VALUATIONID=<id>
+ *          on stdout for the smoke. Reads DOLIBARR_HTDOCS from the environment (see
  *          .github/workflows/test.yml).
  */
 
@@ -56,6 +58,7 @@ dol_include_once('/ultimateimmo/class/immorent.class.php');
 dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 dol_include_once('/ultimateimmo/class/immopayment.class.php');
 dol_include_once('/ultimateimmo/class/immocompteur.class.php');
+dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 
 // The CI user holds the module rights (see activate-module.php).
 $user = new User($db);
@@ -89,6 +92,7 @@ $cleanup = array(
 	array('c_ultimateimmo_immocompteur_type', 'ref'),
 	array('ultimateimmo_building', 'label'),
 	array('ultimateimmo_immorenter', 'ref'),
+	array('ultimateimmo_immovaluation', 'label'),
 	array('ultimateimmo_immoproperty', 'label'),
 	array('ultimateimmo_immoowner', 'lastname'),
 	array('ultimateimmo_immoowner', 'ref'),
@@ -334,6 +338,25 @@ if ($compteurid <= 0) {
 	seed_fail('create ImmoCompteur: ' . $compteur->error . $errors);
 }
 
+// One valuation of the property: the value evolution graph of
+// the card walk reads its point, the chart path a plain walk
+// without any id never runs. The create rewrites an empty ref to
+// the rowid, the marker travels on the ref and the label.
+$valuation = new ImmoValuation($db);
+$valuation->ref = $marker . '-VALUATION';
+$valuation->label = $marker . '-Valuation';
+$valuation->fk_property = $propertyid;
+$valuation->valuation_date = dol_mktime(12, 0, 0, 1, 15, 2026);
+$valuation->value = 250000.0;
+$valuationid = $valuation->create($user);
+if ($valuationid <= 0) {
+	$errors = '';
+	if (is_array($valuation->errors) && !empty($valuation->errors)) {
+		$errors = ' | ' . implode(' | ', $valuation->errors);
+	}
+	seed_fail('create ImmoValuation: ' . $valuation->error . $errors);
+}
+
 echo 'OWNERID=' . (int) $ownerid . "\n";
 echo 'PROPERTYID=' . (int) $propertyid . "\n";
 echo 'RENTERID=' . (int) $renterid . "\n";
@@ -341,3 +364,4 @@ echo 'RENTID=' . (int) $rentid . "\n";
 echo 'RECEIPTID=' . (int) $receiptid . "\n";
 echo 'PAYMENTID=' . (int) $paymentid . "\n";
 echo 'COMPTEURID=' . (int) $compteurid . "\n";
+echo 'VALUATIONID=' . (int) $valuationid . "\n";
