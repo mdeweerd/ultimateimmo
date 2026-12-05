@@ -40,18 +40,10 @@ abstract class ModelePDFUltimateimmo extends CommonDocGenerator
 	 * @param int $maxfilenamelength length of value to show
 	 * @return array<int|string, mixed> of templates
 	 */
-	static function liste_modeles($db, $maxfilenamelength = 0)
-	{
-		global $conf;
-
-		$type='ultimateimmo';
-		$liste=array();
-
-		include_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
-		$liste=getListOfModels($db,$type,$maxfilenamelength);
-
-		return $liste;
-	}
+	// The model listings of the receipt and lease families live in
+	// their own listing classes (modules_quittance.php,
+	// modules_bail.php); this class stays the parent of the
+	// templates themselves.
 }
 
 /**

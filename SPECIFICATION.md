@@ -4568,3 +4568,14 @@ Update history:
   the lease generator and the pdf helpers now read the doc
   directory and the stale copies disappear, so one template
   answers one document whatever button builds it.
+
+- 2026-12-05: the document families own their model listings
+  (task of the maintenance chat of the 2026-12-05): the receipt and
+  lease cards offered every template of the module through one
+  shared document_model type, so the quittance card could build its
+  document with the lease template and the lease card with the
+  receipt template; the quittance family (quittance, etatpaiement)
+  and the bail family (bail_vide) now carry their own listing
+  classes, the cards point their model selector at their family,
+  and the property card, which owns no template, drops its
+  generation form.

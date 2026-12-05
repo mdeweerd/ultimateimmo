@@ -1491,7 +1491,7 @@ $remaintopay = $object->total_amount - $object->getSommePaiement();
 		// The object travels to showdocuments: the core lists the
 		// files of the record through its table element (the
 		// warning of files.lib.php on a null object).
-		print $formfile->showdocuments('ultimateimmo', 'receipt/' . $objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang, '', $object);
+		print $formfile->showdocuments('ultimateimmo:quittance', 'receipt/' . $objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang, '', $object);
 
 		// Show links to link elements
 		$linktoelem = $form->showLinkToObjectBlock($object, null, array('immoreceipt'));
