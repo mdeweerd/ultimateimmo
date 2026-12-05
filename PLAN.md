@@ -314,6 +314,23 @@ Step 42. The cards read their rental context (SPEC: the card
   reads its rental context (the lists, the totals and the
   account balance).
 
+Step 43. The meters carry their identity (SPEC: the meters and
+  their readings). A counter row carries its own serial number
+  (num_compteur, the number printed on the meter itself, distinct
+  from the internal ref), its localisation inside the bien and
+  the source of its reading value (the syndic charge
+  regularisation, the tenant reading, the owner reading, the
+  inventory reading), the counter list shows the type and the
+  serial number by default and sorts the biens alphabetically,
+  then the counter types alphabetically, then the serial numbers,
+  the field searches qualifying their columns with the table
+  alias of the joins, the photo or the pdf of a meter attaching
+  through the documents tab of the card, and the module init
+  migrating the three columns under its own const.
+  PHPUnit: the meter stores and reads its serial number, its
+  localisation and its source, a meter without them keeping null
+  values.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

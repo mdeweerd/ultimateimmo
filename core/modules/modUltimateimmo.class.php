@@ -1890,6 +1890,26 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_PROPERTY_POSITION = 1;
 		}
 
+		// The meters of the rental lot (SPECIFICATION.md, the
+		// meters and their readings): a counter row carries its
+		// own serial number (num_compteur, the number printed on
+		// the meter itself), its localisation inside the bien,
+		// and the source of its reading value (the syndic charge
+		// regularisation, the tenant reading, the owner reading,
+		// the inventory reading). Same rule as the columns above:
+		// the sql file carries the columns on a fresh
+		// installation, the migration adds them to an
+		// installation activated with an older version, guarded
+		// by its own const, and the duplicate column errors of a
+		// fresh installation are ignored.
+		if (empty($conf->global->ULTIMATEIMMO_COMPTEUR_SOURCE)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur ADD COLUMN num_compteur varchar(128) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur ADD COLUMN localisation varchar(255) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur ADD COLUMN source smallint NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_COMPTEUR_SOURCE', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_COMPTEUR_SOURCE = 1;
+		}
+
 		// The meuble de tourisme joins the dictionary of the lease
 		// types (llx_c_ultimateimmo_immorent_type, the location_type
 		// column of the rent table): the type exists in every

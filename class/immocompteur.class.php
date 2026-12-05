@@ -97,7 +97,12 @@ class ImmoCompteur extends CommonObject
 	public $fields=array(
 		'rowid' => array('type'=>'integer', 'label'=>'TechnicalID', 'enabled'=>'1', 'position'=>1, 'notnull'=>1, 'visible'=>0, 'noteditable'=>1, 'index'=>1, 'comment'=>"Id"),
 		'ref' => array('type'=>'varchar(128)', 'label'=>'Ref', 'enabled'=>'1', 'position'=>10, 'notnull'=>1, 'default'=>'(PROV)', 'visible'=>2, 'index'=>1, 'searchall'=>1, 'showoncombobox'=>'1', 'comment'=>"Reference of object"),
-		'compteur_type_id' => array('type' => 'integer:ImmoCompteur_Type:ultimateimmo/class/immocompteur_type.class.php:0:(active:=:1)', 'label' => 'ImmoCompteurType', 'enabled' => 1, 'visible' => -1, 'position' => 20, 'notnull' => 1, 'help' => 'ImmoCompteurTypeInfo',),
+		'compteur_type_id' => array('type' => 'integer:ImmoCompteur_Type:ultimateimmo/class/immocompteur_type.class.php:0:(active:=:1)', 'label' => 'ImmoCompteurType', 'enabled' => 1, 'visible' => 1, 'position' => 20, 'notnull' => 1, 'help' => 'ImmoCompteurTypeInfo',),
+		'num_compteur' => array('type' => 'varchar(128)', 'label' => 'ImmoCompteurNum', 'enabled' => 1, 'position' => 25, 'notnull' => 0, 'visible' => 1, 'searchall' => 1, 'css' => 'maxwidth100', 'help' => 'ImmoCompteurNumInfo',),
+		'localisation' => array('type' => 'varchar(255)', 'label' => 'ImmoCompteurLocalisation', 'enabled' => 1, 'position' => 35, 'notnull' => 0, 'visible' => -1, 'searchall' => 1, 'css' => 'minwidth200',),
+		'source' => array('type' => 'integer', 'label' => 'ImmoCompteurSource', 'enabled' => 1, 'position' => 46, 'notnull' => -1, 'visible' => -1,
+			'arrayofkeyval' => array('1' => 'ImmoCompteurSourceRegularisation', '2' => 'ImmoCompteurSourceTenant', '3' => 'ImmoCompteurSourceOwner', '4' => 'ImmoCompteurSourceInventory'),
+			'help' => 'ImmoCompteurSourceInfo',),
 		'label' => array('type'=>'varchar(255)', 'label'=>'Label', 'enabled'=>'1', 'position'=>30, 'notnull'=>0, 'visible'=>0, 'searchall'=>1, 'css'=>'minwidth200', 'help'=>"Help text", 'showoncombobox'=>'1',),
 		'date_relever' => array('type'=>'date', 'label'=>'ImmoCompteurDateStatement', 'enabled'=>'1', 'position'=>45, 'notnull'=>1, 'visible'=>1,),
 		'qty' => array('type'=>'real', 'label'=>'ImmoCompteurStatement', 'enabled'=>'1', 'position'=>45, 'notnull'=>0, 'visible'=>1, 'default'=>'0', 'isameasure'=>1, 'css'=>'maxwidth75imp', 'help'=>"ImmoCompteurStatementInfo",),
@@ -125,6 +130,18 @@ class ImmoCompteur extends CommonObject
 	 * @var string Label
 	 */
 	public $label;
+	/**
+	 * @var string|null Own serial number of the meter (the number printed on the meter itself)
+	 */
+	public $num_compteur;
+	/**
+	 * @var string|null Localisation of the meter inside the property
+	 */
+	public $localisation;
+	/**
+	 * @var int|null Source of the reading value (1 syndic charge regularisation, 2 tenant reading, 3 owner reading, 4 inventory reading)
+	 */
+	public $source;
 	/**
 	 * @var int|string Reading date
 	 */
