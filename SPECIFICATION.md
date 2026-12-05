@@ -4245,3 +4245,20 @@ Update history:
   the written reason of the growth is the unreadable guard
   itself, and the new entries of the regenerated files land in
   the batch list of TODO.md once the run has committed them.
+
+- 2026-12-05: PLAN step 74, the regenerated baselines read
+  their batch list (report of the maintenance chat of the
+  2026-12-05): the regenerated phpstan baseline went from 142 to
+  156 message entries and the phan allowlist from 433 to 437
+  lines, the fourteen new phpstan entries are the six of the
+  demo fiscal class (the untyped spec array of createDemoOwner
+  and the five string feeds of the float properties of ImmoLoan
+  and ImmoPropertyAmort), the three of ImmoAssociate (the tms
+  phpdoc, the int date_creation, the isset on the non nullable
+  tantiemes_usu), the three int arguments of the pagefoot calls
+  of the bail, etat paiement and quittance templates, the one
+  always false condition of the bail template and the one int
+  civility_id of the other info page, and the phan allowlist
+  carries the new suppressions of the demo fiscal creation, the
+  associate create and the pagefoot calls of the three
+  templates.
