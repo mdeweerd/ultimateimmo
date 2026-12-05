@@ -195,31 +195,31 @@ class ImmoOwner_Type extends CommonObject
 		if (array_key_exists('fk_user_creat', $fieldvalues) && ! ($fieldvalues['fk_user_creat'] > 0)) $fieldvalues['fk_user_creat']=$user->id;
 		unset($fieldvalues['rowid']);	// The field 'rowid' is reserved field name for autoincrement field so we don't need it into insert.
 
-		$keys=array();
-		$values = array();
+		$sanitized_keys=array();
+		$sanitized_values = array();
 		foreach ($fieldvalues as $k => $v) {
-			$keys[$k] = $k;
+			$sanitized_keys[$k] = $k;
 			$value = $this->fields[$k];
-			$values[$k] = $this->quote($v, $value);
+			$sanitized_values[$k] = $this->quote($v, $value);
 		}
 
 		// Clean and check mandatory
-		foreach($keys as $key)
+		foreach($sanitized_keys as $key)
 		{
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $values[$key] == '-1') $values[$key]='';
-			if (! empty($this->fields[$key]['foreignkey']) && $values[$key] == '-1') $values[$key]='';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $sanitized_values[$key] == '-1') $sanitized_values[$key]='';
+			if (! empty($this->fields[$key]['foreignkey']) && $sanitized_values[$key] == '-1') $sanitized_values[$key]='';
 
-			//var_dump($key.'-'.$values[$key].'-'.($this->fields[$key]['notnull'] == 1));
-			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && ! isset($values[$key]) && is_null($this->fields[$key]['default']))
+			//var_dump($key.'-'.$sanitized_values[$key].'-'.($this->fields[$key]['notnull'] == 1));
+			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && ! isset($sanitized_values[$key]) && is_null($this->fields[$key]['default']))
 			{
 				$error++;
 				$this->errors[]=$langs->trans("ErrorFieldRequired", $this->fields[$key]['label']);
 			}
 
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($values[$key])) $values[$key]='null';
-			if (! empty($this->fields[$key]['foreignkey']) && empty($values[$key])) $values[$key]='null';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($sanitized_values[$key])) $sanitized_values[$key]='null';
+			if (! empty($this->fields[$key]['foreignkey']) && empty($sanitized_values[$key])) $sanitized_values[$key]='null';
 		}
 
 		if ($error) return -1;
@@ -229,8 +229,8 @@ class ImmoOwner_Type extends CommonObject
 		if (! $error)
 		{
 			$sql = 'INSERT INTO '.MAIN_DB_PREFIX.$this->table_element;
-			$sql.= ' ('.implode( ", ", $keys ).')';
-			$sql.= ' VALUES ('.implode( ", ", $values ).')';
+			$sql.= ' ('.implode( ", ", $sanitized_keys ).')';
+			$sql.= ' VALUES ('.implode( ", ", $sanitized_values ).')';
 
 			$res = $this->db->query($sql);
 			if ($res===false) {
@@ -557,7 +557,7 @@ class ImmoOwner_Type extends CommonObject
 		$sql = 'SELECT rowid, date_creation as datec, tms as datem,';
 		$sql.= ' fk_user_creat, fk_user_modif';
 		$sql.= ' FROM '.MAIN_DB_PREFIX.$this->table_element.' as t';
-		$sql.= ' WHERE t.rowid = '.$id;
+		$sql.= ' WHERE t.rowid = '. ((int) $id);
 		$result=$this->db->query($sql);
 		if ($result)
 		{

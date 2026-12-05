@@ -241,7 +241,7 @@ class ImmoPropertyTransfer extends CommonObject
 			}
 		}
 		if (count($sqlwhere) > 0) {
-			$sql .= " AND (" . implode(" " . $filtermode . " ", $sqlwhere) . ")";
+			$sql .= " AND (" . implode(" " . $this->db->sanitize($filtermode) . " ", $sqlwhere) . ")";
 		}
 		if (!empty($sortfield)) {
 			$sql .= $this->db->order($sortfield, $sortorder);
@@ -318,9 +318,9 @@ class ImmoPropertyTransfer extends CommonObject
 		$sql .= " FROM " . $this->db->prefix() . "ultimateimmo_immocost as t";
 		$sql .= " WHERE t.fk_property = " . ((int) $this->fk_property);
 		$sql .= " AND t.entity IN (" . getEntity('immocost') . ")";
-		$yearstr = $this->db->escape((string) $year);
-		$sql .= " AND t.date_start >= '" . $yearstr . "-01-01'";
-		$sql .= " AND t.date_start <= '" . $yearstr . "-12-31'";
+		$sanitized_yearstr = $this->db->escape((string) $year);
+		$sql .= " AND t.date_start >= '" . $sanitized_yearstr . "-01-01'";
+		$sql .= " AND t.date_start <= '" . $sanitized_yearstr . "-12-31'";
 		$sql .= " ORDER BY t.date_start ASC, t.rowid ASC";
 		$resql = $this->db->query($sql);
 		if (!$resql) {

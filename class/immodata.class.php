@@ -254,8 +254,8 @@ class ImmoData
 		}
 		$tabledata = array();
 		foreach ($decoded['tables'] as $entry) {
-			if (!is_array($entry) || !array_key_exists('name', $entry) || !is_string($entry['name'])
-				|| !in_array($entry['name'], self::TABLES, true)
+			if (!is_array($entry) || !array_key_exists('name', $entry) || !is_string($db->sanitize($entry['name']))
+				|| !in_array($db->sanitize($entry['name']), self::TABLES, true)
 				|| !array_key_exists('rows', $entry) || !is_array($entry['rows'])) {
 				$error = 'ImmoDataErrorFormat';
 				return -1;
@@ -280,7 +280,7 @@ class ImmoData
 				}
 				$rows[] = $clean;
 			}
-			$tabledata[] = array('name' => $entry['name'], 'rows' => $rows);
+			$tabledata[] = array('name' => $db->sanitize($entry['name']), 'rows' => $rows);
 		}
 
 		// The write: the children leave first, the parents come back
@@ -301,16 +301,16 @@ class ImmoData
 						$row['entity'] = (string) $entity;
 					}
 					$columns = array();
-					$values = array();
+					$sanitized_values = array();
 					foreach ($row as $column => $value) {
 						$columns[] = '`' . $column . '`';
 						if ($value === null) {
-							$values[] = 'NULL';
+							$sanitized_values[] = 'NULL';
 						} else {
-							$values[] = "'" . $db->escape($value) . "'";
+							$sanitized_values[] = "'" . $db->escape($value) . "'";
 						}
 					}
-					$sql = "INSERT INTO " . MAIN_DB_PREFIX . $entry['name'] . " (" . join(', ', $columns) . ") VALUES (" . join(', ', $values) . ")";
+					$sql = "INSERT INTO " . MAIN_DB_PREFIX . $db->sanitize($entry['name']) . " (" . join(', ', $columns) . ") VALUES (" . join(', ', $sanitized_values) . ")";
 					if (!$db->query($sql)) {
 						$failed = true;
 						break 2;
