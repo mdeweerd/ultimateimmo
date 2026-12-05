@@ -4456,3 +4456,17 @@ Update history:
   cast the receipt, property, renter, local and tenant identifiers
   of their balance and rent queries; the batch leaves the phan
   baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the fourteenth fix batch protects
+  the list pages (task of the maintenance chat of the 2026-12-05):
+  the building, meter cost, cost and index lists sanitize the
+  date filter column of their search the way the core list
+  template does; the batch leaves the phan baseline at its next
+  placeholder dance.
+
+- 2026-12-05: PLAN step 75, the fifteenth fix batch protects
+  the list pages (task of the maintenance chat of the 2026-12-05):
+  the owner, payment, property, receipt and rent lists sanitize
+  the date filter column of their search the way the core list
+  template does; the batch leaves the phan baseline at its next
+  placeholder dance.
