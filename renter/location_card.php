@@ -406,7 +406,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
         $sql.= " FROM ".MAIN_DB_PREFIX."ultimateimmo_immorenter as rr, ".MAIN_DB_PREFIX."ultimateimmo_immorent as c";
         $sql.= " LEFT JOIN ".MAIN_DB_PREFIX."bank as b ON c.fk_bank = b.rowid";
         $sql.= " LEFT JOIN ".MAIN_DB_PREFIX."bank_account as ba ON b.fk_account = ba.rowid";
-        $sql.= " WHERE rr.rowid = c.fk_renter AND rr.rowid=".$id;
+        $sql.= " WHERE rr.rowid = c.fk_renter AND rr.rowid=".((int) $id);
 		$sql.= $db->order($sortfield, $sortorder);
 
         $result = $db->query($sql);

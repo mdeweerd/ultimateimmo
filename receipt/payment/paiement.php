@@ -286,7 +286,7 @@ if (GETPOST('action', 'aZ09') == 'create') {
 
 		$sql = "SELECT sum(p.amount) as total";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment as p";
-		$sql .= " WHERE p.fk_receipt = " . $id;
+		$sql .= " WHERE p.fk_receipt = " . ((int) $id);
 		//print_r($sql);exit;
 		$resql = $db->query($sql);
 		if ($resql) {
@@ -378,7 +378,7 @@ if (GETPOST('action', 'aZ09') == 'create') {
 			$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment as pmt";
 			$sql .= ", " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as rcpt";
 			$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent as rent ON rcpt.fk_rent = rent.rowid";
-			$sql .= " WHERE pmt.fk_receipt = " . $id;
+			$sql .= " WHERE pmt.fk_receipt = " . ((int) $id);
 			$sql .= " AND pmt.fk_rent = rent.rowid";
 			//print_r($sql);exit;
 			$resql = $db->query($sql);

@@ -221,7 +221,7 @@ $sql.= " FROM ".MAIN_DB_PREFIX."ultimateimmo_immoreceipt as c";
 $sql.= " WHERE c.entity IN (".getEntity('immoreceipt').")";
 if(isset($date_select) && $date_select != '')
 {
-    $sql .= " AND c.date_start LIKE '".$date_select."%'";
+    $sql .= " AND c.date_start LIKE '".$db->escape($date_select)."%'";
 }
 $result = $db->query($sql);
 if ($result)
