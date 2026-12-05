@@ -657,7 +657,7 @@ class ImmoPayment extends CommonObject
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_paiement as cp ON t.fk_mode_reglement = cp.id AND cp.entity IN (' . getEntity('c_paiement') . ')';;
 
 		dol_syslog(get_class($this) . "::fetch", LOG_DEBUG);
-		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . $id;
+		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . ((int) $id);
 		else $sql .= ' WHERE t.ref = ' . $this->quote((string) $ref, $this->fields['ref']);
 		if ($morewhere) $sql .= $morewhere;
 

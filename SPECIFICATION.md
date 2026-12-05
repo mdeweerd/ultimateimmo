@@ -4410,3 +4410,10 @@ Update history:
   form class casts the rowid of its juridique and built date
   lookups; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the eighth fix batch protects the
+  rent, payment and meter classes (task of the maintenance chat of
+  the 2026-12-05): the rent and payment classes cast the rowid
+  identifier of the where clause of their fetchCommon, and the
+  meter class casts the validating user of its status update; the
+  batch leaves the phan baseline at its next placeholder dance.
