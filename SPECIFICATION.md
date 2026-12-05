@@ -4513,3 +4513,10 @@ Update history:
   splits the escaped address of its map window from the raw link
   echo; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the twenty-first fix batch restores
+  the parenthesis balance of the property card map window (task
+  of the maintenance chat of the 2026-12-05): the previous batch
+  dropped one closing parenthesis of the escaped address echo and
+  the php syntax check rejected the file; the batch leaves the
+  phan baseline at its next placeholder dance.
