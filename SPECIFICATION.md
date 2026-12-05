@@ -4621,3 +4621,12 @@ Update history:
   default of the other; the page now carries the family of each
   template through its actions, lists the rows of both families,
   and records the default of each family under its own const.
+
+- 2026-12-06: the payment method setter drops its supplier branches
+  (task of the maintenance chat of the 2026-12-05): the payment
+  class carries a copy of the core setPaymentMethods, and its
+  get_class($this) == 'Fournisseur' conditions told the analyser
+  that the payment object could be the undeclared supplier class,
+  so the statements of the method reported nine undeclared class
+  properties; the payment object is never a supplier, the branches
+  are gone, and the baseline entries follow.

@@ -1120,7 +1120,6 @@ class ImmoPayment extends CommonObject
 			// TODO uniformize field name
 			$fieldname = 'fk_mode_reglement';
 			if ($this->element == 'societe') $fieldname = 'mode_reglement';
-			if (get_class($this) == 'Fournisseur') $fieldname = 'mode_reglement_supplier';
 
 			$sql = 'UPDATE '.MAIN_DB_PREFIX.$this->table_element;
 			$sql .= ' SET '.$this->db->sanitize($fieldname).' = '.(($id > 0 || $id == '0') ? (int) $id : 'NULL');
@@ -1129,8 +1128,6 @@ class ImmoPayment extends CommonObject
 			if ($this->db->query($sql))
 			{
 				$this->mode_reglement_id = $id;
-				// for supplier
-				if (get_class($this) == 'Fournisseur') $this->mode_reglement_supplier_id = $id;
 				return 1;
 			}
 			else
