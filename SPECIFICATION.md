@@ -4589,3 +4589,15 @@ Update history:
   under the quittance type and bail_vide under the bail type, and
   a guarded migration moves the legacy rows and the stored
   model_pdf values of an older installation to their family.
+
+- 2026-12-05: the cards drop their dead document actions
+  (task of the maintenance chat of the 2026-12-05): the receipt
+  card kept a quittance action and a chargeloc action, the rent
+  card a bail_vide action, that no button carried and whose
+  helpers passed the record id where the templates expect an
+  object; the cards also kept a second builddoc block behind the
+  core include that already handles the action, a link to a flat
+  quittance file no generator writes, and the module kept the
+  three broken pdf_create helpers with a commented predecessor;
+  the document generation now runs only through the core builddoc
+  include and generateDocument of the classes.
