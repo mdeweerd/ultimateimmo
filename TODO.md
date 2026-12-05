@@ -1649,6 +1649,12 @@ makes it possible.
       vide (one joining a table that never existed) leave, the
       prior balance of the quittance sorts by date_echeance and
       its paid-date fallback reads the same property.
+- [x] Step 60, the receipt list reads its demo receipts (no
+      inner join on the thirdparty or the renter table anymore,
+      the smoke requires a thirdparty-free and a renter-free
+      seeded row on the page) and the rent and receipt lists open
+      on their main columns only, the total of the rent and its
+      charges reading Loy+Chg.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

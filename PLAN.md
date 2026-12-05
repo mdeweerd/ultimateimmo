@@ -574,3 +574,14 @@ Step 59. The specimen walk caught the template queries that no
   paid-date fallback reading the same missing property on the
   receipt object; the dead blocks leave and the reads point at
   date_echeance.
+
+Step 60. The receipt list read empty with the demo data (report
+  of the maintenance chat of the 2026-12-05): the page
+  inner-joined the thirdparty and renter tables and the demo
+  receipts carry no thirdparty (the standalone SCI rents no
+  renter either), so no row reached the screen; the list reads
+  its own table alone now. The rent and receipt lists leave their
+  secondary columns behind the column selector and label the
+  total of the rent and its charges Loy+Chg; the smoke seeds a
+  thirdparty-free receipt and a renter-free one and requires
+  both rows on the list page.

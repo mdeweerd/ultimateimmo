@@ -271,6 +271,27 @@ if ($receiptid <= 0) {
 	seed_fail('create ImmoReceipt: ' . $receipt->error . $errors);
 }
 
+// One receipt that stands alone, the way the demo case records the
+// rent of a property without any lease or renter: its row carries
+// no thirdparty and no renter, and the receipt list must read it
+// the same way as the chained one.
+$standalone = new ImmoReceipt($db);
+$standalone->ref = $marker . '-STANDALONE';
+$standalone->label = $marker . ' Quittance autonome';
+$standalone->fk_property = $propertyid;
+$standalone->fk_owner = $ownerid;
+$standalone->date_echeance = dol_mktime(12, 0, 0, 1, 5, 2026);
+$standalone->rentamount = '500.00';
+$standalone->paye = 1;
+$standaloneid = $standalone->create($user);
+if ($standaloneid <= 0) {
+	$errors = '';
+	if (is_array($standalone->errors) && !empty($standalone->errors)) {
+		$errors = ' | ' . implode(' | ', $standalone->errors);
+	}
+	seed_fail('create standalone ImmoReceipt: ' . $standalone->error . $errors);
+}
+
 // The transfer covering the receipt, the way the demo chain
 // records it.
 $resql = $db->query(
