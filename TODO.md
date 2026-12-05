@@ -1,4 +1,3 @@
-# TODO - current steps only (the rest lives in the git history).
 
 ## CI - initialization (lint / static analysis / test + per-page smoke)
 
@@ -1764,6 +1763,12 @@ makes it possible.
       larger of its historical height and the bottom of the
       stacked options, and the PHPUnit suite guards the stacked
       layout on the source of the template.
+- [x] Step 72, the smoke probes of the chart pages read their saved
+      answers through find: the two probes of the valuation charts
+      walk listed their answer file through ls piped to head, the
+      shellcheck hook of the CI lint refuses that pipe (SC2012)
+      and those probes were its only ones, they walk with find
+      -print -quit now.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

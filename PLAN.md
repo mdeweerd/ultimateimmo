@@ -1,4 +1,3 @@
-# PLAN.md - implementation plan of the fiscalite lot (branch fiscalite)
 
 The specification is the contract: SPECIFICATION.md, section
 "Fiscalite (specification recorded 2026-12-02, implementation
@@ -742,3 +741,10 @@ Step 71. The specimen of the bail prints its title block apart
   of the stacked options plus its gap, and the PHPUnit suite
   guards the stacked layout and the adaptive sender on the
   source of the template.
+
+Step 72. The smoke probes of the chart pages read their saved
+  answers through find (report of the maintenance chat of the
+  2026-12-05): the two probes of the valuation charts walk listed
+  their answer file through ls piped to head, the shellcheck hook
+  of the CI lint refuses that pipe (SC2012) and those probes were
+  its only ones, they walk with find -print -quit now.

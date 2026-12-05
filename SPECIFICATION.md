@@ -1,4 +1,3 @@
-# SPECIFICATION.md - ultimateimmo, mdeweerd fork
 
 Living document: every change to the `mdeweerd` branch (pick from
 upstream, feature added or fixed by us, CI change, defect discovery)
@@ -1483,7 +1482,9 @@ owner and for the whole portfolio (request #1 of demandes.md).
   html their draw built (the reported charts page answered its
   filters without any chart), the page smoke requiring the
   placeholder div of the three chart families on the charts page
-  of its seeded property and the one of its evolution graph, a
+  of its seeded property and the one of its evolution graph (the
+  probes reading their saved answers through find, the shellcheck
+  hook of the CI lint refusing their ls pipes, PLAN step 72), a
   PHPUnit case drawing the same chart and reading the placeholder
   div and the dolgraph class of the html its draw built.
 
@@ -4224,3 +4225,11 @@ Update history:
   objects of a real record shift nothing under them. The PHPUnit
   suite guards the stacked layout and the adaptive sender on the
   source of the template.
+
+- 2026-12-05: PLAN step 72, the smoke probes of the chart pages
+  read their saved answers through find (report of the maintenance
+  chat of the 2026-12-05): the two probes of the valuation charts
+  walk listed their answer file through ls piped to head, the
+  shellcheck hook of the CI lint refuses that pipe (SC2012) and
+  those probes were its only ones, they walk with find -print
+  -quit now.
