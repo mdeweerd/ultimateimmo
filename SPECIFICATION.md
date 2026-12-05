@@ -4494,3 +4494,13 @@ Update history:
   payment list and location card pages cast the receipt and renter
   identifiers of their lookups; the batch leaves the phan baseline
   at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the nineteenth fix batch protects
+  the dictionary page (task of the maintenance chat of the
+  2026-12-05): the insert, update, delete and toggle statements
+  sanitize the dictionary table and rowid columns and escape the
+  rowid value the way the core dictionary page does, the new
+  identifier of an insert is cast, the sort header drops its
+  unquoted escapes, and the loop that fills the checked sql
+  dictionary arrays renames its value the tmpval way; the batch
+  leaves the phan baseline at its next placeholder dance.
