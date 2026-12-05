@@ -2303,36 +2303,37 @@ class modUltimateimmo extends DolibarrModules
 			}
 			$sql[] = $sqlvalsource . ";";
 		}
-		// Document templates
-		$moduledir = 'ultimateimmo';
-		$myTmpObjects = array();
-		$myTmpObjects['ImmoCompteur'] = array('includerefgeneration' => 0, 'includedocgeneration' => 0);
+		// Document templates: the receipt family (quittance,
+		// etatpaiement) and the lease family (bail_vide) own their
+		// document_model types, and the activation registers the
+		// three templates so the model selectors of the cards carry
+		// their entries without a visit to the setup page. The
+		// statement pair per template keeps the registration
+		// idempotent over the reactivations.
+		$sql = array_merge($sql, array(
+			"DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE nom = 'quittance' AND type = 'quittance' AND entity = " . ((int) $conf->entity),
+			"INSERT INTO " . MAIN_DB_PREFIX . "document_model (nom, type, entity) VALUES('quittance', 'quittance', " . ((int) $conf->entity) . ")",
+			"DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE nom = 'etatpaiement' AND type = 'quittance' AND entity = " . ((int) $conf->entity),
+			"INSERT INTO " . MAIN_DB_PREFIX . "document_model (nom, type, entity) VALUES('etatpaiement', 'quittance', " . ((int) $conf->entity) . ")",
+			"DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE nom = 'bail_vide' AND type = 'bail' AND entity = " . ((int) $conf->entity),
+			"INSERT INTO " . MAIN_DB_PREFIX . "document_model (nom, type, entity) VALUES('bail_vide', 'bail', " . ((int) $conf->entity) . ")",
+			"DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE nom = 'chargeloc' AND entity = " . ((int) $conf->entity)
+		));
 
-		foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
-			if ($myTmpObjectKey == 'ImmoCompteur') continue;
-			if ($myTmpObjectArray['includerefgeneration']) {
-				$src = DOL_DOCUMENT_ROOT . '/install/doctemplates/ultimateimmo/template_immocompteurs.odt';
-				$dirodt = DOL_DATA_ROOT . '/doctemplates/ultimateimmo';
-				$dest = $dirodt . '/template_immocompteurs.odt';
-
-				if (file_exists($src) && !file_exists($dest)) {
-					require_once DOL_DOCUMENT_ROOT . '/core/lib/files.lib.php';
-					dol_mkdir($dirodt);
-					$result = dol_copy($src, $dest, 0, 0);
-					if ($result < 0) {
-						$langs->load("errors");
-						$this->error = $langs->trans('ErrorFailToCopyFile', $src, $dest);
-						return 0;
-					}
-				}
-
-				$sql = array_merge($sql, array(
-					"DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE nom = 'standard_" . $this->db->escape(strtolower($myTmpObjectKey)) . "' AND type = '" . $this->db->escape(strtolower($myTmpObjectKey)) . "' AND entity = " . ((int) $conf->entity),
-					"INSERT INTO " . MAIN_DB_PREFIX . "document_model (nom, type, entity) VALUES('standard_" . $this->db->escape(strtolower($myTmpObjectKey)) . "','" . $this->db->escape(strtolower($myTmpObjectKey)) . "'," . ((int) $conf->entity) . ")",
-					"DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE nom = 'generic_" . $this->db->escape(strtolower($myTmpObjectKey)) . "_odt' AND type = '" . $this->db->escape(strtolower($myTmpObjectKey)) . "' AND entity = " . ((int) $conf->entity),
-					"INSERT INTO " . MAIN_DB_PREFIX . "document_model (nom, type, entity) VALUES('generic_" . $this->db->escape(strtolower($myTmpObjectKey)) . "_odt', '" . $this->db->escape(strtolower($myTmpObjectKey)) . "', " . ((int) $conf->entity) . ")"
-				));
-			}
+		// The document templates of the module lived under one shared
+		// document_model type, so the receipt card and the lease card
+		// offered the templates of each other. The migration moves
+		// the rows and the stored model_pdf values of an older
+		// installation to their family once, guarded by a const so
+		// an activation failure never repeats it.
+		if (empty($conf->global->ULTIMATEIMMO_DOC_FAMILIES)) {
+			$this->db->query("UPDATE " . MAIN_DB_PREFIX . "document_model SET type = 'quittance' WHERE type = 'ultimateimmo' AND nom IN ('quittance', 'etatpaiement')");
+			$this->db->query("UPDATE " . MAIN_DB_PREFIX . "document_model SET type = 'bail' WHERE type = 'ultimateimmo' AND nom = 'bail_vide'");
+			$this->db->query("DELETE FROM " . MAIN_DB_PREFIX . "document_model WHERE type = 'ultimateimmo'");
+			$this->db->query("UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt SET model_pdf = 'quittance' WHERE model_pdf IN ('bail_vide', 'chargeloc')");
+			$this->db->query("UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immorent SET model_pdf = 'bail_vide' WHERE model_pdf IN ('quittance', 'etatpaiement', 'chargeloc')");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_DOC_FAMILIES', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_DOC_FAMILIES = 1;
 		}
 
 		// The menu rows of an installation were inserted by the

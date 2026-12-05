@@ -4579,3 +4579,13 @@ Update history:
   classes, the cards point their model selector at their family,
   and the property card, which owns no template, drops its
   generation form.
+
+- 2026-12-05: the descriptor registers the document families
+  (task of the maintenance chat of the 2026-12-05): the document
+  template loop of the descriptor iterated a list whose only
+  entry skipped itself, so no document_model row was ever written
+  and the model selectors depended on the rows an old installation
+  carried; the activation now registers quittance and etatpaiement
+  under the quittance type and bail_vide under the bail type, and
+  a guarded migration moves the legacy rows and the stored
+  model_pdf values of an older installation to their family.
