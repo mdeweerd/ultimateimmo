@@ -101,7 +101,7 @@ class RenterStats extends Stats
 		$sql = "SELECT date_format(p.date_creation,'%m') as dm, count(*)";
 		$sql.= " FROM ".$this->from;
 		//if (!$user->rights->societe->client->voir && !$user->societe_id) $sql.= ", ".MAIN_DB_PREFIX."societe_commerciaux as sc";
-		$sql.= " WHERE date_format(p.date_creation,'%Y') = '".$year."'";
+		$sql.= " WHERE date_format(p.date_creation,'%Y') = '".((int) $year)."'";
 		$sql.= " AND ".$this->where;
 		$sql.= " GROUP BY dm";
         $sql.= $this->db->order('dm','DESC');
@@ -142,7 +142,7 @@ class RenterStats extends Stats
 		$sql = "SELECT date_format(p.date_creation,'%m') as dm, sum(p.".$this->field.")";
 		$sql.= " FROM ".$this->from;
 		//if (!$user->rights->societe->client->voir && !$user->societe_id) $sql.= ", ".MAIN_DB_PREFIX."societe_commerciaux as sc";
-		$sql.= " WHERE date_format(p.date_creation,'%Y') = '".$year."'";
+		$sql.= " WHERE date_format(p.date_creation,'%Y') = '".((int) $year)."'";
 		$sql.= " AND ".$this->where;
 		$sql.= " GROUP BY dm";
         $sql.= $this->db->order('dm','DESC');
@@ -163,7 +163,7 @@ class RenterStats extends Stats
 		$sql = "SELECT date_format(p.date_creation,'%m') as dm, avg(p.".$this->field.")";
 		$sql.= " FROM ".$this->from;
 		//if (!$user->rights->societe->client->voir && !$this->socid) $sql.= ", ".MAIN_DB_PREFIX."societe_commerciaux as sc";
-		$sql.= " WHERE date_format(p.date_creation,'%Y') = '".$year."'";
+		$sql.= " WHERE date_format(p.date_creation,'%Y') = '".((int) $year)."'";
 		$sql.= " AND ".$this->where;
 		$sql.= " GROUP BY dm";
         $sql.= $this->db->order('dm','DESC');
