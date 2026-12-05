@@ -466,3 +466,27 @@ Step 54. Manual verifications and bug test-cases (issues #11,
   #54 owner birth date error when empty, #26 customers instead of
   suppliers in the cost card, #19 receipt font size) and fix it
   only if confirmed.
+
+Step 55. The diagnostic documents (SPEC: the Diagnostic
+  documents section, request of the maintenance chat of the
+  2026-12-05). The uploaded files of the diagnostics move to
+  their own table (llx_ultimateimmo_diagnostic_doc, one row per
+  file), the occurrences of a property gain fk_doc and
+  fk_replaces so one file serves several types; the migration of
+  the module descriptor, guarded by its const, backfills one doc
+  row per legacy occurrence. The deposit dialog of every section
+  opens by the + of a type line (pre-activated) or of the
+  section: shared source (upload or reuse), label, document
+  identifier and establishment date, one line per type with the
+  core duration picker (years and months), the bidirectional
+  duration and validity end, the Definite and Replace
+  checkboxes, the selected line green or orange after its
+  validity end. A replacement marks the replaced occurrence
+  replaced and keeps its file reachable; deleting an occurrence
+  keeps the file while another occurrence references it. The
+  Required column carries the core toggle over the historical
+  constants, the required types missing or expired read in red,
+  and the legal duration reads under every label.
+  PHPUnit: testDiagnosticDocsCarryTheirOccurrences (the
+  constants, the month split, the shared file, the replacement,
+  the file deleted with its last occurrence).

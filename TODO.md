@@ -1552,6 +1552,37 @@ makes it possible.
       lessor DPE. The old ULTIMATE_IMMO_DIAGNOSTIC_* constants
       stay untouched in the database, superseded without
       migration.
+- [x] Step 55, the diagnostic documents (SPEC: the Diagnostic
+      documents section, request of the maintenance chat of the
+      2026-12-05): the files read apart from the occurrences
+      (llx_ultimateimmo_diagnostic_doc, one row per file,
+      ImmoDiagnosticDoc; the occurrences gain fk_doc and
+      fk_replaces and keep their inline filename), the migration
+      guarded by the ULTIMATEIMMO_DIAG_SCHEMA const backfills
+      one doc row per legacy occurrence; the deposit dialog of
+      every section opens by the + of a type line (pre-activated)
+      or of the section and reads a shared source (upload or
+      reuse of a file of the property), label, document
+      identifier (renamed, with its tooltip) and establishment
+      date, one line per type with the core duration picker
+      (Form::selectTypeDuration, years and months), the
+      bidirectional duration and validity end, the Definite and
+      Replace checkboxes, the selected lines green (future end)
+      or orange (passed end); a replacement marks the old
+      occurrence replaced (status 2, greyed, file reachable) and
+      the new one references it through fk_replaces; deleting an
+      occurrence keeps the file while another occurrence
+      references it (countOccurrences), the legacy rows keep
+      taking their inline file with them; the Required column
+      carries the core toggle (ajax_constantonoff, the
+      no-javascript fallback guarded by the constant prefix)
+      over the same constants as the historical page
+      (ImmoDiagnostic::requiredConstName, TYPE_CONSTS), a
+      required type missing or fully expired reads in red, a
+      type without its constant reads not applicable, the legal
+      duration reads under every label (monthsDuration, the
+      whole years split); PHPUnit testDiagnosticDocsCarryTheirOccurrences
+      with the root copy byte-identical.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
