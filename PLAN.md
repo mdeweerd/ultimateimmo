@@ -585,3 +585,15 @@ Step 60. The receipt list read empty with the demo data (report
   total of the rent and its charges Loy+Chg; the smoke seeds a
   thirdparty-free receipt and a renter-free one and requires
   both rows on the list page.
+
+Step 61. The owner card answers on its forms too (report of the
+  maintenance chat of the 2026-12-05): the create and edit forms
+  pick their thirdparty through the searchable company select of
+  the core (the fk_soc branch of
+  CommonObjectUltimateImmo::showInputField, the pattern of the
+  receipt card) instead of a plain input, and their owner type
+  through a select that reads the ref of the type with its label
+  beside it. The share inputs of the Other info tab read
+  maxwidth100, twice the width of the first pass. The demo test
+  case leaves the index page of the fiscalite families, its left
+  menu entry and its own page stay.

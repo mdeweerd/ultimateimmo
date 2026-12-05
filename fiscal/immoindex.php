@@ -59,16 +59,16 @@ if (count($profileyears) == 0) {
 // lessors first, then the 2072-S, the 2072-C-SD, the 2044, the 2042
 // zone 4, the IFI and the furnished) and the IFI snapshot, the
 // frozen figures of the 1st of January. The fiscal data records
-// read under the same family in the left menu: the demo case, the
-// statistics results, the fiscal lots, the loans, the
-// amortissements, the transfers, the furnished rental statements,
-// the SCPI and the valuations; the index page lists them the same
-// way.
+// read under the same family in the left menu: the statistics
+// results, the fiscal lots, the loans, the amortissements, the
+// transfers, the furnished rental statements, the SCPI and the
+// valuations; the index page lists them the same way. The demo
+// test case stays out of the index: it reads through its menu
+// entry and its own page, never as a family of the fiscalite.
 print load_fiche_titre($langs->trans("ImmoFiscalFamilies"), '', '');
 $familyarray = array(
 	array('ImmoFiscalTitleDeclarations', '/ultimateimmo/fiscal/immodeclarations.php'),
 	array('MenuImmoIfiSnapshot', '/ultimateimmo/ifi/immoifi_snapshot.php'),
-	array('ImmoFiscalDemoTitle', '/ultimateimmo/fiscal/immodemo.php'),
 	array('MenuStatisticsResult', '/ultimateimmo/result/result.php'),
 	array('MenuImmoLotFiscal', '/ultimateimmo/building/immobuilding_list.php'),
 	array('MenuImmoLoan', '/ultimateimmo/loan/immoloan_list.php'),

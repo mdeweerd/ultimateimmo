@@ -381,7 +381,7 @@ if ($classref === '') {
 		print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '" style="display: inline;">';
 		print '<input type="hidden" name="token" value="' . newToken() . '">';
 		print '<input type="hidden" name="action" value="updatetotal">';
-		print '<input type="number" name="tantiemes_total" class="flat maxwidth50" min="1" value="' . $denominator . '"> ';
+		print '<input type="number" name="tantiemes_total" class="flat maxwidth100" min="1" value="' . $denominator . '"> ';
 		print '<input type="submit" class="button small" value="' . dol_escape_htmltag($langs->trans("Save")) . '">';
 		print '</form>';
 	} else {
@@ -404,8 +404,8 @@ if ($classref === '') {
 			$ownerlabel = $coowner['ownername'] !== '' ? $coowner['ownername'] : $coowner['ownerref'];
 			print '<tr>';
 			print '<td><a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . (int) $coowner['ownerid'] . '">' . dol_escape_htmltag($ownerlabel) . '</a></td>';
-			print '<td class="right"><input form="coownerform' . (int) $coowner['associateid'] . '" type="number" name="tantiemes_np" class="flat maxwidth50" min="0" value="' . (int) $coowner['tantiemes_np'] . '"></td>';
-			print '<td class="right"><input form="coownerform' . (int) $coowner['associateid'] . '" type="number" name="tantiemes_usu" class="flat maxwidth50" min="0" value="' . (int) $coowner['tantiemes_usu'] . '"></td>';
+			print '<td class="right"><input form="coownerform' . (int) $coowner['associateid'] . '" type="number" name="tantiemes_np" class="flat maxwidth100" min="0" value="' . (int) $coowner['tantiemes_np'] . '"></td>';
+			print '<td class="right"><input form="coownerform' . (int) $coowner['associateid'] . '" type="number" name="tantiemes_usu" class="flat maxwidth100" min="0" value="' . (int) $coowner['tantiemes_usu'] . '"></td>';
 			print '<td class="right">';
 			if ($permissiontoadd) {
 				print '<input form="coownerform' . (int) $coowner['associateid'] . '" type="submit" class="button small" value="' . dol_escape_htmltag($langs->trans("Save")) . '"> ';
@@ -446,8 +446,8 @@ if ($classref === '') {
 			print '<option value="' . $owneridopt . '">' . dol_escape_htmltag($ownerlabel) . '</option>';
 		}
 		print '</select> ';
-		print '<input type="number" name="tantiemes_np" class="flat maxwidth50" min="1" value="' . (int) $denominator . '"> ';
-		print '<input type="number" name="tantiemes_usu" class="flat maxwidth50" min="0" placeholder="' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersUsu")) . '"> ';
+		print '<input type="number" name="tantiemes_np" class="flat maxwidth100" min="1" value="' . (int) $denominator . '"> ';
+		print '<input type="number" name="tantiemes_usu" class="flat maxwidth100" min="0" placeholder="' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersUsu")) . '"> ';
 		print '<input type="submit" class="button" value="' . dol_escape_htmltag($langs->trans("Add")) . '">';
 		print '</form>';
 		print ' <a class="button" href="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '&action=newcoowner">' . img_picto('', 'add') . ' ' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnerNew")) . '</a>';
@@ -462,8 +462,8 @@ if ($classref === '') {
 			print '<span>' . $langs->trans("ImmoOwnerCoOwnerNew") . ':</span> ';
 			print $langs->trans("Firstname") . ' <input type="text" name="firstname" class="flat maxwidth100" value=""> ';
 			print $langs->trans("Lastname") . ' <input type="text" name="lastname" class="flat maxwidth100" value=""> ';
-			print '<input type="number" name="tantiemes_np" class="flat maxwidth50" min="1" value="' . (int) $denominator . '"> ';
-			print '<input type="number" name="tantiemes_usu" class="flat maxwidth50" min="0" placeholder="' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersUsu")) . '"> ';
+			print '<input type="number" name="tantiemes_np" class="flat maxwidth100" min="1" value="' . (int) $denominator . '"> ';
+			print '<input type="number" name="tantiemes_usu" class="flat maxwidth100" min="0" placeholder="' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersUsu")) . '"> ';
 			print '<input type="submit" class="button" value="' . dol_escape_htmltag($langs->trans("Add")) . '">';
 			print '</form>';
 		}

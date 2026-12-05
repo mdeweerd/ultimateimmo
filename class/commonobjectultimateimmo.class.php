@@ -57,6 +57,32 @@ class CommonObjectUltimateImmo extends CommonObject
 
 			// civility
 			return $this->select_civility(GETPOSTISSET("civility_id") != '' ? GETPOSTINT("civility_id") : $this->civility_id, 'civility_id');
+		} elseif ($key == 'fk_soc') {
+			// The thirdparty link reads through the searchable
+			// company select of the core, the way the receipt card
+			// picks its thirdparty, never a plain rowid input.
+			return $form->select_company((int) $value, $keyprefix.$key.$keysuffix, 's.status=1', 1);
+		} elseif ($key == 'fk_owner_type') {
+			// The owner types read with their description beside
+			// their code: the ref alone says nothing of the type.
+			$sql = "SELECT t.rowid AS rowid, t.ref AS ref, t.label AS label";
+			$sql .= " FROM ".MAIN_DB_PREFIX."ultimateimmo_immoowner_type AS t";
+			$sql .= " WHERE t.entity IN (".getEntity('immoowner_type').")";
+			$sql .= " ORDER BY t.ref";
+			$resql = $this->db->query($sql);
+			$out = '<select id="'.$keyprefix.$key.$keysuffix.'" name="'.$keyprefix.$key.$keysuffix.'" class="flat">';
+			$out .= '<option value="0">&nbsp;</option>';
+			if ($resql) {
+				while ($obj = $this->db->fetch_object($resql)) {
+					$label = trim((string) $obj->ref.(!empty($obj->label) ? ' - '.(string) $obj->label : ''));
+					$out .= '<option value="'.(int) $obj->rowid.'"'.(((int) $value == (int) $obj->rowid) ? ' selected' : '').'>';
+					$out .= dol_escape_htmltag($label);
+					$out .= '</option>';
+				}
+				$this->db->free($resql);
+			}
+			$out .= '</select>';
+			return $out;
 		} elseif ($val['label']=='Country') {
 			$this->country_id = GETPOSTINT('country_id') ? GETPOSTINT('country_id') : $this->country_id;
 			if ($this->country_id) {
