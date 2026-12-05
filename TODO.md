@@ -1007,6 +1007,185 @@ Warning/Deprecated/Notice now failures):
     argument mismatches went from 70+ to 210+ occurrences, the
     calls the analysers can finally type-check for real.
 
+66. Demo case repair, four defects of the step 37 session: the
+    demo payment mode query read `p.rowid` from the core
+    `c_paiement` dictionary whose primary key is `id` (both CI
+    legs died with `Unknown column 'p.rowid' in 'SELECT'`), so
+    the query reads `p.id AS rowid`; the demo case test called the syndic
+    classification with the one-m `Imo` prefix at its call of
+    funds checks, a PHP fatal the real double-m name
+    `ImmoSyndicClassification` fixes in both copies of the test;
+    the renter and lease helper docblocks carried their array
+    shapes across lines with the `$spec` variable alone on its
+    own line, a phpstan `phpDoc.parseError` (the parser reads
+    `Unexpected token ... expected variable`), the variable
+    moves on the closing line of the shape the way the call of
+    funds shape already reads and the four baseline entries the
+    invalid docblocks created leave the baseline; and the
+    regenerated phan baseline carries three new
+    `PhanTypePossiblyInvalidDimOffset` entries on the
+    pdf_bail_vide and pdf_etatpaiement templates: the written
+    reason of the growth is the analyse run updating its phan
+    phar to the latest release, the new phar reading the
+    template arrays that way.
+67. The test workflow skipped every push run since the failure
+    log publisher commit: the `if` of the phpunit-smoke job read
+    `github.event_repository.default_branch` (one dot missing),
+    a property access on an undefined context object, so both
+    legs answered skipped in seconds while the pull_request runs
+    kept running (their first operand short-circuits the
+    condition); the job reads
+    `github.event.repository.default_branch` again, so the
+    pushes on the default branch run the legs.
+
+68. The list pages of the meters, the leases, the renters, the
+    owners and the cost details glued their first extrafield
+    column to the last base column of their SELECT (the
+    extrafields loop carried a trailing comma instead of the
+    leading comma of the core template), so the demo extrafield
+    declaration made the meter and lease lists die with
+    `Unknown column 't.model_pdfef.demo' in 'SELECT'` on the
+    page smoke of both legs; the five loops read the `, ef.`
+    pattern of the other list pages.
+
+69. The SCI declaration rows cited the boxes of the 2044 mapping
+    (rents 211, interests 250) and a bare form name on the total
+    and the result rows: the rows of the 2072-S and the 2072-C-SD
+    now read the sci_lines of the year profiles, every row citing
+    the annexe 1 of its form and its line of the cadre VII (rents
+    VII-1, deductions total VII-16 of the 2072-S-A1-SD and VII-17
+    of the 2072-C-A1-SD, interests VII-17 and VII-20, result
+    VII-23 and VII-26, per the official PDFs of the annexes of
+    the impots gouv fr 2026 folder), the deductions total reading
+    without the loan interests the way the cadre totals them and
+    the result subtracting the interests apart, the obsolete
+    2072-S box 204 entry of the boxes lists replaced by the two
+    result lines.
+
+70. The owner types sat in the left menu of the owners
+    (MenuListImmoOwnerType, MenuNewImmoOwnerType): the two entries
+    leave the module descriptor, the types reading as a setup
+    concern instead, the admin tab bar of the module gains an
+    ownertype tab pointing to the owner type list page and the
+    page carries the bar.
+
+71. The Imo spellings read Immo across the module: the fiscal
+    and indicator family carried the one-m prefix on its class
+    names, its file names and its docblocks (ImoDemoFiscal,
+    ImoFiscalJustification, ImoFiscalProfile, ImoFiscalReport,
+    ImoFiscalXlsx, ImoIfiEngine, ImoIndicators) while the rest
+    of the module reads Immo, so every class, file path,
+    include, docblock, menu URL and smoke page reads the
+    double-m prefix, the nine one-m files move to their immo
+    paths (class/fiscal/immodemofiscal.class.php,
+    class/fiscal/immofiscaljustification.class.php,
+    class/fiscal/immofiscalprofile.class.php,
+    class/fiscal/immofiscalreport.class.php,
+    fiscal/export/immofiscalxlsx.class.php,
+    class/immoifiengine.class.php,
+    class/immoindicators.class.php,
+    class/immosyndicclassification.class.php,
+    ifi/immoifi_snapshot.php), the copro stats page called the
+    classification with the one-m name (a PHP fatal at its
+    load, the same defect case 66 fixed in the test), and the
+    phan baseline resets for the regeneration, its annotation
+    entries coming back under the renamed paths: the written
+    reason of the move is the file renames themselves, no new
+    finding.
+
+72. The page smoke never opened a record with its id: the plain
+    walk reads .ci/smoke-pages.txt without parameters and the
+    button crawl follows the butAction links of a seeded owner
+    and property only, so the paths a fetched record runs stayed
+    invisible. Two warnings the review reported on a real record
+    stay hidden that way: the note pages of the meter and the
+    building read $conf->ultimateimmo->multidir_output[$object->entity]
+    on a fetched record whose class declares no entity field
+    (ImmoCompteur, ImmoBuilding), so the upload dir answers a
+    Warning: Undefined array key "" (the note pages of the cost
+    and the cost detail carry the same read, their classes
+    declaring entity today), and the renter card reads
+    $object->thirdparty->id beside its own is_object guard on a
+    renter without societe, a Warning: Attempt to read property
+    "id" on null. The seed of the crawl now builds the rental
+    chain of its property (a renter without any thirdparty, its
+    lease, one paid receipt, one payment and one meter, every row
+    wiped and rebuilt with the UITESTBUTTON marker) and prints the
+    ids of the chain, and a seeded card walk opens the cards of
+    the owner, the renter, the lease, the receipt and the payment
+    and the note page of the meter with their id, the building
+    note of the Lot button joining them: the walk fails on the
+    two warnings until the guards of this case land with it, the
+    note pages reading the upload dir under the entity guard of
+    the module cards (multidir_output[isset($object->entity) ?
+    $object->entity : 1], the cost and cost detail note pages
+    reading the same guard uniformly although their classes
+    declare entity today), the renter banner guarding its
+    thirdparty read before it links the societe and the receipt
+    banner guarding its thirdparty link the same way: the first
+    red run of the walk caught a fatal behind the two warnings,
+    the getNomUrl() of the receipt banner on a renter without
+    societe, and the second run caught the payment list of the
+    receipt card reading ref and num_paiement columns its SELECT
+    never selected (two Undefined property warnings on a paid
+    receipt), the payment list selecting them now, findings the
+    seeded card pages stay open after.
+
+73. The dictionaries page carried the admin tab bar of the
+    module (the dol_get_fiche_head of the setup tabs, Quittances
+    et Baux, Demo, Google Maps, Site public, the extrafields
+    pages and About) beside its dictionaries, so the page the
+    left menu opens read as a setup page although the
+    dictionaries ask for nothing of it. The page reads its
+    dictionaries only now: the bar and its lib include leave
+    dict.php, the two dead accountancy blocks of the core page
+    copy (the MenuVatAccounts and MenuTaxAccounts titles behind
+    the ids 10 and 7 no dictionary of this module holds) leaving
+    with it, the setup pages keeping the bar and the admin head
+    of the lib keeping its dict tab the way the owner type list
+    keeps its own.
+
+74. The meters carried no identity of their own: the counter
+    row kept only the ref the create overwrites with the rowid,
+    the list sorted on the technical id with its type behind the
+    column selector, and the reading value read without any
+    provenance. The counter row now carries its own serial
+    number (num_compteur, the number printed on the meter
+    itself, distinct from the internal ref), its localisation
+    inside the bien and the source of its reading value (the
+    syndic charge regularisation, the tenant reading, the owner
+    reading, the inventory reading, an arrayofkeyval the way
+    the cost lines read their support), the type and the serial
+    number showing by default in the list, the localisation and
+    the source reading on the card, the default order of the
+    list sorting the biens alphabetically, then the counter
+    types alphabetically, then the serial numbers (the labels of
+    the joined property and dictionary tables, the field
+    searches qualifying their columns with the table alias of
+    the joins), the photo or the pdf of a meter attaching through
+    the documents tab the card already ships (the preview and
+    the download links of the Dolibarr standard), and the module
+    init migrating the three columns to an installation
+    activated with an older version under its own const (SPEC:
+    the meters and their readings).
+
+75. The value evolution graph of a property answered a fatal on
+    its engine: the rename of step 41 moved the engine to
+    class/immoifiengine.class.php, but valuation/
+    immovaluation_graph.php kept its one-m include
+    (imoifiengine.class.php, a path the rename deleted) and its
+    one-m calls (ImoIfiEngine::valuationAtDate), so every
+    property with a valuation met a Class ImoIfiEngine not found
+    on the graph. The page smoke never caught it: the plain walk
+    opens the graph without any id, and the page exits on its
+    NoRecordFound before its engine runs, the failed include
+    logging its warning without printing it. The page reads
+    immoifiengine.class.php and ImmoIfiEngine now, the seed of
+    the walk adds one valuation of the seeded property and
+    prints its id, and the card walk opens the graph with the id
+    of the seeded property, so the chart path runs on every
+    smoke.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
@@ -1181,8 +1360,18 @@ makes it possible.
       activation), the owner card removal button on the marked
       entries, the cascade removal of one entry and of the whole
       case with its dependencies, every identifier dynamic; the
-      PHPUnit case creates and removes the case; the smoke run
-      opens the demo page.
+      case grew to the regimes and the real addresses: the SCI of
+      the IR keeps its associes and their lots and gains a second
+      building, a SCI of the IS and a natural person at the micro
+      foncier join, every property sits at a real address (the
+      public streets without a number, the Jardin du Luxembourg
+      and the seat of the Dolibarr association at Olivet, a public
+      registry address) with its country read from the core
+      dictionary so the price search sources of the valuation part
+      resolve the addresses, the fictional names carrying the
+      fictif marker and the fictional natural persons staying
+      without any address; the PHPUnit case creates and removes
+      the case; the smoke run opens the demo page.
 - [x] Step 18, the bo review fixes: the owner card guards the
       thirdparty link of a record without a linked thirdparty, the
       admin dictionary menu entry reads last, the duplicate IFI
@@ -1244,7 +1433,96 @@ makes it possible.
       data over three years, the lot and rent rules: 21-24 to
       22-25) and the selector and banner audit of the whole
       module parks as the step 26.
-- [ ] Step 22, the fiscal data under its records: the
+- [x] Step 22, the declarations under the owner record and the
+      justified exports: the owner card opens the Declarations tab
+      (fiscal/immodeclarations.php preselected on the record), the
+      year and owner selectors read as GET so the reload keeps them
+      in the URL (the POST lost the query string of the address
+      bar), the tab bar of the page renders through the Dolibarr
+      tab head (the homemade bar conflicted with the report
+      tables) with the owner and the year recalled above the
+      report, every case of the report carries its justification
+      and the references of its source pieces (the receipts, the
+      charge lines, the loan instalments, the SCPI IFU and the
+      platform statements), and the exports land in PDF through
+      the core TCPDF and in spreadsheet through a minimal xlsx
+      writer (the workbook carries the declaration sheet with the
+      justifications and the pieces sheet with the detail of the
+      computation). The declarations page already reads under the
+      fiscalite family of the left menu.
+- [x] The specimen previews of the receipt templates open in a
+      popup: the preview link of the template table shows its
+      label next to the icon and opens a new window, and the
+      specimen action redirects at document.php with the
+      attachment flag off (the core document.php answers with
+      the download dialog without the flag), so the browser
+      renders the specimen inline in the popup and the admin
+      page stays open behind it.
+- [x] The Lot fiscal button of the property card stopped
+      answering the CSRF refusal: the core refuses every GET
+      action outside its exempt list under the default
+      MAIN_SECURITY_CSRF_WITH_TOKEN 3, and the Lot fiscal, Clone
+      and Delete links of the card carried no token (the Lot
+      fiscal one also doubled its id parameter and the redirect
+      of the action never ended the request). The three links
+      carry their token, the redirect exits, and the page smoke
+      walks the action bar of the property card on seeded data
+      (the UITESTBUTTON owner and property of
+      .ci/scripts/seed-button-data.php): every button opens with
+      the session that rendered the page and answers no refusal,
+      no PHP error and the Dolibarr main area, the walk requires
+      the three CSRF-sensitive buttons to render, and it fails the
+      day a button loses its token again. The same walk for the
+      button bars of the other menu pages stays parked.
+- [x] The export buttons of the declarations page and the
+      generic button crawl: the export PDF and export spreadsheet
+      links of the open report carried no CSRF token and answered
+      the refusal of the core the same way as the Lot fiscal
+      button did (every GET action outside the exempt list needs
+      its token under the default MAIN_SECURITY_CSRF_WITH_TOKEN
+      3), and both links carry their token now. The page smoke
+      replaces the property card walk with a generic crawl: it
+      seeds its UITESTBUTTON owner and property, opens the
+      property card and the 2042SPE and IFI tabs of the
+      declarations page, then follows every button the visited
+      pages render (the anchors of the butAction family), page
+      after page up to two levels in one session, judging every
+      answer: the HTML pages carry the Dolibarr main area, no
+      CSRF refusal and no PHP error, and the streamed downloads
+      (the PDF and the spreadsheet exports) answer non-empty,
+      every page opening once whatever token its link carried. A
+      new button joins the test the day its page joins the crawl
+      entries, a button that loses its token fails the run, and
+      the crawl entries stay extendable to the other menu pages.
+- [x] The pieces of the justification link to their cards: the
+      justification reader of the part 2 now carries, beside the
+      reference of every piece, the url of the record of the part 1
+      (the receipt card of a rent, the cost card of a charge line,
+      the loan card of an instalment, the SCPI card of an IFU and
+      the statement card of a platform releve), and the pieces
+      column of the justifications table of the declarations page
+      renders every reference as a link to its card, the reference
+      staying plain when a piece carries no url.
+- [x] The ZIP dossier of the justified declaration: the exports of
+      the declarations page grow a third button beside the PDF and
+      the spreadsheet, the dossier opens on its manifest.html (the
+      owner and the year, the links to the exports, the
+      justification of every case with its pieces linked to their
+      anchored pages, the directory of the piece families), the
+      PDF and the spreadsheet of the report travel beside the
+      manifest and one page per family of pieces under pieces/
+      lists every piece with its anchor, the download streams the
+      compressed directory of the temp area and the generic crawl
+      exercises it the same way as the other exports.
+- [x] The demo case carries the valuations of its four properties:
+      each property of the case gains its purchase price and two
+      yearly agency estimates (twelve valuations, refs under the
+      ULTIMATEIMMO-DEMO-VAL- prefix, proofs clearly fictive), the
+      valuation charts of a property read real values, and the
+      removals delete the valuations of the demo properties with
+      the case, the ref prefix carrying the scope because the
+      valuations carry no extrafields table.
+- [ ] Step 23, the fiscal data under its records: the
       amortissement and the emprunt open as tabs of the property
       card, the copropriete lots and the fiscal lots attach to the
       property (one property may hold several fiscal lots, a
@@ -1252,30 +1530,364 @@ makes it possible.
       under the rent, the valuation sources apply per zone in
       their own tab and the milliemes repartition links to the
       charges repartition.
-- [ ] Step 23, the diagnostics overhaul: the seller obligations
-      read first, several documents per type with upload, the
-      official reference and the establishment date, the validity
-      computed and editable, the missing documents in red, the
-      validity durations updated with the laws, the direct
-      external links (the ADEME DPE file), the document code in
-      the first column of the tables, the seller DPE read as the
-      lessor DPE.
-- [ ] Step 24, the demo data over three years: the demo case
+- [x] Step 24, the diagnostics overhaul: the lessor obligations
+      read first (the initial plan read the seller first, the
+      correction comes from the review), several documents per
+      type with upload (llx_ultimateimmo_diagnostic, one record
+      per document stored under the property documents in
+      property/<ref>/diagnostic/, the first directory of the
+      relative path reading the property rights in document.php),
+      the official reference and the establishment date, the
+      validity end computed from the legal duration of the type
+      (then editable, the validity of the CREP with lead set by
+      hand), the missing documents and the fully expired types in
+      red, the validity durations updated with the laws verified
+      on the service-public pages the 2026-12-04 (DPE 10 years,
+      electricity and gas 3 years sale / 6 years lease, ERP and
+      termites 6 months, SPANC 3 years, unlimited DAPP, Carrez,
+      CREP without lead), the direct external links opened from
+      the label (the ADEME DPE file for the DPE, the
+      service-public fiche otherwise), the document code in the
+      first column of the tables, the seller DPE read as the
+      lessor DPE. The old ULTIMATE_IMMO_DIAGNOSTIC_* constants
+      stay untouched in the database, superseded without
+      migration.
+- [x] Step 55, the diagnostic documents (SPEC: the Diagnostic
+      documents section, request of the maintenance chat of the
+      2026-12-05): the files read apart from the occurrences
+      (llx_ultimateimmo_diagnostic_doc, one row per file,
+      ImmoDiagnosticDoc; the occurrences gain fk_doc and
+      fk_replaces and keep their inline filename), the migration
+      guarded by the ULTIMATEIMMO_DIAG_SCHEMA const backfills
+      one doc row per legacy occurrence; the deposit dialog of
+      every section opens by the + of a type line (pre-activated)
+      or of the section and reads a shared source (upload or
+      reuse of a file of the property), label, document
+      identifier (renamed, with its tooltip) and establishment
+      date, one line per type with the core duration picker
+      (Form::selectTypeDuration, years and months), the
+      bidirectional duration and validity end, the Definite and
+      Replace checkboxes, the selected lines green (future end)
+      or orange (passed end); a replacement marks the old
+      occurrence replaced (status 2, greyed, file reachable) and
+      the new one references it through fk_replaces; deleting an
+      occurrence keeps the file while another occurrence
+      references it (countOccurrences), the legacy rows keep
+      taking their inline file with them; the Required column
+      carries the core toggle (ajax_constantonoff, the
+      no-javascript fallback guarded by the constant prefix)
+      over the same constants as the historical page
+      (ImmoDiagnostic::requiredConstName, TYPE_CONSTS), a
+      required type missing or fully expired reads in red, a
+      type without its constant reads not applicable, the legal
+      duration reads under every label (monthsDuration, the
+      whole years split); PHPUnit testDiagnosticDocsCarryTheirOccurrences
+      with the root copy byte-identical.
+- [x] Step 56, the owner card and the valuation charts (request
+      of the maintenance chat of the 2026-12-05): the associates
+      of the owner read under the Other info tab of its card
+      (owner/immoowner_otherinfo.php, the tab named autres infos)
+      with their add (one property of the record, one other
+      owner, the tantiemes of the lot), their removal (the delete
+      of the lot, guarded to the properties of the record) and
+      the tantiemes check that warns beside the title when the
+      lots of a property do not sum to the millieme total
+      (ImmoCoproLot::TANTIEMES_TOTAL, 1000); the card reads the
+      five first properties and renters at the former place of
+      the associates, their SeeAll links opening the property
+      list filtered on the owner (search_fk_owner) and the renter
+      list filtered on its leases (ownerid), and the latest ten
+      events read under the buttons of the card the way the core
+      cards print them; the valuation charts answer a lone owner
+      or property choice (the chosen record wins over the scope
+      select), the property selector stays constrained to the
+      chosen owner, the reference year prefills with the first
+      year of the window, the year range cuts to the ten last
+      years at most (ImmoIfiEngine::chartYearWindow), and the
+      owner and property cards open the charts under their
+      valuation tab with the head and the banner of the record;
+      PHPUnit testOwnerOtherInfoCarriesItsAssociates and
+      testValuationChartYearWindow with the root copy
+      byte-identical.
+- [x] Step 57, the co-owners and the merged card table (request
+      of the maintenance chat of the 2026-12-05): the Other info
+      tab of the owner card reads the co-owners of the record,
+      one immoassociate row per holder with its bare ownership
+      and usufruct tantiemes (the usufruct defaulting to the bare
+      ownership), their inline edit (one form per row), their
+      removal with its confirmation and the + that creates the
+      owner record of a new holder right there; the denominator
+      of the shares reads the tantiemes_total column of the
+      record (default 1000), an indivision reading a fixed 100,
+      and every column warns beside the title when its sum
+      differs from the denominator and reads in red when it
+      exceeds it; a record without a fiscal class reads a
+      message instead of its shares; the owner card reads its
+      properties and renters in one merged table (the label of
+      the property clickable, every renter of one property in
+      the same cell, the balance of every renter in the last
+      column, red when negative), the SeeAll links and the
+      events block staying; the valuation charts keep their scope
+      and their selectors through RECHARGER, the selector form
+      stays printed for an empty scope and the scope recap reads
+      above the graphs; the demo case recreates its SCI with its
+      three shares; PHPUnit testOwnerOtherInfoCarriesItsCoOwners
+      and testOwnerCardMergesItsRentersAndBalances with the root
+      copy byte-identical.
+- [x] Step 58, the specimen previews read without their
+      warnings (report of the maintenance chat of the 2026-12-05):
+      the quittance and bail vide templates guard the CustomerCode
+      block on their specimen (no thirdparty on it), the three
+      templates read their setup constants through the getDolGlobal
+      accessors (foot details of the footers, units column of the
+      quittance, the eight equipment checks of the bail vide);
+      the page smoke walks the three Apercu URLs of the receipt
+      admin page, follows the redirect of a preview and requires
+      the %PDF magic of its target.
+- [x] Step 59, the specimen walk caught the template queries that
+      no page ever ran: the two dead SELECT blocks of the bail
+      vide (one joining a table that never existed) leave, the
+      prior balance of the quittance sorts by date_echeance and
+      its paid-date fallback reads the same property.
+- [x] Step 60, the receipt list reads its demo receipts (no
+      inner join on the thirdparty or the renter table anymore,
+      the smoke requires a thirdparty-free and a renter-free
+      seeded row on the page) and the rent and receipt lists open
+      on their main columns only, the total of the rent and its
+      charges reading Loy+Chg.
+- [x] Step 61, the owner card answers on its forms too: the
+      create and edit forms pick their thirdparty through the
+      searchable company select of the core and their owner type
+      through a select that reads the ref of the type with its
+      label beside it, the share inputs of the Other info tab
+      read maxwidth100, and the demo test case leaves the index
+      page of the fiscalite families (its left menu entry and its
+      own page stay).
+- [x] The justified cases read as debit and credit with named
+      formulas: every case detail of the declarations page and of
+      the exports shows its pieces in a table with a debit column,
+      a credit column and a running total, the case total closing
+      the table, the amounts read HT (the TTC amounts and the VAT
+      of the SCI come in a later step), and the generation checks
+      itself (ImmoFiscalReport::blockValue rebuilds every case from
+      its pieces and its compute terms, an internal check prints
+      the gap in red when the rebuilt total differs from the case
+      amount by more than half a cent). The exported spreadsheet
+      carries formulas instead of literals: every piece cell and
+      every computed amount cell of the Declaration sheet holds a
+      unique defined name (PReceipt_xxx for the pieces, D_2044_xxx
+      for the cases), the amount of a case with pieces reads as a
+      SUM over its named piece cells, the amount of a computed
+      case (the foncier result for example) reads as its compute
+      formula over the named case cells, a Check column shows the
+      gap, a Properties sheet recalls the property indices and
+      labels, and the workbook recomputes on open. The properties
+      gain a display order: a position column on the property
+      (field on the card, migration of the module descriptor,
+      ordered in the lists, in the pieces, in the properties
+      recall of the declarations page and of the declaration
+      exports), the properties without order reading first.
+- [x] The declarations verify themselves and the data travels:
+      every case rebuilds through a second computation quite
+      different from the SQL aggregates that produced it (the
+      pieces sum or the compute terms), the verdict printing ok,
+      failed (probably a bug, in red with the gap) or none (a
+      case justified by a rate or a stored snapshot), a summary
+      banner and a per-case check table on the declarations page
+      (ImmoFiscalReport::checkBlock under blockValue, gap
+      threshold 0.005), the PDF dossier and the ZIP manifest
+      carrying the same verdicts and their own summary. The
+      module data exports and imports: a JSON file of every
+      covered table (56 tables, the parents before the children),
+      with or without anonymisation of the personal columns
+      (pseudonyms Anonyme-N, the contact columns blank, the
+      references, the amounts, the dates and the categories
+      stay, so the declarations of an anonymised file read like
+      the ones of the source), the import replacing the data of
+      the covered tables inside one transaction with an explicit
+      confirmation (admin/immodata.php, class ImmoData, a round
+      trip test). The copropriete charges gain their history: a
+      page aggregating the syndic call lines per year with the
+      lessor and tenant shares in absolute and in percent (a
+      stacked SVG chart, the unclassified lines reading as their
+      own share, a property filter, copro/immosyndiccall_stats.php)
+      and its menu entry. The PHPUnit menu test stays at 11
+      families, the two new pages join the smoke run.
+- [ ] The TTC amounts and the VAT of the SCI in the pieces and the
+      exports: the declarations show the amounts TTC beside the HT
+      amounts and the SCI subject to the VAT reads its deductible
+      VAT (the review defers it to a later step).
+- [ ] The fiscal reading of the charges put on the tenant by
+      convention: the recovery, vat_recoverable, support and
+      recovery_clause columns of the cost lines exist since the
+      fiscal step 3, the declarations do not read them yet (the
+      exclusion of the refactured charges from the foncier result,
+      the refacturing to the tenant, the VAT of the recoverable
+      charges following its own rules).
+- [ ] The annual review of the diagnostic validity durations: the
+      VALIDITY_MONTHS constant of class/immodiagnostic.class.php
+      reads back against the service-public pages at least once a
+      year (next review the 2027-12-04), the legal sources sit in
+      its comment.
+- [ ] Step 25, the demo data over three years: the demo case
       generates the current year and the two years before for every
       property, with kept and changed renters, a sale, optional
       loans, SCPI, copropriete lots, counter values,
       amortissements, a valuation evolution and a declaration
       history, so no category stays empty.
-- [ ] Step 25, the lot and rent rules: a lot may hold several
+- [ ] Step 26, the lot and rent rules: a lot may hold several
       tantiemes and a lot may be excluded from a rent (the lessor
       keeps the use of it).
-- [ ] Step 26, the selector and banner audit of the whole module:
+- [ ] Step 27, the selector and banner audit of the whole module:
       every field that stores a reference and renders a free
       input reads as the select of its target (the civility of
       the owner and the renter first, then the same country and
       reference fields of the other cards), and the thirdparty
       banner guard of the owner pages sweeps every card page the
       upstream template copied it into.
+
+- [ ] Step 28, the bail premises and their emplacement: the
+      enumeration of the parties and common equipment of the
+      generated bail reads the premises of the leased property
+      (the local velo and the local poussette as distinct
+      locaux, the ones a copropriete AG creates or allocates
+      included), every premise carries its free-text
+      emplacement, the premises and their emplacements feed the
+      particular conditions of the contracts, and the fibre
+      stays an open question until decided (SPEC: bail premises
+      and the contract particular conditions).
+
+- [ ] Step 29, the locations and tenants tab of the property
+      card: the rentals attached to the property and the active
+      tenant(s) read in one tab of the property card (SPEC:
+      bail premises and the contract particular conditions).
+
+- [ ] Step 30, the receipt categories of the rental quittance:
+      the receipt stores the charges regularisation, the
+      security deposit adjustment and the rent increase
+      catch-up beside the loyer and the charges, the total
+      reading the sum of the stored categories, the card
+      carrying the input of every category and the quittance
+      printing the detail (SPEC: the receipt categories of the
+      rental quittance).
+
+- [x] Step 31, the left menu order and the setup tab of the
+      dictionaries: the family heads carry explicit positions so
+      the left menu reads the hierarchical order of the rental
+      work (the owners, the properties, the copropriete, the
+      rentals, the tenants, the receipts, the payments, the
+      charges, the meters, then the fiscalite family), the
+      dictionary family becomes the setup family reading last,
+      and the dictionaries read as a tab of the module setup
+      (SPEC: the left menu order and the setup tab of the
+      dictionaries).
+
+- [x] Step 32, the owner card presentation: the fields read in
+      the left column of the card, the copropriete shares of the
+      owner (the SCIs it is an associe of, the associes of its
+      own properties) and its latest events read in the right
+      column above the buttons, and the banner links the SCIs it
+      is an associe of (SPEC: the card presentation of the
+      owner).
+
+- [ ] Step 33, the two-column presentation of the other cards:
+      the renter, property, receipt, rent, cost and payment cards
+      read the same right column above their buttons as the owner
+      card, every family carrying the objects the record links
+      (SPEC: the card presentation of the owner).
+
+- [ ] Step 34, the rent cap of the encadrement zones: a checkbox
+      on the property card marks the zone and asks the dated
+      loyer de reference and loyer de reference majore, the
+      contract asks the complement de loyer with its written
+      justification, the validation of a rent compares the base
+      rent with the cap and opens an ignorable popup on a
+      discrepancy, a DPE of class F or G excludes the complement
+      and the interdiction dates of the classes (G 2025, F 2028,
+      E 2034) read a warning on the contract dates (SPEC: the
+      rent cap and the Jeanbrun tax regimes).
+
+- [ ] Step 35, the tax regimes of the property as declaration
+      inputs: the property carries the dispositif that applies
+      to it (Jeanbrun intermediate, social or very social,
+      Loc'Avantages, Denormandie, none) with the engagement
+      dates, the fiscal dossier computes the Jeanbrun
+      amortisation (80 percent of the price, 3.5 / 4.5 / 5.5
+      percent a year, 9 years) and the annual GMBI declaration
+      data of the encadrement zones from 1 January 2027 (SPEC:
+      the rent cap and the Jeanbrun tax regimes).
+
+- [ ] Step 36, the investment simulator, gated on an explicit
+      confirmation: a future property (defined but not owned)
+      carries its assumptions (purchase price, costs, loans,
+      rental value, vacancy, dispositif, existing income and
+      the impact of the complementary income, detention in own
+      name, SCI IR, SCI IS, LMNP) and the module compares the
+      dispositifs with ROI and the indicators of opportunity
+      without ever advising (SPEC: the rent cap and the Jeanbrun
+      tax regimes).
+
+- [x] Step 37, the demo families of the rental chain: the demo
+      case creates its two renters, its two leases with their
+      five linked receipts and their four payments, its three
+      meter types with their seven readings and their annual
+      costs, its two rental charges and its two calls of funds
+      with their lines (one call carrying the errors the report
+      lists), and the removals take every family away (SPEC:
+      Fiscalite part 2, the demo test case).
+
+- [x] Step 38, the loan box of the declarations reads only when
+      the year carries interests: an owner without a loan, or
+      whose loan ended, keeps the box 250 of the 2044 and the
+      loan row of the 2072 away instead of a row at zero, the
+      total and the result rows rebuilding their amounts without
+      the loan term (SPEC: Fiscalite part 2).
+
+- [x] Step 39, the SCI rows cite their annexe: the declaration
+      rows of the 2072-S and the 2072-C-SD read the sci_lines of
+      the year profile, every row carrying the annexe 1 of its
+      form (2072-S-A1-SD, 2072-C-A1-SD) and its line of the cadre
+      VII instead of the boxes of the 2044 mapping, the total of
+      the deductions reading without the loan interests the way
+      the cadre totals them and the result subtracting the
+      interests apart (SPEC: Fiscalite part 2, the year-profile
+      reports).
+
+- [x] Step 40, the owner types move to the admin tabs: the two
+      left menu entries of the owner types leave the module
+      descriptor, the admin head of the lib carries an ownertype
+      tab and the owner type list page prints the admin tab bar
+      (TODO case 70, SPEC: the left menu order and the setup
+      tab).
+
+- [x] Step 41, the Imo spellings read Immo: the one-m class
+      names, file names, includes, docblocks, menu URLs and
+      smoke pages of the fiscal and indicator family read the
+      double-m prefix, the nine files moving to their immo
+      paths and the copro stats page calling the classification
+      with its real name (TODO case 71, SPEC: the fiscalite
+      part 2 and the year-profile reports).
+
+- [x] Step 42, the cards read their rental context: the owner
+      card lists the buildings of its properties and the renters
+      of its rentals above its latest events, the renter card
+      reads its plain fields in one left column and its rental
+      context in the right one (the buildings of its leases
+      with their property and owner, the lease with its dates
+      and amounts, the account balance, the rental charges, the
+      last four receipts and payments and the meters, every row
+      linking its card), the classes answering the lists
+      (ImmoOwner::fetchBuildings and fetchRenters, ImmoRenter::
+      fetchLatestRent, fetchRentBuildings, fetchLastReceipts,
+      fetchLastPayments, getAccountTotals and fetchRentCompteurs),
+      the renters of the owner and the whole context of the
+      renter reading through the lease rows (the fk_rent and
+      fk_owner columns of the renter read enabled 0, so the
+      generic layer never stores them, and the lease rows carry
+      the renter, the property and the owner), and the note
+      pages and the renter banner reading their entity and
+      thirdparty guards (TODO cases 72 and 73, SPEC: the rental
+      context of the owner and renter cards).
 
 ## PR to propose upstream (Darkjeff/ultimateimmo)
 
@@ -1409,3 +2021,37 @@ server and of the deployment plug (`htdocs/custom/ultimateimmo` or
 The CI itself (workflows, baselines, smoke) stays fork-only as long as
 the matrix is not green end to end; cases 1 to 11 above, once fixed,
 will feed the next PRs.
+
+## Backlog - requests of demandes.md not covered yet
+
+- [x] Valuation graphs: the page valuation/immovaluation_charts.php reads the three charts of a scope (the whole portfolio, the properties of one owner, one property): the absolute values (one line per property), the base 100 at a selectable reference year (ImmoIfiEngine::base100Series, a property without value at the reference year reads out) and the yearly sum of the scope in bars (the DolGraph of the core carries no stacked multi-series type, the sum reads as one bar per year, the limitation noted in the SPEC), the yearly points reading ImmoIfiEngine::yearlyValueSeries, the menu entry MenuImmoValuationCharts under the fiscalite family, the smoke opens the page, PHPUnit testValuationChartSeriesHelpers (PLAN step 48). (request #1 of demandes.md)
+- [x] Demo tab in `admin/immoreceipt.php` (already true at the head: `admin/immodemo.php` reads as the second tab of the admin head, ultimateimmoAdminPrepareHead carrying the demo entry; the smoke opens the page). (request #14 of demandes.md)
+- [x] Owner card create: the card carries its thirdparty creation button when it holds none yet (PLAN step 47; ImmoOwner::createThirdparty reads the name and the contact columns of the owner and links the societe, the selection reads the fk_soc selector the card already carries, PHPUnit testOwnerCreatesAndLinksItsThirdparty); the free-text `societe` column stays hidden (visible 0) so it never duplicates the thirdparty. (request #23 of demandes.md)
+- [x] Upstream issue: draft the Dolibarr/dolibarr issue for the 24.0.4 core warnings seen in CI (main.inc.php QUERY_STRING/SERVER_ADMIN, functions_forceuser.php dol_loginmesg) with a suggested fix and links to the exact lines at the relevant commit. (request #31 of demandes.md) Done: the draft reads at `doc/dolibarr-core-warnings-issue.md`, its line references verified against the tags 24.0.4 and 20.0.4 and the develop head 72783f8c345007691b3c551321bcdda6404518bc (the QUERY_STRING read at main.inc.php 2354/2331, the SERVER_ADMIN read at main.inc.php 3885 of 20.0.4 only, the dol_loginmesg read at functions_forceuser.php 47 of both tags and develop).
+- [x] Local LLM: provide and maintain a ready-to-use prompt file for a local LLM. (request #43 of demandes.md) Done: the prompt reads provided and maintained as skills outside this repository (the role, the module context and the writing rules of the SPEC carried there), the repository holds no prompt file anymore, the `PROMPT.md` of the root removed.
+- [x] The fatal "Cannot declare class ImmoCost, because the name is already in use" on `cost/immopreadcharges_card.php?action=create` reads closed on the module side (PLAN step 46): the inclusions go through dol_include_once and the bootstrap stays idempotent, the smoke inventory already walks the ?action=create GET, and the CI activation now enables modQuickMemo on the covered 24 with its rights granted to the CI user, so the walk runs with the memo hook of the footer live; a green matrix leaves the fatal to the two-realpath deployment of the report, the same class as case 48. (request #47 of demandes.md)
+- [x] Audit commit range 5f8dc6a..e05fbc0 on `receipt/immoreceipt_card.php` and report anything over-deleted. (request #71 of demandes.md) Done: verified that neither sha is a commit on any remote, branch, pull ref or fork (GitHub API 404 on mdeweerd/ultimateimmo, Darkjeff/ultimateimmo and all 17 forks; ls-remote of origin and upstream clean; no matching commit in the local graph) — locally both resolve only as blobs, and the blob-to-blob diff (14 insertions, 43 deletions) shows the inline receipt-creation loop moved into ImmoReceipt::createAll (cf. f243623f), nothing over-deleted.
+- [x] `immoproperty_list.php`: column-choice icon at the start of the line and, by default, only the main columns shown (PLAN step 44; the icon and the row checkboxes read at the start of the line under MAIN_CHECKBOX_LEFT_COLUMN, the default of the covered 24, and the secondary field specs read visible -1 so only ref, label, owner, address, zip, town and status show on first use; PHPUnit testPropertyListKeepsItsMainColumnsByDefault). (request #93 of demandes.md)
+- [x] `immoowner_list.php`: checkbox and column-choice selector at the start of the line (PLAN step 44; under MAIN_CHECKBOX_LEFT_COLUMN, an older core keeping them on the action column). (request #94 of demandes.md)
+- [x] Document in the UI where the draft fiscal declarations (2042SPE and others) are found (PLAN step 45; the declarations page states under its export buttons that its PDF and ZIP exports produce the draft of the open year and owner, the key ImmoFiscalDraftsWhere reading fr/en/de). (request #98 of demandes.md)
+- [x] `fiscal/immodeclarations.php`: the owner pull-down keeps the `fk_owner` of the GET preselected (already true at the head, the option compares the GET parameter; the crawl of the smoke now asserts the selected option of the seeded owner).
+- [x] Menu: the "Admin" entry reads last (already true at the head: the MenuImmoSetup family holds position 1300, after every working family, asserted by testLeftMenuRegroupsUnderItsFamilies). (request #112 of demandes.md)
+- [x] The owner types read seeded at activation (PLAN step 47; the natural person travels through the lang files for every country, the French forms SCI, indivision and societe read their French labels for a French company, the table filling only when still empty) and the fk_owner_type field explains itself through the key ImmoOwnerTypeInfo (fr/en/de). (request #114 of demandes.md)
+- [x] The "Ajustement des coûts" tooltip of `admin/immoreceipt.php` carries its concrete example (already true at the head: the key TypeCostForAdjustHelp reads one, fr/en/de). (request #120 of demandes.md)
+- [ ] Update the `setup-new-project` skill (outside this repo) with the Dolibarr module reference and the link-testing requirements of this project. (request #132 of demandes.md)
+
+## Backlog - demandes2.md (open GitHub issues of Darkjeff/ultimateimmo, SPEC: the Demandes2 section)
+
+- [ ] Property photos on the property card: one main photo plus a gallery of additional photos (issue #73; PLAN step 49).
+- [ ] Loan instalment amount and number of remaining instalments on the property card, built on ImmoLoan (issue #74; PLAN step 50).
+- [ ] Rent card fields: end date, duration, security deposit, guarantee, mandatory fields, owner selectable from a list (issue #10; PLAN step 51).
+- [ ] Multiple renters (joint tenants) per lease (issue #12; PLAN step 52).
+- [ ] Building charges distribution mask over the tenants at end of period, with the balancing payment or refund (issue #84; PLAN step 53).
+- [ ] Manual verification: prefill of the thirdparty legal-form dictionary at activation, e.g. Societe Civile Immobiliere (issue #11; PLAN step 54).
+- [ ] Manual verification: renter legal form and identity document (type, number, issuing country) realizable through the extrafields (llx_ultimateimmo_immorenter_extrafields exists) (issue #14; PLAN step 54).
+- [ ] Document in SPECIFICATION.md the cadastral fields already in the code (section_cadastrale, parcelle_cadastrale of the property) (issue #71; PLAN step 54).
+- [ ] Confirm the case 224 of the 2044 declaration covers the "2240" request (issue #17, Spanish modelo 210 stays unplanned) and that the documents tab of the property covers the floor-plan request (issue #72) (PLAN step 54).
+- [ ] Bug #42: email sent from the receipt card without its attachment - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Bug #54: owner birth date erroring when left empty though not mandatory - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Bug #26: cost card proposing customers instead of suppliers (s.client filter where s.fournisseur belongs) - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Bug #19: receipt font size off the core design - write the test-case, fix if confirmed (PLAN step 54).
