@@ -125,9 +125,12 @@ removed: no page may include it directly anymore. CLI scripts
   GETPOSTFLOAT, price2num, ExtraFields::addExtraField and
   isModEnabled) and `SqlInjectionPlugin` (the unescaped variables
   of the `$sql` / `$sql_*` assignations), both through the
-  `plugins` key of `.phan/config.php` with their `plugin_config`
-  rules copied from the core config (the module name regex
-  carrying `ultimateimmo` beside the core names). The pair
+  `plugins` key of `.phan/config.php`, their rules copied at
+  the top level of the config array the way the core carries
+  them (the plugins read `Config::getValue` and
+  `Config::toArray`, and Phan keeps its `plugin_config` key
+  unmerged - a nested key crashes the param plugin; the module
+  name regex carries `ultimateimmo` beside the core names). The pair
   requires Phan >= 5.9 (the `Config::toArray()` of the sql
   plugin), satisfied by the `phan.phar` latest the workflow
   already downloads; the requirement is documented in the header
@@ -4316,3 +4319,16 @@ Update history:
   signature of the crash), the return statement comes back
   between the regex block and the array and the plugin rules read
   at the indentation of their plugin_config nesting.
+
+- 2026-12-05: PLAN step 75, the plugin rules read at the top
+  level of the phan config (report of the maintenance chat of
+  the 2026-12-05): the plugins read their rules through
+  Config::getValue('ParamMatchRegexPlugin') and the
+  Config::toArray()['SqlInjectionPlugin'] of the sql plugin, and
+  Phan never merges its 'plugin_config' key into the
+  configuration the plugins read, so the rules first nested
+  under plugin_config left the param rules at null and the
+  foreach of the plugin crashed the run (a green phan job of
+  sixteen seconds without its baseline commit was the signature
+  of the crash), the rules sit beside the plugins key the way
+  the Dolibarr core config carries them.

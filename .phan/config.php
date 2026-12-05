@@ -379,22 +379,27 @@ return [
 	// Configuration of the plugins above, rules copied verbatim
 	// from the Dolibarr core dev/tools/phan/config.php (the module
 	// name regex carries ultimateimmo through the variable block).
-	'plugin_config' => [
-		'ParamMatchRegexPlugin' => [
-			'/^GETPOST$/' => [1, $sanitizeRegex, 'GetPostUnknownSanitizeType'],
-			'/^isModEnabled$/' => [0, $moduleNameRegex, 'UnknownModuleName'],
-			// Note: trick to have different key for same regex:
-			'/^isModEnable[d]$/' => [0, $deprecatedModuleNameRegex, "DeprecatedModuleName"],
-			'/^sanitizeVal$/' => [1, $sanitizeRegex,"UnknownSanitizeType"],
-			'/^checkVal$/' => [1, $sanitizeRegex,"UnknownCheckValSanitizeType"],
-			'/^\\\\ExtraFields::addExtraField$/' => [2, $extraFieldTypeRegex,"UnknownExtrafieldTypeBack"],
-			'/^dol_now$/' => [0, '{^(?:auto|gmt|tz(?:server|ref|user(?:rel)?))$}',"InvalidDolNowArgument"],
-			'/^dol_mktime$/' => [6, '{^(?:|0|1|auto|gmt|tz(?:server|ref|user(?:rel)?|,[+a-zA-Z-/]+))$}',"InvalidDolMktimeArgument"],  // '', 0, 1 match bool and int values
-			'/^dol_print_date$/' => [2, '{^(?:|0|1|auto|gmt|tz(?:server|user(?:rel)?))$}',"InvalidDolMktimeArgument"],  // '', 0, 1 match bool and int values
-			'/^GETPOSTFLOAT$/' => [1, '{^(?:|M[UTS]|C[UTR]|\d+)$}',"InvalidGetPostFloatRounding"],
-			'/^price2num$/' => [1, '{^(?:|M[UTS]|C[UTR]|\d+)$}',"InvalidPrice2NumRounding"],
-		],
-
-		'SqlInjectionPlugin' => ['debug' => false],
+	// The keys sit at the TOP LEVEL of the config array the way the
+	// core carries them: the plugins read their rules through
+	// Config::getValue('ParamMatchRegexPlugin') and
+	// Config::toArray()['SqlInjectionPlugin'], and Phan does NOT
+	// merge its 'plugin_config' key into the configuration the
+	// plugins read - a nested key leaves the param rules at null
+	// and the foreach of the plugin crashes the run.
+	'ParamMatchRegexPlugin' => [
+		'/^GETPOST$/' => [1, $sanitizeRegex, 'GetPostUnknownSanitizeType'],
+		'/^isModEnabled$/' => [0, $moduleNameRegex, 'UnknownModuleName'],
+		// Note: trick to have different key for same regex:
+		'/^isModEnable[d]$/' => [0, $deprecatedModuleNameRegex, "DeprecatedModuleName"],
+		'/^sanitizeVal$/' => [1, $sanitizeRegex,"UnknownSanitizeType"],
+		'/^checkVal$/' => [1, $sanitizeRegex,"UnknownCheckValSanitizeType"],
+		'/^\\\\ExtraFields::addExtraField$/' => [2, $extraFieldTypeRegex,"UnknownExtrafieldTypeBack"],
+		'/^dol_now$/' => [0, '{^(?:auto|gmt|tz(?:server|ref|user(?:rel)?))$}',"InvalidDolNowArgument"],
+		'/^dol_mktime$/' => [6, '{^(?:|0|1|auto|gmt|tz(?:server|ref|user(?:rel)?|,[+a-zA-Z-/]+))$}',"InvalidDolMktimeArgument"],  // '', 0, 1 match bool and int values
+		'/^dol_print_date$/' => [2, '{^(?:|0|1|auto|gmt|tz(?:server|user(?:rel)?))$}',"InvalidDolMktimeArgument"],  // '', 0, 1 match bool and int values
+		'/^GETPOSTFLOAT$/' => [1, '{^(?:|M[UTS]|C[UTR]|\d+)$}',"InvalidGetPostFloatRounding"],
+		'/^price2num$/' => [1, '{^(?:|M[UTS]|C[UTR]|\d+)$}',"InvalidPrice2NumRounding"],
 	],
+
+	'SqlInjectionPlugin' => ['debug' => false],
 ];
