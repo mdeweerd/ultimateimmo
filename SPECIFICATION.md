@@ -4417,3 +4417,14 @@ Update history:
   identifier of the where clause of their fetchCommon, and the
   meter class casts the validating user of its status update; the
   batch leaves the phan baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the ninth fix batch protects the
+  property, receipt and owner type classes (task of the
+  maintenance chat of the 2026-12-05): the property and receipt
+  classes cast the rowid identifier of the where clause of their
+  fetchCommon, the property class casts the numeric search key of
+  its country lookup, and the receipt and owner type classes mark
+  the key copy of their createCommon a safe source the core way,
+  the receipt class casting also its provision identifier and its
+  integer default; the batch leaves the phan baseline at its next
+  placeholder dance.
