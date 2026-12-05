@@ -4436,3 +4436,9 @@ Update history:
   column tag, and the box model class casts the entity and rowid
   of its fetch; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the eleventh fix batch protects
+  the numbering module (task of the maintenance chat of the
+  2026-12-05): the standard receipt numbering casts the position
+  index and the entity of its max reference queries; the batch
+  leaves the phan baseline at its next placeholder dance.
