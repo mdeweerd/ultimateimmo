@@ -1702,6 +1702,17 @@ makes it possible.
       the last stored schedule line of the loan (the capital when
       the loan carries no line yet) and a PHPUnit case covers the
       capital fallback and the last stored line.
+- [x] Step 66, the effective payments of a loan are stored rows:
+      the table llx_ultimateimmo_immoloan_payment and the class
+      ImmoLoan_Payment record what the lessor really paid, against
+      a stored schedule line or standing alone (a late penalty, an
+      early repayment fee, mortgage fees, a housing loan charge,
+      another type), the split amounts reading the suggestion of
+      the schedule line the user corrects, the delete of the loan
+      removing its payments with its schedule lines, and a PHPUnit
+      case records a payment against a line and a standalone
+      penalty, corrects the suggested split and reads the rows
+      back.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

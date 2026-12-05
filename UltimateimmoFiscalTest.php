@@ -56,6 +56,7 @@ dol_include_once('/ultimateimmo/class/immoowner_fiscal_class.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
 dol_include_once('/ultimateimmo/class/immoloan.class.php');
 dol_include_once('/ultimateimmo/class/immoloan_schedule.class.php');
+dol_include_once('/ultimateimmo/class/immoloan_payment.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_amort.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_amort_line.class.php');
@@ -4525,6 +4526,123 @@ final class UltimateimmoFiscalTest extends TestCase
 		// The remaining balance reads the last stored line, the
 		// one of the last period, which closes the loan.
 		$this->assertEqualsWithDelta(0.0, $loan->getRemainingBalance(), 0.05, 'The remaining balance must read the last stored line');
+
+		$this->assertGreaterThan(0, $loan->delete($user), 'The loan delete must succeed and remove its schedule: ' . $loan->error . join(',', $loan->errors));
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 66 (PLAN.md): the effective payments of a loan. A payment
+	 * records what the lessor really paid against a stored schedule
+	 * line: the split amounts (principal, interest, insurance) are
+	 * the suggestion of the line, corrected by an update, never a
+	 * recomputation. A payment also stands alone (a late penalty, an
+	 * early repayment fee), its fk_schedule reading null. The case
+	 * runs identically on the two jobs of the matrix, the FR (24.0.4)
+	 * and the IN (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testLoanPaymentRecordsWhatWasReallyPaid()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-LOANPAY';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the schedule
+		// lines and the payments first: they point at the loans
+		// of the marker.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_payment"
+			. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous payments must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
+			. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous schedule lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		$loan = new ImmoLoan($db);
+		$loan->ref = $marker . '-LOAN';
+		$loan->label = $marker . ' Emprunt 100000 sur 120 mois';
+		$loan->capital = 100000;
+		$loan->annual_rate = 3.6;
+		$loan->insurance_rate = 0.12;
+		$loan->duration_months = 120;
+		$loan->date_start = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$loan->status = 1;
+		$loanid = $loan->create($user);
+		$this->assertGreaterThan(0, $loanid, 'The loan create must succeed: ' . $loan->error . join(',', $loan->errors));
+		$this->assertSame(120, $loan->generateSchedule($user), 'The schedule generation must store one line per month');
+
+		$scheduleobj = new ImmoLoan_Schedule($db);
+		$lines = $scheduleobj->fetchAllFromLoan($loanid);
+		$this->assertCount(120, $lines, 'The stored schedule lines must be fetched back');
+
+		// The payment of the first period: the split amounts are
+		// the suggestion of the stored line, the paid total the
+		// user records.
+		$payment = new ImmoLoan_Payment($db);
+		$payment->label = $marker . ' Paiement échéance 1';
+		$payment->fk_loan = $loanid;
+		$payment->fk_schedule = (int) $lines[0]->id;
+		$payment->date_payment = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$payment->amount = (float) $lines[0]->principal + (float) $lines[0]->interest + (float) $lines[0]->insurance;
+		$payment->principal = (float) $lines[0]->principal;
+		$payment->interest = (float) $lines[0]->interest;
+		$payment->insurance = (float) $lines[0]->insurance;
+		$payment->payment_type = 1;
+		$payment->status = 1;
+		$paymentid = $payment->create($user);
+		$this->assertGreaterThan(0, $paymentid, 'The payment create must succeed: ' . $payment->error . join(',', $payment->errors));
+
+		$storedpayment = new ImmoLoan_Payment($db);
+		$this->assertGreaterThan(0, $storedpayment->fetch($paymentid), 'The payment fetch must succeed');
+		$this->assertSame((int) $lines[0]->id, (int) $storedpayment->fk_schedule, 'The payment must keep the schedule line it records against');
+		$this->assertSame((float) $lines[0]->principal, (float) $storedpayment->principal, 'The payment must keep the suggested principal of the line');
+		$this->assertSame(1, (int) $storedpayment->payment_type, 'The payment must keep its installment type');
+
+		// A standalone payment, a late penalty: no schedule line
+		// behind it, the fk_schedule reads null.
+		$penalty = new ImmoLoan_Payment($db);
+		$penalty->label = $marker . ' Pénalité de retard';
+		$penalty->fk_loan = $loanid;
+		$penalty->fk_schedule = null;
+		$penalty->date_payment = dol_mktime(0, 0, 0, 2, 5, 2026);
+		$penalty->amount = 25.0;
+		$penalty->payment_type = 2;
+		$penalty->status = 1;
+		$penaltyid = $penalty->create($user);
+		$this->assertGreaterThan(0, $penaltyid, 'The standalone penalty create must succeed: ' . $penalty->error . join(',', $penalty->errors));
+
+		$paymentlist = new ImmoLoan_Payment($db);
+		$payments = $paymentlist->fetchAllFromLoan($loanid);
+		$this->assertCount(2, $payments, 'The stored payments of the loan must be fetched back');
+
+		// The suggestion of the line is corrected by an update,
+		// nothing recomputes: the paid total keeps what the user
+		// recorded.
+		$storedpayment->principal = (float) $storedpayment->principal + 10.0;
+		$this->assertGreaterThan(0, $storedpayment->update($user), 'The payment update must succeed: ' . $storedpayment->error . join(',', $storedpayment->errors));
+		$corrected = new ImmoLoan_Payment($db);
+		$this->assertGreaterThan(0, $corrected->fetch($paymentid), 'The corrected payment fetch must succeed');
+		$this->assertEqualsWithDelta((float) $lines[0]->principal + 10.0, (float) $corrected->principal, 0.005, 'The corrected payment must read the edited principal');
+
+		$this->assertGreaterThan(0, $corrected->delete($user), 'The payment delete must succeed: ' . $corrected->error . join(',', $corrected->errors));
+
+		$payments = $paymentlist->fetchAllFromLoan($loanid);
+		$this->assertCount(1, $payments, 'The payments of the loan must count the remaining penalty alone');
 
 		$this->assertGreaterThan(0, $loan->delete($user), 'The loan delete must succeed and remove its schedule: ' . $loan->error . join(',', $loan->errors));
 
