@@ -653,6 +653,12 @@ if [ -n "${crawlseed}" ]; then
 		echo "ERROR: the crawl found no PDF export button with its CSRF token"
 		failed=1
 	fi
+	# The declarations page keeps its owner preselected from its
+	# fk_owner parameter.
+	if ! grep -rqF -- "<option value=\"${crawlowner}\" selected>" "${crawldir}"; then
+		echo "ERROR: the crawl found no declarations page with its owner preselected from the fk_owner parameter"
+		failed=1
+	fi
 	if [ "${crawlopened}" -lt 8 ]; then
 		echo "ERROR: the button crawl opened only ${crawlopened} page(s) of the module, the walk expects the cards and the exports of the seeded record"
 		failed=1

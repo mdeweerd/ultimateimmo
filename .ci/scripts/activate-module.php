@@ -183,6 +183,44 @@ if (!empty($resultbanque['errors'])) {
 }
 echo 'Module modBanque activated (' . (int) $resultbanque['nbmodules'] . " module(s))\n";
 
+// The quickmemo module of Dolibarr 24 hooks the footer of every page
+// through its memo context (the reported ImmoCost fatal on
+// cost/immopreadcharges_card.php?action=create points at that hook):
+// the CI instance activates it the way a deployment of the user
+// reads, so the page smoke walks the module pages with the memo hook
+// live. The 20.0.x series ships no quickmemo module, so the
+// activation stays conditional on the module class file.
+if (file_exists(DOL_DOCUMENT_ROOT . '/core/modules/modQuickMemo.class.php')) {
+	$resultquickmemo = activateModule('modQuickMemo');
+	if (!empty($resultquickmemo['errors'])) {
+		fwrite(STDERR, 'QuickMemo activation failed: ' . implode(' | ', $resultquickmemo['errors']) . "\n");
+		exit(1);
+	}
+	echo 'Module modQuickMemo activated (' . (int) $resultquickmemo['nbmodules'] . " module(s))\n";
+
+	// The memo block of the footer reads the quickmemo rights of the
+	// logged user, so the CI user holds them the way the Permissions
+	// tab of the user card grants a module.
+	$resql = $db->query(
+		"SELECT DISTINCT r.id FROM " . MAIN_DB_PREFIX . "rights_def AS r"
+		. " WHERE r.module = 'quickmemo' AND r.entity IN (0, " . (int) $conf->entity . ")"
+	);
+	if (!$resql) {
+		fwrite(STDERR, "Cannot list the quickmemo rights: " . $db->lasterror() . "\n");
+		exit(1);
+	}
+	$grantedquickmemo = 0;
+	while ($obj = $db->fetch_object($resql)) {
+		if ($user->addrights((int) $obj->id, '', '', (int) $conf->entity) > 0) {
+			$grantedquickmemo++;
+		}
+	}
+	$db->free($resql);
+	echo 'Granted ' . $grantedquickmemo . " quickmemo right(s) to user " . (int) $user->id . "\n";
+} else {
+	echo "No quickmemo module in this Dolibarr; the memo hook stays off\n";
+}
+
 // The integrated MCP server of the core ai module (Dolibarr 24 and
 // newer): the api smoke drives it the way an MCP client does, so the
 // release under test ships the module. 20.0.x carries no htdocs/ai at
