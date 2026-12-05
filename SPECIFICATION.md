@@ -45,7 +45,22 @@ Darkjeff/ultimateimmo. Managed entities and page families:
   `owner/immoowner_list.php` place the column-choice icon at the
   start of the line (as the thirdparty list does) and, on first
   use, show only the main columns instead of every column
-  (request #93 of demandes.md, request #94 of demandes.md).
+  (request #93 of demandes.md, request #94 of demandes.md). The
+  rent and receipt lists carry the same default (report of the
+  maintenance chat of the 2026-12-05): the rent list opens on
+  its identification columns and the total of the rent and its
+  charges under the label Loy+Chg, leaving the bank account, the
+  rent and charges amounts, the deposit, the classement and the
+  notice behind the column selector; the receipt list keeps its
+  pay columns (Loy+Chg, partial payment, balance, paid flag) and
+  leaves the rent and charges amounts, the VAT amount and rate
+  and the thirdparty behind the selector. The receipt list reads
+  its rows from its own table alone: no join on the renter, the
+  property or the thirdparty table may hide a row, a receipt
+  without a lease or a renter (the standalone rents of a SCI)
+  stays listed, and the seeded walk of the smoke opens the list
+  and requires its seeded receipts, thirdparty-free and
+  renter-free.
 
 Module tables: prefix `llx_ultimateimmo_*`, dictionaries
 `llx_c_ultimateimmo_*` (reference data loaded by `sql/data.sql` at
@@ -3844,3 +3859,19 @@ Update history:
   date_echeance) and its paid-date fallback read the same
   missing property on the receipt object; both read
   date_echeance now.
+- 2026-12-05: PLAN step 60, the receipt list read empty with
+  the demo data (report of the maintenance chat): the page
+  inner-joined the thirdparty table on fk_soc and the renter
+  table on its select, and the demo receipts carry no thirdparty
+  (the standalone rents of the SCI carry no renter either), so
+  the page rendered its headers without a single row while the
+  cards opened the receipts fine; the list reads its own table
+  now, its dead join aliases leaving with the joins, and the
+  smoke seeds a thirdparty-free receipt and a renter-free one to
+  require both rows on the list page. The rent and receipt lists
+  drop their secondary columns behind the column selector (bank
+  account, rent and charges amounts, deposit, classement and
+  notice on the rent list; rent and charges amounts, VAT amount
+  and rate and the thirdparty on the receipt list) and read the
+  total of the rent and its charges under the label Loy+Chg, the
+  list pages section of this file stating the defaults.
