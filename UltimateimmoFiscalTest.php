@@ -4022,7 +4022,9 @@ final class UltimateimmoFiscalTest extends TestCase
 		$checkcrep = new ImmoDiagnostic($db);
 		$this->assertGreaterThan(0, $checkcrep->fetch($crepid), 'The CREP occurrence must be fetched back');
 		$this->assertSame($docid, (int) $checkcrep->fk_doc, 'The CREP occurrence must reference the shared file');
-		$this->assertNull($checkcrep->validity_end, 'The definite occurrence carries no validity end');
+		// The old core reads an empty date column back as '' where the
+		// new one reads null: the definite validity reads empty on both.
+		$this->assertEmpty($checkcrep->validity_end, 'The definite occurrence carries no validity end');
 
 		// A replacing occurrence references the replaced one, which
 		// reads the replaced status and keeps its file reachable.
