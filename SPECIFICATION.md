@@ -4399,3 +4399,14 @@ Update history:
   createCommon renames its insert fragments the sanitized way
   of the core; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the seventh fix batch protects the
+  renter, renter stats and form classes (task of the maintenance
+  chat of the 2026-12-05): the renter class sanitizes the select
+  list of its fetchCommon, casts its rowid, id, socid, searchkey,
+  user and entity variables, its createCommon and updateCommon
+  rename their insert and update fragments the sanitized way of
+  the core, the renter stats cast their year filters, and the
+  form class casts the rowid of its juridique and built date
+  lookups; the batch leaves the phan baseline at its next
+  placeholder dance.

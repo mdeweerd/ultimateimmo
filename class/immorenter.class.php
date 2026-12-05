@@ -312,32 +312,32 @@ class ImmoRenter extends CommonObject
 		unset($fieldvalues['rowid']);	// The field 'rowid' is reserved field name for autoincrement field so we don't need it into insert.
 		if (array_key_exists('ref', $fieldvalues)) $fieldvalues['ref'] = dol_string_nospecial($fieldvalues['ref']); // If field is a ref, we sanitize data
 
-		$keys = array();
-		$values = array();
+		$sanitized_keys = array();
+		$sanitized_values = array(); // Array to store string forged for SQL syntax
 		foreach ($fieldvalues as $k => $v) {
-			$keys[$k] = $k;
+			$sanitized_keys[$k] = $k;  // Safe source @phan-suppress-current-line SqlInjection
 			$value = $this->fields[$k];
-			$values[$k] = $this->quote($v, $value);
+			$sanitized_values[$k] = $this->quote($v, $value); // May return string 'NULL' if $value is null
 		}
 
 		// Clean and check mandatory
-		foreach ($keys as $key) {
+		foreach ($sanitized_keys as $key) {
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $values[$key] == '-1') $values[$key] = '';
-			if (!empty($this->fields[$key]['foreignkey']) && $values[$key] == '-1') $values[$key] = '';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
+			if (!empty($this->fields[$key]['foreignkey']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
 
-			//var_dump($key.'-'.$values[$key].'-'.($this->fields[$key]['notnull'] == 1));
-			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($values[$key]) && is_null($this->fields[$key]['default'])) {
+			//var_dump($key.'-'.$sanitized_values[$key].'-'.($this->fields[$key]['notnull'] == 1));
+			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($sanitized_values[$key]) && is_null($this->fields[$key]['default'])) {
 				$error++;
 				$this->errors[] = $langs->trans("ErrorFieldRequired", $this->fields[$key]['label']);
 			}
 
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($values[$key])) {
-				if (isset($this->fields[$key]['default'])) $values[$key] = $this->fields[$key]['default'];
-				else $values[$key] = 'null';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($sanitized_values[$key])) {
+				if (isset($this->fields[$key]['default'])) $sanitized_values[$key] = ((int) $this->fields[$key]['default']);
+				else $sanitized_values[$key] = 'null';
 			}
-			if (!empty($this->fields[$key]['foreignkey']) && empty($values[$key])) $values[$key] = 'null';
+			if (!empty($this->fields[$key]['foreignkey']) && empty($sanitized_values[$key])) $sanitized_values[$key] = 'null';
 		}
 
 		if ($error) return -1;
@@ -346,8 +346,8 @@ class ImmoRenter extends CommonObject
 
 		if (!$error) {
 			$sql = 'INSERT INTO ' . MAIN_DB_PREFIX . $this->table_element;
-			$sql .= ' (' . implode(", ", $keys) . ')';
-			$sql .= ' VALUES (' . implode(", ", $values) . ')';
+			$sql .= ' (' . implode(", ", $sanitized_keys) . ')';
+			$sql .= ' VALUES (' . implode(", ", $sanitized_values) . ')';
 
 			$res = $this->db->query($sql);
 			if ($res === false) {
@@ -363,7 +363,7 @@ class ImmoRenter extends CommonObject
 		// If we have a field ref with a default value of (PROV)
 		if (!$error) {
 			if (key_exists('ref', $this->fields) && $this->fields['ref']['notnull'] > 0 && !is_null($this->fields['ref']['default']) && $this->fields['ref']['default'] == '(PROV)') {
-				$sql = "UPDATE " . MAIN_DB_PREFIX . $this->table_element . " SET ref = '(PROV" . $this->id . ")' WHERE (ref = '(PROV)' OR ref = '') AND rowid = " . $this->id;
+				$sql = "UPDATE " . MAIN_DB_PREFIX . $this->table_element . " SET ref = '(PROV" . ((int) $this->id) . ")' WHERE (ref = '(PROV)' OR ref = '') AND rowid = " . ((int) $this->id);
 				$resqlupdate = $this->db->query($sql);
 
 				if ($resqlupdate === false) {
@@ -584,14 +584,14 @@ class ImmoRenter extends CommonObject
 		$array = array_splice($array, 0, count($array), array($array[0]));
 		$array = implode(', t.', $array);
 
-		$sql = 'SELECT ' . $array . ',';
+		$sql = 'SELECT ' . $this->db->sanitize($array) . ',';
 
 		$sql .= 'country.rowid as country_id, country.code as country_code, country.label as country, civility.rowid as civility_id, civility.code as civility_code, civility.label as civility';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_country as country ON t.country_id = country.rowid';
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_civility as civility ON t.civility_id = civility.rowid';
 
-		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . $id;
+		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . ((int) $id);
 		elseif (!empty($ref)) $sql .= ' WHERE t.ref = ' . $this->quote($ref, $this->fields['ref']);
 		else $sql .= ' WHERE 1 = 1'; // usage with empty id and empty ref is very rare
 		//print_r($sql);exit;
@@ -698,12 +698,12 @@ class ImmoRenter extends CommonObject
 
 		$keys = array();
 		$values = array();
-		$tmp = array();
+		$sanitized_tmp = array();
 		foreach ($fieldvalues as $k => $v) {
 			$keys[$k] = $k;
 			$value = $this->fields[$k];
 			$values[$k] = $this->quote($v, $value);
-			$tmp[] = $k . '=' . $this->quote($v, $this->fields[$k]);
+			$sanitized_tmp[] = $this->db->sanitize($k) . '=' . $this->quote($v, $this->fields[$k]);
 		}
 
 		// Clean and check mandatory
@@ -720,7 +720,7 @@ class ImmoRenter extends CommonObject
 			}*/
 		}
 
-		$sql = 'UPDATE ' . MAIN_DB_PREFIX . $this->table_element . ' SET ' . implode(',', $tmp) . ' WHERE rowid=' . $this->id;
+		$sql = 'UPDATE ' . MAIN_DB_PREFIX . $this->table_element . ' SET ' . implode(',', $sanitized_tmp) . ' WHERE rowid=' . ((int) $this->id);
 
 		$this->db->begin();
 		if (!$error) {
@@ -798,15 +798,15 @@ class ImmoRenter extends CommonObject
 		// Remove link to third party onto any other renters
 		if ($socid > 0) {
 			$sql = "UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immorenter SET fk_soc = null";
-			$sql .= " WHERE fk_soc = '" . $socid . "'";
-			$sql .= " AND entity = " . $conf->entity;
+			$sql .= " WHERE fk_soc = '" . ((int) $socid) . "'";
+			$sql .= " AND entity = " . ((int) $conf->entity);
 			dol_syslog(get_class($this) . "::setThirdPartyId", LOG_DEBUG);
 			$resql = $this->db->query($sql);
 		}
 
 		// Add link to third party for current renter
-		$sql = "UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immorenter SET fk_soc = " . ($socid > 0 ? $socid : 'null');
-		$sql .= " WHERE rowid = " . $this->id;
+		$sql = "UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immorenter SET fk_soc = " . ($socid > 0 ? (int) $socid : 'null');
+		$sql .= " WHERE rowid = " . ((int) $this->id);
 
 		dol_syslog(get_class($this) . "::setThirdPartyId", LOG_DEBUG);
 		$resql = $this->db->query($sql);
@@ -870,8 +870,8 @@ class ImmoRenter extends CommonObject
 			$sql .= " SET ref = '" . $this->db->escape($num) . "',";
 			$sql .= " status = " . self::STATUS_VALIDATED;
 			if (!empty($this->fields['date_validation'])) $sql .= ", date_validation = '" . $this->db->idate($now) . "',";
-			if (!empty($this->fields['fk_user_valid'])) $sql .= ", fk_user_valid = " . $user->id;
-			$sql .= " WHERE rowid = " . $this->id;
+			if (!empty($this->fields['fk_user_valid'])) $sql .= ", fk_user_valid = " . ((int) $user->id);
+			$sql .= " WHERE rowid = " . ((int) $this->id);
 
 			dol_syslog(get_class($this) . "::validate()", LOG_DEBUG);
 			$resql = $this->db->query($sql);
@@ -896,7 +896,7 @@ class ImmoRenter extends CommonObject
 			if (preg_match('/^[\(]?PROV/i', $this->ref)) {
 				// Now we rename also files into index
 				$sql = 'UPDATE ' . MAIN_DB_PREFIX . "ecm_files set filename = CONCAT('" . $this->db->escape($this->newref) . "', SUBSTR(filename, " . (strlen($this->ref) + 1) . ")), filepath = 'immorenter/" . $this->db->escape($this->newref) . "'";
-				$sql .= " WHERE filename LIKE '" . $this->db->escape($this->ref) . "%' AND filepath = 'immorenter/" . $this->db->escape($this->ref) . "' and entity = " . $conf->entity;
+				$sql .= " WHERE filename LIKE '" . $this->db->escape($this->ref) . "%' AND filepath = 'immorenter/" . $this->db->escape($this->ref) . "' and entity = " . ((int) $conf->entity);
 				$resql = $this->db->query($sql);
 				if (!$resql) {
 					$error++;
@@ -1149,7 +1149,7 @@ class ImmoRenter extends CommonObject
 		$sql = 'SELECT rowid, date_creation as datec, tms as datem,';
 		$sql .= ' fk_user_creat, fk_user_modif';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
-		$sql .= ' WHERE t.rowid = ' . $id;
+		$sql .= ' WHERE t.rowid = ' . ((int) $id);
 		$result = $this->db->query($sql);
 		if ($result) {
 			if ($this->db->num_rows($result)) {
@@ -1246,7 +1246,7 @@ class ImmoRenter extends CommonObject
 		if (!is_object($outputlangs)) $outputlangs = $langs;
 
 		$sql = "SELECT rowid, code, label FROM " . MAIN_DB_PREFIX . "c_country";
-		if (is_numeric($searchkey)) $sql .= " WHERE rowid=" . $searchkey;
+		if (is_numeric($searchkey)) $sql .= " WHERE rowid=" . ((int) $searchkey);
 		elseif (!empty($searchkey)) $sql .= " WHERE code='" . $db->escape($searchkey) . "'";
 		else $sql .= " WHERE label='" . $db->escape($searchlabel) . "'";
 
@@ -1304,7 +1304,7 @@ class ImmoRenter extends CommonObject
 		if (!is_object($outputlangs)) $outputlangs = $langs;
 
 		$sql = "SELECT rowid, code, label FROM " . MAIN_DB_PREFIX . "c_civility";
-		if (is_numeric($searchkey)) $sql .= " WHERE rowid=" . $searchkey;
+		if (is_numeric($searchkey)) $sql .= " WHERE rowid=" . ((int) $searchkey);
 		elseif (!empty($searchkey)) $sql .= " WHERE code='" . $db->escape($searchkey) . "'";
 		else $sql .= " WHERE label='" . $db->escape($searchlabel) . "'";
 

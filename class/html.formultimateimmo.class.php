@@ -250,7 +250,7 @@ class FormUltimateimmo extends Form
 		if (! is_object($outputlangs)) $outputlangs=$langs;
 
 		$sql = "SELECT rowid, code, label FROM ".MAIN_DB_PREFIX."c_ultimateimmo_juridique";
-		if (is_numeric($searchkey)) $sql.= " WHERE rowid=".$searchkey;
+		if (is_numeric($searchkey)) $sql.= " WHERE rowid=".((int) $searchkey);
 		elseif (! empty($searchkey)) $sql.= " WHERE code='".$db->escape($searchkey)."'";
 		else $sql.= " WHERE label='".$db->escape($searchlabel)."'";
 
@@ -298,7 +298,7 @@ class FormUltimateimmo extends Form
 		if (! $rowid) return '';
 
 		$sql = "SELECT label FROM ".MAIN_DB_PREFIX."c_ultimateimmo_builtdate";
-		$sql.= " WHERE rowid='$rowid'";
+		$sql.= " WHERE rowid='".((int) $rowid)."'";
 
 		dol_syslog("html.formultimateimmo.class::getLabelBuiltDate", LOG_DEBUG);
 		$resql=$db->query($sql);
