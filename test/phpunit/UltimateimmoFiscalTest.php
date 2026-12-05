@@ -81,6 +81,8 @@ dol_include_once('/ultimateimmo/class/fiscal/immofiscalreport.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/immodemofiscal.class.php');
 dol_include_once('/ultimateimmo/class/fiscal/immofiscaljustification.class.php');
 dol_include_once('/ultimateimmo/class/immodata.class.php');
+dol_include_once('/ultimateimmo/class/immodiagnostic.class.php');
+dol_include_once('/ultimateimmo/class/immodiagnosticdoc.class.php');
 dol_include_once('/ultimateimmo/fiscal/export/immofiscalxlsx.class.php');
 
 /**
@@ -3892,6 +3894,151 @@ final class UltimateimmoFiscalTest extends TestCase
 		$zeroentries = array(array('date' => dol_mktime(0, 0, 0, 6, 15, 2021), 'value' => 0.0));
 		$zeroyearly = ImmoIfiEngine::yearlyValueSeries($zeroentries, 2020, 2021);
 		$this->assertSame(array(), ImmoIfiEngine::base100Series($zeroyearly, 2021), 'A reference value of zero carries no base 100');
+	}
+
+	/**
+	 * Step 55 (PLAN.md): the diagnostics read their documents apart.
+	 * One document file of the property serves several occurrences
+	 * (types), a replacing occurrence marks the replaced one and
+	 * references it, and the file and its record go away only when
+	 * the last occurrence referencing them went away. The required
+	 * constants keep the names of the historical page and the
+	 * month durations split the way the core duration picker edits
+	 * them.
+	 *
+	 * @return void
+	 */
+	public function testDiagnosticDocsCarryTheirOccurrences()
+	{
+		global $db;
+
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		// The same constant names as the historical diagnostic page,
+		// so the setups made before the rewrite survive it.
+		$this->assertSame('ULTIMATE_IMMO_DIAGNOSTIC_ELECTRICITY_INSTALLATION_42', ImmoDiagnostic::requiredConstName('seller', 'ELE', 42), 'The seller constant must keep the historical name');
+		$this->assertSame('ULTIMATE_IMMO_DIAGNOSTIC_LESSOR_ELECTRICITY_INSTALLATION_42', ImmoDiagnostic::requiredConstName('lessor', 'ELE', 42), 'The lessor constant must keep the historical name');
+		$this->assertNull(ImmoDiagnostic::requiredConstName('unknown', 'ELE', 42), 'An unknown section carries no constant');
+
+		// The month durations split the way the deposit dialog edits
+		// them with the core duration picker.
+		$this->assertNull(ImmoDiagnostic::monthsDuration(null), 'No legal duration splits into nothing');
+		$this->assertSame(array('value' => 10, 'unit' => 'y'), ImmoDiagnostic::monthsDuration(120), 'A whole number of years splits into years');
+		$this->assertSame(array('value' => 6, 'unit' => 'm'), ImmoDiagnostic::monthsDuration(6), 'A partial year splits into months');
+
+		$db->begin();
+
+		// Any property of the demo instance carries the file, the
+		// diagnostic occurrences are what this test creates.
+		$sqlp = "SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ORDER BY rowid ASC LIMIT 1";
+		$resqlp = $db->query($sqlp);
+		$this->assertTrue((bool) $resqlp, 'The property query must run: ' . $db->lasterror());
+		$objp = $db->fetch_object($resqlp);
+		$this->assertNotFalse($objp, 'The demo instance must carry a property');
+		$propertyid = (int) $objp->rowid;
+		$db->free($resqlp);
+
+		// One document file of the property.
+		$doc = new ImmoDiagnosticDoc($db);
+		$doc->fk_property = $propertyid;
+		$doc->label = 'PHPUnit diagnostic file';
+		$doc->filename = 'phpunit-diagnostic.pdf';
+		$doc->status = 1;
+		$docid = $doc->create($user);
+		$this->assertGreaterThan(0, $docid, 'The doc create must succeed: ' . $doc->error . join(',', $doc->errors));
+		$docid = (int) $docid;
+
+		$checkdoc = new ImmoDiagnosticDoc($db);
+		$this->assertGreaterThan(0, $checkdoc->fetch($docid), 'The doc must be fetched back');
+		$this->assertSame((string) $docid, (string) $checkdoc->ref, 'The doc ref must default to its rowid');
+
+		// Two occurrences share the file: a DPE of the seller
+		// section reads its legal ten years, a CREP reads the
+		// definite validity of an empty end.
+		$occurrence = new ImmoDiagnostic($db);
+		$occurrence->fk_property = $propertyid;
+		$occurrence->type_code = 'DPE';
+		$occurrence->doc_ref = 'ADEME-PHPUNIT';
+		$occurrence->date_establishment = '2026-01-15';
+		$occurrence->validity_end = ImmoDiagnostic::computeValidityEnd('seller', 'DPE', '2026-01-15');
+		$occurrence->fk_doc = $docid;
+		$occurrence->filename = 'phpunit-diagnostic.pdf';
+		$occurrence->status = 1;
+		$dpeid = $occurrence->create($user);
+		$this->assertGreaterThan(0, $dpeid, 'The DPE occurrence create must succeed: ' . $occurrence->error . join(',', $occurrence->errors));
+		$dpeid = (int) $dpeid;
+		$this->assertSame('2036-01-15', (string) $occurrence->validity_end, 'The DPE validity end must read its legal ten years');
+
+		$occurrence2 = new ImmoDiagnostic($db);
+		$occurrence2->fk_property = $propertyid;
+		$occurrence2->type_code = 'CREP';
+		$occurrence2->doc_ref = 'ADEME-PHPUNIT';
+		$occurrence2->date_establishment = '2026-01-15';
+		$occurrence2->validity_end = null;
+		$occurrence2->fk_doc = $docid;
+		$occurrence2->filename = 'phpunit-diagnostic.pdf';
+		$occurrence2->status = 1;
+		$crepid = $occurrence2->create($user);
+		$this->assertGreaterThan(0, $crepid, 'The CREP occurrence create must succeed: ' . $occurrence2->error . join(',', $occurrence2->errors));
+		$crepid = (int) $crepid;
+
+		$this->assertSame(2, $doc->countOccurrences($docid), 'The file must be referenced by its two occurrences');
+
+		$checkdpe = new ImmoDiagnostic($db);
+		$this->assertGreaterThan(0, $checkdpe->fetch($dpeid), 'The DPE occurrence must be fetched back');
+		$this->assertSame($docid, (int) $checkdpe->fk_doc, 'The DPE occurrence must reference the shared file');
+
+		$checkcrep = new ImmoDiagnostic($db);
+		$this->assertGreaterThan(0, $checkcrep->fetch($crepid), 'The CREP occurrence must be fetched back');
+		$this->assertSame($docid, (int) $checkcrep->fk_doc, 'The CREP occurrence must reference the shared file');
+		$this->assertNull($checkcrep->validity_end, 'The definite occurrence carries no validity end');
+
+		// A replacing occurrence references the replaced one, which
+		// reads the replaced status and keeps its file reachable.
+		$replacement = new ImmoDiagnostic($db);
+		$replacement->fk_property = $propertyid;
+		$replacement->type_code = 'DPE';
+		$replacement->doc_ref = 'ADEME-PHPUNIT';
+		$replacement->date_establishment = '2026-12-01';
+		$replacement->validity_end = ImmoDiagnostic::computeValidityEnd('seller', 'DPE', '2026-12-01');
+		$replacement->fk_doc = $docid;
+		$replacement->filename = 'phpunit-diagnostic.pdf';
+		$replacement->status = 1;
+		$replacement->fk_replaces = $dpeid;
+		$replacementid = $replacement->create($user);
+		$this->assertGreaterThan(0, $replacementid, 'The replacement occurrence create must succeed: ' . $replacement->error . join(',', $replacement->errors));
+		$replacementid = (int) $replacementid;
+
+		$checkdpe->status = 2;
+		$this->assertGreaterThan(0, $checkdpe->update($user), 'The replaced occurrence update must succeed: ' . $checkdpe->error);
+
+		$fetchdpe = new ImmoDiagnostic($db);
+		$this->assertGreaterThan(0, $fetchdpe->fetch($dpeid), 'The replaced occurrence must be fetched back');
+		$this->assertSame(2, (int) $fetchdpe->status, 'The replaced occurrence must read the replaced status');
+
+		$fetchrepl = new ImmoDiagnostic($db);
+		$this->assertGreaterThan(0, $fetchrepl->fetch($replacementid), 'The replacement occurrence must be fetched back');
+		$this->assertSame($dpeid, (int) $fetchrepl->fk_replaces, 'The replacing occurrence must reference the replaced one');
+
+		$this->assertSame(3, $doc->countOccurrences($docid), 'The file must be referenced by its three occurrences');
+
+		// The deletion of an occurrence keeps the file while
+		// another occurrence references it, the deletion of the
+		// last one lets the file and its record go away.
+		$this->assertGreaterThan(0, $checkcrep->delete($user), 'The CREP occurrence delete must succeed: ' . $checkcrep->error);
+		$this->assertSame(2, $doc->countOccurrences($docid), 'The file must stay referenced by its two remaining occurrences');
+
+		$stillthere = new ImmoDiagnosticDoc($db);
+		$this->assertGreaterThan(0, $stillthere->fetch($docid), 'The doc must stay while an occurrence references it');
+
+		$this->assertGreaterThan(0, $fetchdpe->delete($user), 'The replaced occurrence delete must succeed: ' . $fetchdpe->error);
+		$this->assertGreaterThan(0, $fetchrepl->delete($user), 'The replacement occurrence delete must succeed: ' . $fetchrepl->error);
+		$this->assertSame(0, $doc->countOccurrences($docid), 'The file must read unreferenced after its last occurrence went away');
+		$this->assertGreaterThan(0, $doc->delete($user), 'The doc delete must succeed: ' . $doc->error);
+
+		$db->rollback();
 	}
 
 	/**
