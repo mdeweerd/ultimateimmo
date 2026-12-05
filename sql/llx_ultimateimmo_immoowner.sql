@@ -24,6 +24,7 @@ CREATE TABLE llx_ultimateimmo_immoowner(
 	societe varchar(128),	
 	fk_owner_type integer,
 	fk_fiscal_class integer,
+	tantiemes_total integer,
 	note_public text,
 	note_private text, 
 	date_creation datetime NOT NULL, 

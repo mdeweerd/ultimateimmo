@@ -1947,6 +1947,25 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_PROPERTY_POSITION = 1;
 		}
 
+		// The co-owners of an owner record of several holders
+		// (SPECIFICATION.md, The co-owners of the owner section): the
+		// share rows live in their own table
+		// (llx_ultimateimmo_immoassociate, one row per holder with its
+		// bare ownership and usufruct tantiemes, created by the sql file
+		// of a fresh installation and by _load_tables on a reactivation
+		// that never saw it), and the denominator of the shares reads a
+		// tantiemes_total column of the owner table. Same rule as the
+		// columns above: the sql file carries the column on a fresh
+		// installation, the migration adds it to an installation
+		// activated with an older version, guarded by its own const,
+		// and the duplicate column error of a fresh installation is
+		// ignored.
+		if (empty($conf->global->ULTIMATEIMMO_COOWNER_SCHEMA)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immoowner ADD COLUMN tantiemes_total integer NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_COOWNER_SCHEMA', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_COOWNER_SCHEMA = 1;
+		}
+
 		// The meters of the rental lot (SPECIFICATION.md, the
 		// meters and their readings): a counter row carries its
 		// own serial number (num_compteur, the number printed on
