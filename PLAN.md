@@ -759,3 +759,19 @@ Step 73. The analysis baselines regenerate (report of the
   workflow token, the written reason of the growth is the
   unreadable guard, and the new entries of the regenerated files
   land in the batch list of TODO.md.
+
+Step 74. The regenerated baselines read their batch list
+  (report of the maintenance chat of the 2026-12-05): the
+  regenerated phpstan baseline carries 156 message entries
+  against the 142 of its previous snapshot, its fourteen new
+  entries are the six of the demo fiscal class (the untyped spec
+  array of createDemoOwner and the five string feeds of the
+  float properties of ImmoLoan and ImmoPropertyAmort), the three
+  of ImmoAssociate (the tms phpdoc, the int date_creation, the
+  isset on the non nullable tantiemes_usu), the three int
+  arguments of the pagefoot calls of the bail, etat paiement and
+  quittance templates, the one always false condition of the
+  bail template and the one int civility_id of the other info
+  page, and the regenerated phan allowlist carries the new
+  suppressions of the demo fiscal creation, the associate create
+  and the pagefoot calls of the three templates.
