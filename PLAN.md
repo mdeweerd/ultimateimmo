@@ -490,3 +490,30 @@ Step 55. The diagnostic documents (SPEC: the Diagnostic
   PHPUnit: testDiagnosticDocsCarryTheirOccurrences (the
   constants, the month split, the shared file, the replacement,
   the file deleted with its last occurrence).
+
+Step 56. The owner card and the valuation charts (request of the
+  maintenance chat of the 2026-12-05). The associates of the owner
+  move under an Other info tab of its card
+  (owner/immoowner_otherinfo.php, ImmoOwnerOtherInfo): the
+  copropriete lots the other owners carry on its properties read
+  there with their add (one property of the record, one other
+  owner, the tantiemes of the lot), their removal (the delete of
+  the lot, guarded to the properties of the record) and the
+  tantiemes check that warns beside the title when the lots of a
+  property do not sum to the millieme total
+  (ImmoCoproLot::TANTIEMES_TOTAL, 1000). The card reads the five
+  first properties and renters of the record at the former place
+  of the associates, the SeeAll links opening the property list
+  filtered on the owner (search_fk_owner) and the renter list
+  filtered on its leases (ownerid), and the latest ten events
+  read under the buttons of the card the way the core cards print
+  them. The valuation charts answer a lone owner or property
+  choice (the chosen record wins over the scope select), the
+  property selector stays constrained to the chosen owner, the
+  reference year prefills with the first year of the window, the
+  year range cuts to the ten last years at most
+  (ImmoIfiEngine::chartYearWindow), and the owner and property
+  cards open the charts under their valuation tab with the head
+  and the banner of the record.
+  PHPUnit: testOwnerOtherInfoCarriesItsAssociates and
+  testValuationChartYearWindow.

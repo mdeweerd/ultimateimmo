@@ -1253,9 +1253,60 @@ owner and for the whole portfolio (request #1 of demandes.md).
   no stacked multi-series type, so the sum reads as one bar per
   year).
 - Rendering: the existing Dolibarr graphs of the stats pages.
+- Effective scope: a chosen owner or property wins over the scope
+  select, so the SeeAll links and a lone owner or property choice
+  land on their charts at once, the scope select reading the
+  effective scope back.
+- Property selector: the property list of the form stays
+  constrained to the properties of the chosen owner, the owner
+  and the property selectors keeping their GET values whatever
+  the scope reads.
+- Window: the year range of the charts cuts to the ten last civil
+  years at most (ImmoIfiEngine::chartYearWindow), a series that
+  ends before the window keeping its whole range, the reference
+  year of the base 100 prefilling with the first year of the
+  window.
+- Card tabs: the owner card and the property card open the page
+  under their valuation tab (guarded by the valuation read
+  right), the head and the banner of the record framing the
+  charts of the scope of the record.
 
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
+
+## The associates of the owner under the Other info tab (specification recorded 2026-12-05, implemented 2026-12-05)
+
+Purpose: the associates of an owner (the copropriete lots the
+other owners carry on its properties) carry their own management
+instead of a read-only table, and the card answers the rental
+context of the record.
+
+Baseline recorded from the owner card: the associates table of
+the card reads its rows without any way to add or remove one, the
+lots living only on the copro pages, and the sum of the tantiemes
+of a property never checks against the millieme total.
+
+- Other info tab: the associates table moves from the card to the
+  tab (owner/immoowner_otherinfo.php, the label key
+  ImmoOwnerOtherInfo), the card reads the five first properties
+  and the five first renters of the record at the former place of
+  the table, the SeeAll link of each opening the property list
+  filtered on the owner (search_fk_owner) and the renter list
+  filtered on its leases (the ownerid GET filter reading the
+  lease rows), the latest ten events reading under the buttons of
+  the card the way the core cards print them.
+- Associates management: the tab adds an associate with one
+  property of the record, one other owner and the tantiemes of
+  its lot (one copropriete lot row, its ref defaulting to its
+  rowid), removes one by deleting its lot, the removal guarded to
+  the lots sitting on a property of the record.
+- Tantiemes check: the lots of a property sum to the millieme
+  total (ImmoCoproLot::TANTIEMES_TOTAL, 1000), the tab warns
+  beside the associates title for every property in error
+  (ImmoOwner::fetchTantiemesSums, the key ImmoOwnerTantiemesWarning).
+
+Implementation conventions: the same as the fiscalite lot; the
+step lands in PLAN.md and TODO.md with this SPEC reference.
 
 ## Diagnostic documents (specification recorded 2026-12-05, implemented 2026-12-05)
 
@@ -3655,3 +3706,31 @@ Update history:
   under every label; PHPUnit
   `testDiagnosticDocsCarryTheirOccurrences`, the Diagnostic
   documents section of this file stating the model.
+
+- 2026-12-05: the owner card reads its associates under an Other
+  info tab and the valuation charts answer their scope (request
+  of the maintenance chat, PLAN step 56): the associates table
+  moves to owner/immoowner_otherinfo.php (the tab key
+  ImmoOwnerOtherInfo) with the add of an associate (one property
+  of the record, one other owner, the tantiemes of the lot), its
+  removal (the delete of the lot, guarded to the properties of
+  the record) and the tantiemes check warning beside the title
+  when the lots of a property do not sum to the millieme total
+  (ImmoCoproLot::TANTIEMES_TOTAL, 1000); the card reads the five
+  first properties and renters at the former place of the
+  associates with their SeeAll links (the property list through
+  search_fk_owner, the renter list through the ownerid filter
+  reading the lease rows) and its latest ten events under its
+  buttons; the valuation charts read a chosen owner or property
+  whatever the scope select says, the property selector stays
+  constrained to the chosen owner, the reference year prefills,
+  the year range cuts to the ten last years at most
+  (ImmoIfiEngine::chartYearWindow) and the owner and property
+  cards open the charts under their valuation tab; the left menu
+  of an installation activated before the family regroup
+  rebuilds at the reactivation of the module (init calls
+  delete_menus before the insert_menus of the core _init); the
+  demo case creates its five receipts at its regeneration; PHPUnit
+  testOwnerOtherInfoCarriesItsAssociates and
+  testValuationChartYearWindow, the sections of this file stating
+  the model.
