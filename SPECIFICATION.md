@@ -4612,3 +4612,12 @@ Update history:
   ULTIMATEIMMO_QUITTANCE_ADDON_PDF and ULTIMATEIMMO_BAIL_ADDON_PDF,
   and the payment card passes the family template instead of a
   template filename the core refuses.
+
+- 2026-12-05: the setup page splits its template families
+  (task of the maintenance chat of the 2026-12-05): the template
+  table of the setup page registered every template under the
+  shared ultimateimmo type and stored the default under a single
+  const, so activating a template of one family replaced the
+  default of the other; the page now carries the family of each
+  template through its actions, lists the rows of both families,
+  and records the default of each family under its own const.

@@ -48,7 +48,13 @@ $backtopage = GETPOST('backtopage', 'alpha');
 $value = GETPOST('value', 'alpha');
 $label = GETPOST('label', 'alpha');
 $scandir = GETPOST('scan_dir', 'alpha');
-$type = 'ultimateimmo';
+// The receipt and lease templates answer their own document
+// families, and every action of the page carries the family
+// of its template.
+$type = GETPOST('type', 'alpha');
+if (!in_array($type, array('quittance', 'bail'), true)) {
+	$type = 'quittance';
+}
 
 if (empty($conf->global->ULTIMATEIMMO_ADDON_NUMBER)) {
 	$conf->global->ULTIMATEIMMO_ADDON_NUMBER = 'mod_ultimateimmo_standard';
@@ -145,16 +151,25 @@ else if ($action == 'set') {
 } else if ($action == 'del') {
 	$ret = delDocumentModel($value, $type);
 	if ($ret > 0) {
-		if (getDolGlobalString('ULTIMATEIMMO_ADDON_PDF') == "$value") dolibarr_del_const($db, 'ULTIMATEIMMO_ADDON_PDF', $conf->entity);
+		// The default const of the family of the removed model goes
+		// with it, so a family never defaults to a missing template.
+		$familyconst = ($type == 'bail') ? 'ULTIMATEIMMO_BAIL_ADDON_PDF' : 'ULTIMATEIMMO_QUITTANCE_ADDON_PDF';
+		if (getDolGlobalString($familyconst) == $value) dolibarr_del_const($db, $familyconst, $conf->entity);
 	}
 }
 
 // Set default model
 else if ($action == 'setdoc') {
-	if (dolibarr_set_const($db, "ULTIMATEIMMO_ADDON_PDF", $value, 'chaine', 0, '', $conf->entity)) {
-		// La constante qui a ete lue en avant du nouveau set
-		// on passe donc par une variable pour avoir un affichage coherent
-		$conf->global->ULTIMATEIMMO_ADDON_PDF = $value;
+	// The default const of the family records the choice, so the
+	// receipt family and the lease family keep their own default.
+	if ($type == 'bail') {
+		if (dolibarr_set_const($db, "ULTIMATEIMMO_BAIL_ADDON_PDF", $value, 'chaine', 0, '', $conf->entity)) {
+			$conf->global->ULTIMATEIMMO_BAIL_ADDON_PDF = $value;
+		}
+	} else {
+		if (dolibarr_set_const($db, "ULTIMATEIMMO_QUITTANCE_ADDON_PDF", $value, 'chaine', 0, '', $conf->entity)) {
+			$conf->global->ULTIMATEIMMO_QUITTANCE_ADDON_PDF = $value;
+		}
 	}
 
 	// On active le modele
@@ -288,12 +303,13 @@ print "</table><br>\n";
 print load_fiche_titre($langs->trans("TemplatePDFUltimateimmo"), '', '');
 
 // Defini tableau def des modeles
-$type = 'ultimateimmo';
 $def = array();
 
+// The def list covers both document families, and the status
+// column of a template reads the row of its own family.
 $sql = "SELECT nom";
 $sql .= " FROM " . MAIN_DB_PREFIX . "document_model";
-$sql .= " WHERE type = '" . $type . "'";
+$sql .= " WHERE type IN ('quittance', 'bail')";
 $sql .= " AND entity = " . ((int) $conf->entity);
 
 $resql = $db->query($sql);
@@ -341,6 +357,10 @@ foreach ($dirmodels as $reldir) {
 						if (file_exists($dir . '/' . $file)) {
 							$name = substr($file, 4, dol_strlen($file) - 16);
 							$classname = substr($file, 0, dol_strlen($file) - 12);
+							// The template answers the family its document_model
+							// type registers: the lease template answers the lease
+							// family, every other template the receipt family.
+							$family = ($name == 'bail_vide') ? 'bail' : 'quittance';
 
 							require_once $dir . '/' . $file;
 							$module = new $classname($db);
@@ -360,22 +380,24 @@ foreach ($dirmodels as $reldir) {
 								// Active
 								if (in_array($name, $def)) {
 									print "<td align=\"center\">\n";
-									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=del&amp;value=' . $name . '">';
+									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=del&amp;value=' . $name . '&amp;type=' . $family . '&amp;token=' . newToken() . '">';
 									print img_picto($langs->trans("Enabled"), 'switch_on');
 									print '</a>';
 									print "</td>";
 								} else {
 									print "<td align=\"center\">\n";
-									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=set&amp;value=' . $name . '&amp;scan_dir=' . $module->scandir . '&amp;label=' . urlencode($module->name) . '&token='.newToken().'">' . img_picto($langs->trans("Disabled"), 'switch_off') . '</a>';
+									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=set&amp;value=' . $name . '&amp;type=' . $family . '&amp;scan_dir=' . $module->scandir . '&amp;label=' . urlencode($module->name) . '&token='.newToken().'">' . img_picto($langs->trans("Disabled"), 'switch_off') . '</a>';
 									print "</td>";
 								}
 
 								// Default
 								print "<td align=\"center\">";
-								if (getDolGlobalString('ULTIMATEIMMO_ADDON_PDF') == $name) {
+								// The default column reads the const of the family of
+								// the template: each family keeps its own default.
+								if (getDolGlobalString($family == 'bail' ? 'ULTIMATEIMMO_BAIL_ADDON_PDF' : 'ULTIMATEIMMO_QUITTANCE_ADDON_PDF') == $name) {
 									print img_picto($langs->trans("Default"), 'on');
 								} else {
-									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=setdoc&amp;value=' . $name . '&amp;scan_dir=' . $module->scandir . '&amp;label=' . urlencode($module->name) . '&token='.newToken().'" alt="' . $langs->trans("Default") . '">' . img_picto($langs->trans("Disabled"), 'off') . '</a>';
+									print '<a href="' . $_SERVER["PHP_SELF"] . '?action=setdoc&amp;value=' . $name . '&amp;type=' . $family . '&amp;scan_dir=' . $module->scandir . '&amp;label=' . urlencode($module->name) . '&token='.newToken().'" alt="' . $langs->trans("Default") . '">' . img_picto($langs->trans("Disabled"), 'off') . '</a>';
 								}
 								print '</td>';
 
