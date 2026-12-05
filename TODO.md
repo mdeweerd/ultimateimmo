@@ -1696,6 +1696,12 @@ makes it possible.
       one of its evolution graph, and a PHPUnit case reads the
       placeholder div and the dolgraph class of the html its draw
       built.
+- [x] Step 65, the loan list reads its rows through their links
+      and its remaining balance: the label and the property of a
+      row link their cards, the remaining balance column reads
+      the last stored schedule line of the loan (the capital when
+      the loan carries no line yet) and a PHPUnit case covers the
+      capital fallback and the last stored line.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

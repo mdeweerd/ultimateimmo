@@ -642,3 +642,13 @@ Step 64. The valuation charts print their DolGraph (report of the
   page of its seeded property and the one of its evolution graph,
   and a PHPUnit case draws the same chart and reads the placeholder
   div and the dolgraph class of the html its draw built.
+
+Step 65. The loan list reads its rows through their links and its
+  remaining balance (report of the maintenance chat of the
+  2026-12-05): the label and the property of a row link their
+  cards (the property reads its getNomUrl, the bare fk property
+  read a number before), the remaining balance column reads the
+  remaining balance of the last stored schedule line of the loan
+  (ImmoLoan::getRemainingBalance, the capital when the loan
+  carries no line yet), and a PHPUnit case covers the capital
+  fallback and the last stored line.
