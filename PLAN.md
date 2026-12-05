@@ -591,7 +591,10 @@ Step 61. The owner card answers on its forms too (report of the
   pick their thirdparty through the searchable company select of
   the core (the fk_soc branch of
   CommonObjectUltimateImmo::showInputField, the pattern of the
-  receipt card) instead of a plain input, and their owner type
+  receipt card) instead of a plain input, the render falling
+  back on the parent select of the core when the context
+  carries no form object (the selector test of the bo review),
+  and their owner type
   through a select that reads the ref of the type with its label
   beside it. The share inputs of the Other info tab read
   maxwidth100, twice the width of the first pass. The demo test
