@@ -1254,7 +1254,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $soc->town = (string) $this->town;
         $soc->email = (string) $this->email;
         $soc->phone = (string) $this->phone;
-        $soc->entity = (int) (empty($this->entity) ? $conf->entity : $this->entity);
+        $soc->entity = ((int) $this->entity > 0) ? (int) $this->entity : (int) $conf->entity;
         $socid = $soc->create($user);
         if ($socid <= 0) {
             $this->error = $soc->error;
@@ -1264,8 +1264,15 @@ class ImmoOwner extends CommonObjectUltimateImmo
         }
 
         // The link reads the same write the thirdparty selector
-        // of the card uses, with its modify trigger.
-        $this->setValueFrom('fk_soc', (int) $socid, '', '', 'date', '', $user, 'IMMOOWNER_MODIFY');
+        // of the card uses, with its modify trigger. The rowid
+        // id_field and the empty format keep the integer value
+        // an integer, the date format broke the update.
+        $result = $this->setValueFrom('fk_soc', (int) $socid, '', null, '', 'rowid', $user, 'IMMOOWNER_MODIFY');
+        if ($result < 0) {
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        $this->fk_soc = (int) $socid;
 
         return (int) $socid;
     }

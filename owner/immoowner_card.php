@@ -123,7 +123,7 @@ if (empty($reshook)) {
 	include DOL_DOCUMENT_ROOT.'/core/actions_builddoc.inc.php';
 
 	if ($action == 'set_thirdparty' && $permissiontoadd) {
-		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', '', 'date', '', $user, 'IMMOOWNER_MODIFY');
+		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', null, '', 'rowid', $user, 'IMMOOWNER_MODIFY');
 	}
 	// Action to create and link the thirdparty of the owner from
 	// the card (request #23 of demandes.md): the societe reads the
@@ -514,7 +514,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			// The thirdparty of the owner reads its own creation
 			// button when the card carries none yet (request #23 of
 			// demandes.md).
-			if (empty($object->fk_soc) && !empty($user->rights->societe->creer)) {
+			if ((int) $object->fk_soc <= 0 && !empty($user->rights->societe->creer)) {
 				print dolGetButtonAction($langs->trans('ImmoOwnerCreateThirdparty'), '', 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=createthirdparty&token='.newToken(), '', $permissiontoadd);
 			}
 
