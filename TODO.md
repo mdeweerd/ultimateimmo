@@ -1657,8 +1657,10 @@ makes it possible.
       charges reading Loy+Chg.
 - [x] Step 61, the owner card answers on its forms too: the
       create and edit forms pick their thirdparty through the
-      searchable company select of the core and their owner type
-      through a select that reads the ref of the type with its
+      searchable company select of the core (the render falling
+      back on the parent select when the context carries no form
+      object, the way the selector test reads it) and their owner
+      type through a select that reads the ref of the type with its
       label beside it, the share inputs of the Other info tab
       read maxwidth100, and the demo test case leaves the index
       page of the fiscalite families (its left menu entry and its
