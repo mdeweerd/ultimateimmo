@@ -1730,6 +1730,23 @@ makes it possible.
       only writes itself at the first activation, so the instances
       activated earlier never saw it), and the data page itself
       prints the tab bar with its data tab selected.
+- [x] Step 69, the caution act of the bail contracts: the II -
+      Cautionnement box states the rules in force of the
+      article 22-1 of the law of the 6 july 1989 (no
+      cautionnement when the lessor holds a guarantee,
+      notably of an organism of the 1 % Logement, except a
+      student or an apprentice lodging, the constraint on the
+      lessors personne morale) and the formalities of the
+      article (the rent and its revision, the handwritten
+      mention of the article 2297 of the code civil with the
+      limit in words and in figures, the reproduction of the
+      second to last alinea, the copy of the contract handed
+      to the caution), the template closes on its annex page
+      ACTE DE CAUTIONNEMENT the caution completes and signs,
+      and the PHPUnit suite guards the mentions on the source.
+      only writes itself at the first activation, so the instances
+      activated earlier never saw it), and the data page itself
+      prints the tab bar with its data tab selected.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
