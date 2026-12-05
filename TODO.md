@@ -1793,7 +1793,7 @@ makes it possible.
       carries the new suppressions of the demo fiscal creation,
       the associate create and the pagefoot calls of the three
       templates.
-- [ ] Step 75, the phan analysis loads the two Dolibarr plugins:
+- [x] Step 75, the phan analysis loads the two Dolibarr plugins:
       the ParamMatchRegexPlugin and the SqlInjectionPlugin of the
       Dolibarr core join .phan/plugins/ as byte-identical copies,
       the phan config loads them through its plugins key with the

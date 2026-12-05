@@ -4549,3 +4549,12 @@ Update history:
   plugin family (the eight occurrences of the dictionary
   completion function the previous dance had left); the
   regenerated baseline commits back on the branch itself.
+
+- 2026-12-05: PLAN step 75 closes (task of the maintenance chat
+  of the 2026-12-05): the regenerated phan baseline of the
+  branch carries no finding of the two Dolibarr plugins
+  anymore, the param match family read zero since the first
+  dance, the sql family went from more than one hundred twenty
+  occurrences to zero through the twenty-two fix batches, the
+  phpstan baseline stayed untouched, and the todo entry of the
+  step ticks.
