@@ -1433,7 +1433,10 @@ $remaintopay = $object->total_amount - $object->getSommePaiement();
 			}
 
 			////// generate pdf
-			print '<div class="inline-block divButAction"><a class="butAction" href="' . $_SERVER['PHP_SELF'] . '?action=builddoc&id=' . $id . '">' . $langs->trans('Quittance') . '</a></div>';
+			// The link carries the token of the session: a hardened
+			// CSRF setup (MAIN_SECURITY_CSRF_WITH_TOKEN) refuses a
+			// GET action without it.
+			print '<div class="inline-block divButAction"><a class="butAction" href="' . $_SERVER['PHP_SELF'] . '?action=builddoc&amp;id=' . $id . '&amp;token=' . newToken() . '">' . $langs->trans('Quittance') . '</a></div>';
 
 			// Create payment
 			if ($object->paye == 0 && $permissiontoadd) {
@@ -1485,7 +1488,10 @@ $remaintopay = $object->total_amount - $object->getSommePaiement();
 		$urlsource = $_SERVER["PHP_SELF"] . "?id=" . $object->id;
 		$genallowed = $permissiontoread; // If you can read, you can build the PDF to read content
 		$delallowed = $permissiontodelete; // If you can create/edit, you can remove a file on card
-		print $formfile->showdocuments('ultimateimmo', 'receipt/' . $objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
+		// The object travels to showdocuments: the core lists the
+		// files of the record through its table element (the
+		// warning of files.lib.php on a null object).
+		print $formfile->showdocuments('ultimateimmo', 'receipt/' . $objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang, '', $object);
 
 		// Show links to link elements
 		$linktoelem = $form->showLinkToObjectBlock($object, null, array('immoreceipt'));

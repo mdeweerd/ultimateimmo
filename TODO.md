@@ -1663,6 +1663,18 @@ makes it possible.
       read maxwidth100, and the demo test case leaves the index
       page of the fiscalite families (its left menu entry and its
       own page stay).
+- [x] Step 62, the quittance builds clean and the demo case
+      answers its pages: the showdocuments calls of the receipt,
+      property and owner cards pass their object and the
+      Quittance button of the receipt card carries its token, the
+      smoke builds the quittance of its seeded receipt through
+      the builddoc link, the template reads the renter full name,
+      the payment mode with its number, equal framed titles and
+      the main amounts in bold, the demo receipts read validated
+      (the unpaid december appel alone stays a draft), the
+      natural person carries its address and the case seeds two
+      amortization registers and two loans on the commercial
+      building (no computed line stored).
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
@@ -2055,3 +2067,5 @@ will feed the next PRs.
 - [ ] Bug #54: owner birth date erroring when left empty though not mandatory - write the test-case, fix if confirmed (PLAN step 54).
 - [ ] Bug #26: cost card proposing customers instead of suppliers (s.client filter where s.fournisseur belongs) - write the test-case, fix if confirmed (PLAN step 54).
 - [ ] Bug #19: receipt font size off the core design - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Evaluate: a payment covering several terms on the quittance (the covered terms mentioned on the document).
+- [ ] Evaluate: the mention Quittance ou attestation d'indemnite d'occupation for an occupant without right nor title (a quittance issued to such an occupant reads as a tenant recognition).

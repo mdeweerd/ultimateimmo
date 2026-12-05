@@ -141,7 +141,13 @@ removed: no page may include it directly anymore. CLI scripts
      document templates (the Apercu URLs of the templates table
      of the receipt admin page: a preview redirects to the PDF it
      just built, the smoke follows the redirect and requires the
-     %PDF magic of the target), the templates standing under the
+     %PDF magic of the target), the card walk building the
+     quittance of its seeded receipt too (the builddoc link of
+     the receipt card carries the token of its session, the walk
+     follows it and requires the generated PDF listed by the
+     documents area of the card, so the generation of a document
+     on a fetched record runs its template under the same
+     warning scan), the templates standing under the
      same server-log scan as any page (a template query on a
      table or a column that does not exist fails the run);
      exclusions are documented there,
@@ -835,7 +841,10 @@ Test fixtures:
   fictional company), a residential lease on the lodging of
   the natural person and a commercial lease on the building
   of the SCI IS with their linked receipts and their payments
-  (the december receipt staying unpaid), the meters (three
+  (the december receipt staying unpaid, a paid receipt
+  reading validated, the maintenance chat of the 2026-12-05:
+  most receipts of the case never stay in brouillon, the
+  unpaid appel alone stays a draft), the meters (three
   demo types of the compteur dictionary, seven dated readings
   on three properties and the annual cost rows of the demo
   year), the rental charges (the teom recovered on the
@@ -843,7 +852,20 @@ Test fixtures:
   calls of funds of the copropriete with their lines, one
   call clean and validated, the other carrying the
   classification conflict and the reconciliation gap the
-  error report lists. The properties of the SCI IR stay out
+  error report lists. The natural person carries its address
+  at a public street the way the SCI carry theirs, so the
+  quittance of its receipts reads the address of its
+  bailleur. The case seeds the registers of the amortization
+  and loan pages the same way (the maintenance chat of the
+  2026-12-05: two amortization registers, the lodging and the
+  commercial building, the one of the SCI IS carrying its
+  double count guard because its 2072-C-SD already counts the
+  depreciation, and two loans on the commercial building, its
+  principal loan and its works loan), the registers and the
+  loans storing no computed line: the lists state the records
+  and the fiscal figures read the receipts, the costs and the
+  stored schedules only, so the asserted figures of the
+  declarations stay. The properties of the SCI IR stay out
   of the rental chain: the figures of their declarations
   keep their asserted rents and costs. Every row carries the
   demo flag or the demo ref prefix, the removals take every
@@ -953,6 +975,55 @@ migration guarded by its own const for an older one, GETPOSTINT
 and GETPOSTFLOAT, phan and phpstan clean at the committed
 baselines); the step lands in PLAN.md and TODO.md with this SPEC
 reference.
+
+## The presentation of the quittance document (specification recorded 2026-12-05, implemented 2026-12-05)
+
+Purpose: the quittance reads like the receipt a lessor hands
+over, the layout answering the report of the maintenance chat of
+the 2026-12-05 (the missing bailleur address, the payment mode,
+the uneven boxes and the flat detail).
+
+Baseline recorded from the template
+core/modules/ultimateimmo/doc/pdf_quittance.modules.php and the
+cards: the Reçu block read the civility and the names of the
+renter as raw columns, the term printed dates the record never
+carried, the payment mode never printed, the framed titles mixed
+a bold 15 with a plain 13 over 3 mm cells, the amounts of the
+detail printed plain and the showdocuments calls of the cards
+passed no object (the warning of files.lib.php on a null
+table element).
+
+- Receipt text: the Reçu block reads the full name of the renter
+  through the getter of the core, the date of the payment falling
+  back on the echeance and printing nothing when the record
+  carries neither (an empty timestamp never feeds the date
+  printer), the term reading only when the record carries both
+  its dates; the payment mode reads after them the way the
+  invoices read theirs, the stored payment carrying its
+  dictionary mode (fk_mode_reglement pointing at c_paiement,
+  the label of the dictionary row printed) and its number (the
+  cheque or the transfer reference); the vat line of the detail
+  reads under the same guard (the receipt table carries no vat
+  column, the object reading vat_amount, a real receipt warning
+  on the plain read the way the specimen did not).
+- Boxes: the framed titles (the Quittance or Appel de loyer
+  title, the period, the Détail, the Rappel Solde Anterieur and
+  the Total somme due) read at the same size and the same cell
+  height (bold 13 over a 7 mm cell), the uneven interline of the
+  first pass leaving.
+- Detail: the main amounts (the loyer nu, the TVA, the charges
+  and the total of the term) read bold, the payments detail
+  keeping its plain face; the prior balance table reads the label
+  its query selects, the name column never existing in it.
+- Documents area: the cards pass their object to showdocuments
+  (the receipt, the property and the owner cards), the file list
+  of the core reading the table element of the record instead of
+  warning on a null object; the Quittance button of the receipt
+  card carries the token of its session, a hardened CSRF setup
+  refusing a GET action without it.
+
+Implementation conventions: the same as the fiscalite lot; the
+step lands in PLAN.md and TODO.md with this SPEC reference.
 
 ## The left menu order and the setup tab of the dictionaries (specification recorded 2026-12-04, implemented)
 
@@ -3907,3 +3978,22 @@ Update history:
   its box; the demo test case leaves the index page of the
   fiscalite families, it reads through its left menu entry and
   its own page only.
+- 2026-12-05: PLAN step 62, the quittance builds clean and the
+  demo case answers its pages (report of the maintenance chat of
+  the same day): the showdocuments calls of the receipt, the
+  property and the owner cards pass their object (the file list
+  of the core read a null table element, the warning of
+  files.lib.php the user saw), the Quittance button of the
+  receipt card carries the token of its session, and the smoke
+  builds the quittance of its seeded receipt through the builddoc
+  link, requiring the generated PDF listed by the documents area;
+  the quittance template reads the full name of the renter, the
+  payment mode with its number, guarded term dates, equal framed
+  titles and the main amounts in bold, its prior balance table
+  reading the label its query selects; the demo receipts read
+  validated (the unpaid december appel alone stays a draft), the
+  natural person carries its address so its quittances read the
+  bailleur, and the case seeds two amortization registers and
+  two loans on the commercial building (no computed line stored,
+  the asserted fiscal figures reading the receipts, the costs
+  and the stored schedules only).
