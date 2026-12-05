@@ -143,6 +143,16 @@ removed: no page may include it directly anymore. CLI scripts
   the baseline rule above: the findings fixed per theme, the
   baseline regenerating through the placeholder dance.
 
+- The sql findings of the two plugins read fixed per the Dolibarr
+  conventions: `((int) ...)` casts on the rowid, id, entity and
+  foreign-key variables the queries interpolate,
+  `$db->sanitize()` on the filter and column fragments (the
+  filtermode of the `fetchAll` implode, the column names of the
+  natural search, the pre-joined identifier lists),
+  `$db->escape()` on the quoted date fragments, and the insert
+  fragments renamed the sanitized way of the core
+  (`$sanitized_keys`, `$sanitized_values`, `$sanitized_tmp`).
+
 - `test.yml`: Dolibarr 20.0.4 / 24.0.4 matrix (MariaDB 11.4, demo
   instance retagged by `install/step5.php`, `conf.php` with forced
   authentication), then in order:
@@ -4332,3 +4342,12 @@ Update history:
   sixteen seconds without its baseline commit was the signature
   of the crash), the rules sit beside the plugins key the way
   the Dolibarr core config carries them.
+
+- 2026-12-05: PLAN step 75, the first fix batch protects the
+  template class queries (task of the maintenance chat of the
+  2026-12-05): the sixteen template, building, cost and scpi
+  classes carry the $this->db->sanitize($filtermode) of their
+  fetchAll implode and the ((int)) casts of their rowid, id and
+  entity variables, and the CI section gains the bullet of the
+  sql fix conventions; the findings of the batch leave the phan
+  baseline at its next placeholder dance.
