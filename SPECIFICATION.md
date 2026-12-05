@@ -4442,3 +4442,10 @@ Update history:
   2026-12-05): the standard receipt numbering casts the position
   index and the entity of its max reference queries; the batch
   leaves the phan baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the twelfth fix batch protects the
+  module descriptor (task of the maintenance chat of the
+  2026-12-05): the document model statements of its init escape
+  the lowered object key and cast the entity the way the core
+  recruitment descriptor does; the batch leaves the phan baseline
+  at its next placeholder dance.
