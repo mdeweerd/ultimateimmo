@@ -1263,6 +1263,15 @@ class ImmoPayment extends CommonObject
 			return -1;
 		}
 
+		// The payment family answers a single template, and the
+		// guard keeps a receipt or lease template from building a
+		// receipt or a lease contract as a payment status document.
+		if ($modele !== 'etatpaiement') {
+			$this->error = 'The template does not belong to the payment family';
+			$this->errors[] = 'The template does not belong to the payment family';
+			return -1;
+		}
+
 		$modelpath = "/ultimateimmo/core/modules/ultimateimmo/doc/";
 
 		return $this->commonGenerateDocument($modelpath, $modele, $outputlangs, $hidedetails, $hidedesc, $hideref);
