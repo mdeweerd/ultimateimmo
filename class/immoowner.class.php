@@ -425,7 +425,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $array    = array_splice($array, 0, count($array), array($array[0]));
         $array    = implode(', t.', $array);
 
-        $sql = 'SELECT ' . $array . ',';
+        $sql = 'SELECT ' . $this->db->sanitize($array) . ',';
 
         $sql .= 'country.rowid as country_id, country.code as country_code, country.label as country, civility.rowid as civility_id, civility.code as civility_code, civility.label as civility';
         $sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
@@ -433,7 +433,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_civility as civility ON t.civility_id = civility.rowid';
 
         if (!empty($id))
-            $sql .= ' WHERE t.rowid = ' . $id;
+            $sql .= ' WHERE t.rowid = ' . ((int) $id);
         else
             $sql .= ' WHERE t.ref = ' . $this->quote((string) $ref, $this->fields['ref']);
         if ($morewhere)
@@ -581,7 +581,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
             }
         }
         if (count($sqlwhere) > 0) {
-            $sql .= ' AND (' . implode(' ' . $filtermode . ' ', $sqlwhere) . ')';
+            $sql .= ' AND (' . implode(' ' . $this->db->sanitize($filtermode) . ' ', $sqlwhere) . ')';
         }
 
         if (!empty($sortfield)) {
@@ -746,7 +746,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $sql    = 'SELECT rowid, date_creation as datec, tms as datem,';
         $sql    .= ' fk_user_creat, fk_user_modif';
         $sql    .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
-        $sql    .= ' WHERE t.rowid = ' . $id;
+        $sql    .= ' WHERE t.rowid = ' . ((int) $id);
         $result = $this->db->query($sql);
         if ($result) {
             if ($this->db->num_rows($result)) {
@@ -863,7 +863,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         $sql = "SELECT rowid, code, label FROM " . MAIN_DB_PREFIX . "c_country";
         if (is_numeric($searchkey))
-            $sql .= " WHERE rowid=" . $searchkey;
+            $sql .= " WHERE rowid=" . ((int) $searchkey);
         elseif (!empty($searchkey))
             $sql .= " WHERE code='" . $db->escape($searchkey) . "'";
         else
@@ -936,7 +936,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         $sql = "SELECT rowid, code, label FROM " . MAIN_DB_PREFIX . "c_civility";
         if (is_numeric($searchkey))
-            $sql .= " WHERE rowid=" . $searchkey;
+            $sql .= " WHERE rowid=" . ((int) $searchkey);
         elseif (!empty($searchkey))
             $sql .= " WHERE code='" . $db->escape($searchkey) . "'";
         else

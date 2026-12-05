@@ -4378,3 +4378,14 @@ Update history:
   rowid identifiers and sanitizes its joined property, id and
   column value lists; the batch leaves the phan baseline at its
   next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the fifth fix batch protects the
+  owner and payment classes (task of the maintenance chat of the
+  2026-12-05): the two classes sanitize the select list of their
+  fetchCommon and the filtermode of their fetchAll implode, cast
+  their rowid, id, id_bank and searchkey identifiers, the payment
+  create casts its total amount and its user, its createCommon
+  renames its insert fragments the sanitized way of the core, and
+  its setPaymentMethods sanitizes the field name of the update;
+  the batch leaves the phan baseline at its next placeholder
+  dance.

@@ -282,30 +282,30 @@ class ImmoPayment extends CommonObject
 		//if (array_key_exists('fk_mode_reglement', $fieldvalues) && ! ($fieldvalues['fk_mode_reglement'] > 0)) $fieldvalues['fk_mode_reglement']=$form->select_types_paiements((GETPOSTINT('fk_mode_reglement')?GETPOSTINT('fk_mode_reglement'):$object->fk_mode_reglement), 'fk_mode_reglement', '', 2);
 		unset($fieldvalues['rowid']);	// The field 'rowid' is reserved field name for autoincrement field so we don't need it into insert.
 
-		$keys=array();
-		$values = array();
+		$sanitized_keys=array();
+		$sanitized_values = array();
 		foreach ($fieldvalues as $k => $v) {
-			$keys[$k] = $k;
+			$sanitized_keys[$k] = $k;
 			$value = $this->fields[$k];
-			$values[$k] = $this->quote($v, $value);
+			$sanitized_values[$k] = $this->quote($v, $value);
 		}
 
 		// Clean and check mandatory
-		foreach ($keys as $key) {
+		foreach ($sanitized_keys as $key) {
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $values[$key] == '-1') $values[$key] = '';
-			if (!empty($this->fields[$key]['foreignkey']) && $values[$key] == '-1') $values[$key] = '';
-			if (empty($this->fields[$key]['ref']) && $values[$key] == '') $values[$key] = '(PROV' . $this->id . ')';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
+			if (!empty($this->fields[$key]['foreignkey']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
+			if (empty($this->fields[$key]['ref']) && $sanitized_values[$key] == '') $sanitized_values[$key] = '(PROV' . $this->id . ')';
 
-			//var_dump($key.'-'.$values[$key].'-'.($this->fields[$key]['notnull'] == 1));
-			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($values[$key]) && is_null($key['default'])) {
+			//var_dump($key.'-'.$sanitized_values[$key].'-'.($this->fields[$key]['notnull'] == 1));
+			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($sanitized_values[$key]) && is_null($key['default'])) {
 				$error++;
 				$this->errors[] = $langs->trans("ErrorFieldRequired", $this->fields[$key]['label']);
 			}
 
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($values[$key])) $values[$key] = 'null';
-			if (!empty($this->fields[$key]['foreignkey']) && empty($values[$key])) $values[$key] = 'null';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($sanitized_values[$key])) $sanitized_values[$key] = 'null';
+			if (!empty($this->fields[$key]['foreignkey']) && empty($sanitized_values[$key])) $sanitized_values[$key] = 'null';
 		}
 
 		if ($error) return -1;
@@ -314,8 +314,8 @@ class ImmoPayment extends CommonObject
 
 		if (!$error) {
 			$sql = 'INSERT INTO ' . MAIN_DB_PREFIX . $this->table_element;
-			$sql .= ' (' . implode(", ", $keys) . ')';
-			$sql .= ' VALUES (' . implode(", ", $values) . ')';
+			$sql .= ' (' . implode(", ", $sanitized_keys) . ')';
+			$sql .= ' VALUES (' . implode(", ", $sanitized_values) . ')';
 
 			$res = $this->db->query($sql);
 			if ($res === false) {
@@ -331,7 +331,7 @@ class ImmoPayment extends CommonObject
 		// If we have a field ref with a default value of (PROV)
 		if (!$error) {
 			if (key_exists('ref', $this->fields) && $this->fields['ref']['notnull'] > 0 && !is_null($this->fields['ref']['default']) && $this->fields['ref']['default'] == '(PROV)') {
-				$sql = "UPDATE " . MAIN_DB_PREFIX . $this->table_element . " SET ref = '(PROV" . $this->id . ")' WHERE (ref = '(PROV)' OR ref = '') AND rowid = " . $this->id;
+				$sql = "UPDATE " . MAIN_DB_PREFIX . $this->table_element . " SET ref = '(PROV" . ((int) $this->id) . ")' WHERE (ref = '(PROV)' OR ref = '') AND rowid = " . ((int) $this->id);
 				$resqlupdate = $this->db->query($sql);
 
 				if ($resqlupdate === false) {
@@ -464,9 +464,9 @@ class ImmoPayment extends CommonObject
 			$sql .= "fk_owner)";
 			$sql .= " VALUES ('(PROV)', 1, 0, " . (int) $this->fk_receipt . ", '" . $this->db->idate($now) . "',";
 			$sql .= " '" . $this->db->idate($this->date_payment) . "',";
-			$sql .= " " . $totalamount . ",";
+			$sql .= " " . ((float) $totalamount) . ",";
 			$sql .= " " . (int) $this->fk_mode_reglement . "," . (int) $this->fk_property . "," . (int) $this->fk_renter . "," . (int) $this->fk_rent . ",  '" .
-				$this->db->escape($this->num_payment) . "', '" . $this->db->escape($this->note_public) . "', " . $user->id . ",";
+				$this->db->escape($this->num_payment) . "', '" . $this->db->escape($this->note_public) . "', " . ((int) $user->id) . ",";
 			$sql .= " 0,";
 			$sql .= isset($this->fk_owner)?(int)$this->fk_owner:'null';
 			$sql .= ")";
@@ -642,7 +642,7 @@ class ImmoPayment extends CommonObject
 		$array = array_splice($array, 0, count($array), $array[0]);
 		$array = implode(', t.', $array);
 
-		$sql = 'SELECT ' . $array . ',';
+		$sql = 'SELECT ' . $this->db->sanitize($array) . ',';
 		$sql .= ' cp.id as mode_id, cp.code as mode_code, cp.libelle as mode_payment,';
 		$sql .= ' lc.lastname as nomlocataire,';
 		$sql .= ' ll.label as nomlocal,';
@@ -766,7 +766,7 @@ class ImmoPayment extends CommonObject
 			}
 		}
 		if (count($sqlwhere) > 0) {
-			$sql .= ' WHERE ' . implode(' ' . $filtermode . ' ', $sqlwhere);
+			$sql .= ' WHERE ' . implode(' ' . $this->db->sanitize($filtermode) . ' ', $sqlwhere);
 		}
 
 		if (!empty($sortfield)) {
@@ -976,7 +976,7 @@ class ImmoPayment extends CommonObject
 		$sql = 'SELECT rowid, date_creation as datec, tms as datem,';
 		$sql .= ' fk_user_creat, fk_user_modif';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
-		$sql .= ' WHERE t.rowid = ' . $id;
+		$sql .= ' WHERE t.rowid = ' . ((int) $id);
 		$result = $this->db->query($sql);
 		if ($result) {
 			if ($this->db->num_rows($result)) {
@@ -1093,7 +1093,7 @@ class ImmoPayment extends CommonObject
 	public function update_fk_bank($id_bank)
 	{
 		// phpcs:enable
-		$sql = "UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immopayment SET fk_account = " . $id_bank . " WHERE rowid = " . $this->id;
+		$sql = "UPDATE " . MAIN_DB_PREFIX . "ultimateimmo_immopayment SET fk_account = " . ((int) $id_bank) . " WHERE rowid = " . ((int) $this->id);
 
 		dol_syslog(get_class($this) . "::update_fk_bank", LOG_DEBUG);
 		$result = $this->db->query($sql);
@@ -1123,8 +1123,8 @@ class ImmoPayment extends CommonObject
 			if (get_class($this) == 'Fournisseur') $fieldname = 'mode_reglement_supplier';
 
 			$sql = 'UPDATE '.MAIN_DB_PREFIX.$this->table_element;
-			$sql .= ' SET '.$fieldname.' = '.(($id > 0 || $id == '0') ? $id : 'NULL');
-			$sql .= ' WHERE rowid='.$this->id;
+			$sql .= ' SET '.$this->db->sanitize($fieldname).' = '.(($id > 0 || $id == '0') ? (int) $id : 'NULL');
+			$sql .= ' WHERE rowid='. ((int) $this->id);
 
 			if ($this->db->query($sql))
 			{
@@ -1176,7 +1176,7 @@ class ImmoPayment extends CommonObject
 		$sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immorenter as lc ";
 		$sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as ll ";
 		$sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as lo ";
-		$sql .= "WHERE ip.fk_renter = lc.rowid AND ip.fk_property = ll.rowid AND ip.fk_receipt = lo.rowid AND lo.rowid = " . $id;
+		$sql .= "WHERE ip.fk_renter = lc.rowid AND ip.fk_property = ll.rowid AND ip.fk_receipt = lo.rowid AND lo.rowid = " . ((int) $id);
 
 		dol_syslog ( get_class ( $this ) . "::fetch_by_loyer sql=" . $sql );
 		$resql = $this->db->query ( $sql );
