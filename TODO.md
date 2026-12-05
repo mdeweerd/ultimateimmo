@@ -1793,6 +1793,14 @@ makes it possible.
       carries the new suppressions of the demo fiscal creation,
       the associate create and the pagefoot calls of the three
       templates.
+- [ ] Step 75, the phan analysis loads the two Dolibarr plugins:
+      the ParamMatchRegexPlugin and the SqlInjectionPlugin of the
+      Dolibarr core join .phan/plugins/ as byte-identical copies,
+      the phan config loads them through its plugins key with the
+      plugin_config rules copied from the core config, and the
+      findings of the two plugins on the module code read fixed
+      per theme (the batch list of the regenerated baseline).
+
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

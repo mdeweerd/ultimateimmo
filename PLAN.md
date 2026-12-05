@@ -775,3 +775,24 @@ Step 74. The regenerated baselines read their batch list
   page, and the regenerated phan allowlist carries the new
   suppressions of the demo fiscal creation, the associate create
   and the pagefoot calls of the three templates.
+
+Step 75. The phan analysis loads the two Dolibarr plugins (task
+  of the maintenance chat of the 2026-12-05). The
+  ParamMatchRegexPlugin and the SqlInjectionPlugin of the
+  Dolibarr core dev/tools/phan join .phan/plugins/ as
+  byte-identical copies, the phan config loads them through its
+  plugins key with the plugin_config rules copied verbatim from
+  the core config ($sanitizeRegex, the module name regex with
+  ultimateimmo added, the deprecated module name and extrafield
+  type regexes), the config header documents the Phan >= 5.9
+  requirement of the pair, and the module code adopts the
+  conventions the two plugins check: the valid GETPOST and
+  sanitize filter types, the valid roundings of GETPOSTFLOAT and
+  price2num, the valid mode arguments of dol_now, dol_mktime and
+  dol_print_date, the extrafield types of
+  ExtraFields::addExtraField, the valid module names of
+  isModEnabled and the escaped variables of the sql assignations,
+  the findings fixed per theme with one commit per theme and the
+  baseline regenerating through the placeholder dance after each
+  batch.
+  PHPUnit: none, the plugins read the source only.
