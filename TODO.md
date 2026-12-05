@@ -1583,6 +1583,32 @@ makes it possible.
       duration reads under every label (monthsDuration, the
       whole years split); PHPUnit testDiagnosticDocsCarryTheirOccurrences
       with the root copy byte-identical.
+- [x] Step 56, the owner card and the valuation charts (request
+      of the maintenance chat of the 2026-12-05): the associates
+      of the owner read under the Other info tab of its card
+      (owner/immoowner_otherinfo.php, the tab named autres infos)
+      with their add (one property of the record, one other
+      owner, the tantiemes of the lot), their removal (the delete
+      of the lot, guarded to the properties of the record) and
+      the tantiemes check that warns beside the title when the
+      lots of a property do not sum to the millieme total
+      (ImmoCoproLot::TANTIEMES_TOTAL, 1000); the card reads the
+      five first properties and renters at the former place of
+      the associates, their SeeAll links opening the property
+      list filtered on the owner (search_fk_owner) and the renter
+      list filtered on its leases (ownerid), and the latest ten
+      events read under the buttons of the card the way the core
+      cards print them; the valuation charts answer a lone owner
+      or property choice (the chosen record wins over the scope
+      select), the property selector stays constrained to the
+      chosen owner, the reference year prefills with the first
+      year of the window, the year range cuts to the ten last
+      years at most (ImmoIfiEngine::chartYearWindow), and the
+      owner and property cards open the charts under their
+      valuation tab with the head and the banner of the record;
+      PHPUnit testOwnerOtherInfoCarriesItsAssociates and
+      testValuationChartYearWindow with the root copy
+      byte-identical.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

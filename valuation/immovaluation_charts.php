@@ -23,7 +23,10 @@
  *              base 100 at a reference year and the yearly sum of
  *              the properties of a scope, the whole portfolio, one
  *              owner or one property, rendered the way the module
- *              stats pages already render.
+ *              stats pages already render. The owner and the
+ *              property cards open the page under their valuation
+ *              tab, the scope of the record preselected and its
+ *              charts drawn over the ten last years at most.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
@@ -32,8 +35,11 @@ require_once __DIR__ . '/../core/bootstrap.php';
 include_once DOL_DOCUMENT_ROOT . '/core/class/dolgraph.class.php';
 include_once DOL_DOCUMENT_ROOT . '/theme/' . $conf->theme . '/theme_vars.inc.php';
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 dol_include_once('/ultimateimmo/class/immoifiengine.class.php');
+dol_include_once('/ultimateimmo/lib/immoowner.lib.php');
+dol_include_once('/ultimateimmo/lib/immoproperty.lib.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -54,15 +60,62 @@ $fk_owner = GETPOSTINT('fk_owner');
 $propertyid = GETPOSTINT('id');
 $retyear = GETPOSTINT('retyear');
 
+// The scope of the page answers the record the links carry: a
+// chosen property or a chosen owner wins over the scope select,
+// so the valuation tab of a card and a lone owner or property
+// choice land on their charts at once, without touching the
+// selector first.
+if ($propertyid > 0) {
+	$scope = 'property';
+} elseif ($fk_owner > 0) {
+	$scope = 'owner';
+}
+
+// The record of the scope when the page opens under the tab of a
+// card: the head and the banner of the record frame the charts.
+$cardobject = null;
+$cardhead = '';
+$cardpicto = '';
+$cardlinkback = '';
+if ($scope == 'owner' && $fk_owner > 0) {
+	$ownerobject = new ImmoOwner($db);
+	if ($ownerobject->fetch($fk_owner) > 0) {
+		$cardobject = $ownerobject;
+		$cardhead = 'owner';
+		$cardpicto = 'user';
+		$cardlinkback = '<a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
+	}
+} elseif ($scope == 'property' && $propertyid > 0) {
+	$propertyobject = new ImmoProperty($db);
+	if ($propertyobject->fetch($propertyid) > 0) {
+		$cardobject = $propertyobject;
+		$cardhead = 'property';
+		$cardpicto = $propertyobject->picto;
+		$cardlinkback = '<a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
+	}
+}
+
 /*
  * View
  */
 
 llxHeader();
 
-print load_fiche_titre($langs->trans("ImmoValuationCharts"));
+if ($cardobject !== null) {
+	if ($cardhead == 'owner') {
+		$head = immoownerPrepareHead($cardobject);
+	} else {
+		$head = immopropertyPrepareHead($cardobject);
+	}
+	print dol_get_fiche_head($head, 'valuation', $langs->trans($cardhead == 'owner' ? "ImmoOwner" : "ImmoProperty"), -1, $cardpicto);
+	dol_banner_tab($cardobject, 'ref', $cardlinkback, 1, 'ref', 'ref');
+} else {
+	print load_fiche_titre($langs->trans("ImmoValuationCharts"));
+}
 
-// The owners and the properties the scope selectors read.
+// The owners and the properties the scope selectors read, the
+// property selector constrained to the properties of the chosen
+// owner.
 $ownerarray = array();
 $sql = "SELECT o.rowid AS rowid, o.firstname AS firstname, o.lastname AS lastname";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o";
@@ -80,6 +133,9 @@ $propertyarray = array();
 $sql = "SELECT p.rowid AS rowid, p.ref AS ref, p.label AS label";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p";
 $sql .= " WHERE p.entity = " . (int) $conf->entity;
+if ($fk_owner > 0) {
+	$sql .= " AND p.fk_owner = " . (int) $fk_owner;
+}
 $sql .= " ORDER BY p.label, p.ref";
 $resql = $db->query($sql);
 if ($resql) {
@@ -88,30 +144,6 @@ if ($resql) {
 	}
 	$db->free($resql);
 }
-
-// The scope form: the selectors keep their GET values, the
-// reference year applies to the base-100 chart only.
-print '<form method="GET" action="' . $_SERVER["PHP_SELF"] . '">';
-print '<span>' . $langs->trans("ImmoValuationChartScope") . ':</span> <select name="scope">';
-foreach (array('portfolio' => 'ImmoValuationScopePortfolio', 'owner' => 'ImmoValuationScopeOwner', 'property' => 'ImmoValuationScopeProperty') as $scopekey => $scopekeylabel) {
-	print '<option value="' . $scopekey . '"' . ($scope == $scopekey ? ' selected' : '') . '>' . $langs->trans($scopekeylabel) . '</option>';
-}
-print '</select>';
-print ' <span>' . $langs->trans("ImmoFiscalOwner") . ':</span> <select name="fk_owner">';
-print '<option value="0">&nbsp;</option>';
-foreach ($ownerarray as $owneridopt => $ownerlabel) {
-	print '<option value="' . $owneridopt . '"' . ($scope == 'owner' && $owneridopt == $fk_owner ? ' selected' : '') . '>' . dol_escape_htmltag($ownerlabel) . '</option>';
-}
-print '</select>';
-print ' <span>' . $langs->trans("ImmoProperty") . ':</span> <select name="id">';
-print '<option value="0">&nbsp;</option>';
-foreach ($propertyarray as $propertyopt) {
-	print '<option value="' . $propertyopt['id'] . '"' . ($scope == 'property' && $propertyopt['id'] == $propertyid ? ' selected' : '') . '">' . dol_escape_htmltag(trim((string) ($propertyopt['label'] !== '' ? $propertyopt['label'] : $propertyopt['ref']))) . '</option>';
-}
-print '</select>';
-print ' <span>' . $langs->trans("ImmoValuationChartRefYear") . ':</span> <input type="text" class="flat maxwidth50" name="retyear" value="' . dol_escape_htmltag((string) $retyear) . '">';
-print ' <input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '">';
-print '</form>';
 
 // The properties of the scope with their valuation series.
 $properties = array();
@@ -155,6 +187,9 @@ foreach ($properties as $property) {
 
 if (count($propertyseries) == 0) {
 	print '<div class="opacitymedium">' . $langs->trans("NoRecordFound") . '</div>';
+	if ($cardobject !== null) {
+		print dol_get_fiche_end();
+	}
 	llxFooter();
 	$db->close();
 	exit();
@@ -162,7 +197,8 @@ if (count($propertyseries) == 0) {
 
 // The year range of the scope: the first valuation year of its
 // properties to the last one, the value of a year reading the 31st
-// of December.
+// of December, the whole range cut to the ten last years at most
+// so the charts open on the recent history of the record.
 $firstyear = 0;
 $lastyear = 0;
 foreach ($propertyseries as $series) {
@@ -176,9 +212,39 @@ foreach ($propertyseries as $series) {
 		}
 	}
 }
+list($firstyear, $lastyear) = ImmoIfiEngine::chartYearWindow($firstyear, $lastyear, (int) dol_now());
+
+// The reference year of the base 100 defaults to the first year
+// of the window, the input of the form reads it back.
 if ($retyear < $firstyear || $retyear > $lastyear) {
 	$retyear = $firstyear;
 }
+
+// The scope form: the selectors keep their GET values whatever
+// the scope reads, the reference year applies to the base-100
+// chart only.
+print '<form method="GET" action="' . $_SERVER["PHP_SELF"] . '">';
+print '<span>' . $langs->trans("ImmoValuationChartScope") . ':</span> <select name="scope">';
+foreach (array('portfolio' => 'ImmoValuationScopePortfolio', 'owner' => 'ImmoValuationScopeOwner', 'property' => 'ImmoValuationScopeProperty') as $scopekey => $scopekeylabel) {
+	print '<option value="' . $scopekey . '"' . ($scope == $scopekey ? ' selected' : '') . '>' . $langs->trans($scopekeylabel) . '</option>';
+}
+print '</select>';
+print ' <span>' . $langs->trans("ImmoFiscalOwner") . ':</span> <select name="fk_owner">';
+print '<option value="0">&nbsp;</option>';
+foreach ($ownerarray as $owneridopt => $ownerlabel) {
+	print '<option value="' . $owneridopt . '"' . ($fk_owner == $owneridopt ? ' selected' : '') . '>' . dol_escape_htmltag($ownerlabel) . '</option>';
+}
+print '</select>';
+print ' <span>' . $langs->trans("ImmoProperty") . ':</span> <select name="id">';
+print '<option value="0">&nbsp;</option>';
+foreach ($propertyarray as $propertyopt) {
+	print '<option value="' . $propertyopt['id'] . '"' . ($propertyid == $propertyopt['id'] ? ' selected' : '') . '">' . dol_escape_htmltag(trim((string) ($propertyopt['label'] !== '' ? $propertyopt['label'] : $propertyopt['ref']))) . '</option>';
+}
+print '</select>';
+print ' <span>' . $langs->trans("ImmoValuationChartRefYear") . ':</span> <input type="text" class="flat maxwidth50" name="retyear" value="' . dol_escape_htmltag((string) $retyear) . '">';
+print ' <input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '">';
+print '</form>';
+print '<br>';
 
 // The yearly series of every property, the base-100 series reading
 // the reference year of the form.
@@ -293,6 +359,10 @@ for ($year = $firstyear; $year <= $lastyear; $year++) {
 }
 print load_fiche_titre($langs->trans("ImmoValuationChartSum"), '', '');
 printValuationChart('valuationcharts-sum.png', $langs->trans("ImmoValuationChartSum"), $data, array($langs->trans("ImmoValuationChartSum")), array('bars'));
+
+if ($cardobject !== null) {
+	print dol_get_fiche_end();
+}
 
 // End of page
 llxFooter();

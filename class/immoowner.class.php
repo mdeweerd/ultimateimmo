@@ -1225,6 +1225,80 @@ class ImmoOwner extends CommonObjectUltimateImmo
     }
 
     /**
+     * Read the properties the owner owns, the short list the card
+     * prints next to its renters: every property carrying the
+     * owner, with its reference and its label, in the display
+     * order of the property list.
+     *
+     * @return array<int, array<string, int|string>>|-1 The properties of the owner, -1 on query error
+     */
+    public function fetchProperties()
+    {
+        $properties = array();
+
+        $sql = "SELECT p.rowid AS propertyid, p.ref AS propertyref, p.label AS propertylabel";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p";
+        $sql .= " WHERE p.fk_owner = " . (int) $this->id;
+        $sql .= " ORDER BY p.position, p.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $properties[] = array(
+                'propertyid' => (int) $obj->propertyid,
+                'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
+                'propertylabel' => (string) ($obj->propertylabel !== null ? $obj->propertylabel : '')
+            );
+        }
+        $this->db->free($resql);
+
+        return $properties;
+    }
+
+    /**
+     * Read the tantiemes sums of the lots of the properties the
+     * owner owns: one row per property carrying at least one lot,
+     * the sum of the tantiemes of every lot of the property (the
+     * associates included) to compare against the millieme total
+     * (ImmoCoproLot::TANTIEMES_TOTAL).
+     *
+     * @return array<int, array<string, int|string>>|-1 The sums, one row per property with lots, -1 on query error
+     */
+    public function fetchTantiemesSums()
+    {
+        $sums = array();
+
+        $sql = "SELECT p.rowid AS propertyid, p.ref AS propertyref";
+        $sql .= ", SUM(l.tantiemes) AS tantiemes";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l ON l.fk_property = p.rowid";
+        $sql .= " WHERE p.fk_owner = " . (int) $this->id;
+        $sql .= " GROUP BY p.rowid, p.ref";
+        $sql .= " ORDER BY p.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $sums[] = array(
+                'propertyid' => (int) $obj->propertyid,
+                'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
+                'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0)
+            );
+        }
+        $this->db->free($resql);
+
+        return $sums;
+    }
+
+    /**
      * Create the thirdparty of the owner and link it (request #23
      * of demandes.md): the societe reads the name and the contact
      * columns of the owner, so the free-text societe column never
