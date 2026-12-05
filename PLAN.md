@@ -331,6 +331,73 @@ Step 43. The meters carry their identity (SPEC: the meters and
   localisation and its source, a meter without them keeping null
   values.
 
+Step 44. The lists read their action column at the place of the
+core (SPEC: the list pages of the object and scope). The property
+and owner lists place the column selector and the row checkboxes
+at the start of the line when the core setting
+MAIN_CHECKBOX_LEFT_COLUMN reads on (the default of the covered 24,
+an older core keeping them on the action column the way its own
+lists read), and the property list keeps only its main columns on
+first use (ref, label, owner, address, zip, town, status), its
+secondary field specs reading visible -1 the way the owner list
+already reads.
+PHPUnit: the property field specs keep their main columns visible
+and their secondary columns selectable but hidden (TODO requests
+#93 and #94 of demandes.md).
+
+Step 45. The declarations page answers its owner and its drafts
+(SPEC: the draft declarations of the fiscalite lot). The page
+states under its export buttons where the drafts of the fiscal
+declarations (the 2042SPE and the other forms) read: the PDF and
+ZIP exports of the selected year and owner produce the draft to
+keep, the IFI snapshot reads its own page (the key
+ImmoFiscalDraftsWhere, fr/en/de), and the owner pull-down keeps
+the fk_owner of the GET preselected (already the case at the
+previous head), the crawl of the smoke asserting the selected
+option of the seeded owner.
+Smoke: the declarations walk requires its owner preselection.
+
+Step 46. The CI walks the memo hook (TODO request #47 of
+demandes.md). The activation script enables modQuickMemo on the
+covered 24 (the module class file gates it, the 20 series shipping
+none) and grants its rights to the CI user, so the page smoke
+reads the module pages with the memo hook of the footer live, the
+create GET of the preadcharges card among them (the inventory
+already carried the URL).
+CI: a green matrix with the hook live leaves the ImmoCost fatal
+to the two-realpath deployment behind the report.
+
+Step 47. The owner answers its thirdparty and its type (TODO
+requests #23 and #114 of demandes.md). The owner card carries a
+thirdparty creation button when it holds none yet, the class method
+ImmoOwner::createThirdparty reading the name and the contact
+columns of the owner and linking the societe the way the selector
+does, the free-text societe column staying hidden so it never
+duplicates the thirdparty; the owner types read seeded at
+activation the way the cost types read (the natural person through
+the lang files, the French forms SCI, indivision and societe for a
+French company, the table filling only when still empty), and the
+fk_owner_type field explains itself through the key
+ImmoOwnerTypeInfo (fr/en/de).
+PHPUnit: the owner creates and links its thirdparty, an owner
+that already carries one answers 0.
+
+Step 48. The valuation charts read their scope (TODO request #1
+of demandes.md, SPEC: Valuation graphs). The page
+valuation/immovaluation_charts.php renders the dated valuation
+records of a scope (the whole portfolio, the properties of one
+owner, one property) as the charts the stats pages already use:
+the absolute values (one line per property), the base 100 at a
+selectable reference year and the yearly sum of the scope in bars
+(the DolGraph of the core carries no stacked multi-series type),
+the yearly points and the rebased series reading the pure helpers
+ImmoIfiEngine::yearlyValueSeries and base100Series, the menu entry
+MenuImmoValuationCharts under the fiscalite family, the fiscal
+index listing the page.
+PHPUnit: the yearly series and the base 100 of the engine, the
+zero reference answering no chart.
+Smoke: the charts page joins the inventory.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
@@ -347,3 +414,55 @@ copyright header of the module, int and decimal reads go through
 GETPOSTINT and GETPOSTFLOAT, phan and phpstan stay clean at the
 committed baselines (no new baseline entry without a written TODO
 reason).
+
+## Lot demandes2 - the open GitHub issues of Darkjeff/ultimateimmo (SPEC: the Demandes2 section)
+
+Source: demandes2.md. These steps follow step 48; the same rules
+(CI green per commit, TODO.md item ticked in the same commit, SPEC
+update-history entry, smoke inventory for new pages) apply.
+
+Step 49. Property photos (issue #73). One main photo plus a
+  gallery of additional photos on the property card, uploaded like
+  the documents of the property, the main photo on the card head
+  and the list, the gallery in its own tab.
+  PHPUnit: upload and readback of the main and additional photos.
+
+Step 50. Loan instalments on the property card (issue #74). Built
+  on the ImmoLoan object and its stored schedule: the monthly
+  instalment amount and the number of remaining instalments read on
+  the property card, the acquisition price already reading through
+  the amortisation register.
+  PHPUnit: the loan fixture extended, the instalment amount and the
+  remaining count asserted.
+
+Step 51. Rent card fields (issue #10). End date of the lease,
+  duration (number + unit), security deposit and guarantee
+  (yes/no, amount or multiple of the rent with or without charges,
+  type from a dictionary, free information), mandatory fields
+  (start date, deposit, guarantee), owner selectable from a list.
+  PHPUnit: create and readback of a lease carrying every field.
+
+Step 52. Multiple renters per lease (issue #12). A lease carries
+  several renters (joint tenants) with their shares instead of the
+  single fk_renter of today.
+  PHPUnit: a lease with two renters, the shares asserted.
+
+Step 53. Building charges distribution mask (issue #84). End of
+  period: enter the actual charges of a whole building, choose a
+  distribution key per rental unit (surface, number of occupants),
+  compute per tenant the due amount and the balancing payment or
+  refund against the provisions paid. Separate from the syndic
+  repartition engine of step 8.
+  PHPUnit: the building-level fixture, the per-tenant amounts and
+  the balancing asserted.
+
+Step 54. Manual verifications and bug test-cases (issues #11,
+  #14, #71, #17, #72, #42, #54, #26, #19). Verify manually the
+  legal-form dictionary prefill (#11) and the renter identity
+  fields through extrafields (#14); document the existing
+  cadastral fields in SPEC (#71); confirm the case 224 of the 2044
+  covers #17 and the documents tab covers #72; write the test-case
+  of each bug (#42 email without attachment from the receipt card,
+  #54 owner birth date error when empty, #26 customers instead of
+  suppliers in the cost card, #19 receipt font size) and fix it
+  only if confirmed.
