@@ -4650,6 +4650,28 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * The bail template carries the legal mentions of the
+	 * caution: the handwritten mention of the article 2297 of
+	 * the code civil, the reproduction of the second to last
+	 * alinea of the article 22-1 of the law of the 6 july 1989
+	 * and the interdiction to ask a caution when the lessor
+	 * already holds a guarantee.
+	 *
+	 * @return void
+	 */
+	public function testBailTemplateCarriesTheCautionMentions()
+	{
+		$template = file_get_contents(__DIR__ . '/../core/modules/ultimateimmo/doc/pdf_bail_vide.modules.php');
+		$this->assertIsString($template, 'The bail template source must read');
+
+		$this->assertStringContainsString('ACTE DE CAUTIONNEMENT', $template, 'The template must carry its caution annex page');
+		$this->assertStringContainsString("En qualité de caution, je m'engage à payer au bailleur ce que lui doit le locataire en cas de défaillance de celui-ci, dans la limite d'un montant en principal et accessoires exprimé en toutes lettres et en chiffres", $template, 'The annex must carry the handwritten mention of the article 2297 of the code civil');
+		$this->assertStringContainsString('la caution peut le résilier unilatéralement', $template, 'The annex must reproduce the second to last alinea of the article 22-1 of the law of the 6 july 1989');
+		$this->assertStringContainsString('montant du loyer et les conditions de sa révision', $template, 'The act must show the rent and its revision terms as they read in the contract');
+		$this->assertStringContainsString('1 % Logement', $template, 'The guarantee of an organism of the 1 % Logement must read as an interdiction to ask a caution');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count

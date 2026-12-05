@@ -690,3 +690,25 @@ Step 68. The data export and import render as a setup tab (report
   through load_fiche_titre and renders the tab bar through
   dol_get_fiche_head with its data tab selected, so the page
   smoke that already walks it keeps the bar under check.
+
+Step 69. The caution act of the bail contracts (report of the
+  maintenance chat of the 2026-12-05): the cautionnement
+  follows the texts in force, verified against Legifrance
+  (article 22-1 of the loi n° 89-462 of the 6 july 1989,
+  version in force since the 1 january 2022, and article 2297
+  of the code civil): the II - Cautionnement box of the
+  pdf_bail_vide template states the interdiction when the
+  lessor holds an insurance or any other form of guarantee,
+  notably the guarantee of an organism of the 1 % Logement /
+  Action Logement, the constraint on the lessors personne
+  morale, and the formalities the article prescribes; the
+  template closes on a dedicated annex page ACTE DE
+  CAUTIONNEMENT carrying the identification of the caution,
+  the rent and its revision terms, the duration of the
+  engagement, the handwritten mention of the article 2297
+  (limit in words and in figures, the words winning on a
+  difference), the reproduction of the second to last alinea of
+  the article 22-1 and the signature block; the caption of the
+  caution on the signatures page points at the annex, and the
+  PHPUnit suite guards the legal mentions on the source of
+  the template.
