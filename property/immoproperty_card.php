@@ -641,7 +641,10 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		$relativepath = '/property/' . dol_sanitizeFileName($object->ref) ;
 		$filedir = $conf->ultimateimmo->dir_output . $relativepath;
 		$urlsource = $_SERVER["PHP_SELF"] . "?id=" . $object->id;
-		$genallowed = $permissiontoread;	// If you can read, you can build the PDF to read content
+		// A property owns no template of its own: the generation form
+		// would offer the receipt and lease families of the other
+		// cards, so the documents area lists the attached files only.
+		$genallowed = 0;
 		$delallowed = $permissiontodelete;	// If you can create/edit, you can remove a file on card
 		// The object travels to showdocuments: the core lists the
 		// files of the record through its table element (the
