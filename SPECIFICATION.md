@@ -1255,13 +1255,15 @@ steps land in PLAN.md and TODO.md with this SPEC reference.
 
 ## Local LLM prompt (specification recorded 2026-12-05, implemented 2026-12-05)
 
-The ready-to-use prompt file for a locally executed LLM reads at
-the repository root: `PROMPT.md`. It states the role, the module
-context and the writing rules (English drafting, the repository
-conventions: the SPEC updates in the same commit, the TODO case
-closing checked with its implementation, the PLAN steps, the green
-CI of every commit, the phan and phpstan baselines, the smoke of
-the new pages, the byte-identical test copies and the ASCII commit
+The ready-to-use prompt for a locally executed LLM reads
+provided and maintained as skills outside this repository; the
+repository itself carries no prompt file (the `PROMPT.md` of the
+root removed). The skills state the role, the module context and
+the writing rules (English drafting, the repository conventions:
+the SPEC updates in the same commit, the TODO case closing
+checked with its implementation, the PLAN steps, the green CI of
+every commit, the phan and phpstan baselines, the smoke of the
+new pages, the byte-identical test copies and the ASCII commit
 messages without apostrophes), so a local model produces text
 consistent with this repository (request #43 of demandes.md).
 
@@ -3516,3 +3518,9 @@ Update history:
   Darkjeff/ultimateimmo, so the range lives only in the local
   checkout and the audit resumes once the two commits read
   pushed to a branch or their diff reads provided.
+
+- 2026-12-05: the local LLM prompt (#43 of demandes.md) reads
+  provided and maintained as skills outside this repository
+  instead of a repository file, `PROMPT.md` removed from the
+  root, the Local LLM prompt section and the TODO case updated
+  accordingly.
