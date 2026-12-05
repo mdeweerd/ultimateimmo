@@ -709,13 +709,13 @@ Il a été convenu ce qui suit :\n\n");
 				$posYL = $pdf->getY();
 
 				$pdf->SetFont('', '', $default_font_size-1);
-				$text = $outputlangs->transnoentities(" Le cas échéant, le bailleur peut demander qu'un tiers se porte caution et s'engage à exécuter, en cas de défaillance du locataire, les obligations résultant du contrat de location. Toutefois, aucun cautionnement ne peut être demandé, à peine de nullité, par le bailleur qui a souscrit une assurance garantissant les obligations locatives ou toute autre forme de garantie sauf en cas de logement loué à un étudiant ou un apprenti (art. 22-1 de la loi 89-462 du 06.07.1989 modifié par la loi du 24.03.2014).<br>
-				Les formalités suivantes sont rendues obligatoires sous peine de nullité du cautionnement :<br>
-				- le bailleur remet à la caution un exemplaire du contrat de location;<br>
-				- la personne qui se porte caution doit, sur l'acte de caution et de sa main<br>
-				· indiquer le montant du loyer, et le cas échéant les conditions de sa révision, tels qu'ils figurent au contrat de location,
-				· reconnaître la portée et la nature de son engagement.
-				· limiter la durée de son engagement. recopier l'article 22-1 avant dernier alinéa de la loi du 06 07.1989.
+				$text = $outputlangs->transnoentities(" Le cas échéant, le bailleur peut demander qu'un tiers se porte caution et s'engage à exécuter, en cas de défaillance du locataire, les obligations résultant du contrat de location. Toutefois, aucun cautionnement ne peut pas être demandé, à peine de nullité, par le bailleur qui a souscrit une assurance, ou toute autre forme de garantie (notamment une garantie d'un organisme du 1 % Logement / Action Logement), garantissant les obligations locatives du locataire, sauf en cas de logement loué à un étudiant ou un apprenti. Si le bailleur est une personne morale autre qu'une société civile constituée exclusivement entre parents et alliés jusqu'au quatrième degré inclus, le cautionnement ne peut être demandé que s'il est apporté par un des organismes dont la liste est fixée par décret en Conseil d'Etat, ou si le logement est loué à un étudiant ne bénéficiant pas d'une bourse de l'enseignement supérieur (art. 22-1 de la loi n° 89-462 du 6 juillet 1989).<br>
+				Les formalités suivantes sont prescrites à peine de nullité du cautionnement (art. 22-1 de la même loi, art. 2297 du code civil) :<br>
+				- l'acte de cautionnement fait apparaître le montant du loyer et les conditions de sa révision tels qu'ils figurent au contrat de location ;<br>
+				- la caution personne physique appose elle-même, de sa main, la mention qu'elle s'engage en qualité de caution à payer au bailleur ce que lui doit le locataire en cas de défaillance de celui-ci, dans la limite d'un montant en principal et accessoires exprimé en toutes lettres et en chiffres ;<br>
+				- l'acte de cautionnement reproduit l'avant-dernier alinéa de l'article 22-1 de la loi (la résiliation unilatérale de la caution) ;<br>
+				- le bailleur remet à la caution un exemplaire du contrat de location.<br>
+				L'acte de cautionnement à compléter et à signer figure en annexe du présent contrat.<br>
 				Le bailleur a une obligation au moins annuelle d'information de la caution personne physique en cas de cautionnement illimité (art. 2293 modifié du code civil) ou si le bailleur est un bailleur professionnel (art L.341-1 du code de la consommation).");
 				$pdf->writeHTMLCell($widthbox/2 -2, '', $posX, $posYL, $outputlangs->transnoentities($text), 1, 2, 0, true, 'J');
 				$posYL = $pdf->getY();
@@ -1492,7 +1492,7 @@ Il a été convenu ce qui suit :\n\n");
 				$text = $outputlangs->transnoentities("Signature précédée de la mention manuscrite « lu et approuvé » ");
 				$pdf->MultiCell($widthbox/3, 3, $text, 0, 'L');
 				$pdf->SetXY($posx+128, $posy+22);
-				$text = $outputlangs->transnoentities("Signature précédée de la mention manuscrite « lu et approuvé ». Reconnais avoir reçu un exemplaire pour lequel je me porte caution par acte séparé et annexé");
+				$text = $outputlangs->transnoentities("Signature de la caution : la mention manuscrite de l'article 2297 du code civil se porte sur l'acte de cautionnement en annexe, dont je reconnais avoir reçu un exemplaire");
 				$pdf->MultiCell($widthbox/3, 3, $text, 0, 'L');
 
 				$posY = $pdf->getY()+50;
@@ -1501,6 +1501,75 @@ Il a été convenu ce qui suit :\n\n");
 				$pdf->SetFont('', '', $default_font_size-1);
 				$pdf->SetXY($posX, $posY);
 				$pdf->MultiCell($widthrecbox, 3, $outputlangs->convToOutputCharset('Paraphes :'), 0, 'R');
+
+				// Pied de page
+				$this->_pagefoot($pdf,$object,$outputlangs);
+				if (method_exists($pdf,'AliasNbPages')) $pdf->AliasNbPages();  // @phan-suppress-current-line PhanUndeclaredMethod
+
+				// The caution annex: its own page, the acte the
+				// caution completes and signs by hand (art. 22-1
+				// of the law of the 6 july 1989, art. 2297 of
+				// the code civil).
+				$pdf->AddPage();
+				if (! empty($tplidx)) $pdf->useTemplate($tplidx);
+				$pagenb++;
+				$pdf->SetTextColor(0, 0, 0);
+				$pdf->setTopMargin($tab_top_newpage);
+				if (empty($conf->global->MAIN_PDF_DONOTREPEAT_HEAD)) $this->_pagehead($pdf, $object, 0, $outputlangs);
+
+				$posx = $this->marge_gauche;
+				$posy = $pdf->getY() + 4;
+
+				$pdf->SetFillColor(255, 255, 127);
+				$pdf->SetFont(pdf_getPDFFont($outputlangs), 'B', 12);
+				$pdf->SetXY($posx, $posy);
+				$pdf->MultiCell($widthrecbox, 6, $outputlangs->convToOutputCharset("ANNEXE : ACTE DE CAUTIONNEMENT"), 1, 'C', 1);
+				$posy = $pdf->getY() + 4;
+
+				$pdf->SetFont('', '', $default_font_size - 1);
+				$text = $outputlangs->transnoentities("Le présent acte de cautionnement est annexé au contrat de location visé ci-dessus. La caution reconnaît avoir reçu un exemplaire du contrat de location (art. 22-1 de la loi n° 89-462 du 6 juillet 1989).<br>
+				Le bailleur ne peut pas demander de cautionnement, à peine de nullité, s'il a souscrit une assurance, ou toute autre forme de garantie (notamment une garantie d'un organisme du 1 % Logement / Action Logement), garantissant les obligations locatives du locataire, sauf en cas de logement loué à un étudiant ou un apprenti. Si le bailleur est une personne morale autre qu'une société civile constituée exclusivement entre parents et alliés jusqu'au quatrième degré inclus, le cautionnement ne peut être demandé que s'il est apporté par un des organismes dont la liste est fixée par décret en Conseil d'Etat, ou si le logement est loué à un étudiant ne bénéficiant pas d'une bourse de l'enseignement supérieur.");
+				$pdf->writeHTMLCell($widthrecbox, 4, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 4;
+
+				$text = $outputlangs->transnoentities("Je soussigné(e) .................................................................................................................,<br>
+				demeurant ........................................................................................................................,<br>
+				me porte caution solidaire des obligations du locataire .................................................................,<br>
+				résultant du contrat de location portant sur le logement situé .................................................................");
+				$pdf->writeHTMLCell($widthrecbox, 6, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 4;
+
+				$text = $outputlangs->transnoentities("Loyer mensuel figurant au contrat : ....................................... - Conditions de sa révision telles qu'elles figurent au contrat : .......................................<br>
+				Durée de l'engagement de la caution (le cas échéant) : .......................................");
+				$pdf->writeHTMLCell($widthrecbox, 6, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 5;
+
+				$pdf->SetFont('', 'B', $default_font_size - 1);
+				$text = $outputlangs->transnoentities("Mention à porter de sa main par la caution personne physique (art. 2297 du code civil) :");
+				$pdf->writeHTMLCell($widthrecbox, 5, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 2;
+				$pdf->SetFont('', '', $default_font_size - 1);
+				$text = $outputlangs->transnoentities("« En qualité de caution, je m'engage à payer au bailleur ce que lui doit le locataire en cas de défaillance de celui-ci, dans la limite d'un montant en principal et accessoires exprimé en toutes lettres et en chiffres. »");
+				$pdf->writeHTMLCell($widthrecbox, 5, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 2;
+				$text = $outputlangs->transnoentities("Montant du cautionnement en principal et accessoires, en toutes lettres :<br>
+				..............................................................................................................................................<br>
+				En chiffres : .............................. (en cas de différence, le cautionnement vaut pour la somme écrite en toutes lettres).");
+				$pdf->writeHTMLCell($widthrecbox, 6, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 5;
+
+				$pdf->SetFont('', 'B', $default_font_size - 1);
+				$text = $outputlangs->transnoentities("Reproduction de l'avant-dernier alinéa de l'article 22-1 de la loi n° 89-462 du 6 juillet 1989 :");
+				$pdf->writeHTMLCell($widthrecbox, 5, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 2;
+				$pdf->SetFont('', '', $default_font_size - 1);
+				$text = $outputlangs->transnoentities("« Lorsque le cautionnement d'obligations résultant d'un contrat de location conclu en application du présent titre ne comporte aucune indication de durée ou lorsque la durée du cautionnement est stipulée indéterminée, la caution peut le résilier unilatéralement. La résiliation prend effet au terme du contrat de location, qu'il s'agisse du contrat initial ou d'un contrat reconduit ou renouvelé, au cours duquel le bailleur reçoit notification de la résiliation. »");
+				$pdf->writeHTMLCell($widthrecbox, 5, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
+				$posy = $pdf->getY() + 8;
+
+				$text = $outputlangs->transnoentities("Fait à ............................................ , le ............................................<br>
+				Signature de la caution, précédée de la mention manuscrite reproduite ci-dessus.");
+				$pdf->writeHTMLCell($widthrecbox, 8, $posx, $posy, $outputlangs->transnoentities($text), 0, 2, 0, true, 'J');
 
 				// Pied de page
 				$this->_pagefoot($pdf,$object,$outputlangs);

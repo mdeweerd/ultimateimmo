@@ -910,6 +910,38 @@ Test fixtures:
   found, so a user locates an unfinished declaration without
   searching the pages (request #98 of demandes.md).
 
+## Caution act of the bail contracts (specification recorded 2026-12-05, implemented)
+
+The bail templates carry the caution act their contract needs.
+The pdf_bail_vide template prints its II - Cautionnement box
+with the rules in force: a lessor who subscribed an insurance
+or any other form of guarantee, notably the guarantee of an
+organism of the 1 % Logement / Action Logement, cannot ask a
+cautionnement, at the risk of nullity, except a lodging rented
+to a student or an apprentice, and a lessor personne morale
+other than a societe civile constituted exclusively between
+parents and allies up to the fourth degree can only ask a
+cautionnement from an organism of the list fixed by decree in
+Conseil d'Etat, or for a lodging rented to a student without a
+scholarship (article 22-1 of the law of the 6 july 1989). The
+box then states the formalities the current version of the
+article prescribes: the act shows the rent and its revision
+terms as they read in the contract, the caution person
+physique apposes itself by hand the mention of the article
+2297 of the code civil, the act reproduces the second to last
+alinea of the article 22-1, and the lessor hands a copy of the
+contract to the caution. The template closes on a dedicated
+annex page, ACTE DE CAUTIONNEMENT: the identification of the
+caution and of the leased lodging, the rent and its revision
+terms, the duration of the engagement, the handwritten mention
+of the article 2297 (the engagement as a caution up to a
+limit written in words and in figures, the words winning on a
+difference), the reproduction of the second to last alinea of
+the article 22-1 (the unilateral resiliation of the caution)
+and the signature block, and the caption of the caution on
+the signatures page points at the annex. The PHPUnit suite
+guards the legal mentions on the source of the template.
+
 ## Bail premises and the contract particular conditions (specification recorded 2026-12-04, implementation pending)
 
 Purpose: the premises and common equipment the generated bail
@@ -4133,3 +4165,16 @@ Update history:
   and the data page itself prints the tab bar with its data tab
   selected, the page smoke that already walks it keeping the bar
   under check.
+
+- 2026-12-05: PLAN step 69, the caution act of the bail
+  contracts (report of the maintenance chat of the same day):
+  the II - Cautionnement box of the pdf_bail_vide template
+  states the rules and the formalities in force of the article
+  22-1 of the law of the 6 july 1989 and of the article 2297
+  of the code civil (the guarantee of an organism of the
+  1 % Logement interdicts the cautionnement, the mention the
+  caution apposes itself by hand with its limit in words and
+  in figures, the reproduction of the second to last alinea),
+  the template closes on its annex page ACTE DE CAUTIONNEMENT
+  the caution completes and signs, and the PHPUnit suite
+  guards the legal mentions on the source of the template.
