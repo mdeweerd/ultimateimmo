@@ -2124,6 +2124,43 @@ class modUltimateimmo extends DolibarrModules
 			$sql[] = $sqlcompteurtype . ";";
 		}
 
+		// The owner types answer the same question for the owner
+		// card and the owner list (fk_owner_type): the table is a
+		// full object table, not a dictionary row of the admin
+		// tabs, so it stays empty on activation although the owner
+		// card reads it and its own admin list exists. The type
+		// that exists in every country is recorded through the
+		// module lang files (English fallback for a language the
+		// module does not ship), the French forms tied to the
+		// French rules read their French labels the way the cost
+		// types do, and the table is filled only when still
+		// empty, so a reactivation never duplicates nor overwrites
+		// what the users recorded themselves.
+		$resql = $this->db->query("SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_type");
+		$nbownertype = ($resql ? (int) $this->db->fetch_object($resql)->nb : 0);
+		if ($resql) {
+			$this->db->free($resql);
+		}
+		if ($nbownertype == 0) {
+			$ownertypes = array(
+				array('NATURAL_PERSON', 'ImmoOwnerTypeNaturalPerson', 'Natural person (private landlord)'),
+			);
+
+			if (is_object($mysoc) && $mysoc->country_code == 'FR') {
+				$ownertypes[] = array('SCI', null, 'Société civile immobilière (SCI)');
+				$ownertypes[] = array('INDIVISION', null, 'Indivision');
+				$ownertypes[] = array('SOCIETE', null, 'Société (personne morale)');
+			}
+
+			$sqlownertype = "INSERT INTO " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_type (entity, ref, label, fk_user_creat, status, date_creation, tms) VALUES";
+			$i = 0;
+			foreach ($ownertypes as $ownertype) {
+				$label = (is_null($ownertype[1]) ? $ownertype[2] : $this->transOrEnglish($langs, $ownertype[1], $ownertype[2]));
+				$sqlownertype .= ($i++ ? "," : "") . "\n(" . (int) $conf->entity . ", '" . $this->db->escape($ownertype[0]) . "', '" . $this->db->escape($label) . "', 1, 1, NOW(), NOW())";
+			}
+			$sql[] = $sqlownertype . ";";
+		}
+
 		// The external valuation source registry of the fiscal lot
 		// (SPECIFICATION.md, IFI and valuation section): the
 		// dictionary table the property card reads to show the

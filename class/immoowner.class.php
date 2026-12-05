@@ -109,7 +109,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
         'entity' => array('type' => 'integer', 'label' => 'Entity', 'enabled' => 1, 'visible' => 0, 'notnull' => 1, 'default' => 1, 'index' => 1, 'position' => 20),
         'fk_soc' => array('type' => 'integer:Societe:societe/class/societe.class.php:1:(status:=:1)', 'label' => 'ThirdParty', 'visible' => 1, 'enabled' => 1, 'position' => 30, 'notnull' => -1, 'index' => 1, 'help' => 'LinkToThirdparty'),
         'societe' => array('type' => 'varchar(128)', 'label' => 'Societe', 'visible' => 0, 'enabled' => 1, 'position' => 34, 'notnull' => -1,),
-        'fk_owner_type' => array('type' => 'integer:ImmoOwner_Type:ultimateimmo/class/immoowner_type.class.php', 'label' => 'MenuImmoOwnerType', 'enabled' => 1, 'visible' => 1, 'position' => 32, 'notnull' => -1, 'index' => 1, 'help' => "LinkToOwnerType",),
+        'fk_owner_type' => array('type' => 'integer:ImmoOwner_Type:ultimateimmo/class/immoowner_type.class.php', 'label' => 'MenuImmoOwnerType', 'enabled' => 1, 'visible' => 1, 'position' => 32, 'notnull' => -1, 'index' => 1, 'help' => "ImmoOwnerTypeInfo",),
         'fk_fiscal_class' => array('type' => 'integer:ImmoOwner_Fiscal_Class:ultimateimmo/class/immoowner_fiscal_class.class.php:1:(active:=:1)', 'label' => 'OwnerFiscalClass', 'enabled' => 1, 'visible' => 1, 'position' => 33, 'notnull' => -1, 'index' => 1, 'help' => "OwnerFiscalClassInfo",),
         'note_public' => array('type' => 'html', 'label' => 'NotePublic', 'visible' => 0, 'enabled' => 1, 'position' => 40, 'notnull' => -1,),
         'note_private' => array('type' => 'html', 'label' => 'NotePrivate', 'visible' => 0, 'enabled' => 1, 'position' => 45, 'notnull' => -1,),
@@ -1222,6 +1222,52 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $this->db->free($resql);
 
         return $renters;
+    }
+
+    /**
+     * Create the thirdparty of the owner and link it (request #23
+     * of demandes.md): the societe reads the name and the contact
+     * columns of the owner, so the free-text societe column never
+     * duplicates what the thirdparty already carries.
+     *
+     * @param  User $user The user asking the creation
+     * @return int         The id of the created societe, 0 when the owner
+     *                     already carries one, -1 on error
+     */
+    public function createThirdparty(User $user)
+    {
+        global $conf;
+
+        if ((int) $this->fk_soc > 0) {
+            return 0;
+        }
+
+        dol_include_once('/societe/class/societe.class.php');
+
+        $soc = new Societe($this->db);
+        $soc->name = trim(trim((string) $this->firstname . ' ' . (string) $this->lastname));
+        if ($soc->name === '') {
+            $soc->name = (string) $this->ref;
+        }
+        $soc->address = (string) $this->address;
+        $soc->zip = (string) $this->zip;
+        $soc->town = (string) $this->town;
+        $soc->email = (string) $this->email;
+        $soc->phone = (string) $this->phone;
+        $soc->entity = (int) (empty($this->entity) ? $conf->entity : $this->entity);
+        $socid = $soc->create($user);
+        if ($socid <= 0) {
+            $this->error = $soc->error;
+            $this->errors = $soc->errors;
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+
+        // The link reads the same write the thirdparty selector
+        // of the card uses, with its modify trigger.
+        $this->setValueFrom('fk_soc', (int) $socid, '', '', 'date', '', $user, 'IMMOOWNER_MODIFY');
+
+        return (int) $socid;
     }
 }
 

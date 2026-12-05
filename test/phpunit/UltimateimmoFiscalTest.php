@@ -3798,6 +3798,68 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 47 (PLAN.md): the owner creates and links its thirdparty
+	 * from its own record. The societe reads the name and the
+	 * contact columns of the owner, the free-text societe column
+	 * never duplicating what the thirdparty carries.
+	 *
+	 * @return void
+	 */
+	public function testOwnerCreatesAndLinksItsThirdparty()
+	{
+		global $db;
+
+		dol_include_once('/societe/class/societe.class.php');
+
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-THIRDPARTY-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-THIRDPARTY-OWNER';
+		$owner->firstname = 'Thirdparty';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-thirdparty-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		// The creation of the thirdparty answers the id of the
+		// societe, the owner reads its link back.
+		$socid = $owner->createThirdparty($user);
+		$this->assertGreaterThan(0, $socid, 'The thirdparty create must succeed: ' . $owner->error . join(',', $owner->errors));
+
+		$check = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $check->fetch($ownerid), 'The owner must be fetched back');
+		$this->assertSame((int) $socid, (int) $check->fk_soc, 'The owner must carry the created thirdparty');
+
+		$soc = new Societe($db);
+		$this->assertGreaterThan(0, $soc->fetch((int) $socid), 'The societe must be fetched back');
+		$this->assertSame('Thirdparty ' . $marker . ' Proprietaire', (string) $soc->name, 'The societe must read the name of the owner');
+		$this->assertSame('1 rue du Test', (string) $soc->address, 'The societe must read the address of the owner');
+		$this->assertSame('75001', (string) $soc->zip, 'The societe must read the zip of the owner');
+		$this->assertSame('Paris', (string) $soc->town, 'The societe must read the town of the owner');
+
+		// An owner that already carries a thirdparty answers 0: the
+		// button of the card reads the same guard.
+		$this->assertSame(0, $check->createThirdparty($user), 'An owner with its thirdparty must answer 0');
+
+		$db->rollback();
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count

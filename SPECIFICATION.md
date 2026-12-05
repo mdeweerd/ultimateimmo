@@ -3370,3 +3370,17 @@ Update history:
   them (PLAN step 46); the Known defects entry of the ImmoCost
   fatal closes on the module side, a green matrix leaving the
   fatal to the two-realpath deployment of the report.
+
+- 2026-12-05: the owner answers its thirdparty and its type (#23
+  and #114 of demandes.md): the owner card carries a thirdparty
+  creation button when it holds none yet, the class method
+  ImmoOwner::createThirdparty reading the name and the contact
+  columns of the owner and linking the societe the way the fk_soc
+  selector does (the free-text societe column staying hidden so it
+  never duplicates the thirdparty, PHPUnit
+  testOwnerCreatesAndLinksItsThirdparty); the owner types read
+  seeded at activation the way the cost types read (the natural
+  person through the lang files, the French forms SCI, indivision
+  and societe for a French company, the table filling only when
+  still empty), and the fk_owner_type field explains itself through
+  the key ImmoOwnerTypeInfo (fr/en/de) (PLAN step 47).

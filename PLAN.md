@@ -367,6 +367,21 @@ already carried the URL).
 CI: a green matrix with the hook live leaves the ImmoCost fatal
 to the two-realpath deployment behind the report.
 
+Step 47. The owner answers its thirdparty and its type (TODO
+requests #23 and #114 of demandes.md). The owner card carries a
+thirdparty creation button when it holds none yet, the class method
+ImmoOwner::createThirdparty reading the name and the contact
+columns of the owner and linking the societe the way the selector
+does, the free-text societe column staying hidden so it never
+duplicates the thirdparty; the owner types read seeded at
+activation the way the cost types read (the natural person through
+the lang files, the French forms SCI, indivision and societe for a
+French company, the table filling only when still empty), and the
+fk_owner_type field explains itself through the key
+ImmoOwnerTypeInfo (fr/en/de).
+PHPUnit: the owner creates and links its thirdparty, an owner
+that already carries one answers 0.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.
