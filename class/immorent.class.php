@@ -437,7 +437,7 @@ class ImmoRent extends CommonObject
 		//$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."bank as b ON t.fk_account = b.rowid";
 		//$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."bank_account as ba ON b.fk_account = ba.rowid";
 
-		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . $id;
+		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . ((int) $id);
 		else $sql .= ' WHERE t.ref = ' . $this->quote((string) $ref, $this->fields['ref']);
 		//print_r($sql);exit;
 		dol_syslog(get_class($this) . "::fetch", LOG_DEBUG);
