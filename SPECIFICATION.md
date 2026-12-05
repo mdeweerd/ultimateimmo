@@ -4486,3 +4486,11 @@ Update history:
   checked sql way, and the ajax type page sanitizes its object
   type and escapes its type label; the batch leaves the phan
   baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the eighteenth fix batch protects
+  the payment, location and receipt setup pages (task of the
+  maintenance chat of the 2026-12-05): the payment card and
+  receipt admin pages cast the entity of their queries, and the
+  payment list and location card pages cast the receipt and renter
+  identifiers of their lookups; the batch leaves the phan baseline
+  at its next placeholder dance.
