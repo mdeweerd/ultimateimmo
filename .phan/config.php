@@ -264,6 +264,7 @@ $deprecatedModuleNameRegex = '/^(?!(?:'.implode('|', array_keys($DEPRECATED_MODU
 
 $extraFieldTypeRegex = '/^(?:'.implode('|', array_keys($EXTRAFIELDS_TYPE2LABEL)).')$/';
 
+return [
 	'target_php_version' => '8.2',
 	'backward_compatibility_checks' => false,
 	'simplify_ast' => true,
@@ -379,7 +380,7 @@ $extraFieldTypeRegex = '/^(?:'.implode('|', array_keys($EXTRAFIELDS_TYPE2LABEL))
 	// from the Dolibarr core dev/tools/phan/config.php (the module
 	// name regex carries ultimateimmo through the variable block).
 	'plugin_config' => [
-	'ParamMatchRegexPlugin' => [
+		'ParamMatchRegexPlugin' => [
 			'/^GETPOST$/' => [1, $sanitizeRegex, 'GetPostUnknownSanitizeType'],
 			'/^isModEnabled$/' => [0, $moduleNameRegex, 'UnknownModuleName'],
 			// Note: trick to have different key for same regex:
