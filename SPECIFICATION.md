@@ -4470,3 +4470,46 @@ Update history:
   the date filter column of their search the way the core list
   template does; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the sixteenth fix batch protects
+  the stats pages (task of the maintenance chat of the
+  2026-12-05): the cost, cost renter, payment and receipt stats
+  cast the month number of their monthly sums and the owner
+  identifier of their filters; the batch leaves the phan baseline
+  at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the seventeenth fix batch protects
+  the result, index, meter and type pages (task of the maintenance
+  chat of the 2026-12-05): the result pages cast the month number
+  of their monthly sums, the index page escapes its date filter,
+  the meter page of a property renames its where fragments the
+  checked sql way, and the ajax type page sanitizes its object
+  type and escapes its type label; the batch leaves the phan
+  baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the eighteenth fix batch protects
+  the payment, location and receipt setup pages (task of the
+  maintenance chat of the 2026-12-05): the payment card and
+  receipt admin pages cast the entity of their queries, and the
+  payment list and location card pages cast the receipt and renter
+  identifiers of their lookups; the batch leaves the phan baseline
+  at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the nineteenth fix batch protects
+  the dictionary page (task of the maintenance chat of the
+  2026-12-05): the insert, update, delete and toggle statements
+  sanitize the dictionary table and rowid columns and escape the
+  rowid value the way the core dictionary page does, the new
+  identifier of an insert is cast, the sort header drops its
+  unquoted escapes, and the loop that fills the checked sql
+  dictionary arrays renames its value the tmpval way; the batch
+  leaves the phan baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the twentieth fix batch protects the
+  receipt, renter and property pages (task of the maintenance
+  chat of the 2026-12-05): the receipt card casts the receipt
+  identifier of its payment lookup, the renter list sanitizes
+  the country filter of its IN clause, and the property card
+  splits the escaped address of its map window from the raw link
+  echo; the batch leaves the phan baseline at its next
+  placeholder dance.
