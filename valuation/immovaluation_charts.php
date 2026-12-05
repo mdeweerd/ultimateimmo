@@ -72,26 +72,22 @@ if ($propertyid > 0) {
 }
 
 // The record of the scope when the page opens under the tab of a
-// card: the head and the banner of the record frame the charts.
-$cardobject = null;
-$cardhead = '';
-$cardpicto = '';
-$cardlinkback = '';
+// card: the head and the banner of the record frame the charts,
+// one concrete variable per family so the prepareHead of each
+// reads its own class.
+/** @var ImmoOwner|null $cardowner */
+$cardowner = null;
+/** @var ImmoProperty|null $cardproperty */
+$cardproperty = null;
 if ($scope == 'owner' && $fk_owner > 0) {
-	$ownerobject = new ImmoOwner($db);
-	if ($ownerobject->fetch($fk_owner) > 0) {
-		$cardobject = $ownerobject;
-		$cardhead = 'owner';
-		$cardpicto = 'user';
-		$cardlinkback = '<a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
+	$cardowner = new ImmoOwner($db);
+	if ($cardowner->fetch($fk_owner) <= 0) {
+		$cardowner = null;
 	}
 } elseif ($scope == 'property' && $propertyid > 0) {
-	$propertyobject = new ImmoProperty($db);
-	if ($propertyobject->fetch($propertyid) > 0) {
-		$cardobject = $propertyobject;
-		$cardhead = 'property';
-		$cardpicto = $propertyobject->picto;
-		$cardlinkback = '<a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
+	$cardproperty = new ImmoProperty($db);
+	if ($cardproperty->fetch($propertyid) <= 0) {
+		$cardproperty = null;
 	}
 }
 
@@ -101,15 +97,24 @@ if ($scope == 'owner' && $fk_owner > 0) {
 
 llxHeader();
 
-if ($cardobject !== null) {
-	if ($cardhead == 'owner') {
-		$head = immoownerPrepareHead($cardobject);
-	} else {
-		$head = immopropertyPrepareHead($cardobject);
-	}
-	print dol_get_fiche_head($head, 'valuation', $langs->trans($cardhead == 'owner' ? "ImmoOwner" : "ImmoProperty"), -1, $cardpicto);
-	dol_banner_tab($cardobject, 'ref', $cardlinkback, 1, 'ref', 'ref');
-} else {
+// The card of the record frames the charts, the standalone page
+// keeps its own title.
+$iscardcontext = false;
+if ($cardowner !== null) {
+	$head = immoownerPrepareHead($cardowner);
+	print dol_get_fiche_head($head, 'valuation', $langs->trans("ImmoOwner"), -1, 'user');
+	$linkback = '<a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
+	dol_banner_tab($cardowner, 'ref', $linkback, 1, 'ref', 'ref');
+	$iscardcontext = true;
+}
+if (!$iscardcontext && $cardproperty !== null) {
+	$head = immopropertyPrepareHead($cardproperty);
+	print dol_get_fiche_head($head, 'valuation', $langs->trans("ImmoProperty"), -1, $cardproperty->picto);
+	$linkback = '<a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
+	dol_banner_tab($cardproperty, 'ref', $linkback, 1, 'ref', 'ref');
+	$iscardcontext = true;
+}
+if (!$iscardcontext) {
 	print load_fiche_titre($langs->trans("ImmoValuationCharts"));
 }
 
@@ -187,7 +192,7 @@ foreach ($properties as $property) {
 
 if (count($propertyseries) == 0) {
 	print '<div class="opacitymedium">' . $langs->trans("NoRecordFound") . '</div>';
-	if ($cardobject !== null) {
+	if ($iscardcontext) {
 		print dol_get_fiche_end();
 	}
 	llxFooter();
@@ -360,7 +365,7 @@ for ($year = $firstyear; $year <= $lastyear; $year++) {
 print load_fiche_titre($langs->trans("ImmoValuationChartSum"), '', '');
 printValuationChart('valuationcharts-sum.png', $langs->trans("ImmoValuationChartSum"), $data, array($langs->trans("ImmoValuationChartSum")), array('bars'));
 
-if ($cardobject !== null) {
+if ($iscardcontext) {
 	print dol_get_fiche_end();
 }
 
