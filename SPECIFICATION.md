@@ -1,3 +1,4 @@
+# SPECIFICATION.md - ultimateimmo, mdeweerd fork
 
 Living document: every change to the `mdeweerd` branch (pick from
 upstream, feature added or fixed by us, CI change, defect discovery)

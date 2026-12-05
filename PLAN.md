@@ -1,3 +1,4 @@
+# PLAN.md - implementation plan of the fiscalite lot (branch fiscalite)
 
 The specification is the contract: SPECIFICATION.md, section
 "Fiscalite (specification recorded 2026-12-02, implementation

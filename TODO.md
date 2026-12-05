@@ -1,3 +1,4 @@
+# TODO - current steps only (the rest lives in the git history).
 
 ## CI - initialization (lint / static analysis / test + per-page smoke)
 
