@@ -322,6 +322,12 @@ function printValuationChart($filename, $title, $data, $legend, $types)
 		$px->SetYLabel($langs->trans("Amount"));
 		$px->SetTitle($title);
 		$px->draw($dir . '/' . $filename, DOL_URL_ROOT . '/viewimage.php?modulepart=ultimateimmo_temp&amp;file=' . $filename);
+		// DolGraph::draw builds the html of its chart into a
+		// private member and prints nothing: the page keeps its
+		// charts only when it prints what its draw built (the
+		// reported page answered its filters without any chart,
+		// the draw alone leaving the built html unread).
+		print $px->show();
 	} else {
 		print $mesg;
 	}
