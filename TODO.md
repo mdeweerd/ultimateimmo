@@ -1125,8 +1125,11 @@ Warning/Deprecated/Notice now failures):
     banner guarding its thirdparty link the same way: the first
     red run of the walk caught a fatal behind the two warnings,
     the getNomUrl() of the receipt banner on a renter without
-    societe, a third finding the seeded card pages stay open
-    after.
+    societe, and the second run caught the payment list of the
+    receipt card reading ref and num_paiement columns its SELECT
+    never selected (two Undefined property warnings on a paid
+    receipt), the payment list selecting them now, findings the
+    seeded card pages stay open after.
 
 73. The dictionaries page carried the admin tab bar of the
     module (the dol_get_fiche_head of the setup tabs, Quittances

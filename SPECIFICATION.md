@@ -1002,10 +1002,12 @@ payments of the account).
   of the module cards (multidir_output[isset($object->entity) ?
   $object->entity : 1]), the renter banner guards its thirdparty
   read before it links the societe and the receipt banner guards
-  its thirdparty link the same way (the first red run of the
-  seeded walk caught the getNomUrl() fatal of the receipt banner
-  on a renter without societe behind the two reported
-  warnings).
+  its thirdparty link the same way (the red runs of the seeded
+  walk caught the getNomUrl() fatal of the receipt banner on a
+  renter without societe behind the two reported warnings, then
+  the payment list of the receipt card reading ref and
+  num_paiement columns its SELECT never selected on a paid
+  receipt, the list selecting them now).
 - Dictionaries page: the dictionaries page reads its dictionaries
   only: the admin tab bar of the module and its lib include
   leave dict.php, the admin head of the lib keeping its dict tab
