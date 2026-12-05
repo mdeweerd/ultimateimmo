@@ -710,7 +710,7 @@ if [ -n "${crawlseed}" ]; then
 	# built, so the rendered html must carry the placeholder div
 	# of every chart family (the reported charts page answered
 	# its filters without any chart).
-	graphfile=$(ls "${tmp}"/seeded-_custom_ultimateimmo_valuation_immovaluation_graph.php_id_*.html 2>/dev/null | head -1)
+	graphfile=$(find "${tmp}" -maxdepth 1 -name 'seeded-_custom_ultimateimmo_valuation_immovaluation_graph.php_id_*.html' -print -quit 2>/dev/null || true)
 	if [ -n "${graphfile}" ]; then
 		if ! grep -q -- 'placeholder_' "${graphfile}"; then
 			echo "ERROR: the value evolution graph page holds no chart div, the draw of the DolGraph must print its show"
@@ -718,7 +718,7 @@ if [ -n "${crawlseed}" ]; then
 		fi
 	fi
 	seededcard 'valuation charts of the property' "/custom/ultimateimmo/valuation/immovaluation_charts.php?scope=property&id=${crawlproperty}"
-	chartsfile=$(ls "${tmp}"/seeded-_custom_ultimateimmo_valuation_immovaluation_charts.php_scope_property_id_*.html 2>/dev/null | head -1)
+	chartsfile=$(find "${tmp}" -maxdepth 1 -name 'seeded-_custom_ultimateimmo_valuation_immovaluation_charts.php_scope_property_id_*.html' -print -quit 2>/dev/null || true)
 	if [ -n "${chartsfile}" ]; then
 		chartscount=$(grep -o -- 'placeholder_' "${chartsfile}" | wc -l)
 		if [ "${chartscount}" -lt 3 ]; then
