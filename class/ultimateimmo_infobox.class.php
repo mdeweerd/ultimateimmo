@@ -56,9 +56,9 @@ class UltimateImmoInfoBox
             $sql.= " d.rowid as box_id, d.file, d.note, d.tms";
             $sql.= " FROM ".MAIN_DB_PREFIX."c_ultimateimmo_boxes as b, ".MAIN_DB_PREFIX."c_ultimateimmo_boxes_def as d";
             $sql.= " WHERE b.box_id = d.rowid";
-            $sql.= " AND b.entity IN (0,".$conf->entity.")";
-            if ($zone >= 0) $sql.= " AND b.position = ".$zone;
-            if (is_object($user)) $sql.= " AND b.fk_user IN (0,".$user->id.")";
+            $sql.= " AND b.entity IN (0,".((int) $conf->entity).")";
+            if ($zone >= 0) $sql.= " AND b.position = ".((int) $zone);
+            if (is_object($user)) $sql.= " AND b.fk_user IN (0,".((int) $user->id).")";
             else $sql.= " AND b.fk_user = 0";
             $sql.= " ORDER BY b.box_order";
         }
@@ -66,7 +66,7 @@ class UltimateImmoInfoBox
         {
             $sql = "SELECT d.rowid as box_id, d.file, d.note, d.tms";
             $sql.= " FROM ".MAIN_DB_PREFIX."c_gestionparc_boxes_def as d";
-            $sql.= " WHERE d.entity IN (0,".$conf->entity.")";
+            $sql.= " WHERE d.entity IN (0,".((int) $conf->entity).")";
         }
 
         dol_syslog(get_class()."::listBoxes get default box list for mode=".$mode." userid=".(is_object($user)?$user->id:'')."", LOG_DEBUG);
@@ -201,9 +201,9 @@ class UltimateImmoInfoBox
 
         // Delete all lines
         $sql = "DELETE FROM ".MAIN_DB_PREFIX."c_ultimateimmo_boxes";
-        $sql.= " WHERE entity = ".$conf->entity;
-        $sql.= " AND fk_user = ".$userid;
-        $sql.= " AND position = ".$zone;
+        $sql.= " WHERE entity = ".((int) $conf->entity);
+        $sql.= " AND fk_user = ".((int) $userid);
+        $sql.= " AND position = ".((int) $zone);
 
         dol_syslog(get_class()."::saveboxorder", LOG_DEBUG);
         $result = $db->query($sql);
@@ -229,11 +229,11 @@ class UltimateImmoInfoBox
                         $sql = "INSERT INTO ".MAIN_DB_PREFIX."c_ultimateimmo_boxes";
                         $sql.= "(box_id, position, box_order, fk_user, entity)";
                         $sql.= " values (";
-                        $sql.= " ".$id.",";
-                        $sql.= " ".$zone.",";
-                        $sql.= " '".$colonne.$ii."',";
-                        $sql.= " ".$userid.",";
-                        $sql.= " ".$conf->entity;
+                        $sql.= " ".((int) $id).",";
+                        $sql.= " ".((int) $zone).",";
+                        $sql.= " '".$db->escape($colonne.$ii)."',";
+                        $sql.= " ".((int) $userid).",";
+                        $sql.= " ".((int) $conf->entity);
                         $sql.= ")";
 
                         dol_syslog(get_class()."::saveboxorder", LOG_DEBUG);
