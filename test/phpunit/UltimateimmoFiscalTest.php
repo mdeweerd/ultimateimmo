@@ -3106,6 +3106,78 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 43 (PLAN.md): a counter row carries its own serial
+	 * number, its localisation and the source of its reading
+	 * value. The generic layer stores and reads the three
+	 * columns of the meter table the way it stores the other
+	 * fields, a meter without them keeping null values.
+	 *
+	 * @return void
+	 */
+	public function testCompteurCarriesItsOwnNumberAndReadingSource()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// The meter type of the reading: the dictionary holds the
+		// active row of the activation seed, the case reads it
+		// without writing anything of the dictionary.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type WHERE active = 1 ORDER BY rowid LIMIT 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$this->assertNotNull($obj, 'The meter type dictionary must hold an active row (the activation seed records one)');
+		$mimetypeid = (int) $obj->rowid;
+
+		// The meter with its own serial number, its localisation
+		// and the tenant reading as the source of its value.
+		$compteur = new ImmoCompteur($db);
+		$compteur->ref = $marker . '-METER-CPT';
+		$compteur->compteur_type_id = $mimetypeid;
+		$compteur->label = $marker . ' Compteur numero propre';
+		$compteur->num_compteur = 'SER-123456';
+		$compteur->localisation = 'Cuisine, sous evier';
+		$compteur->source = 2;
+		$compteur->date_relever = dol_mktime(12, 0, 0, 2, 15, 2026);
+		$compteur->qty = 456.78;
+		$compteurid = $compteur->create($user);
+		$this->assertGreaterThan(0, $compteurid, 'The meter create must succeed: ' . $compteur->error . join(',', $compteur->errors));
+		$compteurid = (int) $compteurid;
+
+		// The generic layer reads the three columns back.
+		$read = new ImmoCompteur($db);
+		$this->assertGreaterThan(0, $read->fetch($compteurid), 'The meter must be fetched back');
+		$this->assertSame('SER-123456', (string) $read->num_compteur, 'The meter must read its own serial number');
+		$this->assertSame('Cuisine, sous evier', (string) $read->localisation, 'The meter must read its localisation');
+		$this->assertSame(2, (int) $read->source, 'The meter must read the source of its reading value');
+
+		// A meter without the three columns keeps null values,
+		// the sql columns carrying no default.
+		$plain = new ImmoCompteur($db);
+		$plain->ref = $marker . '-METER-PLAIN';
+		$plain->compteur_type_id = $mimetypeid;
+		$plain->label = $marker . ' Compteur sans numero';
+		$plain->date_relever = dol_mktime(12, 0, 0, 2, 16, 2026);
+		$plain->qty = 1.5;
+		$plainid = $plain->create($user);
+		$this->assertGreaterThan(0, $plainid, 'The plain meter create must succeed: ' . $plain->error . join(',', $plain->errors));
+		$plainread = new ImmoCompteur($db);
+		$this->assertGreaterThan(0, $plainread->fetch((int) $plainid), 'The plain meter must be fetched back');
+		$this->assertNull($plainread->num_compteur, 'The plain meter must read no serial number');
+		$this->assertNull($plainread->localisation, 'The plain meter must read no localisation');
+		$this->assertNull($plainread->source, 'The plain meter must read no source');
+
+		$db->rollback();
+	}
+
+	/**
 	 * Step 21 (PLAN.md): the left menu of the module regroups under
 	 * its families. The descriptor carries one family per working
 	 * domain, the syndic entries read under the copropriete family
