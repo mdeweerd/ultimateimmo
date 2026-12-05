@@ -698,13 +698,23 @@ class ImmoRent extends CommonObject
 
 		$langs->load("ultimateimmo@ultimateimmo");
 
+		// The lease family answers its own template, and the guard
+		// keeps a receipt template from building a receipt as a
+		// lease contract. An empty model falls back to the stored
+		// model or the family constant.
+		if (dol_strlen($modele) && $modele !== 'bail_vide') {
+			$this->error = 'The template does not belong to the lease family';
+			$this->errors[] = 'The template does not belong to the lease family';
+			return -1;
+		}
+
 		if (!dol_strlen($modele)) {
 			$modele = 'bail_vide';
 
-			if ($this->model_pdf) {
+			if ($this->model_pdf && $this->model_pdf === 'bail_vide') {
 				$modele = $this->model_pdf;
-			} elseif (!empty($conf->global->ULTIMATEIMMO_ADDON_PDF)) {
-				$modele = $conf->global->ULTIMATEIMMO_ADDON_PDF;
+			} elseif (!empty($conf->global->ULTIMATEIMMO_BAIL_ADDON_PDF) && $conf->global->ULTIMATEIMMO_BAIL_ADDON_PDF === 'bail_vide') {
+				$modele = $conf->global->ULTIMATEIMMO_BAIL_ADDON_PDF;
 			}
 		}
 

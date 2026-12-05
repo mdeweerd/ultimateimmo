@@ -4601,3 +4601,14 @@ Update history:
   three broken pdf_create helpers with a commented predecessor;
   the document generation now runs only through the core builddoc
   include and generateDocument of the classes.
+
+- 2026-12-05: the document families guard their templates
+  (task of the maintenance chat of the 2026-12-05): a caller
+  could pass any template to generateDocument of a receipt, a
+  lease or a payment, so a lease template could build a receipt
+  and a receipt template a lease contract; each class now refuses
+  a template outside its family, falls back to the family default
+  through the stored model or the new family constants
+  ULTIMATEIMMO_QUITTANCE_ADDON_PDF and ULTIMATEIMMO_BAIL_ADDON_PDF,
+  and the payment card passes the family template instead of a
+  template filename the core refuses.
