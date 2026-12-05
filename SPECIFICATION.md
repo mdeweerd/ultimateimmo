@@ -30,6 +30,18 @@ Darkjeff/ultimateimmo. Managed entities and page families:
 - Indices (annuity): `Immoindice`, `indice/`.
 - Dashboards and statistics: `dashboard.php`,
   `immorenterstats.class.php`, boxes.
+- Owner card create: `owner/immoowner_card.php?action=create`
+  offers the automatic creation/selection of the linked
+  thirdparty (resolving the current known limitation of the
+  free-text `societe` field that duplicates the thirdparty) and
+  explains in text what an owner type is (request #23 of
+  demandes.md); the owner types are preloaded at activation with
+  their explanation (request #114 of demandes.md).
+- List pages: `property/immoproperty_list.php` and
+  `owner/immoowner_list.php` place the column-choice icon at the
+  start of the line (as the thirdparty list does) and, on first
+  use, show only the main columns instead of every column
+  (request #93 of demandes.md, request #94 of demandes.md).
 
 Module tables: prefix `llx_ultimateimmo_*`, dictionaries
 `llx_c_ultimateimmo_*` (reference data loaded by `sql/data.sql` at
@@ -113,6 +125,25 @@ removed: no page may include it directly anymore. CLI scripts
      authentication (`QUERY_STRING`, `SERVER_ADMIN`,
      `dol_loginmesg`), those lines belong to Dolibarr, not to
      this module.
+- Admin pages: `admin/immoreceipt.php` hosts a "Demo" tab (2nd
+  tab) carrying the demo-data regeneration and removal buttons,
+  alongside the existing `fiscal/immodemo.php` page (request #14
+  of demandes.md); its "Ajustement des coûts" tooltip explains
+  the cost adjustment mechanism with a concrete example (request
+  #120 of demandes.md).
+- Upstream issue drafting (standing task): when warnings of the
+  Dolibarr core itself appear on the CI server (24.0.4:
+  `QUERY_STRING` and `SERVER_ADMIN` reads in `main.inc.php`,
+  `dol_loginmesg` in `core/login/functions_forceuser.php`),
+  draft an issue proposal for the Dolibarr/dolibarr project
+  with a suggested fix and hyperlinks to the exact lines of the
+  files at the relevant commit (request #31 of demandes.md).
+- External dependency: the `setup-new-project` skill (outside
+  this repository) must reference a Dolibarr module and, for
+  this project, the link-testing requirements (the generic
+  button crawl already exists in the CI of this project); tracked
+  here as an external dependency of the project (request #132 of
+  demandes.md).
   5. failure log publish, the last step of the job, only on
      failure: every log the red leg produced (the setup, the
      activation, the mcp smoke, the phpunit, the functional
@@ -139,6 +170,15 @@ Census and details in TODO.md (cases 1 to 54), fed by the
 baselines, the smoke and the functional test. Pages excluded from
 the smoke are listed in `.ci/smoke-pages.txt` with the reason in
 comment.
+
+- Fatal "Cannot declare class ImmoCost, because the name is
+  already in use" on `cost/immopreadcharges_card.php?action=create`
+  (double class inclusion through the `quickmemo` hook): to fix,
+  with a smoke case (request #47 of demandes.md).
+- Audit pending of the commit range `5f8dc6a..e05fbc0` on
+  `receipt/immoreceipt_card.php`: report every removed line and
+  its role, flag anything over-deleted (request #71 of
+  demandes.md).
 
 ## Fixes carried by this fork (upstream PR candidates)
 
@@ -766,6 +806,10 @@ Test fixtures:
   family away, the orphan renters follow their leases, and
   the demo fiscal classes and the demo meter types stay the
   way the dictionary rows stay.
+- Draft declarations: the interface states where the drafts of
+  the fiscal declarations (the 2042SPE and the other forms) are
+  found, so a user locates an unfinished declaration without
+  searching the pages (request #98 of demandes.md).
 
 ## Bail premises and the contract particular conditions (specification recorded 2026-12-04, implementation pending)
 
@@ -892,6 +936,8 @@ of lib/ultimateimmo.lib.php).
   (the MenuImmoSetup key, fr Parametrage, en Setup, de
   Einstellungen), its page the dictionaries one, and it reads
   last.
+- Admin entry: the "Admin" entry reads last in the menu and in
+  the concerned lists (request #112 of demandes.md).
 - Dictionaries tab: the admin tab bar of the module gains the
   dictionaries tab beside the setup tabs; revision of
   2026-12-05: the dictionaries page reads its dictionaries only
@@ -1163,6 +1209,38 @@ Features:
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
+
+## Valuation graphs (specification recorded 2026-12-05, implementation pending)
+
+Purpose: the value of the properties and of the whole portfolio
+reads in graphs, for a single property, for the properties of one
+owner and for the whole portfolio (request #1 of demandes.md).
+
+- Data source: the dated valuation records of the properties
+  (`llx_ultimateimmo_immovaluation`: date, value, method, proof,
+  recorded by the step 13 of the fiscalité part), the first
+  record of a property being its purchase price.
+- Selectable scope: whole portfolio, one owner (the properties
+  of the owner), one property.
+- Graph 1, absolute values: every property of the scope on one
+  graph, in absolute value.
+- Graph 2, base 100: the evolution of every property of the
+  scope rebased to 100 at a chosen reference year.
+- Graph 3, stacked: the sum of the values of the properties of
+  the scope as a stacked graph.
+- Rendering: the existing Dolibarr graphs of the stats pages.
+
+Implementation conventions: the same as the fiscalite lot; the
+steps land in PLAN.md and TODO.md with this SPEC reference.
+
+## Local LLM prompt (specification recorded 2026-12-05, implementation pending)
+
+A ready-to-use prompt file for a locally executed LLM is provided
+and maintained (the file location is defined at implementation
+time). The prompt states the role, the module context and the
+writing rules (English drafting, repository conventions), so a
+local model produces text consistent with this repository
+(request #43 of demandes.md).
 
 ## Upstream state and pickup policy
 
@@ -3189,6 +3267,17 @@ Update history:
   calling ImmoSyndicClassification with its real name; TODO.md
   case 71 and step 41 follow.
 
+- 2026-12-05: the value evolution graph reads its engine again:
+  the rename of step 41 left the graph page on its one-m include
+  and class name, so every property with a valuation answered a
+  fatal Class ImoIfiEngine not found on a page the plain smoke
+  opens without an id and never catches (the page exits on its
+  NoRecordFound before its engine runs); the page reads
+  immoifiengine.class.php and ImmoIfiEngine, the crawl seed adds
+  one valuation of its property and the card walk opens the
+  graph with the id of the seeded property; TODO.md case 75
+  follows.
+
 - 2026-12-05: the meters carry their identity recorded and
   implemented: a counter row reads its own serial number
   (num_compteur, distinct from the internal ref), its
@@ -3227,3 +3316,19 @@ Update history:
   the owner), and the dictionaries page reads its dictionaries
   only, the admin tab bar and the dead accountancy titles
   leaving it; TODO.md cases 72 and 73 and step 42 follow.
+
+- 2026-12-05: the 14 requests of demandes.md not covered anywhere
+  else are now specified here and planned in TODO.md: the
+  valuation graphs (#1), the Demo tab of `admin/immoreceipt.php`
+  and its "Ajustement des coûts" tooltip example (#14, #120),
+  the automatic thirdparty and owner-type explanation of the
+  owner card create plus the owner-type preloading at activation
+  (#23, #114), the upstream issue drafting for the 24.0.4 core
+  warnings of the CI server (#31), the local LLM prompt (#43),
+  the ImmoCost fatal and the `5f8dc6a..e05fbc0` audit recorded in
+  Known defects (#47, #71), the column-choice icon and the
+  default main columns of the property and owner lists (#93,
+  #94), the location of the draft fiscal declarations in the UI
+  (#98), the "Admin" entry last (#112) and the
+  `setup-new-project` skill dependency (#132); the matching
+  unchecked cases land in the new backlog section of TODO.md.
