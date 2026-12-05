@@ -4428,3 +4428,11 @@ Update history:
   the receipt class casting also its provision identifier and its
   integer default; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the tenth fix batch protects the box
+  classes (task of the maintenance chat of the 2026-12-05): the
+  info box class casts the entity, zone, user and box identifiers
+  of its list and save order queries and escapes its box order
+  column tag, and the box model class casts the entity and rowid
+  of its fetch; the batch leaves the phan baseline at its next
+  placeholder dance.

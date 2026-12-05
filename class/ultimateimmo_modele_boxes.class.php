@@ -131,8 +131,8 @@ class UltimateImmoModeleBoxes
         // Recupere liste des boites d'un user si ce dernier a sa propre liste
         $sql = "SELECT b.rowid, b.box_id, b.position, b.box_order, b.fk_user";
         $sql.= " FROM ".MAIN_DB_PREFIX."c_ultimateimmo_boxes as b";
-        $sql.= " WHERE b.entity = ".$conf->entity;
-        $sql.= " AND b.rowid = ".$rowid;
+        $sql.= " WHERE b.entity = ".((int) $conf->entity);
+        $sql.= " AND b.rowid = ".((int) $rowid);
         dol_syslog(get_class($this)."::fetch rowid=".$rowid);
 
         $resql = $this->db->query($sql);
