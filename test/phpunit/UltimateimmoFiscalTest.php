@@ -4073,6 +4073,159 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 56 (PLAN.md): the owner card reads its associates under
+	 * the Other info tab. The associates of a property are the
+	 * copropriete lots the other owners carry on it, the tab adds
+	 * and removes them, and the tantiemes check warns beside the
+	 * title when the lots of a property do not sum to the millieme
+	 * total. The card reads the five first properties and renters
+	 * of the record with their SeeAll links.
+	 *
+	 * @return void
+	 */
+	public function testOwnerOtherInfoCarriesItsAssociates()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run: the lots first,
+		// they point at the marker properties, then the properties
+		// and the owners.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous lots must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// The SCI of the copropriete and its associe.
+		$ownerids = array();
+		foreach (array('SCI' => 'Sci', 'ASSOCIE' => 'Associe') as $suffix => $lastname) {
+			$owner = new ImmoOwner($db);
+			$owner->ref = $marker . '-OTHERINFO-OWNER-' . $suffix;
+			$owner->firstname = 'Otherinfo';
+			$owner->lastname = $marker . ' ' . $lastname;
+			$owner->email = strtolower($marker) . '-otherinfo-owner-' . strtolower($suffix) . '@example.com';
+			$owner->address = '1 rue du Test';
+			$owner->zip = '75001';
+			$owner->town = 'Paris';
+			$owner->status = 1;
+			$ownerid = $owner->create($user);
+			$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+			$ownerids[$suffix] = (int) $ownerid;
+		}
+
+		// The copropriete of the SCI, the property the properties
+		// list of the card reads.
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-OTHERINFO-BIEN';
+		$property->label = $marker . ' Bien otherinfo';
+		$property->fk_owner = $ownerids['SCI'];
+		$property->property_type_id = 1;
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
+
+		// The properties list of the card reads the property of
+		// the record.
+		$sci = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $sci->fetch($ownerids['SCI']), 'The SCI owner must be fetched back');
+		$ownerproperties = $sci->fetchProperties();
+		$this->assertIsArray($ownerproperties, 'The properties query must return an array');
+		$this->assertCount(1, $ownerproperties, 'The SCI must read its one property');
+		$this->assertSame($propertyid, (int) $ownerproperties[0]['propertyid'], 'The property of the record must read its rowid');
+		$this->assertSame($marker . '-OTHERINFO-BIEN', (string) $ownerproperties[0]['propertyref'], 'The property of the record must read its ref');
+
+		// The lot of the associe on the property of the SCI: the
+		// whole copropriete, 1000 of the 1000 milliemes.
+		$lot = new ImmoCoproLot($db);
+		$lot->ref = $marker . '-OTHERINFO-LOT';
+		$lot->label = $marker . ' Lot otherinfo';
+		$lot->fk_property = $propertyid;
+		$lot->fk_owner = $ownerids['ASSOCIE'];
+		$lot->tantiemes = 1000;
+		$lot->status = 1;
+		$lotid = $lot->create($user);
+		$this->assertGreaterThan(0, $lotid, 'The lot create must succeed: ' . $lot->error . join(',', $lot->errors));
+		$lotid = (int) $lotid;
+
+		// The associates of the SCI read the associe and its lot.
+		$associes = $sci->fetchAssociates();
+		$this->assertIsArray($associes, 'The associes query must return an array');
+		$this->assertCount(1, $associes, 'The SCI must read its one associe');
+		$this->assertSame($lotid, (int) $associes[0]['lotid'], 'The associe share must read the lot of the associe');
+
+		// The tantiemes check: the lots of the property sum to the
+		// millieme total, the tab reads no warning beside its title.
+		$sums = $sci->fetchTantiemesSums();
+		$this->assertIsArray($sums, 'The tantiemes sums query must return an array');
+		$this->assertCount(1, $sums, 'The property with its lot must read one sum');
+		$this->assertSame(1000, (int) $sums[0]['tantiemes'], 'The lots of the property must sum to the millieme total');
+		$this->assertSame(1000, (int) ImmoCoproLot::TANTIEMES_TOTAL, 'The millieme total of the class must stay 1000');
+
+		// A second lot breaks the sum, the tab warns beside its
+		// title; the removal of the associate restores the total.
+		$lot2 = new ImmoCoproLot($db);
+		$lot2->ref = $marker . '-OTHERINFO-LOT2';
+		$lot2->label = $marker . ' Lot otherinfo 2';
+		$lot2->fk_property = $propertyid;
+		$lot2->fk_owner = $ownerids['ASSOCIE'];
+		$lot2->tantiemes = 250;
+		$lot2->status = 1;
+		$lot2id = $lot2->create($user);
+		$this->assertGreaterThan(0, $lot2id, 'The second lot create must succeed: ' . $lot2->error . join(',', $lot2->errors));
+		$lot2id = (int) $lot2id;
+
+		$sums = $sci->fetchTantiemesSums();
+		$this->assertSame(1250, (int) $sums[0]['tantiemes'], 'The lots of the property must read their sum out of the millieme total');
+
+		$fetchlot2 = new ImmoCoproLot($db);
+		$this->assertGreaterThan(0, $fetchlot2->fetch($lot2id), 'The second lot must be fetched back');
+		$this->assertGreaterThan(0, $fetchlot2->delete($user), 'The associate removal must succeed: ' . $fetchlot2->error);
+		$sums = $sci->fetchTantiemesSums();
+		$this->assertSame(1000, (int) $sums[0]['tantiemes'], 'The removal of the associate must restore the millieme total');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 56 (PLAN.md): the valuation charts open on the ten last
+	 * years at most. The window helper of the IFI engine cuts the
+	 * year range of the data to the ten last civil years, keeping
+	 * the whole range of a series that ends before the window.
+	 *
+	 * @return void
+	 */
+	public function testValuationChartYearWindow()
+	{
+		// The date the current year reads from, mid 2026.
+		$now = dol_mktime(0, 0, 0, 6, 15, 2026);
+
+		// A long series reads its last ten years.
+		$this->assertSame(array(2017, 2025), ImmoIfiEngine::chartYearWindow(2010, 2025, $now), 'A series older than the window reads its last ten years');
+
+		// A series that starts inside the window keeps its own
+		// range, its later years included.
+		$this->assertSame(array(2020, 2030), ImmoIfiEngine::chartYearWindow(2020, 2030, $now), 'A series inside the window keeps its range');
+
+		// A series that ends before the window keeps its range.
+		$this->assertSame(array(2000, 2005), ImmoIfiEngine::chartYearWindow(2000, 2005, $now), 'A series older than the window keeps its range');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count

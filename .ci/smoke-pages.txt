@@ -161,6 +161,7 @@
 /custom/ultimateimmo/owner/immoowner_document.php
 /custom/ultimateimmo/owner/immoowner_list.php
 /custom/ultimateimmo/owner/immoowner_note.php
+/custom/ultimateimmo/owner/immoowner_otherinfo.php
 /custom/ultimateimmo/owner_type/immoowner_type_card.php
 /custom/ultimateimmo/owner_type/immoowner_type_list.php
 /custom/ultimateimmo/owner_type/immoowner_type_note.php
