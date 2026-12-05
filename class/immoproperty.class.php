@@ -536,7 +536,7 @@ class ImmoProperty extends CommonObject
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_country as country ON t.country_id = country.rowid';
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_ultimateimmo_juridique as j ON t.juridique_id = j.rowid';
 
-		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . $id;
+		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . ((int) $id);
 		else $sql .= ' WHERE t.ref = ' . $this->quote((string) $ref, $this->fields['ref']);
 		if ($morewhere) $sql .= $morewhere;
 
@@ -867,7 +867,7 @@ class ImmoProperty extends CommonObject
 		if (! is_object($outputlangs)) $outputlangs=$langs;
 
 		$sql = "SELECT rowid, code, label FROM ".MAIN_DB_PREFIX."c_country";
-		if (is_numeric($searchkey)) $sql.= " WHERE rowid=".$searchkey;
+		if (is_numeric($searchkey)) $sql.= " WHERE rowid=".((int) $searchkey);
 		elseif (! empty($searchkey)) $sql.= " WHERE code='".$db->escape($searchkey)."'";
 		else $sql.= " WHERE label='".$db->escape($searchlabel)."'";
 
