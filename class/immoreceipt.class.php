@@ -1293,13 +1293,23 @@ class ImmoReceipt extends CommonObject
 
 		$langs->load("ultimateimmo@ultimateimmo");
 
+		// The receipt family answers its own templates, and the
+		// guard keeps a lease template or a stale stored model from
+		// building a lease contract as a receipt. An empty model
+		// falls back to the stored model or the family constant.
+		if (dol_strlen($modele) && !in_array($modele, array('quittance', 'etatpaiement'), true)) {
+			$this->error = 'The template does not belong to the receipt family';
+			$this->errors[] = 'The template does not belong to the receipt family';
+			return -1;
+		}
+
 		if (!dol_strlen($modele)) {
 			$modele = 'quittance';
 
-			if ($this->model_pdf) {
+			if ($this->model_pdf && in_array($this->model_pdf, array('quittance', 'etatpaiement'), true)) {
 				$modele = $this->model_pdf;
-			} elseif (!empty($conf->global->ULTIMATEIMMO_ADDON_PDF)) {
-				$modele = $conf->global->ULTIMATEIMMO_ADDON_PDF;
+			} elseif (!empty($conf->global->ULTIMATEIMMO_QUITTANCE_ADDON_PDF) && in_array($conf->global->ULTIMATEIMMO_QUITTANCE_ADDON_PDF, array('quittance', 'etatpaiement'), true)) {
+				$modele = $conf->global->ULTIMATEIMMO_QUITTANCE_ADDON_PDF;
 			}
 		}
 
