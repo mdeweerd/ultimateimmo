@@ -37,6 +37,8 @@ dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/lib/immorenter.lib.php');
 dol_include_once('/ultimateimmo/class/immorent.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty.class.php');
+dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
+dol_include_once('/ultimateimmo/class/immopayment.class.php');
 
 // Load traductions files requiredby by page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo", "other"));
@@ -453,7 +455,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	$morehtmlref = '<div class="refidno">';
 	// Thirdparty
 	$morehtmlref .= '<br>' . $langs->trans('ThirdParty') . ' : ' . (is_object($object->thirdparty) ? $object->thirdparty->getNomUrl(1) : '');
-	if (empty($conf->global->MAIN_DISABLE_OTHER_LINK) && $object->thirdparty->id > 0) $morehtmlref .= ' (<a href="' . dol_buildpath('/ultimateimmo/rent/immorent_list.php', 1) . '?socid=' . $object->thirdparty->id . '&search_fk_soc=' . urlencode((string) $object->thirdparty->id) . '">' . $langs->trans("OtherRents") . '</a>)';
+	if (empty($conf->global->MAIN_DISABLE_OTHER_LINK) && is_object($object->thirdparty) && $object->thirdparty->id > 0) $morehtmlref .= ' (<a href="' . dol_buildpath('/ultimateimmo/rent/immorent_list.php', 1) . '?socid=' . $object->thirdparty->id . '&search_fk_soc=' . urlencode((string) $object->thirdparty->id) . '">' . $langs->trans("OtherRents") . '</a>)';
 
 	// Project
 	if (!empty($conf->projet->enabled)) {
@@ -493,14 +495,14 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	print '<div class="underbanner clearboth"></div>';
 	print '<table class="border centpercent tableforfield">' . "\n";
 
-	// Common attributes
+	// Common attributes: every plain field of the record reads in
+	// the left column, the rental context of the renter (its
+	// buildings, its owner, its lease, its account and its
+	// meters, its latest receipts and payments) joins below in
+	// the right column, so the card answers in one screen what
+	// the record links.
 	$object->fields = dol_sort_array($object->fields, 'position');
-	$keyforbreak = 'civility_id'; // We change column just before this field
-	//unset($object->fields['fk_project']);				// Hide field already shown in banner
-	//unset($object->fields['fk_soc']);					// Hide field already shown in banner
 	foreach ($object->fields as $key => $val) {
-		if (!empty($keyforbreak) && $key == $keyforbreak) break; // key used for break on second column
-
 		// Discard if extrafield is a hidden field on form
 		if (abs($val['visible']) != 1 && abs($val['visible']) != 3 && abs($val['visible']) != 4 && abs($val['visible']) != 5) continue;
 
@@ -511,77 +513,9 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 		print '<tr><td';
 		print ' class="titlefield fieldname_' . $key;
-		//if (!empty($val['notnull']) && $val['notnull'] > 0) print ' fieldrequired';     // No fieldrequired on the view output
-		if ($val['type'] == 'text' || $val['type'] == 'html'
-		) print ' tdtop';
-		print '">';
-		if (!empty($val['help'])) print $form->textwithpicto($langs->trans($val['label']), $langs->trans($val['help']));
-		else print $langs->trans($val['label']);
-		print '<td>';
-		print '<td class="valuefield fieldname_' . $key;
-		if ($val['type'] == 'text') print ' wordbreak';
-		print '">';
-		print '<td>';
-
-		if ($val['label'] == 'Owner') {
-			$staticowner = new ImmoOwner($db);
-			$staticowner->fetch($object->fk_owner);
-			if ($staticowner->ref) {
-				$staticowner->ref = $staticowner->getNomUrl(0);
-			}
-			print $staticowner->ref;
-		} elseif ($val['label'] == 'ImmoRent') {
-			$staticrent = new ImmoRent($db);
-			$staticrent->fetch($object->fk_rent);
-			$staticproperty = new ImmoProperty($db);
-			$staticproperty->fetch($staticrent->fk_property);
-			if ($staticrent->ref) {
-				$staticrent->ref = $staticrent->getNomUrl(0);
-			}
-			print $staticrent->ref;
-		} else {
-			print $object->showOutputField($val, $key, $value, '', '', '', 0);
-		}
-
-		//print dol_escape_htmltag($object->$key, 1, 1);
-		print '</td>';
-		print '</tr>';
-	}
-
-
-	print '</table>';
-
-	// We close div and reopen for second column
-	print '</div>';
-	print '<div class="fichehalfright">';
-
-	print '<div class="underbanner clearboth"></div>';
-	print '<table class="border centpercent tableforfield">';
-
-	$alreadyoutput = 1;
-	foreach ($object->fields as $key => $val) {
-		if ($alreadyoutput) {
-			if (!empty($keyforbreak) && $key == $keyforbreak) {
-				$alreadyoutput = 0; // key used for break on second column
-			} else {
-				continue;
-			}
-		}
-
-		// Discard if extrafield is a hidden field on form
-		if (abs($val['visible']) != 1 && abs($val['visible']) != 3 && abs($val['visible']) != 4 && abs($val['visible']) != 5) continue;
-
-		if (array_key_exists('enabled', $val) && isset($val['enabled']) && !$val['enabled']) continue;    // We don't want this field
-		if (in_array($key, array('ref', 'status'))) continue;    // Ref and status are already in dol_banner
-
-		$value = $object->$key;
-
-		print '<tr><td';
-		print ' class="titlefield fieldname_' . $key;
-		//if (!empty($val['notnull']) && $val['notnull'] > 0) print ' fieldrequired';		// No fieldrequired in the view output
 		if ($val['label'] == 'Civility') {
-			print '">';
 			// We set civility_id, civility_code and civility for the selected civility
+			print '">';
 			if ($object->civility_id) {
 				$tmparray = $object->getCivilityLabel($object->civility_id, 'all');
 				$object->civility_code = $tmparray['code'];
@@ -605,20 +539,39 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			if (!empty($val['help'])) print $form->textwithpicto($langs->trans($val['label']), $langs->trans($val['help']));
 			else print $langs->trans($val['label']);
 			print '</td>';
-			print '<td>';
-			print $object->showOutputField($val, $key, $value, '', '', '', 0);
+			print '<td class="valuefield fieldname_' . $key;
+			if ($val['type'] == 'text') print ' wordbreak';
+			print '">';
+			if ($val['label'] == 'Owner') {
+				$staticowner = new ImmoOwner($db);
+				$staticowner->fetch($object->fk_owner);
+				if ($staticowner->ref) {
+					$staticowner->ref = $staticowner->getNomUrl(0);
+				}
+				print $staticowner->ref;
+			} elseif ($val['label'] == 'ImmoRent') {
+				$staticrent = new ImmoRent($db);
+				$staticrent->fetch($object->fk_rent);
+				if ($staticrent->ref) {
+					$staticrent->ref = $staticrent->getNomUrl(0);
+				}
+				print $staticrent->ref;
+			} else {
+				print $object->showOutputField($val, $key, $value, '', '', '', 0);
+			}
 		}
 		//print dol_escape_htmltag($object->$key, 1, 1);
 		print '</td>';
 		print '</tr>';
 	}
+
 	if (!empty($contactLinkid)) {
 		print '<tr><td class="titlefield fieldname_contactLinkid">';
 		print $langs->trans('Contact') . ' / ' . $langs->trans('User');
 		print '</td>';
 
 		print '<td>';
-		$contact=new Contact($db);
+		$contact = new Contact($db);
 		$resultFetch = $contact->fetch($contactLinkid);
 		if ($resultFetch < 0) {
 			setEventMessages($contact->error, $contact->errors, 'errors');
@@ -642,6 +595,142 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_view.tpl.php';
 
 	print '</table>';
+	print '</div>';
+	print '<div class="fichehalfright">';
+
+	// The rental context of the renter: the buildings of the
+	// leased property, the owner of the record, the lease, the
+	// account (the balance of its receipts and payments, the
+	// rental charges) and the meters of the dwelling, then the
+	// latest receipts and payments, the links opening the card
+	// of each row.
+	print '<div class="underbanner clearboth"></div>';
+	print '<table class="border centpercent tableforfield">';
+
+	$rent = $object->fetchLatestRent();
+	$hasrent = ($rent !== null);
+
+	$rentbuildings = $object->fetchRentBuildings();
+	if ($rentbuildings === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$rentbuildings = array();
+	}
+	if (count($rentbuildings) > 0) {
+		print '<tr><td class="titlefield">';
+		print $form->textwithpicto($langs->trans('Building'), $langs->trans('ImmoBuilding'));
+		print '</td><td>';
+		$buildinglinks = array();
+		foreach ($rentbuildings as $rentbuilding) {
+			$buildinglabel = $rentbuilding['buildinglabel'] !== '' ? $rentbuilding['buildinglabel'] : '#' . $rentbuilding['buildingid'];
+			$buildinglinks[] = '<a href="' . dol_buildpath('/ultimateimmo/building/immobuilding_card.php', 1) . '?id=' . $rentbuilding['buildingid'] . '">' . dol_escape_htmltag($buildinglabel) . '</a>';
+		}
+		print implode(', ', $buildinglinks);
+		print '</td></tr>';
+	}
+
+	$cardowner = new ImmoOwner($db);
+	if ($hasrent && $rent->fk_owner > 0 && $cardowner->fetch($rent->fk_owner) > 0) {
+		print '<tr><td class="titlefield">' . $langs->trans('ImmoOwner') . '</td><td>' . $cardowner->getNomUrl(1) . '</td></tr>';
+	}
+
+	if ($hasrent) {
+		print '<tr><td class="titlefield">' . $langs->trans('ImmoRenterRent') . '</td><td>' . $rent->getNomUrl(1);
+		print ' ' . dol_print_date($rent->date_start, 'day') . ' - ' . dol_print_date($rent->date_end, 'day');
+		print ' (' . price($rent->rentamount) . ' + ' . price($rent->chargesamount) . ')';
+		print '</td></tr>';
+	}
+
+	$account = $object->getAccountTotals();
+	if ($account === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$account = array('receipts' => 0.0, 'charges' => 0.0, 'payments' => 0.0);
+	}
+	$accountbalance = (float) $account['receipts'] - (float) $account['payments'];
+	print '<tr><td class="titlefield">' . $langs->trans('ImmoRenterAccount') . '</td><td>';
+	if ($accountbalance > 0.005) {
+		print '<span class="error">' . $langs->trans('ImmoRenterDebt') . ' ' . price($accountbalance) . '</span>';
+	} elseif ($accountbalance < -0.005) {
+		print $langs->trans('ImmoRenterCredit') . ' ' . price(-$accountbalance);
+	} else {
+		print price(0);
+	}
+	print '</td></tr>';
+	print '<tr><td class="titlefield">' . $langs->trans('ImmoRenterCharges') . '</td><td>' . price($account['charges']) . '</td></tr>';
+
+	print '</table>';
+
+	$lastreceipts = $object->fetchLastReceipts(4);
+	if ($lastreceipts === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$lastreceipts = array();
+	}
+	if (count($lastreceipts) > 0) {
+		print load_fiche_titre($langs->trans('ImmoRenterLastReceipts'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('Ref') . '</td>';
+		print '<td>' . $langs->trans('DateEcheance') . '</td>';
+		print '<td class="right">' . $langs->trans('TotalAmount') . '</td>';
+		print '</tr>';
+		foreach ($lastreceipts as $lastreceipt) {
+			print '<tr>';
+			print '<td>' . $lastreceipt->getNomUrl(1) . '</td>';
+			print '<td>' . dol_print_date($lastreceipt->date_echeance, 'day') . '</td>';
+			print '<td class="right">' . price($lastreceipt->total_amount) . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	$lastpayments = $object->fetchLastPayments(4);
+	if ($lastpayments === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$lastpayments = array();
+	}
+	if (count($lastpayments) > 0) {
+		print load_fiche_titre($langs->trans('ImmoRenterLastPayments'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('Payment') . '</td>';
+		print '<td>' . $langs->trans('DatePayment') . '</td>';
+		print '<td class="right">' . $langs->trans('Amount') . '</td>';
+		print '</tr>';
+		foreach ($lastpayments as $lastpayment) {
+			print '<tr>';
+			print '<td>' . $lastpayment->getNomUrl(1) . '</td>';
+			print '<td>' . dol_print_date($lastpayment->date_payment, 'day') . '</td>';
+			print '<td class="right">' . price($lastpayment->amount) . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	$rentcompteurs = $object->fetchRentCompteurs();
+	if ($rentcompteurs === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$rentcompteurs = array();
+	}
+	if (count($rentcompteurs) > 0) {
+		print load_fiche_titre($langs->trans('ImmoRenterCompteurs'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('ImmoCompteur') . '</td>';
+		print '<td>' . $langs->trans('ImmoCompteurType') . '</td>';
+		print '<td>' . $langs->trans('ImmoCompteurDateStatement') . '</td>';
+		print '<td class="right">' . $langs->trans('ImmoCompteurStatement') . '</td>';
+		print '</tr>';
+		foreach ($rentcompteurs as $rentcompteur) {
+			$compteurlabel = $rentcompteur['compteurlabel'] !== '' ? $rentcompteur['compteurlabel'] : $rentcompteur['compteurref'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/compteur/immocompteur_card.php', 1) . '?id=' . $rentcompteur['compteurid'] . '">' . dol_escape_htmltag($compteurlabel) . '</a></td>';
+			print '<td>' . dol_escape_htmltag($rentcompteur['typelabel']) . '</td>';
+			print '<td>' . dol_print_date($rentcompteur['date_relever'], 'day') . '</td>';
+			print '<td class="right">' . price($rentcompteur['qty']) . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
 	print '</div>';
 	print '</div>';
 

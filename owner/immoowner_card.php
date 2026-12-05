@@ -407,6 +407,56 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print '</table>';
 	}
 
+	// The buildings of the owner: every building of the
+	// properties it owns, with the links to the building and the
+	// property cards, read above the events the way the shares
+	// do.
+	$ownerbuildings = $object->fetchBuildings();
+	if ($ownerbuildings === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$ownerbuildings = array();
+	}
+	if (count($ownerbuildings) > 0) {
+		print load_fiche_titre($langs->trans('ImmoOwnerBuildings'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('Building') . '</td>';
+		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
+		print '</tr>';
+		foreach ($ownerbuildings as $ownerbuilding) {
+			$buildinglabel = $ownerbuilding['buildinglabel'] !== '' ? $ownerbuilding['buildinglabel'] : '#' . $ownerbuilding['buildingid'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/building/immobuilding_card.php', 1) . '?id=' . $ownerbuilding['buildingid'] . '">' . dol_escape_htmltag($buildinglabel) . '</a></td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $ownerbuilding['propertyid'] . '">' . dol_escape_htmltag($ownerbuilding['propertyref']) . '</a></td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
+	// The renters of the owner: every renter record carrying the
+	// owner, with the link to the renter card.
+	$ownerrenters = $object->fetchRenters();
+	if ($ownerrenters === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$ownerrenters = array();
+	}
+	if (count($ownerrenters) > 0) {
+		print load_fiche_titre($langs->trans('ImmoOwnerRenters'), '', '');
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans('ImmoRenter') . '</td>';
+		print '<td>' . $langs->trans('Ref') . '</td>';
+		print '</tr>';
+		foreach ($ownerrenters as $ownerrenter) {
+			$renterlabel = $ownerrenter['rentername'] !== '' ? $ownerrenter['rentername'] : $ownerrenter['renterref'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?id=' . $ownerrenter['renterid'] . '">' . dol_escape_htmltag($renterlabel) . '</a></td>';
+			print '<td>' . dol_escape_htmltag($ownerrenter['renterref']) . '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+	}
+
 	// The latest events of the owner read under the shares, the
 	// agenda entries of the record.
 	$MAXEVENT = 10;
