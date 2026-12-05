@@ -4540,3 +4540,84 @@ Update history:
   completion, which points the literal zero at the watched
   variable; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the last baseline dance resets the
+  phan baseline to its placeholder (task of the maintenance chat
+  of the 2026-12-05): the counter chain of the dictionary
+  completion now ordered like the core, the next analyse run of
+  the branch snapshots a phan baseline free of the whole sql
+  plugin family (the eight occurrences of the dictionary
+  completion function the previous dance had left); the
+  regenerated baseline commits back on the branch itself.
+
+- 2026-12-05: PLAN step 75 closes (task of the maintenance chat
+  of the 2026-12-05): the regenerated phan baseline of the
+  branch carries no finding of the two Dolibarr plugins
+  anymore, the param match family read zero since the first
+  dance, the sql family went from more than one hundred twenty
+  occurrences to zero through the twenty-two fix batches, the
+  phpstan baseline stayed untouched, and the todo entry of the
+  step ticks.
+
+- 2026-12-05: the lease and receipt templates answer one
+  directory (task of the maintenance chat of the 2026-12-05): the
+  module carried two divergent copies of its quittance and bail
+  templates, the doc directory holding the maintained files the
+  receipt generator and the admin specimen read, the pdf directory
+  holding stale copies only the broken dedicated actions loaded;
+  the lease generator and the pdf helpers now read the doc
+  directory and the stale copies disappear, so one template
+  answers one document whatever button builds it.
+
+- 2026-12-05: the document families own their model listings
+  (task of the maintenance chat of the 2026-12-05): the receipt and
+  lease cards offered every template of the module through one
+  shared document_model type, so the quittance card could build its
+  document with the lease template and the lease card with the
+  receipt template; the quittance family (quittance, etatpaiement)
+  and the bail family (bail_vide) now carry their own listing
+  classes, the cards point their model selector at their family,
+  and the property card, which owns no template, drops its
+  generation form.
+
+- 2026-12-05: the descriptor registers the document families
+  (task of the maintenance chat of the 2026-12-05): the document
+  template loop of the descriptor iterated a list whose only
+  entry skipped itself, so no document_model row was ever written
+  and the model selectors depended on the rows an old installation
+  carried; the activation now registers quittance and etatpaiement
+  under the quittance type and bail_vide under the bail type, and
+  a guarded migration moves the legacy rows and the stored
+  model_pdf values of an older installation to their family.
+
+- 2026-12-05: the cards drop their dead document actions
+  (task of the maintenance chat of the 2026-12-05): the receipt
+  card kept a quittance action and a chargeloc action, the rent
+  card a bail_vide action, that no button carried and whose
+  helpers passed the record id where the templates expect an
+  object; the cards also kept a second builddoc block behind the
+  core include that already handles the action, a link to a flat
+  quittance file no generator writes, and the module kept the
+  three broken pdf_create helpers with a commented predecessor;
+  the document generation now runs only through the core builddoc
+  include and generateDocument of the classes.
+
+- 2026-12-05: the document families guard their templates
+  (task of the maintenance chat of the 2026-12-05): a caller
+  could pass any template to generateDocument of a receipt, a
+  lease or a payment, so a lease template could build a receipt
+  and a receipt template a lease contract; each class now refuses
+  a template outside its family, falls back to the family default
+  through the stored model or the new family constants
+  ULTIMATEIMMO_QUITTANCE_ADDON_PDF and ULTIMATEIMMO_BAIL_ADDON_PDF,
+  and the payment card passes the family template instead of a
+  template filename the core refuses.
+
+- 2026-12-05: the setup page splits its template families
+  (task of the maintenance chat of the 2026-12-05): the template
+  table of the setup page registered every template under the
+  shared ultimateimmo type and stored the default under a single
+  const, so activating a template of one family replaced the
+  default of the other; the page now carries the family of each
+  template through its actions, lists the rows of both families,
+  and records the default of each family under its own const.

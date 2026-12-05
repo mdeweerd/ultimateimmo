@@ -12,7 +12,6 @@ return [
     // PhanTypeMismatchArgument : 250+ occurrences
     // PhanTypeArraySuspiciousNullable : 90+ occurrences
     // PhanUndeclaredProperty : 85+ occurrences
-    // SqlInjection : 65+ occurrences
     // PhanTypeMismatchArgumentProbablyReal : 50+ occurrences
     // PhanTypeObjectUnsetDeclaredProperty : 50+ occurrences
     // PhanDeprecatedProperty : 25+ occurrences
@@ -29,7 +28,6 @@ return [
     // PhanUnextractableAnnotationElementName : 3 occurrences
     // PhanUnextractableAnnotationSuffix : 3 occurrences
     // PhanEmptyForeach : 1 occurrence
-    // SqlInjectionUnquotedEscape : 1 occurrence
 
     'file_suppressions' => [
         'admin/immopayment.php' => [
@@ -37,11 +35,7 @@ return [
         ],
         'admin/immoreceipt.php' => [
             'PhanTypeArraySuspiciousNullable' => ['admin/immoreceipt.php'],
-            'PhanTypeMismatchArgument' => ['admin/immoreceipt.php'],
-            'SqlInjection' => ['admin/immoreceipt.php']
-        ],
-        'ajax/addtype.php' => [
-            'SqlInjection' => ['ajax/addtype.php']
+            'PhanTypeMismatchArgument' => ['admin/immoreceipt.php']
         ],
         'building/immobuilding_card.php' => [
             'PhanTypeMismatchArgumentProbablyReal' => ['building/immobuilding_card.php'],
@@ -259,8 +253,7 @@ return [
         ],
         'cost/cost_renter.php' => [
             'PhanDeprecatedFunction' => ['cost/cost_renter.php'],
-            'PhanTypeArraySuspiciousNullable' => ['cost/cost_renter.php'],
-            'SqlInjection' => ['cost/cost_renter.php']
+            'PhanTypeArraySuspiciousNullable' => ['cost/cost_renter.php']
         ],
         'cost/cost_supplier.php' => [
             'PhanTypeArraySuspiciousNullable' => ['cost/cost_supplier.php']
@@ -276,8 +269,7 @@ return [
             'PhanUndeclaredProperty' => ['cost/immopreadcharges_card.php']
         ],
         'cost/stats.php' => [
-            'PhanTypeArraySuspiciousNullable' => ['cost/stats.php'],
-            'SqlInjection' => ['cost/stats.php']
+            'PhanTypeArraySuspiciousNullable' => ['cost/stats.php']
         ],
         'cost/ventil_cost.php' => [
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['cost/ventil_cost.php'],
@@ -296,10 +288,6 @@ return [
         ],
         'dashboard.php' => [
             'PhanUndeclaredProperty' => ['\\UltimateImmoGetBoxesArea']
-        ],
-        'dict.php' => [
-            'SqlInjection' => ['\\complete_dictionary_with_ultimateimmo', 'dict.php'],
-            'SqlInjectionUnquotedEscape' => ['dict.php']
         ],
         'indice/immoindice_list.php' => [
             'PhanTypeMismatchArgument' => ['indice/immoindice_list.php'],
@@ -346,8 +334,7 @@ return [
             'PhanTypeMismatchArgument' => ['payment/immopayment_list.php']
         ],
         'payment/stats.php' => [
-            'PhanTypeArraySuspiciousNullable' => ['payment/stats.php'],
-            'SqlInjection' => ['payment/stats.php']
+            'PhanTypeArraySuspiciousNullable' => ['payment/stats.php']
         ],
         'property/immoproperty_card.php' => [
             'PhanTypeMismatchArgument' => ['property/immoproperty_card.php'],
@@ -355,8 +342,7 @@ return [
             'PhanUndeclaredProperty' => ['property/immoproperty_card.php']
         ],
         'property/immoproperty_compteur.php' => [
-            'PhanTypeMismatchArgument' => ['property/immoproperty_compteur.php'],
-            'SqlInjection' => ['property/immoproperty_compteur.php']
+            'PhanTypeMismatchArgument' => ['property/immoproperty_compteur.php']
         ],
         'property/immoproperty_list.php' => [
             'PhanTypeMismatchArgument' => ['property/immoproperty_list.php']
@@ -385,24 +371,20 @@ return [
         'receipt/payment/card.php' => [
             'PhanDeprecatedFunction' => ['receipt/payment/card.php'],
             'PhanDeprecatedProperty' => ['receipt/payment/card.php'],
-            'PhanEmptyForeach' => ['receipt/payment/card.php'],
-            'SqlInjection' => ['receipt/payment/card.php']
+            'PhanEmptyForeach' => ['receipt/payment/card.php']
         ],
         'receipt/payment/paiement.php' => [
             'PhanDeprecatedProperty' => ['receipt/payment/paiement.php'],
             'PhanTypeMismatchArgument' => ['receipt/payment/paiement.php'],
             'PhanTypeMismatchArgumentProbablyReal' => ['receipt/payment/paiement.php'],
-            'PhanUndeclaredProperty' => ['receipt/payment/paiement.php'],
-            'SqlInjection' => ['receipt/payment/paiement.php']
+            'PhanUndeclaredProperty' => ['receipt/payment/paiement.php']
         ],
         'receipt/payment/stats.php' => [
             'PhanDeprecatedFunction' => ['receipt/payment/stats.php'],
-            'PhanTypeArraySuspiciousNullable' => ['receipt/payment/stats.php'],
-            'SqlInjection' => ['receipt/payment/stats.php']
+            'PhanTypeArraySuspiciousNullable' => ['receipt/payment/stats.php']
         ],
         'receipt/stats.php' => [
-            'PhanTypeArraySuspiciousNullable' => ['receipt/stats.php'],
-            'SqlInjection' => ['receipt/stats.php']
+            'PhanTypeArraySuspiciousNullable' => ['receipt/stats.php']
         ],
         'rent/bilan_contrat.php' => [
             'PhanDeprecatedFunction' => ['rent/bilan_contrat.php'],
@@ -438,21 +420,15 @@ return [
             'PhanTypeMismatchArgument' => ['renter/immorenter_stats.php']
         ],
         'renter/location_card.php' => [
-            'PhanUndeclaredProperty' => ['renter/location_card.php'],
-            'SqlInjection' => ['renter/location_card.php']
-        ],
-        'result/result.php' => [
-            'SqlInjection' => ['result/result.php']
+            'PhanUndeclaredProperty' => ['renter/location_card.php']
         ],
         'result/result2.php' => [
             'PhanDeprecatedFunction' => ['result/result2.php'],
-            'PhanTypeArraySuspiciousNullable' => ['result/result2.php'],
-            'SqlInjection' => ['result/result2.php']
+            'PhanTypeArraySuspiciousNullable' => ['result/result2.php']
         ],
         'ultimateimmoindex.php' => [
             'PhanParamTooMany' => ['ultimateimmoindex.php'],
-            'PhanTypeMismatchArgument' => ['ultimateimmoindex.php'],
-            'SqlInjection' => ['ultimateimmoindex.php']
+            'PhanTypeMismatchArgument' => ['ultimateimmoindex.php']
         ],
     ],
     // 'directory_suppressions' => ['src/directory_name' => ['PhanIssueName1', 'PhanIssueName2']] can be manually added if needed.
