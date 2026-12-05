@@ -697,7 +697,7 @@ class ImmoDemoFiscal
 		$markerrowid = 0;
 		$sql = "SELECT e.rowid AS rowid";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_extrafields AS e";
-		$sql .= " WHERE e.fk_object = " . $ownerId . " AND e.demo = 1";
+		$sql .= " WHERE e.fk_object = " . ((int) $ownerId) . " AND e.demo = 1";
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->error = $this->db->lasterror();
@@ -719,7 +719,7 @@ class ImmoDemoFiscal
 		$sql = "SELECT p.rowid AS rowid";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty AS p";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_extrafields AS pe ON pe.fk_object = p.rowid";
-		$sql .= " WHERE p.fk_owner = " . $ownerId . " AND pe.demo = 1";
+		$sql .= " WHERE p.fk_owner = " . ((int) $ownerId) . " AND pe.demo = 1";
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->error = $this->db->lasterror();
@@ -752,7 +752,7 @@ class ImmoDemoFiscal
 		// table, the ref prefix of the case carries the scope.
 		if (count($propertyids) > 0) {
 			$sqlv = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immovaluation"
-				. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-VAL-%' AND fk_property IN (" . join(',', $propertyids) . ")";
+				. " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-VAL-%' AND fk_property IN (" . $this->db->sanitize(join(',', $propertyids)) . ")";
 			if (!$this->db->query($sqlv)) {
 				$this->error = $this->db->lasterror();
 				return -1;
@@ -770,9 +770,9 @@ class ImmoDemoFiscal
 		// carry no extrafields table, the case scoping stays the
 		// owner and its properties.
 		$sqll = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot";
-		$sqll .= " WHERE fk_owner = " . $ownerId;
+		$sqll .= " WHERE fk_owner = " . ((int) $ownerId);
 		if (count($propertyids) > 0) {
-			$sqll .= " OR fk_property IN (" . join(',', $propertyids) . ")";
+			$sqll .= " OR fk_property IN (" . $this->db->sanitize(join(',', $propertyids)) . ")";
 		}
 		if (!$this->db->query($sqll)) {
 			$this->error = $this->db->lasterror();
@@ -784,7 +784,7 @@ class ImmoDemoFiscal
 		// the record or one of its holders.
 		$sqla = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoassociate";
 		$sqla .= " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-COOWN%'";
-		$sqla .= " AND (fk_owner = " . $ownerId . " OR fk_associate = " . $ownerId . ")";
+		$sqla .= " AND (fk_owner = " . ((int) $ownerId) . " OR fk_associate = " . ((int) $ownerId) . ")";
 		if (!$this->db->query($sqla)) {
 			$this->error = $this->db->lasterror();
 			return -1;
@@ -805,26 +805,26 @@ class ImmoDemoFiscal
 			$propertylist = join(',', $propertyids);
 			$sqla1 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort_line"
 				. " WHERE fk_property_amort IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort"
-				. " WHERE fk_property IN (" . $propertylist . "))";
+				. " WHERE fk_property IN (" . $this->db->sanitize($propertylist) . "))";
 			if (!$this->db->query($sqla1)) {
 				$this->error = $this->db->lasterror();
 				return -1;
 			}
 			$sqla2 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort"
-				. " WHERE fk_property IN (" . $propertylist . ")";
+				. " WHERE fk_property IN (" . $this->db->sanitize($propertylist) . ")";
 			if (!$this->db->query($sqla2)) {
 				$this->error = $this->db->lasterror();
 				return -1;
 			}
 			$sqll1 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
 				. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
-				. " WHERE fk_property IN (" . $propertylist . "))";
+				. " WHERE fk_property IN (" . $this->db->sanitize($propertylist) . "))";
 			if (!$this->db->query($sqll1)) {
 				$this->error = $this->db->lasterror();
 				return -1;
 			}
 			$sqll2 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
-				. " WHERE fk_property IN (" . $propertylist . ")";
+				. " WHERE fk_property IN (" . $this->db->sanitize($propertylist) . ")";
 			if (!$this->db->query($sqll2)) {
 				$this->error = $this->db->lasterror();
 				return -1;
@@ -836,12 +836,12 @@ class ImmoDemoFiscal
 		if ($this->deleteDemoRows('ultimateimmo_immoproperty', 'fk_owner', $ownerId) < 0) {
 			return -1;
 		}
-		$sqlo = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner WHERE rowid = " . $ownerId;
+		$sqlo = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner WHERE rowid = " . ((int) $ownerId);
 		if (!$this->db->query($sqlo)) {
 			$this->error = $this->db->lasterror();
 			return -1;
 		}
-		$sqlm = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_extrafields WHERE rowid = " . $markerrowid;
+		$sqlm = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner_extrafields WHERE rowid = " . ((int) $markerrowid);
 		if (!$this->db->query($sqlm)) {
 			$this->error = $this->db->lasterror();
 			return -1;
@@ -1286,7 +1286,7 @@ class ImmoDemoFiscal
 		$rowid = 0;
 		$sql = "SELECT e.rowid AS rowid";
 		$sql .= " FROM " . MAIN_DB_PREFIX . $table . "_extrafields AS e";
-		$sql .= " WHERE e.fk_object = " . $objectId;
+		$sql .= " WHERE e.fk_object = " . ((int) $objectId);
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->error = $this->db->lasterror();
@@ -1299,14 +1299,14 @@ class ImmoDemoFiscal
 		$this->db->free($resql);
 
 		if ($rowid > 0) {
-			$sqlu = "UPDATE " . MAIN_DB_PREFIX . $table . "_extrafields SET demo = 1 WHERE rowid = " . $rowid;
+			$sqlu = "UPDATE " . MAIN_DB_PREFIX . $table . "_extrafields SET demo = 1 WHERE rowid = " . ((int) $rowid);
 			if (!$this->db->query($sqlu)) {
 				$this->error = $this->db->lasterror();
 				return -1;
 			}
 		} else {
 			$sqli = "INSERT INTO " . MAIN_DB_PREFIX . $table . "_extrafields (fk_object, demo)";
-			$sqli .= " VALUES (" . $objectId . ", 1)";
+			$sqli .= " VALUES (" . ((int) $objectId) . ", 1)";
 			if (!$this->db->query($sqli)) {
 				$this->error = $this->db->lasterror();
 				return -1;
@@ -1346,12 +1346,12 @@ class ImmoDemoFiscal
 		}
 
 		$idlist = join(',', $rowids);
-		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . $table . " WHERE rowid IN (" . $idlist . ")";
+		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . $table . " WHERE rowid IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqld)) {
 			$this->error = $this->db->lasterror();
 			return -1;
 		}
-		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . $table . "_extrafields WHERE fk_object IN (" . $idlist . ")";
+		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . $table . "_extrafields WHERE fk_object IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqle)) {
 			$this->error = $this->db->lasterror();
 			return -1;
@@ -1737,7 +1737,7 @@ class ImmoDemoFiscal
 		$sql = "SELECT t.rowid AS rowid";
 		$sql .= " FROM " . MAIN_DB_PREFIX . $table . " AS t";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . $table . "_extrafields AS e ON e.fk_object = t.rowid";
-		$sql .= " WHERE t." . $column . " IN (" . join(',', $values) . ") AND e.demo = 1";
+		$sql .= " WHERE t." . $column . " IN (" . $this->db->sanitize(join(',', $values)) . ") AND e.demo = 1";
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->error = $this->db->lasterror();
@@ -1752,12 +1752,12 @@ class ImmoDemoFiscal
 		}
 
 		$idlist = join(',', $rowids);
-		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . $table . " WHERE rowid IN (" . $idlist . ")";
+		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . $table . " WHERE rowid IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqld)) {
 			$this->error = $this->db->lasterror();
 			return -1;
 		}
-		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . $table . "_extrafields WHERE fk_object IN (" . $idlist . ")";
+		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . $table . "_extrafields WHERE fk_object IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqle)) {
 			$this->error = $this->db->lasterror();
 			return -1;
@@ -1794,12 +1794,12 @@ class ImmoDemoFiscal
 		}
 
 		$idlist = join(',', $renterids);
-		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE rowid IN (" . $idlist . ")";
+		$sqld = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE rowid IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqld)) {
 			$this->error = $this->db->lasterror();
 			return -1;
 		}
-		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter_extrafields WHERE fk_object IN (" . $idlist . ")";
+		$sqle = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter_extrafields WHERE fk_object IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqle)) {
 			$this->error = $this->db->lasterror();
 			return -1;
@@ -1823,7 +1823,7 @@ class ImmoDemoFiscal
 		$callids = array();
 		$sql = "SELECT c.rowid AS rowid";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall AS c";
-		$sql .= " WHERE c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%' AND c.fk_property IN (" . join(',', $propertyids) . ")";
+		$sql .= " WHERE c.ref LIKE 'ULTIMATEIMMO-DEMO-APPEL-%' AND c.fk_property IN (" . $this->db->sanitize(join(',', $propertyids)) . ")";
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->error = $this->db->lasterror();
@@ -1838,12 +1838,12 @@ class ImmoDemoFiscal
 		}
 
 		$idlist = join(',', $callids);
-		$sqll = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line WHERE fk_syndiccall IN (" . $idlist . ")";
+		$sqll = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall_line WHERE fk_syndiccall IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqll)) {
 			$this->error = $this->db->lasterror();
 			return -1;
 		}
-		$sqlc = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall WHERE rowid IN (" . $idlist . ")";
+		$sqlc = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immosyndiccall WHERE rowid IN (" . $this->db->sanitize($idlist) . ")";
 		if (!$this->db->query($sqlc)) {
 			$this->error = $this->db->lasterror();
 			return -1;
