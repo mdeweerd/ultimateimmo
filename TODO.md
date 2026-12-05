@@ -1169,6 +1169,23 @@ Warning/Deprecated/Notice now failures):
     activated with an older version under its own const (SPEC:
     the meters and their readings).
 
+75. The value evolution graph of a property answered a fatal on
+    its engine: the rename of step 41 moved the engine to
+    class/immoifiengine.class.php, but valuation/
+    immovaluation_graph.php kept its one-m include
+    (imoifiengine.class.php, a path the rename deleted) and its
+    one-m calls (ImoIfiEngine::valuationAtDate), so every
+    property with a valuation met a Class ImoIfiEngine not found
+    on the graph. The page smoke never caught it: the plain walk
+    opens the graph without any id, and the page exits on its
+    NoRecordFound before its engine runs, the failed include
+    logging its warning without printing it. The page reads
+    immoifiengine.class.php and ImmoIfiEngine now, the seed of
+    the walk adds one valuation of the seeded property and
+    prints its id, and the card walk opens the graph with the id
+    of the seeded property, so the chart path runs on every
+    smoke.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
@@ -1893,3 +1910,20 @@ server and of the deployment plug (`htdocs/custom/ultimateimmo` or
 The CI itself (workflows, baselines, smoke) stays fork-only as long as
 the matrix is not green end to end; cases 1 to 11 above, once fixed,
 will feed the next PRs.
+
+## Backlog - requests of demandes.md not covered yet
+
+- [ ] Valuation graphs: implement the three portfolio/owner/property valuation charts (absolute values, base 100 at a reference year, stacked sum of properties) reading the dated valuation records; smoke + PHPUnit on both matrix versions. (request #1 of demandes.md)
+- [ ] Demo tab: add a "Demo" tab (2nd tab) in `admin/immoreceipt.php` hosting the demo-data regeneration/removal buttons, alongside `fiscal/immodemo.php`. (request #14 of demandes.md)
+- [ ] Owner card create: offer automatic thirdparty creation/selection and explain the owner type; resolve the known limitation on the free-text `societe` field. (request #23 of demandes.md)
+- [ ] Upstream issue: draft the Dolibarr/dolibarr issue for the 24.0.4 core warnings seen in CI (main.inc.php QUERY_STRING/SERVER_ADMIN, functions_forceuser.php dol_loginmesg) with a suggested fix and links to the exact lines at the relevant commit. (request #31 of demandes.md)
+- [ ] Local LLM: provide and maintain a ready-to-use prompt file for a local LLM. (request #43 of demandes.md)
+- [ ] Fix the fatal "Cannot declare class ImmoCost, because the name is already in use" on `cost/immopreadcharges_card.php?action=create` (double include via the `quickmemo` hook); add a smoke case. (request #47 of demandes.md)
+- [ ] Audit commit range 5f8dc6a..e05fbc0 on `receipt/immoreceipt_card.php` and report anything over-deleted. (request #71 of demandes.md)
+- [ ] `immoproperty_list.php`: column-choice icon at the start of the line and, by default, only the main columns shown. (request #93 of demandes.md)
+- [ ] `immoowner_list.php`: checkbox and column-choice selector at the start of the line. (request #94 of demandes.md)
+- [ ] Document in the UI where the draft fiscal declarations (2042SPE and others) are found. (request #98 of demandes.md)
+- [ ] Menu: ensure the "Admin" entry is last. (request #112 of demandes.md)
+- [ ] Seed the owner types at activation and explain what an owner type is (help text on the field). (request #114 of demandes.md)
+- [ ] `admin/immoreceipt.php`: expand the "Ajustement des coûts" tooltip with a concrete example. (request #120 of demandes.md)
+- [ ] Update the `setup-new-project` skill (outside this repo) with the Dolibarr module reference and the link-testing requirements of this project. (request #132 of demandes.md)
