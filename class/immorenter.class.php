@@ -1395,6 +1395,251 @@ class ImmoRenter extends CommonObject
 		return $out;
 	}
 
+	/**
+	 * Read the latest lease of the renter, the most recent start
+	 * first: the lease rows carry the renter, and a renter
+	 * without any lease answers null.
+	 *
+	 * @return ImmoRent|null The latest lease of the renter, null when it holds none
+	 */
+	public function fetchLatestRent()
+	{
+		$sql = "SELECT r.rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent r";
+		$sql .= " WHERE r.fk_renter = " . (int) $this->id;
+		$sql .= " ORDER BY r.date_start DESC, r.rowid DESC";
+		$sql .= $this->db->plimit(1);
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return null;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$this->db->free($resql);
+		if (!$obj) {
+			return null;
+		}
+
+		$rent = new ImmoRent($this->db);
+		if ($rent->fetch((int) $obj->rowid) <= 0) {
+			$this->error = $rent->error;
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return null;
+		}
+
+		return $rent;
+	}
+
+	/**
+	 * Read the buildings of the leased properties of the renter
+	 * through its leases: the renter table carries fk_rent and
+	 * fk_owner columns its field specs read enabled 0, so the
+	 * generic layer never loads them, and the lease rows carry
+	 * the renter, the property and the owner.
+	 *
+	 * @return array<int, array<string, int|string>>|-1 The buildings of the leases, -1 on query error
+	 */
+	public function fetchRentBuildings()
+	{
+		$buildings = array();
+
+		$sql = "SELECT DISTINCT b.rowid AS buildingid, b.label AS buildinglabel";
+		$sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_building b";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = b.fk_property";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent r ON r.fk_property = p.rowid";
+		$sql .= " WHERE r.fk_renter = " . (int) $this->id;
+		$sql .= " ORDER BY b.label";
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$buildings[] = array(
+				'buildingid' => (int) $obj->buildingid,
+				'buildinglabel' => (string) ($obj->buildinglabel !== null ? $obj->buildinglabel : ''),
+				'propertyid' => (int) $obj->propertyid,
+				'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : '')
+			);
+		}
+		$this->db->free($resql);
+
+		return $buildings;
+	}
+
+	/**
+	 * Read the latest receipts of the renter, the most recent
+	 * echeance first.
+	 *
+	 * @param  int $limit The number of receipts to read
+	 * @return array<int, ImmoReceipt>|-1  The latest receipts, -1 on query error
+	 */
+	public function fetchLastReceipts($limit = 4)
+	{
+		$receipts = array();
+
+		$sql = "SELECT t.rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt t";
+		$sql .= " WHERE t.fk_renter = " . (int) $this->id;
+		$sql .= " ORDER BY t.date_echeance DESC, t.rowid DESC";
+		$sql .= $this->db->plimit((int) $limit);
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$receipt = new ImmoReceipt($this->db);
+			if ($receipt->fetch((int) $obj->rowid) <= 0) {
+				$this->error = $receipt->error;
+				dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+				$this->db->free($resql);
+				return -1;
+			}
+			$receipts[] = $receipt;
+		}
+		$this->db->free($resql);
+
+		return $receipts;
+	}
+
+	/**
+	 * Read the latest payments of the renter, the most recent one
+	 * first.
+	 *
+	 * @param  int $limit The number of payments to read
+		 * @return array<int, ImmoPayment>|-1  The latest payments, -1 on query error
+	 */
+	public function fetchLastPayments($limit = 4)
+	{
+		$payments = array();
+
+		$sql = "SELECT t.rowid";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment t";
+		$sql .= " WHERE t.fk_renter = " . (int) $this->id;
+		$sql .= " ORDER BY t.date_payment DESC, t.rowid DESC";
+		$sql .= $this->db->plimit((int) $limit);
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$payment = new ImmoPayment($this->db);
+			if ($payment->fetch((int) $obj->rowid) <= 0) {
+				$this->error = $payment->error;
+				dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+				$this->db->free($resql);
+				return -1;
+			}
+			$payments[] = $payment;
+		}
+		$this->db->free($resql);
+
+		return $payments;
+	}
+
+	/**
+	 * Sum the account of the renter: the total of its receipts, the
+	 * rental charges they carry and the payments received, the
+	 * balance of the account reading from the difference of the
+	 * first and the last.
+	 *
+	 * @return array<string, float>|-1 The sums (receipts, charges, payments), -1 on query error
+	 */
+	public function getAccountTotals()
+	{
+		$totals = array('receipts' => 0.0, 'charges' => 0.0, 'payments' => 0.0);
+
+		$sql = "SELECT COALESCE(SUM(t.total_amount), 0) AS receipts";
+		$sql .= ", COALESCE(SUM(t.chargesamount), 0) AS charges";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt t";
+		$sql .= " WHERE t.fk_renter = " . (int) $this->id;
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return -1;
+		}
+		$obj = $this->db->fetch_object($resql);
+		if ($obj) {
+			$totals['receipts'] = (float) $obj->receipts;
+			$totals['charges'] = (float) $obj->charges;
+		}
+		$this->db->free($resql);
+
+		$sql = "SELECT COALESCE(SUM(t.amount), 0) AS payments";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment t";
+		$sql .= " WHERE t.fk_renter = " . (int) $this->id;
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return -1;
+		}
+		$obj = $this->db->fetch_object($resql);
+		if ($obj) {
+			$totals['payments'] = (float) $obj->payments;
+		}
+		$this->db->free($resql);
+
+		return $totals;
+	}
+
+	/**
+	 * Read the meters of the leased property of the renter with
+	 * their latest statement, the most recent relever first: the
+	 * compteur rows carry one reading each, the row of a meter
+	 * holds its own date and quantity.
+	 *
+	 * @return array<int, array<string, int|string|float>>|-1 The meters of the lease, -1 on query error
+	 */
+	public function fetchRentCompteurs()
+	{
+		$compteurs = array();
+
+		$sql = "SELECT DISTINCT c.rowid AS compteurid, c.ref AS compteurref, c.label AS compteurlabel";
+		$sql .= ", c.compteur_type_id, ct.label AS typelabel";
+		$sql .= ", c.date_relever, c.qty";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur c";
+		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type ct ON ct.rowid = c.compteur_type_id";
+		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorent r ON r.fk_property = c.fk_immoproperty";
+		$sql .= " WHERE r.fk_renter = " . (int) $this->id;
+		$sql .= " ORDER BY c.date_relever DESC, c.rowid DESC";
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+			return -1;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$compteurs[] = array(
+				'compteurid' => (int) $obj->compteurid,
+				'compteurref' => (string) ($obj->compteurref !== null ? $obj->compteurref : ''),
+				'compteurlabel' => (string) ($obj->compteurlabel !== null ? $obj->compteurlabel : ''),
+				'compteur_type_id' => (int) $obj->compteur_type_id,
+				'typelabel' => (string) ($obj->typelabel !== null ? $obj->typelabel : ''),
+				'date_relever' => $this->db->jdate($obj->date_relever),
+				'qty' => (float) ($obj->qty !== null ? $obj->qty : 0)
+			);
+		}
+		$this->db->free($resql);
+
+		return $compteurs;
+	}
+
 }
 
 /**
