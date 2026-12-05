@@ -1713,6 +1713,17 @@ makes it possible.
       case records a payment against a line and a standalone
       penalty, corrects the suggested split and reads the rows
       back.
+- [x] Step 67, the schedule page records the payments of its
+      loan: the Pay button of an unpaid period opens the payment
+      form prefilled with the date and the split of the period
+      (the amounts stay a suggestion the user corrects), the
+      Record a payment button opens the same form empty for a
+      standalone payment, the periods read their paid status, the
+      payments table below renders the stored rows with their
+      totals and edits or deletes in place, and the page smoke
+      seeds a loan with its schedule, records a payment through
+      the Pay form of its first period and requires the row listed
+      and the period paid.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

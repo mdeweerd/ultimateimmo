@@ -579,6 +579,8 @@ if [ -n "${crawlseed}" ]; then
 	crawlpayment=${crawlpayment%%[!0-9]*}
 	crawlcompteur=${crawlseed##*COMPTEURID=}
 	crawlcompteur=${crawlcompteur%%[!0-9]*}
+	crawlloan=${crawlseed##*LOANID=}
+	crawlloan=${crawlloan%%[!0-9]*}
 	crawlqueue=(
 		"0|${base}/custom/ultimateimmo/property/immoproperty_card.php?id=${crawlproperty}"
 		"0|${base}/custom/ultimateimmo/fiscal/immodeclarations.php?form=2042SPE&year=${crawlyear}&fk_owner=${crawlowner}"
@@ -722,6 +724,55 @@ if [ -n "${crawlseed}" ]; then
 		if [ "${chartscount}" -lt 3 ]; then
 			echo "ERROR: the valuation charts page holds ${chartscount} chart div, the absolute, base 100 and sum charts must print their DolGraph"
 			failed=1
+		fi
+	fi
+	# The schedule page of the seeded loan answers the payment flow
+	# the way a user runs it (the maintenance chat of the
+	# 2026-12-05): the walk opens the schedule, takes the Pay link
+	# of the first period with its token, requires the prefilled
+	# addpayment form, posts a corrected payment and requires the
+	# payment row listed and the paid period reading its status.
+	schedulefile="${tmp}/seeded-_custom_ultimateimmo_loan_immoloan_schedule.php_id_${crawlloan}.html"
+	seededcard 'loan schedule' "/custom/ultimateimmo/loan/immoloan_schedule.php?id=${crawlloan}"
+	if [ -n "${crawlloan}" ] && [ -f "${schedulefile}" ]; then
+		paylinehref=$(grep -oE 'lineid=[0-9]+&amp;action=payline&amp;token=[0-9a-f]+' "${schedulefile}" 2>/dev/null | head -1 || true)
+		if [ -z "${paylinehref}" ]; then
+			echo "ERROR: the loan schedule carries no payline link with its token, the payment form cannot open"
+			failed=1
+		else
+			firstlineid=${paylinehref%%&amp;*}
+			firstlineid=${firstlineid#lineid=}
+			# The replacement escapes its ampersand the way the
+			# builddoc link above decodes its entities.
+			paylineurl="/custom/ultimateimmo/loan/immoloan_schedule.php?id=${crawlloan}&${paylinehref//&amp;/\&}"
+			payformfile="${tmp}/loan-payment-form.html"
+			if dict_request "${payformfile}" "the payment form of the first period" "${paylineurl}" -b "${crawljar}" -c "${crawljar}"; then
+				if ! grep -qF 'value="addpayment"' "${payformfile}"; then
+					echo "ERROR: the payline form posts no addpayment action"
+					failed=1
+				fi
+				paytoken=$(grep -oE 'name="token" value="[0-9a-f]+"' "${payformfile}" | head -1 | grep -oE '[0-9a-f]{8,}')
+				if [ -n "${paytoken}" ]; then
+					if dict_request "${tmp}/loan-payment-post.html" "the payment record of the first period" "/custom/ultimateimmo/loan/immoloan_schedule.php?id=${crawlloan}" \
+						-b "${crawljar}" -c "${crawljar}" \
+						-d "token=${paytoken}" -d "action=addpayment" -d "lineid=${firstlineid}" \
+						-d "date_paymentday=1" -d "date_paymentmonth=1" -d "date_paymentyear=2026" \
+						-d "label=UITESTBUTTON-PAYMENT" -d "amount=4400.00" -d "principal=4090.00" \
+						-d "interest=300.00" -d "insurance=10.00" -d "payment_type=1"; then
+						if ! grep -qF -- "UITESTBUTTON-PAYMENT" "${tmp}/loan-payment-post.html"; then
+							echo "ERROR: the payments table lists no UITESTBUTTON-PAYMENT row, the payment was not recorded"
+							failed=1
+						fi
+						if grep -qF -- "lineid=${firstlineid}&amp;action=payline" "${tmp}/loan-payment-post.html"; then
+							echo "ERROR: the paid period still carries its Pay button"
+							failed=1
+						fi
+					fi
+				else
+					echo "ERROR: the payment form carries no token, the record cannot post"
+					failed=1
+				fi
+			fi
 		fi
 	fi
 	seededcard 'meter note' "/custom/ultimateimmo/compteur/immocompteur_note.php?id=${crawlcompteur}"

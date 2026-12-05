@@ -27,12 +27,16 @@
  *          walk opens the cards of a fetched record, the note page
  *          of its meter, the value evolution graph of its
  *          property, the rental context the renter card reads and
- *          the quittance the receipt card builds. Every row
+ *          the quittance the receipt card builds. One loan of the
+ *          property with its stored schedule joins the seed so
+ *          the payment walk of the schedule page records a
+ *          payment against its first period. Every row
  *          carries the UITESTBUTTON marker and the leftovers of a
  *          previous run are wiped first, so the walk is
  *          re-iterable. Prints OWNERID=<id>, PROPERTYID=<id>,
  *          RENTERID=<id>, RENTID=<id>, RECEIPTID=<id>,
- *          PAYMENTID=<id>, COMPTEURID=<id> and VALUATIONID=<id>
+ *          PAYMENTID=<id>, COMPTEURID=<id>, VALUATIONID=<id> and
+ *          LOANID=<id>
  *          on stdout for the smoke. Reads DOLIBARR_HTDOCS from the environment (see
  *          .github/workflows/test.yml).
  */
@@ -60,6 +64,7 @@ dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 dol_include_once('/ultimateimmo/class/immopayment.class.php');
 dol_include_once('/ultimateimmo/class/immocompteur.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
+dol_include_once('/ultimateimmo/class/immoloan.class.php');
 
 // The CI user holds the module rights (see activate-module.php).
 $user = new User($db);
@@ -118,6 +123,33 @@ $resql = $db->query(
 );
 if (!$resql) {
 	seed_fail('cleanup of ' . MAIN_DB_PREFIX . 'ultimateimmo_immorent: ' . $db->lasterror());
+}
+
+// The schedule lines and the payments of the marker loans leave
+// with them: the children carry no marker of their own, their
+// loan holds it on its ref.
+$resql = $db->query(
+	'DELETE FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan_payment'
+	. ' WHERE fk_loan IN (SELECT rowid FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan'
+	. " WHERE ref LIKE '" . $db->escape($marker) . "%')"
+);
+if (!$resql) {
+	seed_fail('cleanup of ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan_payment: ' . $db->lasterror());
+}
+$resql = $db->query(
+	'DELETE FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan_schedule'
+	. ' WHERE fk_loan IN (SELECT rowid FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan'
+	. " WHERE ref LIKE '" . $db->escape($marker) . "%')"
+);
+if (!$resql) {
+	seed_fail('cleanup of ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan_schedule: ' . $db->lasterror());
+}
+$resql = $db->query(
+	'DELETE FROM ' . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+	. " WHERE ref LIKE '" . $db->escape($marker) . "%'"
+);
+if (!$resql) {
+	seed_fail('cleanup of ' . MAIN_DB_PREFIX . 'ultimateimmo_immoloan: ' . $db->lasterror());
 }
 
 // Prerequisite: the property type dictionary the activation loads.
@@ -385,6 +417,32 @@ if ($valuationid <= 0) {
 	seed_fail('create ImmoValuation: ' . $valuation->error . $errors);
 }
 
+// One loan of the property with its stored schedule: the payment
+// walk of the schedule page records a payment against its first
+// period, the bare walk without any id never runs it.
+$loan = new ImmoLoan($db);
+$loan->ref = $marker . '-LOAN';
+$loan->label = $marker . '-Emprunt';
+$loan->fk_property = $propertyid;
+$loan->capital = 100000;
+$loan->annual_rate = 3.6;
+$loan->insurance_rate = 0.12;
+$loan->duration_months = 24;
+$loan->date_start = dol_mktime(0, 0, 0, 1, 1, 2026);
+$loan->status = 1;
+$loanid = $loan->create($user);
+if ($loanid <= 0) {
+	$errors = '';
+	if (is_array($loan->errors) && !empty($loan->errors)) {
+		$errors = ' | ' . implode(' | ', $loan->errors);
+	}
+	seed_fail('create ImmoLoan: ' . $loan->error . $errors);
+}
+$loanlines = $loan->generateSchedule($user);
+if ($loanlines != 24) {
+	seed_fail('generateSchedule of the seeded loan stored ' . (int) $loanlines . ' lines instead of 24');
+}
+
 echo 'OWNERID=' . (int) $ownerid . "\n";
 echo 'PROPERTYID=' . (int) $propertyid . "\n";
 echo 'RENTERID=' . (int) $renterid . "\n";
@@ -393,3 +451,4 @@ echo 'RECEIPTID=' . (int) $receiptid . "\n";
 echo 'PAYMENTID=' . (int) $paymentid . "\n";
 echo 'COMPTEURID=' . (int) $compteurid . "\n";
 echo 'VALUATIONID=' . (int) $valuationid . "\n";
+echo 'LOANID=' . (int) $loanid . "\n";
