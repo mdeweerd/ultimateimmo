@@ -671,7 +671,7 @@ class ImmoFiscalReport
 		$sql = "SELECT COUNT(DISTINCT r.fk_property) AS nprop, SUM(r.total_amount) AS rents";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as r";
 		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
-		$sql .= " AND r.date_echeance >= '" . $start . "' AND r.date_echeance < '" . $end . "'";
+		$sql .= " AND r.date_echeance >= '" . $this->db->escape($start) . "' AND r.date_echeance < '" . $this->db->escape($end) . "'";
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			$obj = $this->db->fetch_object($resql);
@@ -690,7 +690,7 @@ class ImmoFiscalReport
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as c";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type as t ON c.fk_cost_type = t.rowid";
 		$sql .= " WHERE c.fk_owner = " . (int) $ownerId;
-		$sql .= " AND c.date_start >= '" . $start . "' AND c.date_start < '" . $end . "'";
+		$sql .= " AND c.date_start >= '" . $this->db->escape($start) . "' AND c.date_start < '" . $this->db->escape($end) . "'";
 		$sql .= " GROUP BY t.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {
@@ -716,7 +716,7 @@ class ImmoFiscalReport
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule as s";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoloan as l ON s.fk_loan = l.rowid";
 		$sql .= " WHERE l.fk_owner = " . (int) $ownerId;
-		$sql .= " AND s.date_payment >= '" . $start . "' AND s.date_payment < '" . $end . "'";
+		$sql .= " AND s.date_payment >= '" . $this->db->escape($start) . "' AND s.date_payment < '" . $this->db->escape($end) . "'";
 		$resql = $this->db->query($sql);
 		if ($resql) {
 			$obj = $this->db->fetch_object($resql);

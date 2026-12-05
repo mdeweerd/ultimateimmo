@@ -4370,3 +4370,11 @@ Update history:
   rowid, and the fiscal justification escapes its quoted date
   bounds; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the fourth fix batch protects the
+  fiscal report and demo classes (task of the maintenance chat of
+  the 2026-12-05): the fiscal report escapes its quoted date
+  bounds, and the demo fiscal class casts its owner, object and
+  rowid identifiers and sanitizes its joined property, id and
+  column value lists; the batch leaves the phan baseline at its
+  next placeholder dance.
