@@ -111,6 +111,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
         'societe' => array('type' => 'varchar(128)', 'label' => 'Societe', 'visible' => 0, 'enabled' => 1, 'position' => 34, 'notnull' => -1,),
         'fk_owner_type' => array('type' => 'integer:ImmoOwner_Type:ultimateimmo/class/immoowner_type.class.php', 'label' => 'MenuImmoOwnerType', 'enabled' => 1, 'visible' => 1, 'position' => 32, 'notnull' => -1, 'index' => 1, 'help' => "ImmoOwnerTypeInfo",),
         'fk_fiscal_class' => array('type' => 'integer:ImmoOwner_Fiscal_Class:ultimateimmo/class/immoowner_fiscal_class.class.php:1:(active:=:1)', 'label' => 'OwnerFiscalClass', 'enabled' => 1, 'visible' => 1, 'position' => 33, 'notnull' => -1, 'index' => 1, 'help' => "OwnerFiscalClassInfo",),
+        'tantiemes_total' => array('type' => 'integer', 'label' => 'ImmoOwnerCoOwnersDenominator', 'enabled' => 1, 'visible' => 0, 'position' => 36, 'notnull' => -1,),
         'note_public' => array('type' => 'html', 'label' => 'NotePublic', 'visible' => 0, 'enabled' => 1, 'position' => 40, 'notnull' => -1,),
         'note_private' => array('type' => 'html', 'label' => 'NotePrivate', 'visible' => 0, 'enabled' => 1, 'position' => 45, 'notnull' => -1,),
         'civility_id' => array('type' => 'integer', 'label' => 'Civility', 'visible' => -1, 'enabled' => 1, 'position' => 50, 'notnull' => 1,),
@@ -164,6 +165,10 @@ class ImmoOwner extends CommonObjectUltimateImmo
      * @var int|null Owner fiscal class ID (fiscal lot: the regime of the owner)
      */
     public $fk_fiscal_class;
+    /**
+     * @var int|null Denominator of the co-owner shares of the record (fiscal lot: the SCI or indivision total)
+     */
+    public $tantiemes_total;
     public $note_public;
     public $note_private;
     public $civility_id; // In fact we store civility_code
@@ -1102,53 +1107,6 @@ class ImmoOwner extends CommonObjectUltimateImmo
     }
 
     /**
-     * Read the associes of the owner through the lots of the properties
-     * it owns: every lot another owner carries on one of its properties
-     * is one associe share, its own lots read nowhere.
-     *
-     * @return array<int, array<string, int|string>>|int The associes, empty when none, -1 on error
-     */
-    public function fetchAssociates()
-    {
-        $associes = array();
-
-        $sql = "SELECT l.rowid AS lotid, l.ref AS lotref, l.tantiemes";
-        $sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
-        $sql .= ", o.rowid AS associeid, o.ref AS associeref";
-        $sql .= ", TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS associename";
-        $sql .= ", (SELECT SUM(l2.tantiemes) FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l2";
-        $sql .= " WHERE l2.fk_property = l.fk_property) AS totaltantiemes";
-        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l";
-        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = l.fk_property";
-        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner o ON o.rowid = l.fk_owner";
-        $sql .= " WHERE p.fk_owner = " . (int) $this->id . " AND l.fk_owner <> " . (int) $this->id;
-        $sql .= " ORDER BY p.ref, l.ref";
-
-        $resql = $this->db->query($sql);
-        if (!$resql) {
-            $this->error = $this->db->lasterror();
-            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
-            return -1;
-        }
-        while ($obj = $this->db->fetch_object($resql)) {
-            $associes[] = array(
-                'lotid' => (int) $obj->lotid,
-                'lotref' => (string) ($obj->lotref !== null ? $obj->lotref : ''),
-                'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0),
-                'totaltantiemes' => (int) ($obj->totaltantiemes !== null ? $obj->totaltantiemes : 0),
-                'propertyid' => (int) $obj->propertyid,
-                'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
-                'associeid' => (int) $obj->associeid,
-                'associeref' => (string) ($obj->associeref !== null ? $obj->associeref : ''),
-                'associename' => (string) ($obj->associename !== null ? $obj->associename : '')
-            );
-        }
-        $this->db->free($resql);
-
-        return $associes;
-    }
-
-    /**
      * Read the buildings of the owner through the properties it
      * owns: every building of a property carrying the owner, the
      * row holding the building, its label and its property, the
@@ -1260,25 +1218,27 @@ class ImmoOwner extends CommonObjectUltimateImmo
     }
 
     /**
-     * Read the tantiemes sums of the lots of the properties the
-     * owner owns: one row per property carrying at least one lot,
-     * the sum of the tantiemes of every lot of the property (the
-     * associates included) to compare against the millieme total
-     * (ImmoCoproLot::TANTIEMES_TOTAL).
+     * Read the associes of the owner through the lots of the properties
+     * it owns: every lot another owner carries on one of its properties
+     * is one associe share, its own lots read nowhere.
      *
-     * @return array<int, array<string, int|string>>|-1 The sums, one row per property with lots, -1 on query error
+     * @return array<int, array<string, int|string>>|int The associes, empty when none, -1 on error
      */
-    public function fetchTantiemesSums()
+    public function fetchAssociates()
     {
-        $sums = array();
+        $associes = array();
 
-        $sql = "SELECT p.rowid AS propertyid, p.ref AS propertyref";
-        $sql .= ", SUM(l.tantiemes) AS tantiemes";
-        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p";
-        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l ON l.fk_property = p.rowid";
-        $sql .= " WHERE p.fk_owner = " . (int) $this->id;
-        $sql .= " GROUP BY p.rowid, p.ref";
-        $sql .= " ORDER BY p.ref";
+        $sql = "SELECT l.rowid AS lotid, l.ref AS lotref, l.tantiemes";
+        $sql .= ", p.rowid AS propertyid, p.ref AS propertyref";
+        $sql .= ", o.rowid AS associeid, o.ref AS associeref";
+        $sql .= ", TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS associename";
+        $sql .= ", (SELECT SUM(l2.tantiemes) FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l2";
+        $sql .= " WHERE l2.fk_property = l.fk_property) AS totaltantiemes";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot l";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty p ON p.rowid = l.fk_property";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner o ON o.rowid = l.fk_owner";
+        $sql .= " WHERE p.fk_owner = " . (int) $this->id . " AND l.fk_owner <> " . (int) $this->id;
+        $sql .= " ORDER BY p.ref, l.ref";
 
         $resql = $this->db->query($sql);
         if (!$resql) {
@@ -1287,15 +1247,141 @@ class ImmoOwner extends CommonObjectUltimateImmo
             return -1;
         }
         while ($obj = $this->db->fetch_object($resql)) {
-            $sums[] = array(
+            $associes[] = array(
+                'lotid' => (int) $obj->lotid,
+                'lotref' => (string) ($obj->lotref !== null ? $obj->lotref : ''),
+                'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0),
+                'totaltantiemes' => (int) ($obj->totaltantiemes !== null ? $obj->totaltantiemes : 0),
                 'propertyid' => (int) $obj->propertyid,
                 'propertyref' => (string) ($obj->propertyref !== null ? $obj->propertyref : ''),
-                'tantiemes' => (int) ($obj->tantiemes !== null ? $obj->tantiemes : 0)
+                'associeid' => (int) $obj->associeid,
+                'associeref' => (string) ($obj->associeref !== null ? $obj->associeref : ''),
+                'associename' => (string) ($obj->associename !== null ? $obj->associename : '')
             );
         }
         $this->db->free($resql);
 
-        return $sums;
+        return $associes;
+    }
+
+    /**
+     * Read the ref of the fiscal class of the owner: the machine
+     * readable nature of the record (SCI_IR, SCI_IS, INDIVISION,
+     * ...), the way the Other info tab tells an indivision from
+     * an SCI.
+     *
+     * @return string|-1 The ref of the fiscal class, '' when the record carries none, -1 on query error
+     */
+    public function fetchFiscalClassRef()
+    {
+        if ((int) $this->fk_fiscal_class <= 0) {
+            return '';
+        }
+
+        $sql = "SELECT c.ref AS ref";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class c";
+        $sql .= " WHERE c.rowid = " . (int) $this->fk_fiscal_class;
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        $obj = $this->db->fetch_object($resql);
+        $ref = '';
+        if ($obj) {
+            $ref = (string) ($obj->ref !== null ? $obj->ref : '');
+        }
+        $this->db->free($resql);
+
+        return $ref;
+    }
+
+    /**
+     * Read the co-owners of the owner: one share row per holder of
+     * the record (llx_ultimateimmo_immoassociate), the owner row
+     * of every holder with its name and its bare ownership and
+     * usufruct tantiemes, the shares the denominator check of the
+     * Other info tab sums.
+     *
+     * @return array<int, array<string, int|string>>|-1 The co-owners, empty when none, -1 on query error
+     */
+    public function fetchCoOwners()
+    {
+        $coowners = array();
+
+        $sql = "SELECT a.rowid AS associateid, a.tantiemes_np AS tantiemes_np, a.tantiemes_usu AS tantiemes_usu";
+        $sql .= ", o.rowid AS ownerid, o.ref AS ownerref";
+        $sql .= ", TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS ownername";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoassociate a";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoowner o ON o.rowid = a.fk_associate";
+        $sql .= " WHERE a.fk_owner = " . (int) $this->id;
+        $sql .= " ORDER BY o.lastname, o.firstname, o.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $coowners[] = array(
+                'associateid' => (int) $obj->associateid,
+                'ownerid' => (int) $obj->ownerid,
+                'ownerref' => (string) ($obj->ownerref !== null ? $obj->ownerref : ''),
+                'ownername' => (string) ($obj->ownername !== null ? $obj->ownername : ''),
+                'tantiemes_np' => (int) ($obj->tantiemes_np !== null ? $obj->tantiemes_np : 0),
+                'tantiemes_usu' => (int) ($obj->tantiemes_usu !== null ? $obj->tantiemes_usu : 0)
+            );
+        }
+        $this->db->free($resql);
+
+        return $coowners;
+    }
+
+    /**
+     * Read the renters of the properties of the owner, one row per
+     * property and renter pair: the renter row with its name and
+     * the balance of its account (the receipts it carries minus
+     * the payments it received, the way ImmoRenter::getAccountTotals
+     * reads them), the merged properties and renters table of the
+     * card printing every renter of one property in the same cell.
+     *
+     * @return array<int, array<string, int|string|float>>|-1 The renters per property, -1 on query error
+     */
+    public function fetchPropertyRenters()
+    {
+        $renters = array();
+
+        $sql = "SELECT DISTINCT r.fk_property AS propertyid, rt.rowid AS renterid, rt.ref AS renterref";
+        $sql .= ", TRIM(CONCAT_WS(' ', rt.firstname, rt.lastname)) AS rentername";
+        $sql .= ", COALESCE((SELECT SUM(rc.total_amount) FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt rc WHERE rc.fk_renter = rt.rowid), 0)";
+        $sql .= " - COALESCE((SELECT SUM(pm.amount) FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment pm WHERE pm.fk_renter = rt.rowid), 0) AS balance";
+        $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent r";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty pr ON pr.rowid = r.fk_property";
+        $sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorenter rt ON rt.rowid = r.fk_renter";
+        $sql .= " WHERE r.fk_owner = " . (int) $this->id;
+        $sql .= " ORDER BY pr.position, pr.ref, rt.lastname, rt.firstname, rt.ref";
+
+        $resql = $this->db->query($sql);
+        if (!$resql) {
+            $this->error = $this->db->lasterror();
+            dol_syslog(__METHOD__ . ' ' . $this->error, LOG_ERR);
+            return -1;
+        }
+        while ($obj = $this->db->fetch_object($resql)) {
+            $renters[] = array(
+                'propertyid' => (int) $obj->propertyid,
+                'renterid' => (int) $obj->renterid,
+                'renterref' => (string) ($obj->renterref !== null ? $obj->renterref : ''),
+                'rentername' => (string) ($obj->rentername !== null ? $obj->rentername : ''),
+                'balance' => (float) ($obj->balance !== null ? $obj->balance : 0)
+            );
+        }
+        $this->db->free($resql);
+
+        return $renters;
     }
 
     /**
