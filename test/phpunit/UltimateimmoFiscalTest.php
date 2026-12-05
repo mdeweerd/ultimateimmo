@@ -3769,6 +3769,132 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 44 (PLAN.md): the property list keeps its main columns
+	 * on first use. The field specs read the secondary columns
+	 * visible -1 (selectable, not shown by default), the main ones
+	 * staying visible, the way the owner list already reads.
+	 *
+	 * @return void
+	 */
+	public function testPropertyListKeepsItsMainColumnsByDefault()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/class/immoproperty.class.php');
+
+		$property = new ImmoProperty($db);
+
+		$maincolumns = array('ref', 'label', 'fk_owner', 'address', 'zip', 'town', 'status');
+		foreach ($maincolumns as $key) {
+			$this->assertArrayHasKey($key, $property->fields, 'The property fields must carry the column ' . $key);
+			$this->assertSame(1, (int) $property->fields[$key]['visible'], 'The main column ' . $key . ' must read visible on the list');
+		}
+
+		$secondarycolumns = array('juridique_id', 'datebuilt', 'target', 'position', 'fk_soc', 'area', 'numroom', 'numflat', 'numdoor', 'numfloor', 'staircase', 'building', 'country_id', 'section_cadastrale', 'parcelle_cadastrale', 'num_prm_edf', 'num_internet_line');
+		foreach ($secondarycolumns as $key) {
+			$this->assertArrayHasKey($key, $property->fields, 'The property fields must carry the column ' . $key);
+			$this->assertSame(-1, (int) $property->fields[$key]['visible'], 'The secondary column ' . $key . ' must stay selectable but hidden by default');
+		}
+	}
+
+	/**
+	 * Step 47 (PLAN.md): the owner creates and links its thirdparty
+	 * from its own record. The societe reads the name and the
+	 * contact columns of the owner, the free-text societe column
+	 * never duplicating what the thirdparty carries.
+	 *
+	 * @return void
+	 */
+	public function testOwnerCreatesAndLinksItsThirdparty()
+	{
+		global $db;
+
+		dol_include_once('/societe/class/societe.class.php');
+
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-THIRDPARTY-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-THIRDPARTY-OWNER';
+		$owner->firstname = 'Thirdparty';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-thirdparty-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		// The creation of the thirdparty answers the id of the
+		// societe, the owner reads its link back.
+		$socid = $owner->createThirdparty($user);
+		$this->assertGreaterThan(0, $socid, 'The thirdparty create must succeed: ' . $owner->error . join(',', $owner->errors));
+
+		$check = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $check->fetch($ownerid), 'The owner must be fetched back');
+		$this->assertSame((int) $socid, (int) $check->fk_soc, 'The owner must carry the created thirdparty');
+
+		$soc = new Societe($db);
+		$this->assertGreaterThan(0, $soc->fetch((int) $socid), 'The societe must be fetched back');
+		$this->assertSame('Thirdparty ' . $marker . ' Proprietaire', (string) $soc->name, 'The societe must read the name of the owner');
+		$this->assertSame('1 rue du Test', (string) $soc->address, 'The societe must read the address of the owner');
+		$this->assertSame('75001', (string) $soc->zip, 'The societe must read the zip of the owner');
+		$this->assertSame('Paris', (string) $soc->town, 'The societe must read the town of the owner');
+
+		// An owner that already carries a thirdparty answers 0: the
+		// button of the card reads the same guard.
+		$this->assertSame(0, $check->createThirdparty($user), 'An owner with its thirdparty must answer 0');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 48 (PLAN.md): the valuation charts read their yearly
+	 * points and their base 100 through the pure helpers of the
+	 * engine, without any database round trip.
+	 *
+	 * @return void
+	 */
+	public function testValuationChartSeriesHelpers()
+	{
+		// The entries read their dates as Unix timestamps.
+		$entries = array(
+			array('date' => dol_mktime(0, 0, 0, 6, 15, 2020), 'value' => 100000.0),
+			array('date' => dol_mktime(0, 0, 0, 6, 15, 2022), 'value' => 120000.0)
+		);
+
+		$yearly = ImmoIfiEngine::yearlyValueSeries($entries, 2020, 2023);
+		$this->assertSame(array(2020, 2021, 2022, 2023), array_keys($yearly), 'The yearly series must carry every year of the range');
+		$this->assertSame(100000.0, $yearly[2020], 'The year of the first valuation must read it');
+		$this->assertSame(100000.0, $yearly[2021], 'A year between two valuations must read the earlier one');
+		$this->assertSame(120000.0, $yearly[2022], 'The year of the second valuation must read it');
+		$this->assertSame(120000.0, $yearly[2023], 'The years after the last valuation must keep it');
+
+		$base = ImmoIfiEngine::base100Series($yearly, 2020);
+		$this->assertSame(100.0, $base[2020], 'The reference year must read 100');
+		$this->assertSame(120.0, $base[2022], 'The base 100 must carry the relative evolution');
+		$this->assertSame(array(), ImmoIfiEngine::base100Series($yearly, 2019), 'A reference year outside the series carries no base 100');
+
+		// A series whose reference value is not positive answers
+		// empty: the base-100 chart of a property without value at
+		// the reference year does not draw.
+		$zeroentries = array(array('date' => dol_mktime(0, 0, 0, 6, 15, 2021), 'value' => 0.0));
+		$zeroyearly = ImmoIfiEngine::yearlyValueSeries($zeroentries, 2020, 2021);
+		$this->assertSame(array(), ImmoIfiEngine::base100Series($zeroyearly, 2021), 'A reference value of zero carries no base 100');
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count
