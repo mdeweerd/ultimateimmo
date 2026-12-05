@@ -4122,3 +4122,14 @@ Update history:
   a loan with its schedule, records a payment through the Pay
   form of its first period and requires the row listed and the
   period paid.
+
+- 2026-12-05: PLAN step 68, the data export and import render as
+  a setup tab (report of the maintenance chat of the same day):
+  the left menu entry ImmoDataTitle of the descriptor only writes
+  itself at the first activation of the module, so the instances
+  activated earlier never saw the page; the admin tab bar built
+  by ultimateimmoAdminPrepareHead gains its data entry towards
+  admin/immodata.php (between the dictionary and the about tabs)
+  and the data page itself prints the tab bar with its data tab
+  selected, the page smoke that already walks it keeping the bar
+  under check.

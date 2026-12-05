@@ -678,3 +678,15 @@ Step 67. The schedule page records the payments of its loan
   schedule lines do, and the page smoke seeds a loan with its
   schedule, records a payment through the Pay form of its first
   period and requires the row listed and the period paid.
+
+Step 68. The data export and import render as a setup tab (report
+  of the maintenance chat of the 2026-12-05): the left menu entry
+  ImmoDataTitle of the descriptor only writes itself at the first
+  activation of the module, so the instances activated earlier
+  never saw the export and the import; the admin tab bar built by
+  ultimateimmoAdminPrepareHead gains its data entry towards
+  admin/immodata.php between the dictionary and the about tabs,
+  and the data page itself now includes the lib, prints its title
+  through load_fiche_titre and renders the tab bar through
+  dol_get_fiche_head with its data tab selected, so the page
+  smoke that already walks it keeps the bar under check.
