@@ -708,7 +708,10 @@ class ImmoRent extends CommonObject
 			}
 		}
 
-		$modelpath = "ultimateimmo/core/modules/ultimateimmo/pdf/";
+		// The templates of the module live in the doc directory: the
+		// receipt generator and the admin specimen already read it,
+		// the pdf directory holds stale copies of the same classes.
+		$modelpath = "ultimateimmo/core/modules/ultimateimmo/doc/";
 
 		return $this->commonGenerateDocument($modelpath, $modele, $outputlangs, $hidedetails, $hidedesc, $hideref, $moreparams);
 	}

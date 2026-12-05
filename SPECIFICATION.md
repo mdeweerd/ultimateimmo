@@ -4558,3 +4558,13 @@ Update history:
   occurrences to zero through the twenty-two fix batches, the
   phpstan baseline stayed untouched, and the todo entry of the
   step ticks.
+
+- 2026-12-05: the lease and receipt templates answer one
+  directory (task of the maintenance chat of the 2026-12-05): the
+  module carried two divergent copies of its quittance and bail
+  templates, the doc directory holding the maintained files the
+  receipt generator and the admin specimen read, the pdf directory
+  holding stale copies only the broken dedicated actions loaded;
+  the lease generator and the pdf helpers now read the doc
+  directory and the stale copies disappear, so one template
+  answers one document whatever button builds it.
