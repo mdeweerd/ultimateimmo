@@ -1724,6 +1724,12 @@ makes it possible.
       seeds a loan with its schedule, records a payment through
       the Pay form of its first period and requires the row listed
       and the period paid.
+- [x] Step 68, the data export and import render as a setup tab:
+      the admin tab bar of the module gains its data entry towards
+      admin/immodata.php (the left menu entry of the descriptor
+      only writes itself at the first activation, so the instances
+      activated earlier never saw it), and the data page itself
+      prints the tab bar with its data tab selected.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

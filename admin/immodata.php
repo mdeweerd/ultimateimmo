@@ -35,6 +35,9 @@ require_once __DIR__ . '/../core/bootstrap.php';
 
 dol_include_once('/ultimateimmo/class/immodata.class.php');
 
+// The admin tab bar of the module builds through its lib
+require_once __DIR__ . '/../lib/ultimateimmo.lib.php';
+
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
 
@@ -120,7 +123,14 @@ if ($action == 'import' && $permissiontodata && GETPOST('token', 'alpha') == new
 
 $title = $langs->trans("ImmoDataTitle");
 llxHeader('', $title);
-print load_fiche_titre($title);
+print load_fiche_titre($title, '', 'ultimateimmo@ultimateimmo');
+
+// The data page renders as one of the module setup tabs, so the
+// export and the import stay reachable even when the left menu
+// entry of the descriptor never wrote itself (the instances
+// activated before the entry existed).
+$head = ultimateimmoAdminPrepareHead();
+print dol_get_fiche_head($head, 'data', '', 0, 'ultimateimmo@ultimateimmo');
 
 // What the transfer covers and what it asks.
 print '<div class="opacitymedium">' . $langs->trans("ImmoDataIntro") . '</div>';
