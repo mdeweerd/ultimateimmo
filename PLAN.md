@@ -357,6 +357,16 @@ previous head), the crawl of the smoke asserting the selected
 option of the seeded owner.
 Smoke: the declarations walk requires its owner preselection.
 
+Step 46. The CI walks the memo hook (TODO request #47 of
+demandes.md). The activation script enables modQuickMemo on the
+covered 24 (the module class file gates it, the 20 series shipping
+none) and grants its rights to the CI user, so the page smoke
+reads the module pages with the memo hook of the footer live, the
+create GET of the preadcharges card among them (the inventory
+already carried the URL).
+CI: a green matrix with the hook live leaves the ImmoCost fatal
+to the two-realpath deployment behind the report.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

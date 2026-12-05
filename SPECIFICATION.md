@@ -171,10 +171,15 @@ baselines, the smoke and the functional test. Pages excluded from
 the smoke are listed in `.ci/smoke-pages.txt` with the reason in
 comment.
 
-- Fatal "Cannot declare class ImmoCost, because the name is
+- The fatal "Cannot declare class ImmoCost, because the name is
   already in use" on `cost/immopreadcharges_card.php?action=create`
-  (double class inclusion through the `quickmemo` hook): to fix,
-  with a smoke case (request #47 of demandes.md).
+  reads closed on the module side (request #47 of demandes.md): the
+  inclusions go through dol_include_once and the bootstrap stays
+  idempotent, the smoke inventory walks the ?action=create GET, and
+  the CI activation enables modQuickMemo on the covered 24 with its
+  rights granted to the CI user, so the walk runs the memo hook
+  live; a green matrix leaves the fatal to the two-realpath
+  deployment of the report, the class of case 48 in TODO.md.
 - Audit pending of the commit range `5f8dc6a..e05fbc0` on
   `receipt/immoreceipt_card.php`: report every removed line and
   its role, flag anything over-deleted (request #71 of
@@ -3356,3 +3361,12 @@ Update history:
   Admin entry last (#112) and the fk_owner preselection itself
   were already true at the previous head; their backlog cases
   close checked.
+
+- 2026-12-05: the CI walks the memo hook (#47 of demandes.md): the
+  activation script enables modQuickMemo on the covered 24 (the
+  module class file gates it) and grants its rights to the CI user,
+  so the page smoke reads the module pages with the memo hook of
+  the footer live, the create GET of the preadcharges card among
+  them (PLAN step 46); the Known defects entry of the ImmoCost
+  fatal closes on the module side, a green matrix leaving the
+  fatal to the two-realpath deployment of the report.
