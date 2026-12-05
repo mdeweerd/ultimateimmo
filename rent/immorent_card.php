@@ -100,25 +100,6 @@ if ($reshook < 0) setEventMessages($hookmanager->error, $hookmanager->errors, 'e
 if (empty($reshook)) {
 	$error = 0;
 
-	/**
-	 * Action generate bail
-	 */
-	if ($action == 'bail_vide') {
-		// Define output language
-		$outputlangs = $langs;
-
-		$file = 'bail_vide_' . $id . '.pdf';
-
-		$result = ultimateimmo_pdf_create($db, (int) $id, '', 'bail_vide', $outputlangs, $file);
-
-		if ($result > 0) {
-			header("Location: " . $_SERVER['PHP_SELF'] . '?id=' . $id);
-			exit();
-		} else {
-			setEventMessages($langs->trans("ErrorFieldRequired"), null, 'errors');
-		}
-	}
-
 	$permissiontoadd = $user->rights->ultimateimmo->write;
 	$permissiontodelete = $user->rights->ultimateimmo->delete;
 	$backurlforlist = dol_buildpath('/ultimateimmo/rent/immorent_list.php', 1);
@@ -621,19 +602,6 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print "</form>\n";
 	}
 
-	/*if (is_file($conf->ultimateimmo->dir_output . '/rent/bail_vide' . $id . '.pdf'))
-	{
-		print '&nbsp';
-		print '<table class="border" width="100%">';
-		print '<tr class="liste_titre"><td colspan=3>' . $langs->trans("LinkedDocuments") . '</td></tr>';
-		// afficher
-		$legende = $langs->trans("Ouvrir");
-		print '<tr><td width="200" class="center">' . $langs->trans("EmptyHousing") . '</td><td> ';
-		print '<a href="' . DOL_URL_ROOT . '/document.php?modulepart=ultimateimmo&file=rent/bail_vide' . $id . '.pdf" alt="' . $legende . '" title="' . $legende . '">';
-		print '<img src="' . DOL_URL_ROOT . '/theme/' . $conf->theme . '/img/pdf2.png" border="0" class="absmiddle" hspace="2px" ></a>';
-		print '</td></tr></table>';
-	}*/
-
 	print '</div>';
 
 
@@ -689,7 +657,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		$urlsource = $_SERVER["PHP_SELF"] . "?id=" . $object->id;
 		$genallowed = $permissiontoread;	// If you can read, you can build the PDF to read content
 		$delallowed = $permissiontodelete;	// If you can create/edit, you can remove a file on card
-		print $formfile->showdocuments('ultimateimmo', $relativepath, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 48, 0, '', '', '', $soc->default_lang, '', $object);
+		print $formfile->showdocuments('ultimateimmo:bail', $relativepath, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 48, 0, '', '', '', $soc->default_lang, '', $object);
 
 		// Show links to link elements
 		$linktoelem = $form->showLinkToObjectBlock($object, null, array('immorent'));

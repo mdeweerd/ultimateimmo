@@ -242,46 +242,6 @@ if (empty($reshook)) {
 		}
 	}
 
-	/**
-	 * Action generate quittance
-	 */
-	if ($action == 'quittance') {
-		// Define output language
-		$outputlangs = $langs;
-
-		$file = 'quittance_' . $id . '.pdf';
-
-		$result = ultimateimmo_pdf_create($db, (int) $id, '', 'quittance', $outputlangs, $file);
-
-		//$result = generateDocument( 'quittance', $outputlangs,0,0,0,null);
-
-		if ($result > 0) {
-			header("Location: " . $_SERVER['PHP_SELF'] . '?id=' . $id);
-			exit();
-		} else {
-			setEventMessages($langs->trans("ErrorFieldRequired"), null, 'errors');
-		}
-	}
-
-	/**
-	 * Action generate charge locative
-	 */
-	if ($action == 'chargeloc') {
-		// Define output language
-		$outputlangs = $langs;
-
-		$file = 'chargeloc_' . $id . '.pdf';
-
-		$result = ultimateimmo_pdf_create($db, (int) $id, '', 'chargeloc', $outputlangs, $file);
-
-		if ($result > 0) {
-			header("Location: " . $_SERVER['PHP_SELF'] . '?id=' . $id);
-			exit();
-		} else {
-			setEventMessages($langs->trans("ErrorFieldRequired"), null, 'errors');
-		}
-	}
-
 	$error = 0;
 
 	$backurlforlist = dol_buildpath('/ultimateimmo/receipt/immoreceipt_list.php', 1);
@@ -499,22 +459,6 @@ if (empty($reshook)) {
 	// Action to build doc
 	include DOL_DOCUMENT_ROOT . '/core/actions_builddoc.inc.php';
 
-	// Build doc
-	if ($action == 'builddoc' && $permissiontoadd) {
-		// Save last template used to generate document
-		if (GETPOST('model', 'alpha')) $object->setDocModel($user, GETPOST('model', 'alpha'));
-
-		$outputlangs = $langs;
-		if (GETPOST('lang_id', 'aZ09')) {
-			$outputlangs = new Translate("", $conf);
-			$outputlangs->setDefaultLang(GETPOST('lang_id', 'aZ09'));
-		}
-		$result = $object->generateDocument($object->model_pdf, $outputlangs);
-		if ($result <= 0) {
-			setEventMessages($object->error, $object->errors, 'errors');
-			$action = '';
-		}
-	}
 
 	if ($action == 'set_thirdparty' && $permissiontoadd) {
 		$object->setValueFrom('fk_soc', GETPOSTINT('fk_soc'), '', '', 'date', '', $user, 'IMMORECEIPT_MODIFY');
@@ -1386,17 +1330,6 @@ $remaintopay = $object->total_amount - $object->getSommePaiement();
 		print "</form>\n";
 	}
 
-	if (is_file($conf->ultimateimmo->dir_output . '/receipt/quittance_' . $id . '.pdf')) {
-		print '&nbsp';
-		print '<table class="border" width="100%">';
-		print '<tr class="liste_titre"><td colspan=3>' . $langs->trans("LinkedDocuments") . '</td></tr>';
-		// afficher
-		$legende = $langs->trans("Ouvrir");
-		print '<tr><td width="200" class="center">' . $langs->trans("Quittance") . '</td><td> ';
-		print '<a href="' . DOL_URL_ROOT . '/document.php?modulepart=ultimateimmo&file=quittance_' . $id . '.pdf" alt="' . $legende . '" title="' . $legende . '">';
-		print '<img src="' . DOL_URL_ROOT . '/theme/' . $conf->theme . '/img/pdf2.png" border="0" class="absmiddle" hspace="2px" ></a>';
-		print '</td></tr></table>';
-	}
 
 	print '</div>';
 
@@ -1491,7 +1424,7 @@ $remaintopay = $object->total_amount - $object->getSommePaiement();
 		// The object travels to showdocuments: the core lists the
 		// files of the record through its table element (the
 		// warning of files.lib.php on a null object).
-		print $formfile->showdocuments('ultimateimmo', 'receipt/' . $objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang, '', $object);
+		print $formfile->showdocuments('ultimateimmo:quittance', 'receipt/' . $objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang, '', $object);
 
 		// Show links to link elements
 		$linktoelem = $form->showLinkToObjectBlock($object, null, array('immoreceipt'));

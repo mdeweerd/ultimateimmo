@@ -858,7 +858,10 @@ if ($action == 'createall') {
 
 		$object->sqlquerymassgen = $sql;
 
-		$result = $object->generateDocument('etatpaiement:etatpaiement_'.dol_sanitizeFileName(dol_print_date(dol_now())), $outputlangs);
+		// The core refuses a template filename inside the model
+		// name (BadDirForTemplateFile), so the call passes the
+		// family template alone.
+		$result = $object->generateDocument('etatpaiement', $outputlangs);
 		if ($result <= 0)
 		{
 			setEventMessages($object->error, $object->errors, 'errors');
