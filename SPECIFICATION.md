@@ -4351,3 +4351,11 @@ Update history:
   entity variables, and the CI section gains the bullet of the
   sql fix conventions; the findings of the batch leave the phan
   baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the second fix batch protects the
+  meter and type class queries (task of the maintenance chat of
+  the 2026-12-05): the compteur, compteur_type, indice,
+  spreadzone, property_type and renter_type classes carry the
+  sanitize of their filtermode implode and the ((int)) casts of
+  their rowid, id and entity variables; the batch leaves the
+  phan baseline at its next placeholder dance.
