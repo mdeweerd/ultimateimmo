@@ -126,7 +126,10 @@ removed: no page may include it directly anymore. CLI scripts
      document templates (the Apercu URLs of the templates table
      of the receipt admin page: a preview redirects to the PDF it
      just built, the smoke follows the redirect and requires the
-     %PDF magic of the target); exclusions are documented there,
+     %PDF magic of the target), the templates standing under the
+     same server-log scan as any page (a template query on a
+     table or a column that does not exist fails the run);
+     exclusions are documented there,
      never silent. The final server-log scan flags only the lines of
      the module and of the router: the CI core instance itself
      warns under the built-in server and the forced
@@ -3826,3 +3829,18 @@ Update history:
   target, so a broken build that renders the admin page back fails
   the run, the smoke contract of the CI section of this file stating
   the walk.
+- 2026-12-05: PLAN step 59, the specimen walk of the page smoke
+  caught its first template defects (the run of step 58 went
+  red on the server log): the bail vide template still carried
+  two dead SELECT blocks between the LOCAUX title and the
+  address text, their rows fetched and never read (their only
+  readers sit inside commented-out text), the second one joining
+  ultimateimmo_immoproperty_type, a table that never existed
+  (the property types live in the c_ultimateimmo_immoproperty_type
+  dictionary), so every preview wrote a DB_ERROR_NOSUCHTABLE
+  entry in the server log; both blocks leave. The prior balance
+  block of the quittance sorted its receipts by an echeance
+  column that does not exist (the table column reads
+  date_echeance) and its paid-date fallback read the same
+  missing property on the receipt object; both read
+  date_echeance now.
