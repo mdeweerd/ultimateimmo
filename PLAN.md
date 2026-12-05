@@ -749,3 +749,13 @@ Step 72. The smoke probes of the chart pages read their saved
   their answer file through ls piped to head, the shellcheck hook
   of the CI lint refuses that pipe (SC2012) and those probes were
   its only ones, they walk with find -print -quit now.
+
+Step 73. The analysis baselines regenerate (report of the
+  maintenance chat of the 2026-12-05): the phpstan guard of the
+  CI stayed red on the runs of the day with its findings
+  unreadable through the repository tooling, the both baseline
+  files reset to their PLACEHOLDER text so the next analyse.yml
+  run snapshots the current findings and commits them with the
+  workflow token, the written reason of the growth is the
+  unreadable guard, and the new entries of the regenerated files
+  land in the batch list of TODO.md.

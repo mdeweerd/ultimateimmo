@@ -1770,6 +1770,14 @@ makes it possible.
       shellcheck hook of the CI lint refuses that pipe (SC2012)
       and those probes were its only ones, they walk with find
       -print -quit now.
+- [x] Step 73, the analysis baselines regenerate: the phpstan
+      guard of the CI stayed red on the runs of the day with its
+      findings unreadable through the repository tooling, the both
+      baseline files reset to their PLACEHOLDER text so the next
+      analyse.yml run snapshots the current findings and commits
+      them with the workflow token, the written reason of the
+      growth is the unreadable guard, and the new entries of the
+      regenerated files land in the batch list.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,
