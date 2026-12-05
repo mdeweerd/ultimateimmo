@@ -1190,7 +1190,11 @@ payments of the account).
   renter without societe behind the two reported warnings, then
   the payment list of the receipt card reading ref and
   num_paiement columns its SELECT never selected on a paid
-  receipt, the list selecting them now).
+  receipt, the list selecting them now), and the documents card
+  of the renter guards its thirdparty read before it links the
+  other rents of the societe (the banner read the id of a null
+  thirdparty, the warning the user saw on the renter of the demo
+  carrying no societe).
 - Dictionaries page: the dictionaries page reads its dictionaries
   only: the admin tab bar of the module and its lib include
   leave dict.php, the admin head of the lib keeping its dict tab
@@ -1200,8 +1204,9 @@ payments of the account).
   chain of its property (a renter without any thirdparty, its
   lease, one paid receipt, one payment and one meter, every row
   wiped and rebuilt with the UITESTBUTTON marker), prints the ids
-  of the chain, and the page smoke opens the cards of the chain
-  and the note pages of the meter and the building with their
+  of the chain, and the page smoke opens the cards of the chain,
+  the documents page of the renter and the note pages of the
+  meter and the building with their
   id, so the walk reads the paths a fetched record runs and the
   guards above stay visible when they leave.
 
@@ -4019,3 +4024,12 @@ Update history:
   two loans on the commercial building (no computed line stored,
   the asserted fiscal figures reading the receipts, the costs
   and the stored schedules only).
+
+- 2026-12-05: PLAN step 63, the documents card of the renter
+  answers on a renter without thirdparty (report of the
+  maintenance chat of the same day): its banner reads the
+  thirdparty through the object guard before it links the other
+  rents (the page read the id of a null societe, the warning the
+  user saw on the renter of the demo), and the seeded card walk
+  opens the documents page of its renter, so the guard stays
+  visible when it leaves.
