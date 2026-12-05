@@ -405,7 +405,7 @@ $disable_delete = 0;
 $sql = 'SELECT d.rowid as recid, d.paye, d.total_amount as d_amount, pd.amount, d.ref';
 $sql.= ' FROM '.MAIN_DB_PREFIX.'ultimateimmo_immopayment as pd,'.MAIN_DB_PREFIX.'ultimateimmo_immoreceipt as d';
 $sql.= ' WHERE pd.fk_receipt = d.rowid';
-$sql.= ' AND d.entity = '.$conf->entity;
+$sql.= ' AND d.entity = '.((int) $conf->entity);
 $sql.= ' AND pd.rowid = '.(int) $id;
 
 dol_syslog("dol_buildpath('/ultimateimmo/receipt/payment/card.php',1)", LOG_DEBUG);

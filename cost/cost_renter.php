@@ -88,7 +88,7 @@ print '<td align="right"><b>'.$langs->trans("Total").'</b></td></tr>';
 $sql = 'SELECT ii.label AS nom_immeuble';
 foreach( $months_list as $month_num => $month_name )
 {
-	$sql .= ', ROUND(SUM(case when MONTH(lo.date_echeance)='.$month_num.' then lo.chargesamount else 0 end),2) AS month_'.$month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(lo.date_echeance)='.((int) $month_num).' then lo.chargesamount else 0 end),2) AS month_'.((int) $month_num);
 }
 $sql .= ' FROM ' . MAIN_DB_PREFIX . 'ultimateimmo_immoreceipt as lo';
 $sql .= ' , ' . MAIN_DB_PREFIX . 'ultimateimmo_immoproperty as ll';
@@ -145,7 +145,7 @@ print '<td align="right"><b>'.$langs->trans("Total").'</b></td></tr>';
 $sql = "SELECT ii.label AS nom_immeuble";
 foreach( $months_list as $month_num => $month_name )
 {
-	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)='.$month_num.' then ic.amount else 0 end),2) AS month_'.$month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)='.((int) $month_num).' then ic.amount else 0 end),2) AS month_'.((int) $month_num);
 }
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as ic";
 $sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type as it";
@@ -198,7 +198,7 @@ $value_array=array();
 $sql = "SELECT ii.label AS nom_immeuble";
 foreach( $months_list as $month_num => $month_name )
 {
-	$sql .= ', ROUND(SUM(case when MONTH(lo.date_echeance)='.$month_num.' then lo.chargesamount else 0 end),2) AS month_'.$month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(lo.date_echeance)='.((int) $month_num).' then lo.chargesamount else 0 end),2) AS month_'.((int) $month_num);
 }
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as lo";
 $sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as ll";
@@ -214,7 +214,7 @@ $resqlencaissement = $db->query ( $sql );
 $sql = "SELECT ii.label AS nom_immeuble";
 foreach( $months_list as $month_num => $month_name )
 {
-	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)='.$month_num.' then ic.amount else 0 end),2) AS month_'.$month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)='.((int) $month_num).' then ic.amount else 0 end),2) AS month_'.((int) $month_num);
 }
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as ic";
 $sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type as it";
