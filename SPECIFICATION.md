@@ -638,6 +638,18 @@ a parallel accounting.
   the loan removes its payments with its schedule lines, and a
   PHPUnit case records a payment against a line and a standalone
   penalty, corrects the suggested split and reads the rows back.
+- Loan payment flow: the schedule page records the payments: the
+  Pay button of an unpaid period opens the payment form prefilled
+  with the date and the split of the period (the amounts stay a
+  suggestion the user corrects before the record, the paid total
+  may differ from the called amounts), the Record a payment
+  button opens the same form empty for a standalone payment, the
+  periods read their paid status from the payments that record
+  themselves against them, the payments table below renders the
+  stored rows with their totals and edits or deletes in place the
+  way the schedule lines do, and the page smoke seeds a loan with
+  its schedule, records a payment through the Pay form of its
+  first period and requires the row listed and the period paid.
 - Amortissement: a property-level register (acquisition price
   net of fees, land and building split, start date, option
   record, yearly deduction) driven by the year profile; the
@@ -4095,3 +4107,18 @@ Update history:
   lines, and a PHPUnit case records a payment against a line and
   a standalone penalty, corrects the suggested split and reads
   the rows back.
+
+- 2026-12-05: PLAN step 67, the schedule page records the payments
+  of its loan (report of the maintenance chat of the same day):
+  the Pay button of an unpaid period opens the payment form
+  prefilled with the date and the split of the period (the
+  amounts stay a suggestion the user corrects before the record,
+  the paid total may differ from the called amounts), the Record
+  a payment button opens the same form empty for a standalone
+  payment, the periods read their paid status from the payments
+  that record themselves against them, the payments table below
+  renders the stored rows with their totals and edits or deletes
+  in place the way the schedule lines do, and the page smoke seeds
+  a loan with its schedule, records a payment through the Pay
+  form of its first period and requires the row listed and the
+  period paid.
