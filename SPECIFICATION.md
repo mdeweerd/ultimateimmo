@@ -117,6 +117,29 @@ removed: no page may include it directly anymore. CLI scripts
   triggers another run. A green branch guarantees the regenerated
   baselines can only shrink: the analysis fails on any finding
   the old baselines did not already cover.
+- The phan job of `analyse.yml` also loads the two Dolibarr phan
+  plugins, byte-identical copies of the core
+  `dev/tools/phan/plugins/` under `.phan/plugins/`:
+  `ParamMatchRegexPlugin` (the argument values of GETPOST,
+  sanitizeVal, checkVal, dol_now, dol_mktime, dol_print_date,
+  GETPOSTFLOAT, price2num, ExtraFields::addExtraField and
+  isModEnabled) and `SqlInjectionPlugin` (the unescaped variables
+  of the `$sql` / `$sql_*` assignations), both through the
+  `plugins` key of `.phan/config.php` with their `plugin_config`
+  rules copied from the core config (the module name regex
+  carrying `ultimateimmo` beside the core names). The pair
+  requires Phan >= 5.9 (the `Config::toArray()` of the sql
+  plugin), satisfied by the `phan.phar` latest the workflow
+  already downloads; the requirement is documented in the header
+  of `.phan/config.php`. Their new issue codes (SqlInjection,
+  GetPostUnknownSanitizeType, UnknownSanitizeType,
+  UnknownCheckValSanitizeType, UnknownModuleName,
+  DeprecatedModuleName, UnknownExtrafieldTypeBack,
+  InvalidDolNowArgument, InvalidDolMktimeArgument,
+  InvalidGetPostFloatRounding, InvalidPrice2NumRounding) follow
+  the baseline rule above: the findings fixed per theme, the
+  baseline regenerating through the placeholder dance.
+
 - `test.yml`: Dolibarr 20.0.4 / 24.0.4 matrix (MariaDB 11.4, demo
   instance retagged by `install/step5.php`, `conf.php` with forced
   authentication), then in order:
@@ -4262,3 +4285,24 @@ Update history:
   carries the new suppressions of the demo fiscal creation, the
   associate create and the pagefoot calls of the three
   templates.
+
+- 2026-12-05: PLAN step 75, the phan analysis loads the two
+  Dolibarr plugins (task of the maintenance chat of the
+  2026-12-05): the ParamMatchRegexPlugin (7434 bytes) and the
+  SqlInjectionPlugin (83208 bytes) of the core dev/tools/phan
+  land under .phan/plugins/ as byte-identical copies verified
+  against the source after the push, .phan/config.php gains the
+  plugins and plugin_config keys (the rules copied verbatim from
+  the core config, the module name regex carrying ultimateimmo,
+  dol_print_date keeping the core regex without tzref, the
+  24.0.4 signature of the function accepting no tzref) and
+  documents in its header the Phan >= 5.9 requirement of the
+  pair (the PluginV3 API and the Config::toArray of the sql
+  plugin), and the phan baseline resets to its placeholder so
+  the next analyse.yml run snapshots the findings the two
+  plugins add on the module code (the expected codes:
+  SqlInjection, GetPostUnknownSanitizeType, UnknownSanitizeType,
+  UnknownCheckValSanitizeType, UnknownModuleName,
+  DeprecatedModuleName, UnknownExtrafieldTypeBack,
+  InvalidDolNowArgument, InvalidDolMktimeArgument,
+  InvalidGetPostFloatRounding, InvalidPrice2NumRounding).
