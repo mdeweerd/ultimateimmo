@@ -19,17 +19,20 @@
  *  \file       immoowner_otherinfo.php
  *  \ingroup    ultimateimmo
  *  \brief      Page of the Other info tab of the owner: the
- *              associates of its properties (the copropriete lots
- *              the other owners carry on them), their add, their
- *              removal and the check of their tantiemes sum
- *              (SPECIFICATION.md, The associates of the owner
- *              section).
+ *              co-owners of the record (the SCI or the indivision
+ *              the owner stands for), their bare ownership and
+ *              usufruct tantiemes, their add (an existing owner or
+ *              a holder that exists nowhere yet, under the + of
+ *              the form), their edit, their removal and the
+ *              denominator check of their shares (SPECIFICATION.md,
+ *              The co-owners of the owner section).
  */
 
 // Load Dolibarr environment through the bootstrap of the module
 require_once __DIR__ . '/../core/bootstrap.php';
 
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
+dol_include_once('/ultimateimmo/class/immoassociate.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
 dol_include_once('/ultimateimmo/lib/immoowner.lib.php');
 
@@ -40,7 +43,7 @@ $langs->loadLangs(array("ultimateimmo@ultimateimmo", "companies", "other"));
 $id = GETPOSTINT('id');
 $action = GETPOST('action', 'alpha');
 $confirm = GETPOST('confirm', 'alpha');
-$lotid = GETPOSTINT('lotid');
+$coownerid = GETPOSTINT('coownerid');
 
 // Initialize technical objects
 $object = new ImmoOwner($db);
@@ -68,86 +71,196 @@ if ($reshook < 0) {
 }
 
 if (empty($reshook) && $object->id > 0) {
-	// The add of an associate: one copropriete lot of another
-	// owner on one property of the record, asked by the form
-	// under the associates table.
-	if ($action == 'addassocie' && $permissiontoadd && GETPOST('token', 'alpha') == newToken()) {
-		$propertyid = GETPOSTINT('propertyid');
-		$associeid = GETPOSTINT('associeid');
-		$tantiemes = GETPOSTINT('tantiemes');
+	// The fiscal class of the record opens the section: the co-owner
+	// detail answers a record whose nature reads (SCI, indivision,
+	// ...), the guards below read it once for every action.
+	$classref = $object->fetchFiscalClassRef();
+	if ($classref === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$classref = '';
+	}
+
+	// The add of a co-owner: an existing owner becomes a holder of
+	// the record, the usufruct of its share defaulting to its bare
+	// ownership.
+	if ($action == 'addcoowner' && $permissiontoadd && GETPOST('token', 'alpha') == newToken()) {
+		$newownerid = GETPOSTINT('ownerid');
+		$tantiemesnp = GETPOSTINT('tantiemes_np');
+		$tantiemesusuraw = GETPOST('tantiemes_usu', 'alphanohtml');
 
 		$error = 0;
 
-		// The property must belong to the record and the
-		// associate must be another owner.
-		$propertyids = array();
-		$properties = $object->fetchProperties();
-		if ($properties === -1) {
-			setEventMessages($object->error, $object->errors, 'errors');
+		if ($classref === '') {
+			setEventMessages($langs->trans("ImmoOwnerCoOwnersNeedType"), null, 'errors');
 			$error++;
-		} else {
-			foreach ($properties as $property) {
-				$propertyids[] = (int) $property['propertyid'];
+		}
+		$newowner = new ImmoOwner($db);
+		if ($newownerid <= 0 || $newownerid == (int) $object->id || $newowner->fetch($newownerid) <= 0) {
+			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoOwnerCoOwner")), null, 'errors');
+			$error++;
+		}
+		if ($tantiemesnp <= 0) {
+			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoOwnerCoOwnersNp")), null, 'errors');
+			$error++;
+		}
+		// A holder reads one share only.
+		$sqlcount = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoassociate";
+		$sqlcount .= " WHERE fk_owner = " . (int) $object->id . " AND fk_associate = " . (int) $newownerid;
+		$alreadycoowner = 0;
+		$resqlcount = $db->query($sqlcount);
+		if ($resqlcount) {
+			$objcount = $db->fetch_object($resqlcount);
+			if ($objcount) {
+				$alreadycoowner = (int) $objcount->nb;
 			}
+			$db->free($resqlcount);
 		}
-		if (!in_array($propertyid, $propertyids, true)) {
-			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoProperty")), null, 'errors');
-			$error++;
-		}
-		if ($associeid <= 0 || $associeid == (int) $object->id) {
-			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoOwner")), null, 'errors');
-			$error++;
-		}
-		if ($tantiemes <= 0) {
-			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoCoproLotTantiemes")), null, 'errors');
+		if ($alreadycoowner > 0) {
+			setEventMessages($langs->trans("ImmoOwnerCoOwnerExists"), null, 'errors');
 			$error++;
 		}
 
 		if (!$error) {
-			// The label of the lot reads the name of the associate,
-			// the ref defaults to the rowid the way the class does.
-			$associe = new ImmoOwner($db);
-			$associe->fetch($associeid);
-			$lot = new ImmoCoproLot($db);
-			$lot->label = trim(((string) $associe->firstname) . ' ' . ((string) $associe->lastname));
-			$lot->fk_property = $propertyid;
-			$lot->fk_owner = $associeid;
-			$lot->tantiemes = $tantiemes;
-			$lot->status = 1;
-			$lotid = $lot->create($user);
-			if (!$lotid || $lotid < 0) {
-				setEventMessages($lot->error, $lot->errors, 'errors');
+			$associate = new ImmoAssociate($db);
+			$associate->fk_owner = (int) $object->id;
+			$associate->fk_associate = (int) $newownerid;
+			$associate->tantiemes_np = $tantiemesnp;
+			$associate->tantiemes_usu = $tantiemesusuraw !== '' ? (int) $tantiemesusuraw : $tantiemesnp;
+			$associate->status = 1;
+			$associateid = $associate->create($user);
+			if (!$associateid || $associateid < 0) {
+				setEventMessages($associate->error, $associate->errors, 'errors');
 			} else {
-				setEventMessages($langs->trans("ImmoOwnerAssocieAdded"), null);
+				setEventMessages($langs->trans("ImmoOwnerCoOwnerAdded"), null);
 			}
 		}
 		header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $object->id);
 		exit;
 	}
 
-	// The removal of an associate, confirmed by its dialog: the
-	// lot must sit on one property of the record.
-	if ($action == 'confirm_deleteassocie' && $permissiontodelete && $confirm == 'yes' && $lotid > 0) {
-		$lot = new ImmoCoproLot($db);
-		if ($lot->fetch($lotid) <= 0) {
-			setEventMessages($langs->trans("RecordNotFound"), null, 'errors');
-		} else {
-			$propertyids = array();
-			$properties = $object->fetchProperties();
-			if ($properties === -1) {
-				$properties = array();
-			}
-			foreach ($properties as $property) {
-				$propertyids[] = (int) $property['propertyid'];
-			}
-			if (!in_array((int) $lot->fk_property, $propertyids, true)) {
-				accessforbidden();
-			}
-			$result = $lot->delete($user);
-			if ($result <= 0) {
-				setEventMessages($lot->error, $lot->errors, 'errors');
+	// The creation of a holder that exists nowhere yet: the + of the
+	// add form opens a short record of a natural person, its owner
+	// row and its share written in one go.
+	if ($action == 'createcoowner' && $permissiontoadd && GETPOST('token', 'alpha') == newToken()) {
+		$firstname = trim(GETPOST('firstname', 'alphanohtml'));
+		$lastname = trim(GETPOST('lastname', 'alphanohtml'));
+		$tantiemesnp = GETPOSTINT('tantiemes_np');
+		$tantiemesusuraw = GETPOST('tantiemes_usu', 'alphanohtml');
+
+		$error = 0;
+
+		if ($classref === '') {
+			setEventMessages($langs->trans("ImmoOwnerCoOwnersNeedType"), null, 'errors');
+			$error++;
+		}
+		if ($lastname === '') {
+			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("Lastname")), null, 'errors');
+			$error++;
+		}
+		if ($tantiemesnp <= 0) {
+			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoOwnerCoOwnersNp")), null, 'errors');
+			$error++;
+		}
+
+		if (!$error) {
+			// The owner row of the holder: the ref defaults to the
+			// rowid the way the objects of the fiscal lot do.
+			$newowner = new ImmoOwner($db);
+			$newowner->ref = '(PROV)';
+			$newowner->civility_id = 0;
+			$newowner->firstname = $firstname;
+			$newowner->lastname = $lastname;
+			$newowner->email = '';
+			$newowner->status = 1;
+			$newownerid = $newowner->create($user);
+			if (!$newownerid || $newownerid < 0) {
+				setEventMessages($newowner->error, $newowner->errors, 'errors');
+				$error++;
 			} else {
-				setEventMessages($langs->trans("ImmoOwnerAssocieDeleted"), null);
+				$newowner->ref = (string) $newownerid;
+				if ($newowner->update($user) <= 0) {
+					setEventMessages($newowner->error, $newowner->errors, 'errors');
+					$error++;
+				}
+			}
+
+			if (!$error) {
+				$associate = new ImmoAssociate($db);
+				$associate->fk_owner = (int) $object->id;
+				$associate->fk_associate = (int) $newownerid;
+				$associate->tantiemes_np = $tantiemesnp;
+				$associate->tantiemes_usu = $tantiemesusuraw !== '' ? (int) $tantiemesusuraw : $tantiemesnp;
+				$associate->status = 1;
+				$associateid = $associate->create($user);
+				if (!$associateid || $associateid < 0) {
+					setEventMessages($associate->error, $associate->errors, 'errors');
+				} else {
+					setEventMessages($langs->trans("ImmoOwnerCoOwnerAdded"), null);
+				}
+			}
+		}
+		header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $object->id);
+		exit;
+	}
+
+	// The edit of the shares of a holder: the two tantiemes inputs of
+	// its row, the usufruct empty reading the bare ownership back.
+	if ($action == 'updatecoowner' && $permissiontoadd && GETPOST('token', 'alpha') == newToken()) {
+		$tantiemesnp = GETPOSTINT('tantiemes_np');
+		$tantiemesusuraw = GETPOST('tantiemes_usu', 'alphanohtml');
+
+		$associate = new ImmoAssociate($db);
+		if ($coownerid <= 0 || $associate->fetch($coownerid) <= 0) {
+			setEventMessages($langs->trans("RecordNotFound"), null, 'errors');
+		} elseif ((int) $associate->fk_owner !== (int) $object->id) {
+			accessforbidden();
+		} else {
+			if ($tantiemesnp <= 0) {
+				setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoOwnerCoOwnersNp")), null, 'errors');
+			} else {
+				$associate->tantiemes_np = $tantiemesnp;
+				$associate->tantiemes_usu = $tantiemesusuraw !== '' ? (int) $tantiemesusuraw : $tantiemesnp;
+				if ($associate->update($user) <= 0) {
+					setEventMessages($associate->error, $associate->errors, 'errors');
+				} else {
+					setEventMessages($langs->trans("ImmoOwnerCoOwnerUpdated"), null);
+				}
+			}
+		}
+		header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $object->id);
+		exit;
+	}
+
+	// The removal of a co-owner, confirmed by its dialog: the share
+	// must sit on the record, never the owner row of the holder.
+	if ($action == 'confirm_deletecoowner' && $permissiontodelete && $confirm == 'yes' && $coownerid > 0) {
+		$associate = new ImmoAssociate($db);
+		if ($associate->fetch($coownerid) <= 0) {
+			setEventMessages($langs->trans("RecordNotFound"), null, 'errors');
+		} elseif ((int) $associate->fk_owner !== (int) $object->id) {
+			accessforbidden();
+		} else {
+			$result = $associate->delete($user);
+			if ($result <= 0) {
+				setEventMessages($associate->error, $associate->errors, 'errors');
+			} else {
+				setEventMessages($langs->trans("ImmoOwnerCoOwnerDeleted"), null);
+			}
+		}
+		header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $object->id);
+		exit;
+	}
+
+	// The denominator of the shares: a value of the record, the
+	// indivision reading percentages (100) and no edit.
+	if ($action == 'updatetotal' && $permissiontoadd && GETPOST('token', 'alpha') == newToken() && $classref !== 'INDIVISION') {
+		$total = GETPOSTINT('tantiemes_total');
+		if ($total <= 0) {
+			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentitiesnoconv("ImmoOwnerCoOwnersDenominator")), null, 'errors');
+		} else {
+			$object->tantiemes_total = $total;
+			if ($object->update($user) <= 0) {
+				setEventMessages($object->error, $object->errors, 'errors');
 			}
 		}
 		header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $object->id);
@@ -179,115 +292,181 @@ print dol_get_fiche_head($head, 'otherinfo', $langs->trans("ImmoOwner"), -1, 'us
 $linkback = '<a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_list.php', 1) . '?restore_lastsearch_values=1">' . $langs->trans("BackToList") . '</a>';
 dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', '');
 
-// The associates of the owner and the tantiemes sums of its
-// properties, one query each.
-$associes = $object->fetchAssociates();
-if ($associes === -1) {
+// The nature of the record: the co-owner section answers a fiscal
+// class (SCI, indivision, ...), never an unknown type.
+$classref = $object->fetchFiscalClassRef();
+if ($classref === -1) {
 	setEventMessages($object->error, $object->errors, 'errors');
-	$associes = array();
-}
-$tantiemessums = $object->fetchTantiemesSums();
-if ($tantiemessums === -1) {
-	setEventMessages($object->error, $object->errors, 'errors');
-	$tantiemessums = array();
-}
-
-// The tantiemes check: the lots of a property must sum to the
-// millieme total, the properties in error read beside the title.
-$tantiemeswarnings = array();
-foreach ($tantiemessums as $sum) {
-	if ((int) $sum['tantiemes'] !== (int) ImmoCoproLot::TANTIEMES_TOTAL) {
-		$tantiemeswarnings[] = $langs->trans("ImmoOwnerTantiemesWarning", $sum['propertyref'], (int) $sum['tantiemes'], (int) ImmoCoproLot::TANTIEMES_TOTAL);
-	}
+	$classref = '';
 }
 
 print '<div class="underbanner clearboth"></div>';
 
-// The confirmation dialog of the removal of an associate.
+// The confirmation dialog of the removal of a co-owner.
 $formconfirm = '';
-if ($action == 'deleteassocie' && $lotid > 0) {
-	$formconfirm = $form->formconfirm($_SERVER['PHP_SELF'] . '?id=' . $object->id . '&lotid=' . $lotid, $langs->trans("ImmoOwnerAssocieDelete"), $langs->trans("ImmoOwnerAssocieDeleteConfirm"), 'confirm_deleteassocie', '', 0, 1);
+if ($action == 'deletecoowner' && $coownerid > 0) {
+	$formconfirm = $form->formconfirm($_SERVER['PHP_SELF'] . '?id=' . $object->id . '&coownerid=' . $coownerid, $langs->trans("ImmoOwnerCoOwnerDelete"), $langs->trans("ImmoOwnerCoOwnerDeleteConfirm"), 'confirm_deletecoowner', '', 0, 1);
 }
 print $formconfirm;
 
-// The associates table, the warning of the tantiemes check beside
-// its title.
-print load_fiche_titre($langs->trans("ImmoOwnerAssocies"), '', '');
-if (count($tantiemeswarnings) > 0) {
-	print '<div class="warning">' . img_picto('', 'warning') . ' ' . implode(' ', array_map('dol_escape_htmltag', $tantiemeswarnings)) . '</div>';
-}
-
-if (count($associes) == 0) {
-	print '<div class="opacitymedium">' . $langs->trans("ImmoOwnerNoAssocie") . '</div>';
+if ($classref === '') {
+	// The nature of the record never reads: the detail of the
+	// co-owners or of the indivision stays closed until the fiscal
+	// class of the record reads.
+	print load_fiche_titre($langs->trans("ImmoOwnerCoOwners"), '', '');
+	print '<div class="warning">' . img_picto('', 'warning') . ' ' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersNeedType")) . '</div>';
 } else {
-	print '<div class="div-table-responsive">';
-	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre">';
-	print '<td>' . $langs->trans("ImmoOwnerAssocies") . '</td>';
-	print '<td>' . $langs->trans("ImmoProperty") . '</td>';
-	print '<td>' . $langs->trans("ImmoCoproLot") . '</td>';
-	print '<td class="right">' . $langs->trans("ImmoCoproLotTantiemes") . '</td>';
-	print '<td class="right">&nbsp;</td>';
-	print '</tr>';
-	foreach ($associes as $associe) {
-		$associeabel = $associe['associename'] !== '' ? $associe['associename'] : $associe['associeref'];
-		print '<tr>';
-		print '<td><a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . $associe['associeid'] . '">' . dol_escape_htmltag($associeabel) . '</a></td>';
-		print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $associe['propertyid'] . '">' . dol_escape_htmltag($associe['propertyref']) . '</a></td>';
-		print '<td><a href="' . dol_buildpath('/ultimateimmo/copro/immocoprolot_card.php', 1) . '?id=' . $associe['lotid'] . '">' . dol_escape_htmltag($associe['lotref']) . '</a></td>';
-		print '<td class="right">' . (int) $associe['tantiemes'] . ' / ' . (int) $associe['totaltantiemes'] . '</td>';
-		print '<td class="right">';
-		print dolGetButtonAction($langs->trans("ImmoOwnerAssocieDelete"), '', 'delete', $_SERVER['PHP_SELF'] . '?id=' . $object->id . '&lotid=' . $associe['lotid'] . '&action=deleteassocie&token=' . newToken(), '', $permissiontodelete);
-		print '</td>';
-		print '</tr>';
-	}
-	print '</table>';
-	print '</div>';
-}
-
-// The add form of an associate: one property of the record, one
-// other owner, the tantiemes of its lot.
-if ($permissiontoadd) {
-	$properties = $object->fetchProperties();
-	if ($properties === -1) {
-		$properties = array();
+	// The denominator of the shares: a value of the record, fixed to
+	// 100 for an indivision (the split reads in percentages), the
+	// millieme convention (1000) answering an SCI without its own
+	// denominator yet.
+	$isindivision = ($classref === 'INDIVISION');
+	if ($isindivision) {
+		$denominator = 100;
+	} elseif ((int) $object->tantiemes_total > 0) {
+		$denominator = (int) $object->tantiemes_total;
+	} else {
+		$denominator = (int) ImmoCoproLot::TANTIEMES_TOTAL;
 	}
 
-	$ownerarray = array();
-	$sql = "SELECT o.rowid AS rowid, TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS name";
-	$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o";
-	$sql .= " WHERE o.entity = " . (int) $conf->entity . " AND o.rowid <> " . (int) $object->id;
-	$sql .= " ORDER BY o.lastname, o.firstname";
-	$resql = $db->query($sql);
-	if ($resql) {
-		while ($obj = $db->fetch_object($resql)) {
-			$ownerarray[(int) $obj->rowid] = trim((string) $obj->name);
-		}
-		$db->free($resql);
+	// The co-owners of the record and the sums of their shares, one
+	// query.
+	$coowners = $object->fetchCoOwners();
+	if ($coowners === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$coowners = array();
+	}
+	$sumnp = 0;
+	$sumusu = 0;
+	foreach ($coowners as $coowner) {
+		$sumnp += (int) $coowner['tantiemes_np'];
+		$sumusu += (int) $coowner['tantiemes_usu'];
 	}
 
-	if (count($properties) > 0 && count($ownerarray) > 0) {
-		print '<br>';
-		print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '">';
+	// The shares edit inline: one form per row, the inputs of the
+	// cells bound by their form attribute.
+	print '<div>';
+	foreach ($coowners as $coowner) {
+		print '<form id="coownerform' . (int) $coowner['associateid'] . '" method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '">';
 		print '<input type="hidden" name="token" value="' . newToken() . '">';
-		print '<input type="hidden" name="action" value="addassocie">';
-		print '<span>' . $langs->trans("ImmoOwnerAssocieAdd") . ':</span> ';
-		print '<select name="associeid" class="flat">';
+		print '<input type="hidden" name="action" value="updatecoowner">';
+		print '<input type="hidden" name="coownerid" value="' . (int) $coowner['associateid'] . '">';
+		print '</form>';
+	}
+	print '</div>';
+
+	// The co-owners table, the record standing for its whole set of
+	// holders, the help text under the title recalling it.
+	print load_fiche_titre($langs->trans("ImmoOwnerCoOwners"), '', '');
+	print '<div class="opacitymedium">' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersHelp")) . '</div>';
+
+	// The denominator check: the shares of a column must sum to the
+	// denominator, the warning reading beside the title for every
+	// column out of it, red when the sum exceeds it.
+	foreach (array('np' => 'ImmoOwnerCoOwnersNp', 'usu' => 'ImmoOwnerCoOwnersUsu') as $sharecolumn => $sharelabelkey) {
+		$sharesum = $sharecolumn === 'np' ? $sumnp : $sumusu;
+		if ($sharesum !== $denominator) {
+			$shareclass = $sharesum > $denominator ? 'error' : 'warning';
+			print '<div class="' . $shareclass . '">' . img_picto('', $shareclass) . ' ' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersSumWarning", $langs->transnoentitiesnoconv($sharelabelkey), $sharesum, $denominator)) . '</div>';
+		}
+	}
+
+	// The denominator of the record: the indivision reads
+	// percentages, the other classes edit their own denominator.
+	print '<div>';
+	print '<span>' . $langs->trans("ImmoOwnerCoOwnersDenominator") . ' :</span> ';
+	if ($isindivision) {
+		print '100 <span class="opacitymedium">(' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersPercentInfo")) . ')</span>';
+	} elseif ($permissiontoadd) {
+		print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '" style="display: inline;">';
+		print '<input type="hidden" name="token" value="' . newToken() . '">';
+		print '<input type="hidden" name="action" value="updatetotal">';
+		print '<input type="number" name="tantiemes_total" class="flat maxwidth50" min="1" value="' . $denominator . '"> ';
+		print '<input type="submit" class="button small" value="' . dol_escape_htmltag($langs->trans("Save")) . '">';
+		print '</form>';
+	} else {
+		print (int) $denominator;
+	}
+	print '</div>';
+
+	if (count($coowners) == 0) {
+		print '<div class="opacitymedium">' . $langs->trans("ImmoOwnerNoCoOwner") . '</div>';
+	} else {
+		print '<div class="div-table-responsive">';
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre">';
+		print '<td>' . $langs->trans("ImmoOwnerCoOwner") . '</td>';
+		print '<td class="right">' . $langs->trans("ImmoOwnerCoOwnersNp") . '</td>';
+		print '<td class="right">' . $langs->trans("ImmoOwnerCoOwnersUsu") . '</td>';
+		print '<td class="right">&nbsp;</td>';
+		print '</tr>';
+		foreach ($coowners as $coowner) {
+			$ownerlabel = $coowner['ownername'] !== '' ? $coowner['ownername'] : $coowner['ownerref'];
+			print '<tr>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/owner/immoowner_card.php', 1) . '?id=' . (int) $coowner['ownerid'] . '">' . dol_escape_htmltag($ownerlabel) . '</a></td>';
+			print '<td class="right"><input form="coownerform' . (int) $coowner['associateid'] . '" type="number" name="tantiemes_np" class="flat maxwidth50" min="0" value="' . (int) $coowner['tantiemes_np'] . '"></td>';
+			print '<td class="right"><input form="coownerform' . (int) $coowner['associateid'] . '" type="number" name="tantiemes_usu" class="flat maxwidth50" min="0" value="' . (int) $coowner['tantiemes_usu'] . '"></td>';
+			print '<td class="right">';
+			if ($permissiontoadd) {
+				print '<input form="coownerform' . (int) $coowner['associateid'] . '" type="submit" class="button small" value="' . dol_escape_htmltag($langs->trans("Save")) . '"> ';
+			}
+			print dolGetButtonAction($langs->trans("ImmoOwnerCoOwnerDelete"), '', 'delete', $_SERVER['PHP_SELF'] . '?id=' . $object->id . '&coownerid=' . (int) $coowner['associateid'] . '&action=deletecoowner&token=' . newToken(), '', $permissiontodelete);
+			print '</td>';
+			print '</tr>';
+		}
+		print '</table>';
+		print '</div>';
+	}
+
+	// The add of a co-owner: an existing owner, the shares of its
+	// row; the + opens the short record of a holder that exists
+	// nowhere yet.
+	if ($permissiontoadd) {
+		$ownerarray = array();
+		$sql = "SELECT o.rowid AS rowid, TRIM(CONCAT_WS(' ', o.firstname, o.lastname)) AS name";
+		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner as o";
+		$sql .= " WHERE o.entity = " . (int) $conf->entity . " AND o.rowid <> " . (int) $object->id;
+		$sql .= " ORDER BY o.lastname, o.firstname";
+		$resql = $db->query($sql);
+		if ($resql) {
+			while ($obj = $db->fetch_object($resql)) {
+				$ownerarray[(int) $obj->rowid] = trim((string) $obj->name);
+			}
+			$db->free($resql);
+		}
+
+		print '<br>';
+		print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '" style="display: inline;">';
+		print '<input type="hidden" name="token" value="' . newToken() . '">';
+		print '<input type="hidden" name="action" value="addcoowner">';
+		print '<span>' . $langs->trans("ImmoOwnerCoOwnerAdd") . ':</span> ';
+		print '<select name="ownerid" class="flat">';
 		print '<option value="0">&nbsp;</option>';
 		foreach ($ownerarray as $owneridopt => $ownerlabel) {
 			print '<option value="' . $owneridopt . '">' . dol_escape_htmltag($ownerlabel) . '</option>';
 		}
 		print '</select> ';
-		print '<select name="propertyid" class="flat">';
-		print '<option value="0">&nbsp;</option>';
-		foreach ($properties as $property) {
-			$propertylabel = $property['propertylabel'] !== '' ? $property['propertylabel'] : $property['propertyref'];
-			print '<option value="' . (int) $property['propertyid'] . '">' . dol_escape_htmltag($propertylabel) . '</option>';
-		}
-		print '</select> ';
-		print '<input type="number" name="tantiemes" class="flat maxwidth50" min="1" value="1000"> ' . $langs->trans("ImmoCoproLotTantiemes") . ' ';
-		print '<input type="submit" class="button" value="' . $langs->trans("Add") . '">';
+		print '<input type="number" name="tantiemes_np" class="flat maxwidth50" min="1" value="' . (int) $denominator . '"> ';
+		print '<input type="number" name="tantiemes_usu" class="flat maxwidth50" min="0" placeholder="' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersUsu")) . '"> ';
+		print '<input type="submit" class="button" value="' . dol_escape_htmltag($langs->trans("Add")) . '">';
 		print '</form>';
+		print ' <a class="button" href="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '&action=newcoowner">' . img_picto('', 'add') . ' ' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnerNew")) . '</a>';
+
+		// The short record of a new holder: a natural person with
+		// its shares, its owner row written in one go.
+		if ($action == 'newcoowner') {
+			print '<br><br>';
+			print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $object->id . '">';
+			print '<input type="hidden" name="token" value="' . newToken() . '">';
+			print '<input type="hidden" name="action" value="createcoowner">';
+			print '<span>' . $langs->trans("ImmoOwnerCoOwnerNew") . ':</span> ';
+			print $langs->trans("Firstname") . ' <input type="text" name="firstname" class="flat maxwidth100" value=""> ';
+			print $langs->trans("Lastname") . ' <input type="text" name="lastname" class="flat maxwidth100" value=""> ';
+			print '<input type="number" name="tantiemes_np" class="flat maxwidth50" min="1" value="' . (int) $denominator . '"> ';
+			print '<input type="number" name="tantiemes_usu" class="flat maxwidth50" min="0" placeholder="' . dol_escape_htmltag($langs->trans("ImmoOwnerCoOwnersUsu")) . '"> ';
+			print '<input type="submit" class="button" value="' . dol_escape_htmltag($langs->trans("Add")) . '">';
+			print '</form>';
+		}
 	}
 }
 

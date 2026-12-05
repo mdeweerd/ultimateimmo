@@ -95,9 +95,10 @@ function immopropertyPrepareHead($object)
 	$h ++;
 
 	// The valuation charts of the property: the tab opens the
-	// charts page on the record, the ten last years.
+	// charts page on the record, the scope of the record carried
+	// along so the reload keeps it.
 	if (isset($user->rights->ultimateimmo->valuation) && !empty($user->rights->ultimateimmo->valuation->read)) {
-		$head[$h][0] = dol_buildpath('/ultimateimmo/valuation/immovaluation_charts.php', 1) . '?id=' . $object->id;
+		$head[$h][0] = dol_buildpath('/ultimateimmo/valuation/immovaluation_charts.php', 1) . '?id=' . $object->id . '&scope=property';
 		$head[$h][1] = $langs->trans("ImmoValuationCharts");
 		$head[$h][2] = 'valuation';
 		$h ++;

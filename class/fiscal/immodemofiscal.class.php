@@ -51,6 +51,7 @@
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
+dol_include_once('/ultimateimmo/class/immoassociate.class.php');
 dol_include_once('/ultimateimmo/class/immoreceipt.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
@@ -185,6 +186,17 @@ class ImmoDemoFiscal
 				'countryid' => $countryid,
 			));
 			if ($associeids[$suffix] <= 0) {
+				return -1;
+			}
+		}
+
+		// The co-owner shares of the SCI: the record stands for its
+		// three holders, the shares of bare ownership and of usufruct
+		// equal (the full ownership of the case) and summing to the
+		// millieme denominator of the record (1000).
+		foreach (array('A' => 400, 'B' => 300, 'C' => 300) as $suffix => $tantiemes) {
+			$coownershareid = $this->createDemoCoOwner($user, $sciirid, $associeids[$suffix], $tantiemes);
+			if ($coownershareid <= 0) {
 				return -1;
 			}
 		}
@@ -722,6 +734,17 @@ class ImmoDemoFiscal
 			return -1;
 		}
 
+		// The co-owner shares of the case: no extrafields table, the
+		// ref prefix of the case carries the scope, the rows reading
+		// the record or one of its holders.
+		$sqla = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoassociate";
+		$sqla .= " WHERE ref LIKE 'ULTIMATEIMMO-DEMO-COOWN%'";
+		$sqla .= " AND (fk_owner = " . $ownerId . " OR fk_associate = " . $ownerId . ")";
+		if (!$this->db->query($sqla)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+
 		// The calls of funds on the demo properties of the owner
 		// and their lines: no extrafields table, the ref prefix of
 		// the case carries the scope.
@@ -840,6 +863,35 @@ class ImmoDemoFiscal
 	 * @param  array<string, string|int> $spec The fields of the owner (ref, firstname, lastname, email, address, zip, town, countryid, classid)
 	 * @return int         The rowid of the owner, strictly negative on error
 	 */
+	/**
+	 * Create one co-owner share of the case: the share row of a
+	 * holder of the SCI, its bare ownership and usufruct tantiemes
+	 * equal (the full ownership of the case), the row marked by its
+	 * ref prefix the removal reads, no extrafields table.
+	 *
+	 * @param  User $user        The user asking the creation
+	 * @param  int  $sciId       The owner record several holders share
+	 * @param  int  $associateId The owner row of the holder
+	 * @param  int  $tantiemes   The share of the holder
+	 * @return int               The rowid of the share, strictly negative on error
+	 */
+	private function createDemoCoOwner(User $user, int $sciId, int $associateId, int $tantiemes): int
+	{
+		$associate = new ImmoAssociate($this->db);
+		$associate->ref = 'ULTIMATEIMMO-DEMO-COOWN-' . $associateId;
+		$associate->fk_owner = $sciId;
+		$associate->fk_associate = $associateId;
+		$associate->tantiemes_np = $tantiemes;
+		$associate->tantiemes_usu = $tantiemes;
+		$associate->status = 1;
+		$associateid = $associate->create($user);
+		if (!$associateid || $associateid < 0) {
+			$this->error = $associate->error . ($associateid < 0 ? ' (' . $associateid . ')' : '');
+			return -1;
+		}
+		return (int) $associateid;
+	}
+
 	private function createDemoOwner(User $user, array $spec): int
 	{
 		$owner = new ImmoOwner($this->db);

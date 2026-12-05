@@ -62,6 +62,7 @@ dol_include_once('/ultimateimmo/class/immoproperty_amort_line.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
 dol_include_once('/ultimateimmo/class/immocoprolot.class.php');
+dol_include_once('/ultimateimmo/class/immoassociate.class.php');
 dol_include_once('/ultimateimmo/class/immofiscalrepartition.class.php');
 dol_include_once('/ultimateimmo/class/immosyndicclassification.class.php');
 dol_include_once('/ultimateimmo/class/immoproperty_transfer.class.php');
@@ -4073,17 +4074,182 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
-	 * Step 56 (PLAN.md): the owner card reads its associates under
-	 * the Other info tab. The associates of a property are the
-	 * copropriete lots the other owners carry on it, the tab adds
-	 * and removes them, and the tantiemes check warns beside the
-	 * title when the lots of a property do not sum to the millieme
-	 * total. The card reads the five first properties and renters
-	 * of the record with their SeeAll links.
+	 * Step 57 (PLAN.md): the Other info tab reads the co-owners of
+	 * the record, the holders of an SCI or an indivision. Every
+	 * share lives in its own immoassociate row, the bare ownership
+	 * and the usufruct of the holder, the usufruct defaulting to
+	 * the bare ownership, and the denominator of the shares reads
+	 * the tantiemes_total column of the record. The nature of the
+	 * record (SCI, indivision) reads the ref of its fiscal class.
 	 *
 	 * @return void
 	 */
-	public function testOwnerOtherInfoCarriesItsAssociates()
+	public function testOwnerOtherInfoCarriesItsCoOwners()
+	{
+		global $db, $conf;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		// Wipe the leftovers of a previous run: the shares first,
+		// they point at the marker owners, then the owners.
+		$cleanups = array(
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoassociate WHERE ref LIKE '" . $db->escape($marker) . "-OTHERINFO-COOWN-S%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner WHERE ref LIKE '" . $db->escape($marker) . "-OTHERINFO-%'"
+		);
+		foreach ($cleanups as $sqlw) {
+			$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous case must run: ' . $db->lasterror());
+		}
+
+		$db->begin();
+
+		// The SCI_IR regime of the fiscal classes, seeded by the
+		// activation or created right here for a company outside
+		// France (rolled back with the case).
+		$classid = 0;
+		$sqlc = "SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class"
+			. " WHERE entity = " . (int) $conf->entity . " AND active = 1 AND ref = 'SCI_IR'";
+		$resqlc = $db->query($sqlc);
+		$this->assertTrue((bool) $resqlc, 'The fiscal class query must run: ' . $db->lasterror());
+		$obj = $resqlc ? $db->fetch_object($resqlc) : null;
+		if ($obj) {
+			$classid = (int) $obj->rowid;
+		}
+		if ($resqlc) {
+			$db->free($resqlc);
+		}
+		if ($classid <= 0) {
+			$sqli = "INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class (ref, entity, label, active)"
+				. " VALUES ('SCI_IR', " . (int) $conf->entity . ", 'SCI_IR (test)', 1)";
+			$this->assertTrue((bool) $db->query($sqli), 'The fixture row of the SCI_IR regime must insert: ' . $db->lasterror());
+			$classid = (int) $db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_owner_fiscal_class");
+		}
+
+		// The SCI of the shares, its nature reads its fiscal class.
+		$sci = new ImmoOwner($db);
+		$sci->ref = $marker . '-OTHERINFO-SCI';
+		$sci->firstname = 'SCI';
+		$sci->lastname = $marker . ' Autres infos';
+		$sci->email = strtolower($marker) . '-otherinfo-sci@example.com';
+		$sci->address = '1 rue du Test';
+		$sci->zip = '75001';
+		$sci->town = 'Paris';
+		$sci->status = 1;
+		$sci->fk_fiscal_class = $classid;
+		$sciid = $sci->create($user);
+		$this->assertGreaterThan(0, $sciid, 'The SCI owner create must succeed: ' . $sci->error . join(',', $sci->errors));
+		$sciid = (int) $sciid;
+
+		$fetchsci = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $fetchsci->fetch($sciid), 'The SCI must be fetched back');
+		$this->assertSame('SCI_IR', (string) $fetchsci->fetchFiscalClassRef(), 'The SCI must read the ref of its fiscal class');
+
+		// The two holders of the SCI: a holder is a person, the
+		// first one carries no fiscal class, the guard of the tab
+		// reads an empty ref on it.
+		$holderids = array();
+		foreach (array('A' => 'Alpha', 'B' => 'Beta') as $suffix => $lastname) {
+			$holder = new ImmoOwner($db);
+			$holder->ref = $marker . '-OTHERINFO-COOWN-' . $suffix;
+			$holder->firstname = 'Porteur';
+			$holder->lastname = $marker . ' ' . $lastname;
+			$holder->email = strtolower($marker) . '-otherinfo-coown-' . strtolower($suffix) . '@example.com';
+			$holder->status = 1;
+			$holderid = $holder->create($user);
+			$this->assertGreaterThan(0, $holderid, 'The holder create must succeed: ' . $holder->error . join(',', $holder->errors));
+			$holderids[$suffix] = (int) $holderid;
+		}
+		$fetchholder = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $fetchholder->fetch($holderids['A']), 'The holder must be fetched back');
+		$this->assertSame('', (string) $fetchholder->fetchFiscalClassRef(), 'The holder without a fiscal class must read an empty ref');
+
+		// The share of the first holder: the usufruct stays unset,
+		// the create defaults it to the bare ownership. The share
+		// of the second holder carries its own usufruct.
+		$share1 = new ImmoAssociate($db);
+		$share1->ref = $marker . '-OTHERINFO-COOWN-S1';
+		$share1->fk_owner = $sciid;
+		$share1->fk_associate = $holderids['A'];
+		$share1->tantiemes_np = 400;
+		$share1->status = 1;
+		$share1id = $share1->create($user);
+		$this->assertGreaterThan(0, $share1id, 'The share create must succeed: ' . $share1->error . join(',', $share1->errors));
+		$share1id = (int) $share1id;
+
+		$share2 = new ImmoAssociate($db);
+		$share2->ref = $marker . '-OTHERINFO-COOWN-S2';
+		$share2->fk_owner = $sciid;
+		$share2->fk_associate = $holderids['B'];
+		$share2->tantiemes_np = 300;
+		$share2->tantiemes_usu = 250;
+		$share2->status = 1;
+		$share2id = $share2->create($user);
+		$this->assertGreaterThan(0, $share2id, 'The share create must succeed: ' . $share2->error . join(',', $share2->errors));
+		$share2id = (int) $share2id;
+
+		$fetchs1 = new ImmoAssociate($db);
+		$this->assertGreaterThan(0, $fetchs1->fetch($share1id), 'The share must be fetched back');
+		$this->assertSame(400, (int) $fetchs1->tantiemes_np, 'The share must read its bare ownership');
+		$this->assertSame(400, (int) $fetchs1->tantiemes_usu, 'The usufruct of a share without usufruct must default to its bare ownership');
+
+		// The co-owners of the SCI read the two holders in the
+		// lastname order of the tab.
+		$coowners = $fetchsci->fetchCoOwners();
+		$this->assertIsArray($coowners, 'The co-owners query must return an array');
+		$this->assertCount(2, $coowners, 'The SCI must read its two holders');
+		$this->assertSame($holderids['A'], (int) $coowners[0]['associateid'], 'The first co-owner row must read the first holder');
+		$this->assertSame($holderids['B'], (int) $coowners[1]['associateid'], 'The second co-owner row must read the second holder');
+		$this->assertSame($sciid, (int) $coowners[0]['ownerid'], 'The co-owner row must read the record of the shares');
+		$this->assertSame('Porteur ' . $marker . ' Alpha', (string) $coowners[0]['ownername'], 'The co-owner row must read the name of the holder');
+		$this->assertSame(400, (int) $coowners[0]['tantiemes_np'], 'The co-owner row must read the bare ownership of the holder');
+		$this->assertSame(400, (int) $coowners[0]['tantiemes_usu'], 'The co-owner row must read the defaulted usufruct of the holder');
+		$this->assertSame(300, (int) $coowners[1]['tantiemes_np'], 'The second co-owner row must read its bare ownership');
+		$this->assertSame(250, (int) $coowners[1]['tantiemes_usu'], 'The second co-owner row must read its own usufruct');
+
+		// The inline edit of the tab rewrites the share of the
+		// first holder.
+		$fetchs1->tantiemes_np = 350;
+		$fetchs1->tantiemes_usu = 300;
+		$this->assertGreaterThan(0, $fetchs1->update($user), 'The share update must succeed: ' . $fetchs1->error);
+		$coowners = $fetchsci->fetchCoOwners();
+		$this->assertCount(2, $coowners, 'The SCI must still read its two holders after the update');
+		$this->assertSame(350, (int) $coowners[0]['tantiemes_np'], 'The updated co-owner row must read its new bare ownership');
+		$this->assertSame(300, (int) $coowners[0]['tantiemes_usu'], 'The updated co-owner row must read its new usufruct');
+
+		// The denominator of the shares reads the tantiemes_total
+		// column of the record, the tab storing it on the SCI.
+		$fetchsci->tantiemes_total = 1000;
+		$this->assertGreaterThan(0, $fetchsci->update($user), 'The owner update must succeed: ' . $fetchsci->error);
+		$fetchsci2 = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $fetchsci2->fetch($sciid), 'The SCI must be fetched back after its update');
+		$this->assertSame(1000, (int) $fetchsci2->tantiemes_total, 'The SCI must read its denominator');
+
+		// The removal of a share leaves the other one alone.
+		$fetchs2 = new ImmoAssociate($db);
+		$this->assertGreaterThan(0, $fetchs2->fetch($share2id), 'The second share must be fetched back');
+		$this->assertGreaterThan(0, $fetchs2->delete($user), 'The share delete must succeed: ' . $fetchs2->error);
+		$coowners = $fetchsci->fetchCoOwners();
+		$this->assertIsArray($coowners, 'The co-owners query must return an array after the removal');
+		$this->assertCount(1, $coowners, 'The SCI must read its one holder after the removal');
+		$this->assertSame($holderids['A'], (int) $coowners[0]['associateid'], 'The remaining co-owner row must read the first holder');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 57 (PLAN.md): the owner card merges its properties and
+	 * its renters in one table, every renter of one property in the
+	 * same cell, and the balance of every renter (its receipts
+	 * minus its payments) in the last column.
+	 *
+	 * @return void
+	 */
+	public function testOwnerCardMergesItsRentersAndBalances()
 	{
 		global $db;
 
@@ -4095,113 +4261,157 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		$marker = 'UITEST-FISCAL';
 
-		$db->begin();
-
-		// Wipe the leftovers of a previous run: the lots first,
-		// they point at the marker properties, then the properties
-		// and the owners.
-		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocoprolot"
-			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
-		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous lots must run: ' . $db->lasterror());
-		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
-			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
-		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
-		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
-			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
-		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
-
-		// The SCI of the copropriete and its associe.
-		$ownerids = array();
-		foreach (array('SCI' => 'Sci', 'ASSOCIE' => 'Associe') as $suffix => $lastname) {
-			$owner = new ImmoOwner($db);
-			$owner->ref = $marker . '-OTHERINFO-OWNER-' . $suffix;
-			$owner->firstname = 'Otherinfo';
-			$owner->lastname = $marker . ' ' . $lastname;
-			$owner->email = strtolower($marker) . '-otherinfo-owner-' . strtolower($suffix) . '@example.com';
-			$owner->address = '1 rue du Test';
-			$owner->zip = '75001';
-			$owner->town = 'Paris';
-			$owner->status = 1;
-			$ownerid = $owner->create($user);
-			$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
-			$ownerids[$suffix] = (int) $ownerid;
+		// Wipe the leftovers of a previous run: the payments first,
+		// they point at the receipts, then the receipts, the rents,
+		// the renters, the properties and the owners.
+		$cleanups = array(
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment WHERE num_payment LIKE '" . $db->escape($marker) . "-MERGED-%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt WHERE ref LIKE '" . $db->escape($marker) . "-MERGED-%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent WHERE fk_renter IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE ref LIKE '" . $db->escape($marker) . "-MERGED-%')",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE ref LIKE '" . $db->escape($marker) . "-MERGED-%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty WHERE label LIKE '" . $db->escape($marker) . " Bien merged%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner WHERE ref LIKE '" . $db->escape($marker) . "-MERGED-%'"
+		);
+		foreach ($cleanups as $sqlw) {
+			$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous case must run: ' . $db->lasterror());
 		}
 
-		// The copropriete of the SCI, the property the properties
-		// list of the card reads.
+		$db->begin();
+
+		// The owner and the property of the two leases.
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-MERGED-OWNER';
+		$owner->firstname = 'Fusion';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-merged-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
 		$property = new ImmoProperty($db);
-		$property->ref = $marker . '-OTHERINFO-BIEN';
-		$property->label = $marker . ' Bien otherinfo';
-		$property->fk_owner = $ownerids['SCI'];
+		$property->ref = $marker . '-MERGED-BIEN';
+		$property->label = $marker . ' Bien merged';
+		$property->fk_owner = $ownerid;
 		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
 		$property->status = 1;
 		$propertyid = $property->create($user);
 		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
 		$propertyid = (int) $propertyid;
 
-		// The properties list of the card reads the property of
-		// the record.
-		$sci = new ImmoOwner($db);
-		$this->assertGreaterThan(0, $sci->fetch($ownerids['SCI']), 'The SCI owner must be fetched back');
-		$ownerproperties = $sci->fetchProperties();
-		$this->assertIsArray($ownerproperties, 'The properties query must return an array');
-		$this->assertCount(1, $ownerproperties, 'The SCI must read its one property');
-		$this->assertSame($propertyid, (int) $ownerproperties[0]['propertyid'], 'The property of the record must read its rowid');
-		// The property create overwrites the ref with the rowid of
-		// the record, the label stays the one of the fixture.
-		$this->assertSame($marker . ' Bien otherinfo', (string) $ownerproperties[0]['propertylabel'], 'The property of the record must read its label');
-		$this->assertNotSame('', (string) $ownerproperties[0]['propertyref'], 'The property of the record must read a ref');
+		// The lease type of the dictionary, seeded by the
+		// activation.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type WHERE active = 1 ORDER BY rowid LIMIT 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$this->assertNotNull($obj, 'The lease type dictionary must hold an active row (the activation seed records one)');
+		$renttypeid = (int) $obj->rowid;
 
-		// The lot of the associe on the property of the SCI: the
-		// whole copropriete, 1000 of the 1000 milliemes.
-		$lot = new ImmoCoproLot($db);
-		$lot->ref = $marker . '-OTHERINFO-LOT';
-		$lot->label = $marker . ' Lot otherinfo';
-		$lot->fk_property = $propertyid;
-		$lot->fk_owner = $ownerids['ASSOCIE'];
-		$lot->tantiemes = 1000;
-		$lot->status = 1;
-		$lotid = $lot->create($user);
-		$this->assertGreaterThan(0, $lotid, 'The lot create must succeed: ' . $lot->error . join(',', $lot->errors));
-		$lotid = (int) $lotid;
+		// The two renters of the property, the first one pays its
+		// receipt, the second one does not.
+		$renterids = array();
+		foreach (array('A' => 'Alpha', 'B' => 'Beta') as $suffix => $lastname) {
+			$renter = new ImmoRenter($db);
+			$renter->ref = $marker . '-MERGED-RENTER-' . $suffix;
+			$renter->civility_id = 3;
+			$renter->birth = 631152000;
+			$renter->firstname = 'Locataire';
+			$renter->lastname = $marker . ' ' . $lastname;
+			$renter->email = strtolower($marker) . '-merged-renter-' . strtolower($suffix) . '@example.com';
+			$renter->status = 1;
+			$renterid = $renter->create($user);
+			$this->assertGreaterThan(0, $renterid, 'The renter create must succeed: ' . $renter->error . join(',', $renter->errors));
+			$renterids[$suffix] = (int) $renterid;
+		}
 
-		// The associates of the SCI read the associe and its lot.
-		$associes = $sci->fetchAssociates();
-		$this->assertIsArray($associes, 'The associes query must return an array');
-		$this->assertCount(1, $associes, 'The SCI must read its one associe');
-		$this->assertSame($lotid, (int) $associes[0]['lotid'], 'The associe share must read the lot of the associe');
+		// The two leases of the property, one per renter.
+		$rentids = array();
+		foreach (array('A', 'B') as $suffix) {
+			$rent = new ImmoRent($db);
+			$rent->fk_property = $propertyid;
+			$rent->fk_owner = $ownerid;
+			$rent->fk_renter = $renterids[$suffix];
+			$rent->location_type_id = $renttypeid;
+			$rent->rentamount = '650.00';
+			$rent->chargesamount = '45.00';
+			$rent->totalamount = '695.00';
+			$rent->date_start = dol_mktime(12, 0, 0, 1, 1, 2026);
+			$rent->date_end = dol_mktime(12, 0, 0, 12, 31, 2026);
+			$rent->status = 1;
+			$rentid = $rent->create($user);
+			$this->assertGreaterThan(0, $rentid, 'The lease create must succeed: ' . $rent->error . join(',', $rent->errors));
+			$rentids[$suffix] = (int) $rentid;
+		}
 
-		// The tantiemes check: the lots of the property sum to the
-		// millieme total, the tab reads no warning beside its title.
-		$sums = $sci->fetchTantiemesSums();
-		$this->assertIsArray($sums, 'The tantiemes sums query must return an array');
-		$this->assertCount(1, $sums, 'The property with its lot must read one sum');
-		$this->assertSame(1000, (int) $sums[0]['tantiemes'], 'The lots of the property must sum to the millieme total');
-		$this->assertSame(1000, (int) ImmoCoproLot::TANTIEMES_TOTAL, 'The millieme total of the class must stay 1000');
+		// The receipt of every lease, its total reads its rent and
+		// its charges.
+		$receiptids = array();
+		foreach (array('A', 'B') as $suffix) {
+			$receipt = new ImmoReceipt($db);
+			$receipt->ref = $marker . '-MERGED-RECEIPT-' . $suffix . '1';
+			$receipt->label = $marker . ' Quittance merged ' . $suffix;
+			$receipt->fk_property = $propertyid;
+			$receipt->fk_owner = $ownerid;
+			$receipt->fk_rent = $rentids[$suffix];
+			$receipt->fk_renter = $renterids[$suffix];
+			$receipt->date_echeance = dol_mktime(12, 0, 0, 1, 5, 2026);
+			$receipt->rentamount = '650.00';
+			$receipt->chargesamount = '45.00';
+			$receipt->paye = 0;
+			$receiptid = $receipt->create($user);
+			$this->assertGreaterThan(0, $receiptid, 'The receipt create must succeed: ' . $receipt->error . join(',', $receipt->errors));
+			$receiptids[$suffix] = (int) $receiptid;
+		}
 
-		// A second lot breaks the sum, the tab warns beside its
-		// title; the removal of the associate restores the total.
-		$lot2 = new ImmoCoproLot($db);
-		$lot2->ref = $marker . '-OTHERINFO-LOT2';
-		$lot2->label = $marker . ' Lot otherinfo 2';
-		$lot2->fk_property = $propertyid;
-		$lot2->fk_owner = $ownerids['ASSOCIE'];
-		$lot2->tantiemes = 250;
-		$lot2->status = 1;
-		$lot2id = $lot2->create($user);
-		$this->assertGreaterThan(0, $lot2id, 'The second lot create must succeed: ' . $lot2->error . join(',', $lot2->errors));
-		$lot2id = (int) $lot2id;
+		// The payment of the first receipt: its renter reads a
+		// zero balance, the second one keeps its whole receipt.
+		$resql = $db->query("SELECT p.id AS rowid FROM " . MAIN_DB_PREFIX . "c_paiement AS p WHERE p.code = 'VIR' AND p.active = 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$modeid = $obj ? (int) $obj->rowid : 0;
 
-		$sums = $sci->fetchTantiemesSums();
-		$this->assertSame(1250, (int) $sums[0]['tantiemes'], 'The lots of the property must read their sum out of the millieme total');
+		$payment = new ImmoPayment($db);
+		$payment->fk_receipt = $receiptids['A'];
+		$payment->fk_rent = $rentids['A'];
+		$payment->fk_renter = $renterids['A'];
+		$payment->fk_property = $propertyid;
+		$payment->fk_owner = $ownerid;
+		$payment->date_payment = dol_mktime(12, 0, 0, 2, 5, 2026);
+		$payment->amount = '695.00';
+		$payment->amounts = array($receiptids['A'] => 695.0);
+		$payment->fk_mode_reglement = $modeid;
+		$payment->num_payment = $marker . '-MERGED-TRANSFER-1';
+		$paymentid = $payment->create($user);
+		$this->assertGreaterThan(0, $paymentid, 'The payment create must succeed: ' . $payment->error . join(',', $payment->errors));
 
-		$fetchlot2 = new ImmoCoproLot($db);
-		$this->assertGreaterThan(0, $fetchlot2->fetch($lot2id), 'The second lot must be fetched back');
-		$this->assertGreaterThan(0, $fetchlot2->delete($user), 'The associate removal must succeed: ' . $fetchlot2->error);
-		$sums = $sci->fetchTantiemesSums();
-		$this->assertSame(1000, (int) $sums[0]['tantiemes'], 'The removal of the associate must restore the millieme total');
+		// The merged table reads one row per property and renter
+		// pair, the two renters of the one property in the
+		// lastname order, the balance of every renter in its row.
+		$fetchowner = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $fetchowner->fetch($ownerid), 'The owner must be fetched back');
+		$propertyrenters = $fetchowner->fetchPropertyRenters();
+		$this->assertIsArray($propertyrenters, 'The property renters query must return an array');
+		$this->assertCount(2, $propertyrenters, 'The owner must read its two property and renter pairs');
+		$this->assertSame($propertyid, (int) $propertyrenters[0]['propertyid'], 'The first row must read the property of the leases');
+		$this->assertSame($propertyid, (int) $propertyrenters[1]['propertyid'], 'The second row must read the property of the leases');
+		$this->assertSame($renterids['A'], (int) $propertyrenters[0]['renterid'], 'The first row must read the first renter');
+		$this->assertSame($renterids['B'], (int) $propertyrenters[1]['renterid'], 'The second row must read the second renter');
+		$this->assertSame('Locataire ' . $marker . ' Alpha', (string) $propertyrenters[0]['rentername'], 'The first row must read the name of the first renter');
+		$this->assertEqualsWithDelta(0.0, (float) $propertyrenters[0]['balance'], 0.001, 'The first renter must read the balance of its paid receipt');
+		$this->assertEqualsWithDelta(695.0, (float) $propertyrenters[1]['balance'], 0.001, 'The second renter must read the balance of its unpaid receipt');
 
 		$db->rollback();
+
+		// The case leaves nothing behind: the same cleanup runs
+		// again, the payment create of the module commits on its
+		// own.
+		foreach ($cleanups as $sqlw) {
+			$this->assertTrue((bool) $db->query($sqlw), 'The cleanup after the case must run: ' . $db->lasterror());
+		}
 	}
 
 	/**

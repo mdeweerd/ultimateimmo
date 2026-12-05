@@ -23,10 +23,13 @@
  *              base 100 at a reference year and the yearly sum of
  *              the properties of a scope, the whole portfolio, one
  *              owner or one property, rendered the way the module
- *              stats pages already render. The owner and the
- *              property cards open the page under their valuation
- *              tab, the scope of the record preselected and its
- *              charts drawn over the ten last years at most.
+ *              stats pages already render. The scope select drives
+ *              the reload (the RECHARGER keeps the same scope and
+ *              the same selectors), the filter recap reads above
+ *              the absolute values, and the owner and the property
+ *              cards open the page under their valuation tab, the
+ *              scope of the record preselected and its charts drawn
+ *              over the ten last years at most.
  */
 
 // Load Dolibarr environment through the bootstrap of the module
@@ -52,24 +55,22 @@ if (empty($permissiontoread)) {
 
 // The scope of the charts: the whole portfolio, the properties of
 // one owner or one property, the reference year of the base 100.
+// The scope select drives: a reload of the form keeps the scope it
+// reads whatever the selectors carry, and a link without its scope
+// keeps the record inference (a lone property or owner param).
 $scope = GETPOST('scope', 'aZ09');
 if (!in_array($scope, array('portfolio', 'owner', 'property'), true)) {
-	$scope = 'portfolio';
+	if (GETPOSTINT('id') > 0) {
+		$scope = 'property';
+	} elseif (GETPOSTINT('fk_owner') > 0) {
+		$scope = 'owner';
+	} else {
+		$scope = 'portfolio';
+	}
 }
 $fk_owner = GETPOSTINT('fk_owner');
 $propertyid = GETPOSTINT('id');
 $retyear = GETPOSTINT('retyear');
-
-// The scope of the page answers the record the links carry: a
-// chosen property or a chosen owner wins over the scope select,
-// so the valuation tab of a card and a lone owner or property
-// choice land on their charts at once, without touching the
-// selector first.
-if ($propertyid > 0) {
-	$scope = 'property';
-} elseif ($fk_owner > 0) {
-	$scope = 'owner';
-}
 
 // The record of the scope when the page opens under the tab of a
 // card: the head and the banner of the record frame the charts,
@@ -155,9 +156,9 @@ $properties = array();
 $sql = "SELECT p.rowid AS rowid, p.ref AS ref, p.label AS label";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p";
 $sql .= " WHERE p.entity = " . (int) $conf->entity;
-if ($scope == 'owner') {
+if ($scope == 'owner' && $fk_owner > 0) {
 	$sql .= " AND p.fk_owner = " . (int) $fk_owner;
-} elseif ($scope == 'property') {
+} elseif ($scope == 'property' && $propertyid > 0) {
 	$sql .= " AND p.rowid = " . (int) $propertyid;
 }
 $sql .= " ORDER BY p.label, p.ref";
@@ -190,44 +191,36 @@ foreach ($properties as $property) {
 	);
 }
 
-if (count($propertyseries) == 0) {
-	print '<div class="opacitymedium">' . $langs->trans("NoRecordFound") . '</div>';
-	if ($iscardcontext) {
-		print dol_get_fiche_end();
-	}
-	llxFooter();
-	$db->close();
-	exit();
-}
-
 // The year range of the scope: the first valuation year of its
 // properties to the last one, the value of a year reading the 31st
 // of December, the whole range cut to the ten last years at most
 // so the charts open on the recent history of the record.
 $firstyear = 0;
 $lastyear = 0;
-foreach ($propertyseries as $series) {
-	foreach ($series['entries'] as $entry) {
-		$entryyear = (int) dol_print_date($entry['date'], '%Y');
-		if ($firstyear == 0 || $entryyear < $firstyear) {
-			$firstyear = $entryyear;
-		}
-		if ($entryyear > $lastyear) {
-			$lastyear = $entryyear;
+if (count($propertyseries) > 0) {
+	foreach ($propertyseries as $series) {
+		foreach ($series['entries'] as $entry) {
+			$entryyear = (int) dol_print_date($entry['date'], '%Y');
+			if ($firstyear == 0 || $entryyear < $firstyear) {
+				$firstyear = $entryyear;
+			}
+			if ($entryyear > $lastyear) {
+				$lastyear = $entryyear;
+			}
 		}
 	}
-}
-list($firstyear, $lastyear) = ImmoIfiEngine::chartYearWindow($firstyear, $lastyear, (int) dol_now());
+	list($firstyear, $lastyear) = ImmoIfiEngine::chartYearWindow($firstyear, $lastyear, (int) dol_now());
 
-// The reference year of the base 100 defaults to the first year
-// of the window, the input of the form reads it back.
-if ($retyear < $firstyear || $retyear > $lastyear) {
-	$retyear = $firstyear;
+	// The reference year of the base 100 defaults to the first year
+	// of the window, the input of the form reads it back.
+	if ($retyear < $firstyear || $retyear > $lastyear) {
+		$retyear = $firstyear;
+	}
 }
 
-// The scope form: the selectors keep their GET values whatever
-// the scope reads, the reference year applies to the base-100
-// chart only.
+// The scope form: it reads whatever the scope carries, so a scope
+// without any valuation keeps its selectors and reloads on another
+// one, the selects preselected with the values of the request.
 print '<form method="GET" action="' . $_SERVER["PHP_SELF"] . '">';
 print '<span>' . $langs->trans("ImmoValuationChartScope") . ':</span> <select name="scope">';
 foreach (array('portfolio' => 'ImmoValuationScopePortfolio', 'owner' => 'ImmoValuationScopeOwner', 'property' => 'ImmoValuationScopeProperty') as $scopekey => $scopekeylabel) {
@@ -235,13 +228,13 @@ foreach (array('portfolio' => 'ImmoValuationScopePortfolio', 'owner' => 'ImmoVal
 }
 print '</select>';
 print ' <span>' . $langs->trans("ImmoFiscalOwner") . ':</span> <select name="fk_owner">';
-print '<option value="0">&nbsp;</option>';
+print '<option value="0"' . ($fk_owner == 0 ? ' selected' : '') . '>&nbsp;</option>';
 foreach ($ownerarray as $owneridopt => $ownerlabel) {
 	print '<option value="' . $owneridopt . '"' . ($fk_owner == $owneridopt ? ' selected' : '') . '>' . dol_escape_htmltag($ownerlabel) . '</option>';
 }
 print '</select>';
 print ' <span>' . $langs->trans("ImmoProperty") . ':</span> <select name="id">';
-print '<option value="0">&nbsp;</option>';
+print '<option value="0"' . ($propertyid == 0 ? ' selected' : '') . '>&nbsp;</option>';
 foreach ($propertyarray as $propertyopt) {
 	print '<option value="' . $propertyopt['id'] . '"' . ($propertyid == $propertyopt['id'] ? ' selected' : '') . '">' . dol_escape_htmltag(trim((string) ($propertyopt['label'] !== '' ? $propertyopt['label'] : $propertyopt['ref']))) . '</option>';
 }
@@ -250,6 +243,40 @@ print ' <span>' . $langs->trans("ImmoValuationChartRefYear") . ':</span> <input 
 print ' <input type="submit" class="button" value="' . $langs->trans("ImmoFiscalReload") . '">';
 print '</form>';
 print '<br>';
+
+if (count($propertyseries) == 0) {
+	// The scope carries no valuation: the message reads what the
+	// charts need instead of the bare record not found, the form
+	// above stays the way out.
+	print '<div class="opacitymedium">' . $langs->trans("ImmoValuationChartNoData") . '</div>';
+	if ($iscardcontext) {
+		print dol_get_fiche_end();
+	}
+	llxFooter();
+	$db->close();
+	exit();
+}
+
+// The filter recap above the charts: the scope of the page, the
+// record it reads, the window of its years and the reference year
+// of the base 100, so the printed charts answer their filters
+// without scrolling back to the form.
+if ($cardowner !== null) {
+	$scoperecord = trim(((string) $cardowner->firstname) . ' ' . ((string) $cardowner->lastname));
+	if ($scoperecord === '') {
+		$scoperecord = (string) $cardowner->ref;
+	}
+	$scopelabel = $langs->trans("ImmoValuationScopeOwner") . ' : ' . $scoperecord;
+} elseif ($cardproperty !== null) {
+	$scoperecord = (string) $cardproperty->label;
+	if ($scoperecord === '') {
+		$scoperecord = (string) $cardproperty->ref;
+	}
+	$scopelabel = $langs->trans("ImmoValuationScopeProperty") . ' : ' . $scoperecord;
+} else {
+	$scopelabel = $langs->trans("ImmoValuationScopePortfolio");
+}
+print '<div class="opacitymedium">' . dol_escape_htmltag($scopelabel . ' - ' . $langs->trans("ImmoValuationChartWindow", $firstyear, $lastyear) . ' - ' . $langs->trans("ImmoValuationChartRefYear") . ' ' . (int) $retyear) . '</div>';
 
 // The yearly series of every property, the base-100 series reading
 // the reference year of the form.

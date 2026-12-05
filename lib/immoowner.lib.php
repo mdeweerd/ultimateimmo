@@ -77,18 +77,19 @@ function immoownerPrepareHead($object)
 	$head[$h][2] = 'declarations';
 	$h++;
 
-	// The associates of the owner under their own tab: the lots
-	// the other owners carry on its properties, with their add,
-	// their removal and their tantiemes check.
+	// The co-owners of the owner under their own tab: the holders
+	// of the record (the SCI or the indivision it stands for), with
+	// their shares, their add, their edit and their removal.
 	$head[$h][0] = dol_buildpath("/ultimateimmo/owner/immoowner_otherinfo.php", 1).'?id='.$object->id;
 	$head[$h][1] = $langs->trans("ImmoOwnerOtherInfo");
 	$head[$h][2] = 'otherinfo';
 	$h++;
 
 	// The valuation charts of the owner: the tab opens the charts
-	// page on the properties of the record, the ten last years.
+	// page on the properties of the record, the scope of the
+	// record carried along so the reload keeps it.
 	if (isset($user->rights->ultimateimmo->valuation) && !empty($user->rights->ultimateimmo->valuation->read)) {
-		$head[$h][0] = dol_buildpath("/ultimateimmo/valuation/immovaluation_charts.php", 1).'?fk_owner='.$object->id;
+		$head[$h][0] = dol_buildpath("/ultimateimmo/valuation/immovaluation_charts.php", 1).'?fk_owner='.$object->id.'&scope=owner';
 		$head[$h][1] = $langs->trans("ImmoValuationCharts");
 		$head[$h][2] = 'valuation';
 		$h++;

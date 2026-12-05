@@ -397,28 +397,55 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print '</table>';
 	}
 
-	// The properties of the owner: the five first, the SeeAll link
-	// opening the property list filtered on the record, the way
-	// the associates table moved to the Other info tab reads its
-	// full context there.
+	// The properties of the owner with their renters: the five
+	// first, the label opening the property card, every renter of a
+	// property in the same cell on its own line with the balance of
+	// its account beside it, the SeeAll links opening the property
+	// list filtered on the record and the renter list filtered on
+	// its leases.
 	$ownerproperties = $object->fetchProperties();
 	if ($ownerproperties === -1) {
 		setEventMessages($object->error, $object->errors, 'errors');
 		$ownerproperties = array();
 	}
+	$propertyrenters = $object->fetchPropertyRenters();
+	if ($propertyrenters === -1) {
+		setEventMessages($object->error, $object->errors, 'errors');
+		$propertyrenters = array();
+	}
 	if (count($ownerproperties) > 0) {
 		$morehtmlseeproperties = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/property/immoproperty_list.php', 1) . '?search_fk_owner=' . $object->id);
-		print load_fiche_titre($langs->trans('ImmoOwnerProperties'), $morehtmlseeproperties, '');
+		$morehtmlseeproperties .= ' ' . dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1) . '?ownerid=' . $object->id);
+		print load_fiche_titre($langs->trans('ImmoOwnerPropertiesAndRenters'), $morehtmlseeproperties, '');
 		print '<table class="noborder centpercent">';
 		print '<tr class="liste_titre">';
 		print '<td>' . $langs->trans('ImmoProperty') . '</td>';
 		print '<td>' . $langs->trans('Label') . '</td>';
+		print '<td>' . $langs->trans('ImmoRenter') . '</td>';
+		print '<td class="right">' . $langs->trans('ImmoRenterBalance') . '</td>';
 		print '</tr>';
 		foreach (array_slice($ownerproperties, 0, 5) as $ownerproperty) {
 			$propertylabel = $ownerproperty['propertylabel'] !== '' ? $ownerproperty['propertylabel'] : $ownerproperty['propertyref'];
+			$renterlinks = array();
+			$renterbalances = array();
+			foreach ($propertyrenters as $propertyrenter) {
+				if ((int) $propertyrenter['propertyid'] !== (int) $ownerproperty['propertyid']) {
+					continue;
+				}
+				$renterlabel = $propertyrenter['rentername'] !== '' ? $propertyrenter['rentername'] : $propertyrenter['renterref'];
+				$renterlinks[] = '<a href="' . dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?id=' . $propertyrenter['renterid'] . '">' . dol_escape_htmltag($renterlabel) . '</a>';
+				$renterbalance = (float) $propertyrenter['balance'];
+				$renterbalancetext = price($renterbalance);
+				if ($renterbalance < 0.0) {
+					$renterbalancetext = '<span class="error">' . $renterbalancetext . '</span>';
+				}
+				$renterbalances[] = $renterbalancetext;
+			}
 			print '<tr>';
 			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $ownerproperty['propertyid'] . '">' . dol_escape_htmltag($ownerproperty['propertyref']) . '</a></td>';
-			print '<td>' . dol_escape_htmltag($propertylabel) . '</td>';
+			print '<td><a href="' . dol_buildpath('/ultimateimmo/property/immoproperty_card.php', 1) . '?id=' . $ownerproperty['propertyid'] . '">' . dol_escape_htmltag($propertylabel) . '</a></td>';
+			print '<td>' . (count($renterlinks) > 0 ? implode('<br>', $renterlinks) : '&nbsp;') . '</td>';
+			print '<td class="right">' . (count($renterbalances) > 0 ? implode('<br>', $renterbalances) : '&nbsp;') . '</td>';
 			print '</tr>';
 		}
 		print '</table>';
@@ -450,30 +477,32 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print '</table>';
 	}
 
-	// The renters of the owner: the five first renters of its
-	// rentals, the SeeAll link opening the renter list filtered on
-	// the record.
-	$ownerrenters = $object->fetchRenters();
-	if ($ownerrenters === -1) {
-		setEventMessages($object->error, $object->errors, 'errors');
-		$ownerrenters = array();
-	}
-	if (count($ownerrenters) > 0) {
-		$morehtmlseerenters = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1) . '?ownerid=' . $object->id);
-		print load_fiche_titre($langs->trans('ImmoOwnerRenters'), $morehtmlseerenters, '');
-		print '<table class="noborder centpercent">';
-		print '<tr class="liste_titre">';
-		print '<td>' . $langs->trans('ImmoRenter') . '</td>';
-		print '<td>' . $langs->trans('Ref') . '</td>';
-		print '</tr>';
-		foreach (array_slice($ownerrenters, 0, 5) as $ownerrenter) {
-			$renterlabel = $ownerrenter['rentername'] !== '' ? $ownerrenter['rentername'] : $ownerrenter['renterref'];
-			print '<tr>';
-			print '<td><a href="' . dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?id=' . $ownerrenter['renterid'] . '">' . dol_escape_htmltag($renterlabel) . '</a></td>';
-			print '<td>' . dol_escape_htmltag($ownerrenter['renterref']) . '</td>';
-			print '</tr>';
+	// The renters of a record without any property of its own: the
+	// leases of the owner hang on the properties of another owner,
+	// the renters of its rentals read their own table then.
+	if (count($ownerproperties) == 0) {
+		$ownerrenters = $object->fetchRenters();
+		if ($ownerrenters === -1) {
+			setEventMessages($object->error, $object->errors, 'errors');
+			$ownerrenters = array();
 		}
-		print '</table>';
+		if (count($ownerrenters) > 0) {
+			$morehtmlseerenters = dolGetButtonTitle($langs->trans('SeeAll'), '', 'fa fa-list-alt imgforviewmode', dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1) . '?ownerid=' . $object->id);
+			print load_fiche_titre($langs->trans('ImmoOwnerRenters'), $morehtmlseerenters, '');
+			print '<table class="noborder centpercent">';
+			print '<tr class="liste_titre">';
+			print '<td>' . $langs->trans('ImmoRenter') . '</td>';
+			print '<td>' . $langs->trans('Ref') . '</td>';
+			print '</tr>';
+			foreach (array_slice($ownerrenters, 0, 5) as $ownerrenter) {
+				$renterlabel = $ownerrenter['rentername'] !== '' ? $ownerrenter['rentername'] : $ownerrenter['renterref'];
+				print '<tr>';
+				print '<td><a href="' . dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?id=' . $ownerrenter['renterid'] . '">' . dol_escape_htmltag($renterlabel) . '</a></td>';
+				print '<td>' . dol_escape_htmltag($ownerrenter['renterref']) . '</td>';
+				print '</tr>';
+			}
+			print '</table>';
+		}
 	}
 
 	print '</div>';
