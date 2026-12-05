@@ -34,7 +34,7 @@ dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 dol_include_once('/ultimateimmo/class/immoloan.class.php');
 dol_include_once('/ultimateimmo/class/immoloan_schedule.class.php');
-dol_include_once('/ultimateimmo/class/imoifiengine.class.php');
+dol_include_once('/ultimateimmo/class/immoifiengine.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -121,13 +121,13 @@ foreach (array_keys($dates) as $ts) {
 		}
 		$balance += $loanbalance;
 	}
-	$data[] = array(dol_print_date($ts, 'day'), ImoIfiEngine::valuationAtDate($entries, $ts), $balance);
+	$data[] = array(dol_print_date($ts, 'day'), ImmoIfiEngine::valuationAtDate($entries, $ts), $balance);
 }
 
 print '<div class="fichecenter">';
 print '<table class="border centpercent">';
 print '<tr><td class="titlefield">' . $langs->trans("ImmoProperty") . '</td><td>' . $property->getNomUrl(1) . '</td></tr>';
-$latest = ImoIfiEngine::valuationAtDate($entries, PHP_INT_MAX);
+$latest = ImmoIfiEngine::valuationAtDate($entries, PHP_INT_MAX);
 print '<tr><td>' . $langs->trans("ImmoValuationValue") . '</td><td>' . price($latest) . '</td></tr>';
 print '</table>';
 print '</div>';

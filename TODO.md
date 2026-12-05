@@ -1169,6 +1169,23 @@ Warning/Deprecated/Notice now failures):
     activated with an older version under its own const (SPEC:
     the meters and their readings).
 
+75. The value evolution graph of a property answered a fatal on
+    its engine: the rename of step 41 moved the engine to
+    class/immoifiengine.class.php, but valuation/
+    immovaluation_graph.php kept its one-m include
+    (imoifiengine.class.php, a path the rename deleted) and its
+    one-m calls (ImoIfiEngine::valuationAtDate), so every
+    property with a valuation met a Class ImoIfiEngine not found
+    on the graph. The page smoke never caught it: the plain walk
+    opens the graph without any id, and the page exits on its
+    NoRecordFound before its engine runs, the failed include
+    logging its warning without printing it. The page reads
+    immoifiengine.class.php and ImmoIfiEngine now, the seed of
+    the walk adds one valuation of the seeded property and
+    prints its id, and the card walk opens the graph with the id
+    of the seeded property, so the chart path runs on every
+    smoke.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

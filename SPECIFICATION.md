@@ -3267,6 +3267,17 @@ Update history:
   calling ImmoSyndicClassification with its real name; TODO.md
   case 71 and step 41 follow.
 
+- 2026-12-05: the value evolution graph reads its engine again:
+  the rename of step 41 left the graph page on its one-m include
+  and class name, so every property with a valuation answered a
+  fatal Class ImoIfiEngine not found on a page the plain smoke
+  opens without an id and never catches (the page exits on its
+  NoRecordFound before its engine runs); the page reads
+  immoifiengine.class.php and ImmoIfiEngine, the crawl seed adds
+  one valuation of its property and the card walk opens the
+  graph with the id of the seeded property; TODO.md case 75
+  follows.
+
 - 2026-12-05: the meters carry their identity recorded and
   implemented: a counter row reads its own serial number
   (num_compteur, distinct from the internal ref), its
