@@ -380,7 +380,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$sql = "SELECT p.rowid, p.fk_receipt, p.date_payment as dp, p.amount, p.note_public as type, il.total_amount ";
 				$sql .= " FROM " .MAIN_DB_PREFIX."ultimateimmo_immopayment as p";
 				$sql .= ", " .MAIN_DB_PREFIX."ultimateimmo_immoreceipt as il ";
-				$sql .= " WHERE p.fk_receipt = ".$object->id;
+				$sql .= " WHERE p.fk_receipt = ".((int) $object->id);
 				//$sql .= " AND p.fk_receipt = il.rowid";
 				$sql .= " GROUP by p.rowid ";
 				$sql .= " ORDER BY dp DESC";
@@ -434,7 +434,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$sql = "SELECT il.label, il.balance";
 				$sql .= " FROM " .MAIN_DB_PREFIX."ultimateimmo_immoreceipt as il";
 				$sql .= " WHERE il.balance<>0 AND paye=0 AND date_start<'" . $this->db->idate($object->date_start) . "'";
-				$sql .= " AND fk_property=" . $object->fk_property . " AND fk_renter=" . $object->fk_renter;
+				$sql .= " AND fk_property=" . ((int) $object->fk_property) . " AND fk_renter=" . ((int) $object->fk_renter);
 				$sql .= " ORDER BY echeance ASC";
 
 				dol_syslog(get_class($this) . ':: loyerAnterieur sql=' . $sql, LOG_DEBUG);
@@ -497,7 +497,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$sql = "SELECT SUM(il.balance) as total";
 				$sql .= " FROM " .MAIN_DB_PREFIX."ultimateimmo_immoreceipt as il";
 				$sql .= " WHERE il.balance<>0 AND paye=0 AND date_start<='" . $this->db->idate($object->date_start) . "'";
-				$sql .= " AND fk_property=".$object->fk_property." AND fk_renter=".$object->fk_renter;
+				$sql .= " AND fk_property=".((int) $object->fk_property)." AND fk_renter=".((int) $object->fk_renter);
 				$sql .= " GROUP BY fk_property,fk_renter";
 
 				// print $sql;
@@ -551,7 +551,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 				$sql .= " SUM(charge_ex) as charge,";
 				$sql .= " GROUP_CONCAT(CommCharge SEPARATOR '$') as CommCharge";
 				$sql .= " FROM " . MAIN_DB_PREFIX . "immo_loyer";
-				$sql .= " WHERE local_id=" . $object->local_id . " AND locataire_id=" . $object->locataire_id;
+				$sql .= " WHERE local_id=" . ((int) $object->local_id) . " AND locataire_id=" . ((int) $object->locataire_id);
 				$sql .= " GROUP BY YEAR(echeance)";
 
 				// print $sql;
