@@ -1026,6 +1026,58 @@ Implementation conventions: the same as the fiscalite lot; the
 step lands in PLAN.md and TODO.md with this SPEC reference.
 
 
+## The meters and their readings (specification recorded 2026-12-05, implemented)
+
+Purpose: a meter exists physically, and the record of a reading
+must answer the meter itself. The counter row of the module
+carries one meter with one reading, and it read like an abstract
+entry before this section: a number the create overwrites with
+the rowid, no place, no provenance of the value. The record now
+carries the physical meter: its serial number, where it sits,
+what produced the reading value, and its photo.
+
+Baseline recorded from the module (compteur/immocompteur_card.php,
+compteur/immocompteur_list.php, class/immocompteur.class.php):
+the counter row carries a ref the create overwrites with the
+rowid, a type, a bien, a reading date and a quantity; the list
+sorts on the technical id by default and prints the type only
+behind the column selector; the card ships its documents tab
+(the upload, the preview and the download of the Dolibarr
+standard) reading multidir_output; no column carries a serial
+number, a localisation or a provenance of the reading value.
+
+- Own serial number: a counter row carries num_compteur, the
+  number printed on the meter itself, distinct from the ref the
+  module keeps as the internal reference of the record (the
+  create overwrites it with the rowid).
+- Localisation: a counter row carries its localisation inside
+  the bien, the free text of the place the meter sits (the room,
+  the cupboard), read on the card.
+- Reading source: a counter row carries the source of its
+  reading value: the syndic charge regularisation, the tenant
+  reading, the owner reading, the inventory reading (the etat
+  des lieux), an arrayofkeyval of the field spec the way the
+  cost lines read their support, never a dictionary row (the
+  dict.php tabs stay untouched).
+- List: the counter list shows the type and the serial number by
+  default; the default order sorts the biens alphabetically,
+  then the counter types alphabetically, then the serial numbers
+  (the bien and the type labels of the joined property and
+  dictionary tables, the serial number on the counter row), and
+  the field searches qualify their columns with the table alias
+  of the joins.
+- Documents: the photo of the meter and the pdf of its reading
+  attach through the documents tab the card already ships, the
+  preview and the download links reading the Dolibarr standard
+  (document_actions_post_headers.tpl.php).
+- Migration: the sql file carries the three columns on a fresh
+  installation, the module init migrates them under its own
+  const the way the fiscal columns read theirs.
+
+Implementation conventions: the same as the fiscalite lot; the
+step lands in PLAN.md and TODO.md with this SPEC reference.
+
+
 ## The rent cap and the Jeanbrun tax regimes (specification recorded 2026-12-04, every feature pending)
 
 Purpose: the law of 21 November 2026 and the Jeanbrun regime
@@ -3136,6 +3188,19 @@ Update history:
   files moving to their immo paths and the copro stats page
   calling ImmoSyndicClassification with its real name; TODO.md
   case 71 and step 41 follow.
+
+- 2026-12-05: the meters carry their identity recorded and
+  implemented: a counter row reads its own serial number
+  (num_compteur, distinct from the internal ref), its
+  localisation inside the bien and the source of its reading
+  value (the syndic charge regularisation, the tenant reading,
+  the owner reading, the inventory reading), the counter list
+  showing the type and the serial number by default and sorting
+  the biens, then the counter types, then the serial numbers,
+  the photo and the pdf of a meter attaching through the
+  documents tab the card ships, and the module init migrating
+  the three columns under its own const; TODO.md case 74 and
+  step 43 follow.
 
 - 2026-12-05: the seeded card walk recorded and implemented: the
   seed of the crawl builds the rental chain of its property (a
