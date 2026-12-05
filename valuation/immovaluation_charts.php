@@ -32,7 +32,6 @@ require_once __DIR__ . '/../core/bootstrap.php';
 include_once DOL_DOCUMENT_ROOT . '/core/class/dolgraph.class.php';
 include_once DOL_DOCUMENT_ROOT . '/theme/' . $conf->theme . '/theme_vars.inc.php';
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
-dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 dol_include_once('/ultimateimmo/class/immovaluation.class.php');
 dol_include_once('/ultimateimmo/class/immoifiengine.class.php');
 
@@ -77,10 +76,17 @@ if ($resql) {
 	$db->free($resql);
 }
 
-$propertyobj = new ImmoProperty($db);
-$propertyarray = $propertyobj->fetchAll('ASC', 't.label', 0, 0, array());
-if (!is_array($propertyarray)) {
-	$propertyarray = array();
+$propertyarray = array();
+$sql = "SELECT p.rowid AS rowid, p.ref AS ref, p.label AS label";
+$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p";
+$sql .= " WHERE p.entity = " . (int) $conf->entity;
+$sql .= " ORDER BY p.label, p.ref";
+$resql = $db->query($sql);
+if ($resql) {
+	while ($obj = $db->fetch_object($resql)) {
+		$propertyarray[] = array('id' => (int) $obj->rowid, 'ref' => (string) $obj->ref, 'label' => (string) $obj->label);
+	}
+	$db->free($resql);
 }
 
 // The scope form: the selectors keep their GET values, the
@@ -100,7 +106,7 @@ print '</select>';
 print ' <span>' . $langs->trans("ImmoProperty") . ':</span> <select name="id">';
 print '<option value="0">&nbsp;</option>';
 foreach ($propertyarray as $propertyopt) {
-	print '<option value="' . $propertyopt->id . '"' . ($scope == 'property' && (int) $propertyopt->id == $propertyid ? ' selected' : '') . '">' . dol_escape_htmltag(trim((string) ($propertyopt->label !== '' ? $propertyopt->label : $propertyopt->ref))) . '</option>';
+	print '<option value="' . $propertyopt['id'] . '"' . ($scope == 'property' && $propertyopt['id'] == $propertyid ? ' selected' : '') . '">' . dol_escape_htmltag(trim((string) ($propertyopt['label'] !== '' ? $propertyopt['label'] : $propertyopt['ref']))) . '</option>';
 }
 print '</select>';
 print ' <span>' . $langs->trans("ImmoValuationChartRefYear") . ':</span> <input type="text" class="flat maxwidth50" name="retyear" value="' . dol_escape_htmltag((string) $retyear) . '">';
@@ -108,21 +114,28 @@ print ' <input type="submit" class="button" value="' . $langs->trans("ImmoFiscal
 print '</form>';
 
 // The properties of the scope with their valuation series.
-$filter = array();
+$properties = array();
+$sql = "SELECT p.rowid AS rowid, p.ref AS ref, p.label AS label";
+$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p";
+$sql .= " WHERE p.entity = " . (int) $conf->entity;
 if ($scope == 'owner') {
-	$filter['t.fk_owner'] = $fk_owner;
+	$sql .= " AND p.fk_owner = " . (int) $fk_owner;
 } elseif ($scope == 'property') {
-	$filter['t.rowid'] = $propertyid;
+	$sql .= " AND p.rowid = " . (int) $propertyid;
 }
-$properties = $propertyobj->fetchAll('ASC', 't.label', 0, 0, $filter);
-if (!is_array($properties)) {
-	$properties = array();
+$sql .= " ORDER BY p.label, p.ref";
+$resql = $db->query($sql);
+if ($resql) {
+	while ($obj = $db->fetch_object($resql)) {
+		$properties[] = array('id' => (int) $obj->rowid, 'ref' => (string) $obj->ref, 'label' => (string) $obj->label);
+	}
+	$db->free($resql);
 }
 
 $valuationobj = new ImmoValuation($db);
 $propertyseries = array();
 foreach ($properties as $property) {
-	$valuations = $valuationobj->fetchAllFromProperty($property->id);
+	$valuations = $valuationobj->fetchAllFromProperty($property['id']);
 	if (count($valuations) == 0) {
 		continue;
 	}
@@ -134,8 +147,8 @@ foreach ($properties as $property) {
 		);
 	}
 	$propertyseries[] = array(
-		'id' => (int) $property->id,
-		'ref' => (string) $property->ref,
+		'id' => (int) $property['id'],
+		'ref' => (string) $property['ref'],
 		'entries' => $entries
 	);
 }
