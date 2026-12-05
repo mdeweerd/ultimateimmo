@@ -3998,7 +3998,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$dpeid = $occurrence->create($user);
 		$this->assertGreaterThan(0, $dpeid, 'The DPE occurrence create must succeed: ' . $occurrence->error . join(',', $occurrence->errors));
 		$dpeid = (int) $dpeid;
-		$this->assertSame('2036-01-15', (string) $occurrence->validity_end, 'The DPE validity end must read its legal ten years');
+		$this->assertSame('2036-01-15', dol_print_date($occurrence->validity_end, 'dayinput', 'tzserver'), 'The DPE validity end must read its legal ten years');
 
 		$occurrence2 = new ImmoDiagnostic($db);
 		$occurrence2->fk_property = $propertyid;
