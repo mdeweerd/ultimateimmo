@@ -4306,3 +4306,13 @@ Update history:
   DeprecatedModuleName, UnknownExtrafieldTypeBack,
   InvalidDolNowArgument, InvalidDolMktimeArgument,
   InvalidGetPostFloatRounding, InvalidPrice2NumRounding).
+
+- 2026-12-05: PLAN step 75, the phan config carries its return
+  statement (report of the maintenance chat of the 2026-12-05):
+  the first push of the step lost the return of the config array
+  in the insertion of the regex block, phan crashed at its
+  startup and the regeneration run of the workflow swallowed the
+  crash (a green phan job without its baseline commit is the
+  signature of the crash), the return statement comes back
+  between the regex block and the array and the plugin rules read
+  at the indentation of their plugin_config nesting.
