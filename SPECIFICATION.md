@@ -849,7 +849,10 @@ Test fixtures:
   demo flag or the demo ref prefix, the removals take every
   family away, the orphan renters follow their leases, and
   the demo fiscal classes and the demo meter types stay the
-  way the dictionary rows stay.
+  way the dictionary rows stay. The demo case reads through
+  its left menu entry and its own page, never as a family row
+  of the fiscalite index page (the maintenance chat of the
+  2026-12-05).
 - Draft declarations: the interface states where the drafts of
   the fiscal declarations (the 2042SPE and the other forms) are
   found, so a user locates an unfinished declaration without
@@ -1041,6 +1044,17 @@ list of the ownerships of an associe.
 - Banner: the banner of the owner card links the owners of the
   coproprietes the owner is an associe of (the SCIs), one link
   each beside the thirdparty and the project.
+- Form inputs (recorded 2026-12-05, the maintenance chat of the
+  same day): the create and edit forms of the owner card pick
+  their thirdparty through the searchable company select of the
+  core (CommonObjectUltimateImmo::showInputField on fk_soc,
+  Form::select_company, the pattern of the receipt card) instead
+  of a plain rowid input, and their owner type through a select
+  that reads the ref of the type with its label beside it (the
+  ref alone stays mute), the select building itself from the
+  owner type table the way the lists of the core build theirs;
+  the address fields of the record keep mirroring the thirdparty
+  they link, the link never rewriting the thirdparty.
 - Extension pending: the other cards of the module (the
   property, the receipt, the rent, the cost, the payment) read
   the same two-column presentation, every family carrying the
@@ -1332,7 +1346,11 @@ of the record.
   record and its bare ownership, the usufruct defaulting to the
   bare ownership when left empty; the shares edit inline (one
   form per row, the bare ownership and the usufruct of every
-  holder), and a share removes with its confirmation.
+  holder), and a share removes with its confirmation. The share
+  inputs read twice as wide as the first pass (maxwidth100, the
+  maintenance chat of the 2026-12-05): a four digit millieme
+  count reads whole in its box, the denominator box of the
+  record and the boxes of the add and new holder forms included.
 - New holder: the + beside the title creates the owner record of
   a new holder right there (its first and last name, its shares),
   the record answering the SCI or the indivision.
@@ -3875,3 +3893,17 @@ Update history:
   and rate and the thirdparty on the receipt list) and read the
   total of the rent and its charges under the label Loy+Chg, the
   list pages section of this file stating the defaults.
+- 2026-12-05: PLAN step 61, the owner card answers on its forms
+  too (report of the maintenance chat of the same day): the
+  create and edit forms of the owner pick their thirdparty
+  through the searchable company select of the core (the field
+  read a plain input before, the fk_soc branch of
+  CommonObjectUltimateImmo::showInputField rendering
+  Form::select_company the way the receipt card does) and their
+  owner type through a select that reads the ref of the type with
+  its label beside it, the ref alone staying mute; the share
+  inputs of the Other info tab of the owner read twice as wide
+  (maxwidth100), a four digit millieme count reading whole in
+  its box; the demo test case leaves the index page of the
+  fiscalite families, it reads through its left menu entry and
+  its own page only.
