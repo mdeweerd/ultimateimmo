@@ -4529,3 +4529,14 @@ Update history:
   SqlInjectionUnquotedEscape and FunctionMissingSingleQuoteWrapping
   entries of the fresh baseline; the batch reports the regenerated
   baseline back on the branch.
+
+- 2026-12-05: PLAN step 75, the twenty-second fix batch orders
+  the dictionary counters the core way (task of the maintenance
+  chat of the 2026-12-05): the chained initialisation of the
+  dictionary completion function kept its sql counter in the
+  middle of the chain, so the sql plugin recursed into the
+  following counter variables and flagged them; the sql counter
+  moves to the end of the chain exactly like the core dictionary
+  completion, which points the literal zero at the watched
+  variable; the batch leaves the phan baseline at its next
+  placeholder dance.

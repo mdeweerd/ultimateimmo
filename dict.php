@@ -988,7 +988,7 @@ function complete_dictionary_with_ultimateimmo(&$taborder, &$tabname, &$tablib, 
 						}
 
 						if (!empty($objMod->dictionaries)) {
-							$nbtabname = $nbtablib = $nbtabsql = $nbtabsqlsort = $nbtabfield = $nbtabfieldvalue = $nbtabfieldinsert = $nbtabrowid = $nbtabcond = $nbtabfieldcheck = $nbtabhelp = 0;
+							$nbtabname = $nbtablib = $nbtabsqlsort = $nbtabfield = $nbtabfieldvalue = $nbtabfieldinsert = $nbtabrowid = $nbtabcond = $nbtabfieldcheck = $nbtabhelp = $nbtabsql = 0;
 							foreach ($objMod->dictionaries['tabname'] as $val) {
 								$nbtabname++;
 								$taborder[] = max($taborder) + 1;
