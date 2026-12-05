@@ -18,7 +18,6 @@ return [
     // PhanTypeMismatchArgumentNullable : 25+ occurrences
     // PhanTypeInvalidLeftOperandOfNumericOp : 15+ occurrences
     // PhanTypePossiblyInvalidDimOffset : 15+ occurrences
-    // PhanUndeclaredClassProperty : 9 occurrences
     // PhanDeprecatedFunctionInternal : 6 occurrences
     // PhanTypeMismatchProperty : 6 occurrences
     // PhanDeprecatedFunction : 5 occurrences
@@ -117,7 +116,6 @@ return [
             'PhanTypeMismatchArgument' => ['\\ImmoPayment::addPaymentToBank', '\\ImmoPayment::fetchCommon'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\ImmoPayment::addPaymentToBank'],
             'PhanTypeObjectUnsetDeclaredProperty' => ['\\ImmoPayment::createFromClone'],
-            'PhanUndeclaredClassProperty' => ['\\ImmoPayment::setPaymentMethods'],
             'PhanUndeclaredProperty' => ['\\ImmoPayment::createFromClone']
         ],
         'class/immoproperty.class.php' => [
