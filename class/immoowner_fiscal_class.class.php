@@ -160,7 +160,7 @@ class ImmoOwner_Fiscal_Class extends CommonObject
 			}
 		}
 		if (count($sqlwhere) > 0) {
-			$sql .= " AND (" . implode(" " . $filtermode . " ", $sqlwhere) . ")";
+			$sql .= " AND (" . implode(" " . $this->db->sanitize($filtermode) . " ", $sqlwhere) . ")";
 		}
 
 		if (!empty($sortfield)) {
