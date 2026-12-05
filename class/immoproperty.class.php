@@ -528,7 +528,7 @@ class ImmoProperty extends CommonObject
 		$array = array_splice($array, 0, count($array), array($array[0]));
 		$array = implode(', t.', $array);
 
-		$sql = 'SELECT ' . $array . ',';
+		$sql = 'SELECT ' . $this->db->sanitize($array) . ',';
 
 		$sql .= ' country.rowid as country_id, country.code as country_code, country.label as country, j.rowid as juridique_id, j.code as juridique_code, j.label as juridique, tp.rowid as property_type_id, tp.code as type_code, tp.label as type';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
@@ -608,8 +608,8 @@ class ImmoProperty extends CommonObject
 
 		$sql = "SELECT * ";
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as l";
-		$sql .= " WHERE l.status = " . $activ . "  ";
-		$sql .= " AND l.fk_property = " . $this->id;
+		$sql .= " WHERE l.status = " . ((int) $activ) . "  ";
+		$sql .= " AND l.fk_property = " . ((int) $this->id);
 		$sql .= " ORDER BY label";
 
 		dol_syslog(get_class($this) . "::fetchAllByBuilding sql=" . $sql, LOG_DEBUG);
@@ -801,7 +801,7 @@ class ImmoProperty extends CommonObject
 		$sql = 'SELECT rowid, date_creation as datec, tms as datem,';
 		$sql .= ' fk_user_creat, fk_user_modif';
 		$sql .= ' FROM '.MAIN_DB_PREFIX.$this->table_element.' as t';
-		$sql .= ' WHERE t.rowid = '.$id;
+		$sql .= ' WHERE t.rowid = '. ((int) $id);
 		$result = $this->db->query($sql);
 		if ($result)
 		{

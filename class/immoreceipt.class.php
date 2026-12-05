@@ -401,33 +401,33 @@ class ImmoReceipt extends CommonObject
 		unset($fieldvalues['rowid']);	// The field 'rowid' is reserved field name for autoincrement field so we don't need it into insert.
 		if (array_key_exists('ref', $fieldvalues)) $fieldvalues['ref'] = dol_string_nospecial($fieldvalues['ref']); // If field is a ref, we sanitize data
 
-		$keys = array();
-		$values = array();
+		$sanitized_keys = array();
+		$sanitized_values = array();
 		foreach ($fieldvalues as $k => $v) {
-			$keys[$k] = $k;
+			$sanitized_keys[$k] = $k;
 			$value = $this->fields[$k];
-			$values[$k] = $this->quote($v, $value);
+			$sanitized_values[$k] = $this->quote($v, $value);
 		}
 
 		// Clean and check mandatory
-		foreach ($keys as $key) {
+		foreach ($sanitized_keys as $key) {
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $values[$key] == '-1') $values[$key] = '';
-			if (!empty($this->fields[$key]['foreignkey']) && $values[$key] == '-1') $values[$key] = '';
-			if (empty($this->fields[$key]['ref']) && $values[$key] == '') $values[$key] = '(PROV' . $this->id . ')'; //is that ok ?
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
+			if (!empty($this->fields[$key]['foreignkey']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
+			if (empty($this->fields[$key]['ref']) && $sanitized_values[$key] == '') $sanitized_values[$key] = '(PROV' . $this->id . ')'; //is that ok ?
 
-			//var_dump($key.'-'.$values[$key].'-'.($this->fields[$key]['notnull'] == 1));
-			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($values[$key]) && is_null($this->fields[$key]['default'])) {
+			//var_dump($key.'-'.$sanitized_values[$key].'-'.($this->fields[$key]['notnull'] == 1));
+			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($sanitized_values[$key]) && is_null($this->fields[$key]['default'])) {
 				$error++;
 				$this->errors[] = $langs->trans("ErrorFieldRequired", $this->fields[$key]['label']);
 			}
 
 			// If field is an implicit foreign key field
-			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($values[$key])) {
-				if (isset($this->fields[$key]['default'])) $values[$key] = $this->fields[$key]['default'];
-				else $values[$key] = 'null';
+			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($sanitized_values[$key])) {
+				if (isset($this->fields[$key]['default'])) $sanitized_values[$key] = $this->fields[$key]['default'];
+				else $sanitized_values[$key] = 'null';
 			}
-			if (!empty($this->fields[$key]['foreignkey']) && empty($values[$key])) $values[$key] = 'null';
+			if (!empty($this->fields[$key]['foreignkey']) && empty($sanitized_values[$key])) $sanitized_values[$key] = 'null';
 		}
 
 		if ($error) return -1;
@@ -436,8 +436,8 @@ class ImmoReceipt extends CommonObject
 
 		if (!$error) {
 			$sql = 'INSERT INTO ' . MAIN_DB_PREFIX . $this->table_element;
-			$sql .= ' (' . implode(", ", $keys) . ')';
-			$sql .= ' VALUES (' . implode(", ", $values) . ')';
+			$sql .= ' (' . implode(", ", $sanitized_keys) . ')';
+			$sql .= ' VALUES (' . implode(", ", $sanitized_values) . ')';
 
 			$res = $this->db->query($sql);
 			if ($res) {
@@ -459,7 +459,7 @@ class ImmoReceipt extends CommonObject
 
 					if (!empty($modCodeUltimateimmo->code_auto)) {
 						// Force the ref to a draft value if numbering module is an automatic numbering
-						$sql = 'UPDATE ' . MAIN_DB_PREFIX . $this->table_element . " SET ref ='(PROV" . $this->id . ")' WHERE (ref = '(PROV)' OR ref = '') AND rowid = " . $this->id;
+						$sql = 'UPDATE ' . MAIN_DB_PREFIX . $this->table_element . " SET ref ='(PROV" . ((int) $this->id) . ")' WHERE (ref = '(PROV)' OR ref = '') AND rowid = " . ((int) $this->id);
 						$resqlupdate = $this->db->query($sql);
 
 						if ($resqlupdate === false) {
@@ -758,7 +758,7 @@ class ImmoReceipt extends CommonObject
 		$array = array_splice($array, 0, count($array), $array[0]);
 		$array = implode(', t.', $array);
 
-		$sql = 'SELECT ' . $array . ',';
+		$sql = 'SELECT ' . $this->db->sanitize($array) . ',';
 		$sql .= ' lc.rowid as renter_id,';
 		$sql .= ' lc.email as emaillocataire,';
 		$sql .= ' pm.fk_mode_reglement,';
@@ -884,7 +884,7 @@ class ImmoReceipt extends CommonObject
 			}
 		}
 		if (count($sqlwhere) > 0) {
-			$sql .= ' AND (' . implode(' '.$filtermode.' ', $sqlwhere).')';
+			$sql .= ' AND (' . implode(' '.$this->db->sanitize($filtermode).' ', $sqlwhere).')';
 		}
 
 		if (!empty($sortfield)) {
@@ -935,7 +935,7 @@ class ImmoReceipt extends CommonObject
 		$sql .= " FROM " . MAIN_DB_PREFIX . $this->table_element." as il ";
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorenter as lc ON il.fk_renter = lc.rowid";
 		$sql .= " INNER JOIN  " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as ll ON il.fk_property = ll.rowid ";
-		$sql .= " WHERE il.fk_property = " . $id;
+		$sql .= " WHERE il.fk_property = " . ((int) $id);
 
 		if (is_array($filter) && count($filter)>0)
 		{
@@ -1132,8 +1132,8 @@ class ImmoReceipt extends CommonObject
 			$sql .= " SET ref = '" . $this->db->escape($num) . "',";
 			$sql .= " status = " . self::STATUS_VALIDATED . ",";
 			$sql .= " date_validation = '" . $this->db->idate($now) . "',";
-			$sql .= " fk_user_valid = " . $user->id;
-			$sql .= " WHERE rowid = " . $this->id;
+			$sql .= " fk_user_valid = " . ((int) $user->id);
+			$sql .= " WHERE rowid = " . ((int) $this->id);
 
 			dol_syslog(get_class($this) . "::validate()", LOG_DEBUG);
 			$resql = $this->db->query($sql);
@@ -1162,7 +1162,7 @@ class ImmoReceipt extends CommonObject
 			if (preg_match('/^[\(]?PROV/i', $this->ref)) {
 				// Now we rename also files into index
 				$sql = 'UPDATE ' . MAIN_DB_PREFIX . "ecm_files set filename = CONCAT('" . $this->db->escape($this->newref) . "', SUBSTR(filename, " . (strlen($this->ref) + 1) . ")), filepath = 'immoreceipt/" . $this->db->escape($this->newref) . "'";
-				$sql .= " WHERE filename LIKE '" . $this->db->escape($this->ref) . "%' AND filepath = 'immoreceipt/" . $this->db->escape($this->ref) . "' and entity = " . $conf->entity;
+				$sql .= " WHERE filename LIKE '" . $this->db->escape($this->ref) . "%' AND filepath = 'immoreceipt/" . $this->db->escape($this->ref) . "' and entity = " . ((int) $conf->entity);
 				$resql = $this->db->query($sql);
 				if (!$resql) {
 					$error++;
@@ -1360,7 +1360,7 @@ class ImmoReceipt extends CommonObject
 		$sql = 'SELECT t.rowid, t.date_creation as datec, t.tms as datem,';
 		$sql .= ' t.fk_user_creat, t.fk_user_modif';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
-		$sql .= ' WHERE t.rowid = ' . $id;
+		$sql .= ' WHERE t.rowid = ' . ((int) $id);
 		$result = $this->db->query($sql);
 		if ($result) {
 			if ($this->db->num_rows($result)) {
@@ -1514,7 +1514,7 @@ class ImmoReceipt extends CommonObject
 	{
 		$sql = 'UPDATE ' . MAIN_DB_PREFIX . $this->table_element.' SET';
 		$sql .= ' paye=1';
-		$sql .= ' WHERE rowid = ' . $this->id;
+		$sql .= ' WHERE rowid = ' . ((int) $this->id);
 		$return = $this->db->query ( $sql );
 		$this->db->commit ();
 		if ($return)
@@ -1534,7 +1534,7 @@ class ImmoReceipt extends CommonObject
 
 		$sql = 'SELECT SUM(amount) as amount';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $table;
-		$sql .= ' WHERE ' . $field . ' = ' . $this->id;
+		$sql .= ' WHERE ' . $field . ' = ' . ((int) $this->id);
 		$sql .= ' GROUP BY ' . $field;
 
 		dol_syslog(get_class($this) . "::getSommePaiement", LOG_DEBUG);
