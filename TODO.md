@@ -1145,6 +1145,30 @@ Warning/Deprecated/Notice now failures):
     of the lib keeping its dict tab the way the owner type list
     keeps its own.
 
+74. The meters carried no identity of their own: the counter
+    row kept only the ref the create overwrites with the rowid,
+    the list sorted on the technical id with its type behind the
+    column selector, and the reading value read without any
+    provenance. The counter row now carries its own serial
+    number (num_compteur, the number printed on the meter
+    itself, distinct from the internal ref), its localisation
+    inside the bien and the source of its reading value (the
+    syndic charge regularisation, the tenant reading, the owner
+    reading, the inventory reading, an arrayofkeyval the way
+    the cost lines read their support), the type and the serial
+    number showing by default in the list, the localisation and
+    the source reading on the card, the default order of the
+    list sorting the biens alphabetically, then the counter
+    types alphabetically, then the serial numbers (the labels of
+    the joined property and dictionary tables, the field
+    searches qualifying their columns with the table alias of
+    the joins), the photo or the pdf of a meter attaching through
+    the documents tab the card already ships (the preview and
+    the download links of the Dolibarr standard), and the module
+    init migrating the three columns to an installation
+    activated with an older version under its own const (SPEC:
+    the meters and their readings).
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
