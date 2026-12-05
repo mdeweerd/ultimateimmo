@@ -4202,9 +4202,10 @@ final class UltimateimmoFiscalTest extends TestCase
 		$coowners = $fetchsci->fetchCoOwners();
 		$this->assertIsArray($coowners, 'The co-owners query must return an array');
 		$this->assertCount(2, $coowners, 'The SCI must read its two holders');
-		$this->assertSame($holderids['A'], (int) $coowners[0]['associateid'], 'The first co-owner row must read the first holder');
-		$this->assertSame($holderids['B'], (int) $coowners[1]['associateid'], 'The second co-owner row must read the second holder');
-		$this->assertSame($sciid, (int) $coowners[0]['ownerid'], 'The co-owner row must read the record of the shares');
+		$this->assertSame($share1id, (int) $coowners[0]['associateid'], 'The first co-owner row must read the rowid of the first share');
+		$this->assertSame($share2id, (int) $coowners[1]['associateid'], 'The second co-owner row must read the rowid of the second share');
+		$this->assertSame($holderids['A'], (int) $coowners[0]['ownerid'], 'The first co-owner row must read the owner row of the first holder');
+		$this->assertSame($holderids['B'], (int) $coowners[1]['ownerid'], 'The second co-owner row must read the owner row of the second holder');
 		$this->assertSame('Porteur ' . $marker . ' Alpha', (string) $coowners[0]['ownername'], 'The co-owner row must read the name of the holder');
 		$this->assertSame(400, (int) $coowners[0]['tantiemes_np'], 'The co-owner row must read the bare ownership of the holder');
 		$this->assertSame(400, (int) $coowners[0]['tantiemes_usu'], 'The co-owner row must read the defaulted usufruct of the holder');
@@ -4236,7 +4237,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$coowners = $fetchsci->fetchCoOwners();
 		$this->assertIsArray($coowners, 'The co-owners query must return an array after the removal');
 		$this->assertCount(1, $coowners, 'The SCI must read its one holder after the removal');
-		$this->assertSame($holderids['A'], (int) $coowners[0]['associateid'], 'The remaining co-owner row must read the first holder');
+		$this->assertSame($holderids['A'], (int) $coowners[0]['ownerid'], 'The remaining co-owner row must read the owner row of the first holder');
 
 		$db->rollback();
 	}
