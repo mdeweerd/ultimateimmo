@@ -723,6 +723,28 @@ if [ -n "${crawlseed}" ]; then
 			fi
 		done
 	fi
+
+	# The Quittance button of the receipt card builds the PDF the
+	# way a user reads it (the maintenance chat of the 2026-12-05:
+	# the generation of a document never ran in the smoke, its
+	# warnings stayed invisible): the walk opens the card, takes
+	# the builddoc link with its token and follows it, the answer
+	# judged like any page, then requires the generated file listed
+	# by the documents area of the card.
+	receiptcardfile="${tmp}/seeded-_custom_ultimateimmo_receipt_immoreceipt_card.php_id_${crawlreceipt}.html"
+	builddochref=$(grep -oE 'action=builddoc&amp;id=[0-9]+&amp;token=[0-9a-f]+' "${receiptcardfile}" 2>/dev/null | head -1 || true)
+	if [ -z "${builddochref}" ]; then
+		echo "ERROR: the receipt card carries no builddoc link with its token, the Quittance button cannot generate"
+		failed=1
+	else
+		builddocurl="/custom/ultimateimmo/receipt/immoreceipt_card.php?${builddochref//&amp;/&}"
+		if dict_request "${tmp}/builddoc-receipt.html" "the quittance build of the seeded receipt" "${builddocurl}" -b "${crawljar}" -c "${crawljar}"; then
+			if ! grep -qF -- 'UITESTBUTTON-RECEIPT.pdf' "${tmp}/builddoc-receipt.html"; then
+				echo "ERROR: the answer of the quittance build lists no UITESTBUTTON-RECEIPT.pdf, the generation wrote no file"
+				failed=1
+			fi
+		fi
+	fi
 fi
 
 # The REST routes of the module run against the same instance, the

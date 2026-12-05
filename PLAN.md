@@ -597,3 +597,21 @@ Step 61. The owner card answers on its forms too (report of the
   maxwidth100, twice the width of the first pass. The demo test
   case leaves the index page of the fiscalite families, its left
   menu entry and its own page stay.
+
+Step 62. The quittance builds clean and the demo case answers
+  its pages (report of the maintenance chat of the 2026-12-05):
+  the showdocuments calls of the receipt, property and owner
+  cards pass their object (the file list of the core read a null
+  table element, the warning of files.lib.php the user saw) and
+  the Quittance button of the receipt card carries the token of
+  its session; the smoke builds the quittance of its seeded
+  receipt through the builddoc link and requires the generated
+  PDF listed by the documents area. The quittance template reads
+  the full name of the renter, the payment mode with its number,
+  guarded term dates, equal framed titles and the main amounts
+  in bold, its prior balance table reading the label its query
+  selects. The demo receipts read validated (the unpaid december
+  appel alone stays a draft), the natural person carries its
+  address so its quittances read the bailleur, and the case
+  seeds two amortization registers and two loans on the
+  commercial building, no computed line stored.

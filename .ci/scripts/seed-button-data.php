@@ -21,12 +21,13 @@
  *          and one validated property, free of any building so
  *          the Lot fiscal button of the property card renders, and
  *          the rental chain of the property (one renter without
- *          any thirdparty, its lease, one paid receipt, one
- *          payment, one meter and one valuation of the property)
- *          so the card walk opens the cards of a fetched record,
- *          the note page of its meter, the value evolution graph
- *          of its property and the rental context the renter
- *          card reads. Every row
+ *          any thirdparty, its lease, one paid and validated
+ *          receipt carrying its monthly term, one payment, one
+ *          meter and one valuation of the property) so the card
+ *          walk opens the cards of a fetched record, the note page
+ *          of its meter, the value evolution graph of its
+ *          property, the rental context the renter card reads and
+ *          the quittance the receipt card builds. Every row
  *          carries the UITESTBUTTON marker and the leftovers of a
  *          previous run are wiped first, so the walk is
  *          re-iterable. Prints OWNERID=<id>, PROPERTYID=<id>,
@@ -250,7 +251,9 @@ if (!$resql) {
 	seed_fail('set fk_rent on the renter: ' . $db->lasterror());
 }
 
-// One paid receipt of the lease.
+// One paid and validated receipt of the lease, with the term of
+// its month so the quittance the card builds prints its period
+// and the smoke walk judges the document of a fetched record.
 $receipt = new ImmoReceipt($db);
 $receipt->ref = $marker . '-RECEIPT';
 $receipt->label = $marker . ' Quittance bouton';
@@ -259,9 +262,12 @@ $receipt->fk_owner = $ownerid;
 $receipt->fk_rent = $rentid;
 $receipt->fk_renter = $renterid;
 $receipt->date_echeance = dol_mktime(12, 0, 0, 1, 5, 2026);
+$receipt->date_start = dol_mktime(12, 0, 0, 1, 1, 2026);
+$receipt->date_end = dol_mktime(12, 0, 0, 1, 31, 2026);
 $receipt->rentamount = '650.00';
 $receipt->chargesamount = '45.00';
 $receipt->paye = 1;
+$receipt->status = ImmoReceipt::STATUS_VALIDATED;
 $receiptid = $receipt->create($user);
 if ($receiptid <= 0) {
 	$errors = '';
@@ -283,6 +289,7 @@ $standalone->fk_owner = $ownerid;
 $standalone->date_echeance = dol_mktime(12, 0, 0, 1, 5, 2026);
 $standalone->rentamount = '500.00';
 $standalone->paye = 1;
+$standalone->status = ImmoReceipt::STATUS_VALIDATED;
 $standaloneid = $standalone->create($user);
 if ($standaloneid <= 0) {
 	$errors = '';
