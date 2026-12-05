@@ -93,7 +93,12 @@ $extrafields->fetch_name_optionals_label($object->table_element);
 $search_array_options = $extrafields->getOptionalsFromPost($object->table_element, '', 'search_');
 
 // Default sort order (if not yet defined by previous GETPOST)
-if (!$sortfield) $sortfield = "t.".key($object->fields); // Set here default search field. By default 1st field in definition.
+// The counters list reads the biens alphabetically, then the
+// counter types alphabetically, then the serial numbers the
+// meters carry themselves: the bien and type labels live in the
+// joined tables of the select below, the serial number on the
+// counter row itself.
+if (!$sortfield) $sortfield = "p.label, ty.label, t.num_compteur";
 if (!$sortorder) $sortorder = "ASC";
 
 // Initialize array of search criterias
@@ -213,6 +218,12 @@ $sql .= preg_replace('/^,/', '', $hookmanager->resPrint);
 $sql = preg_replace('/,\s*$/', '', $sql);
 $sql .= " FROM ".MAIN_DB_PREFIX.$object->table_element." as t";
 if (!empty($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) $sql .= " LEFT JOIN ".MAIN_DB_PREFIX.$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
+// The default order of the list sorts the biens and the counter
+// types on their labels: join the property of the reading and
+// the dictionary row of its type, the counter rows carrying
+// only their ids.
+$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."ultimateimmo_immoproperty as p ON (t.fk_immoproperty = p.rowid)";
+$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."c_ultimateimmo_immocompteur_type as ty ON (t.compteur_type_id = ty.rowid)";
 if ($object->ismultientitymanaged == 1) $sql .= " WHERE t.entity IN (".getEntity($object->element).")";
 else $sql .= " WHERE 1 = 1";
 foreach ($search as $key => $val) {
@@ -222,7 +233,12 @@ foreach ($search as $key => $val) {
 		if ($search[$key] == '-1') $search[$key] = '';
 		$mode_search = 2;
 	}
-	if ($search[$key] != '') $sql .= natural_search($key, $search[$key], (($key == 'status') ? 2 : $mode_search));
+	// The property and type joins of the default order carry
+	// their own ref and label columns: qualify the search of
+	// every field with its table alias, or a search on a name
+	// the joined tables carry too answers an ambiguous column
+	// error.
+	if ($search[$key] != '') $sql .= natural_search('t.'.$key, $search[$key], (($key == 'status') ? 2 : $mode_search));
 }
 if ($search_all) $sql .= natural_search(array_keys($fieldstosearchall), $search_all);
 //$sql.= dolSqlDateFilter("t.field", $search_xxxday, $search_xxxmonth, $search_xxxyear);
