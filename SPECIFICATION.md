@@ -4520,3 +4520,12 @@ Update history:
   dropped one closing parenthesis of the escaped address echo and
   the php syntax check rejected the file; the batch leaves the
   phan baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the final baseline dance resets the
+  phan baseline to its placeholder (task of the maintenance chat
+  of the 2026-12-05): the next analyse.yml run snapshots the
+  findings of the module after the twenty-one fix batches, the
+  expected removals being the SqlInjection,
+  SqlInjectionUnquotedEscape and FunctionMissingSingleQuoteWrapping
+  entries of the fresh baseline; the batch reports the regenerated
+  baseline back on the branch.
