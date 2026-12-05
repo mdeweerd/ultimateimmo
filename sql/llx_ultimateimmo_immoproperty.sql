@@ -48,6 +48,9 @@ CREATE TABLE llx_ultimateimmo_immoproperty(
 	datep date,
 	datebuilt varchar(32), 	
 	target integer,
-	position integer
+	position integer,
+	garage_num varchar(32),
+	parkingspot_num varchar(32),
+	cellar_num varchar(32)
 	-- END MODULEBUILDER FIELDS
 ) ENGINE=innodb;

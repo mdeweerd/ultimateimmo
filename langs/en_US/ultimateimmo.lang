@@ -960,3 +960,6 @@ ImmoValuationChartNoBase100 = No value at the reference year, the base-100 chart
 ImmoValuationChartSum = Yearly sum of the scope
 ImmoValuationChartWindow = Years %s to %s
 ImmoValuationChartNoData = No valuation record in this scope: record valuations on its properties first, or recreate the demo case
+UIGarageNum=Garage number
+UIParkingspotNum=Parking space number
+UICellarNum=Cellar number

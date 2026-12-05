@@ -131,6 +131,9 @@ class ImmoProperty extends CommonObject
 		'parcelle_cadastrale' => array('type' => 'varchar(32)', 'label' => 'UIParcellecadastrale', 'enabled' => 1, 'visible' => -1, 'position' => 130, 'notnull' => 0),
 		'num_prm_edf' => array('type' => 'varchar(32)', 'label' => 'UINumPrmEdf', 'enabled' => 1, 'visible' => -1, 'position' => 140, 'notnull' => 0),
 		'num_internet_line' => array('type' => 'varchar(32)', 'label' => 'UINumLigneNet', 'enabled' => 1, 'visible' => -1, 'position' => 150, 'notnull' => 0),
+		'garage_num' => array('type' => 'varchar(32)', 'label' => 'UIGarageNum', 'enabled' => 1, 'visible' => 1, 'position' => 155, 'notnull' => 0),
+		'parkingspot_num' => array('type' => 'varchar(32)', 'label' => 'UIParkingspotNum', 'enabled' => 1, 'visible' => 1, 'position' => 160, 'notnull' => 0),
+		'cellar_num' => array('type' => 'varchar(32)', 'label' => 'UICellarNum', 'enabled' => 1, 'visible' => 1, 'position' => 165, 'notnull' => 0),
 		'date_creation' => array('type' => 'datetime', 'label' => 'DateCreation', 'enabled' => 1, 'visible' => -2, 'position' => 500, 'notnull' => 1),
 		'tms'           => array('type' => 'timestamp', 'label' => 'DateModification', 'enabled' => 1, 'visible' => -2, 'position' => 501, 'notnull' => 1),
 		'fk_user_creat' => array('type' => 'integer:User:user/class/user.class.php', 'label' => 'UserAuthor', 'enabled' => 1, 'visible' => -2, 'position' => 510, 'notnull' => 1, 'foreignkey' => 'llx_user.rowid',),
@@ -1047,6 +1050,18 @@ class ImmopropertyLine extends CommonObjectLine
 	 * @var string numdoor
 	 */
 	public $numdoor;
+	/**
+	 * @var string garage_num
+	 */
+	public $garage_num;
+	/**
+	 * @var string parkingspot_num
+	 */
+	public $parkingspot_num;
+	/**
+	 * @var string cellar_num
+	 */
+	public $cellar_num;
 	/**
 	 * @var string area
 	 */
