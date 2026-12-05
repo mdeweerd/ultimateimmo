@@ -346,7 +346,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 				$sql .= " , " .MAIN_DB_PREFIX."ultimateimmo_immorent as ir ";
 				$sql .= " , " .MAIN_DB_PREFIX."c_ultimateimmo_immorent_type as rt ";
 				$sql .= " , " .MAIN_DB_PREFIX."c_ultimateimmo_juridique as ij ";
-				$sql .= " WHERE ip.fk_property_type = pt.rowid AND ip.rowid = ir.fk_property AND ir.rowid = ".$object->id;
+				$sql .= " WHERE ip.fk_property_type = pt.rowid AND ip.rowid = ir.fk_property AND ir.rowid = ".((int) $object->id);
 
 				dol_syslog(get_class($this) . ':: pdf_bail_vide', LOG_DEBUG);
 				$resql = $this->db->query($sql);
