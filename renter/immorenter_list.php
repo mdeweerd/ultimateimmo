@@ -50,6 +50,10 @@ $optioncss  = GETPOST('optioncss', 'aZ'); // Option for the css output (always '
 
 $id			= GETPOSTINT('id');
 
+// The owner filter of the list: the SeeAll link of the owner card
+// opens the renters of its rentals (the owner id of the lease).
+$ownerid = GETPOSTINT('ownerid');
+
 // Load variable for pagination
 $limit = GETPOSTINT('limit') ? GETPOSTINT('limit') : $conf->liste_limit;
 $sortfield = GETPOST('sortfield', 'alpha');
@@ -221,6 +225,11 @@ foreach ($search as $key => $val) {
 }
 if ($search_country_id && $search_country_id != '-1')       $sql .= " AND t.country_id IN (" . $db->escape($search_country_id) . ')';
 if ($search_all) $sql .= natural_search(array_keys($fieldstosearchall), $search_all);
+// The owner filter reads through the lease rows: a renter of the
+// owner carries at least one lease of the owner.
+if ($ownerid > 0) {
+	$sql .= " AND t.rowid IN (SELECT ir.fk_renter FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent ir WHERE ir.fk_owner = " . ((int) $ownerid) . ")";
+}
 // Add where from extra fields
 include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_list_search_sql.tpl.php';
 // Add where from hooks
@@ -293,6 +302,7 @@ foreach ($search as $key => $val) {
 	if (is_array($search[$key]) && count($search[$key])) foreach ($search[$key] as $skey) $param .= '&search_' . $key . '[]=' . urlencode($skey);
 	else $param .= '&search_' . $key . '=' . urlencode($search[$key]);
 }
+if ($ownerid > 0) $param .= '&ownerid=' . ((int) $ownerid);
 if ($optioncss != '')     $param .= '&optioncss=' . urlencode($optioncss);
 // Add $param from extra fields
 include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_list_search_param.tpl.php';
@@ -317,6 +327,7 @@ print '<input type="hidden" name="sortfield" value="' . $sortfield . '">';
 print '<input type="hidden" name="sortorder" value="' . $sortorder . '">';
 print '<input type="hidden" name="page" value="' . $page . '">';
 print '<input type="hidden" name="contextpage" value="' . $contextpage . '">';
+if ($ownerid > 0) print '<input type="hidden" name="ownerid" value="' . ((int) $ownerid) . '">';
 
 $newcardbutton = dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/ultimateimmo/renter/immorenter_card.php', 1) . '?action=create&backtopage=' . urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
 
