@@ -64,8 +64,12 @@ class CommonObjectUltimateImmo extends CommonObject
 			// form object travels with its page: without one (the
 			// selector test or a cli context) the parent renders
 			// the company select of the core the way it did before.
+			// The filter stays the universal criteria of the field
+			// specification: the company select of the core forges
+			// its filter, a raw SQL fragment breaking its query
+			// on 24.0.4.
 			if (is_object($form)) {
-				return $form->select_company((int) $value, $keyprefix.$key.$keysuffix, 's.status=1', 1);
+				return $form->select_company((int) $value, $keyprefix.$key.$keysuffix, '(status:=:1)', 1);
 			}
 			return parent::showInputField($val, $key, $value, $moreparam, $keysuffix, $keyprefix, $morecss, $nonewbutton);
 		} elseif ($key == 'fk_owner_type') {

@@ -1123,7 +1123,11 @@ list of the ownerships of an associe.
   of a plain rowid input, the select reading through the form
   object of its page and falling back on the parent render of
   the core when none travels (the selector test of the bo
-  review, the phpunit context carrying no form), and their
+  review, the phpunit context carrying no form), the select
+  filtering its companies through the universal criteria of the
+  field specification (status:=:1), the company select of the
+  core forging its filter, a raw SQL fragment breaking its
+  query on 24.0.4, and their
   owner type through a select
   that reads the ref of the type with its label beside it (the
   ref alone stays mute), the select building itself from the
@@ -3977,7 +3981,10 @@ Update history:
   Form::select_company the way the receipt card does, the
   render falling back on the parent select of the core when
   the context carries no form object, the way the selector
-  test of the bo review reads it) and their
+  test of the bo review reads it, and its companies filtered
+  through the universal criteria of the field specification
+  (status:=:1), the raw SQL fragment of the first pass breaking
+  the forged query of the company select on 24.0.4) and their
   owner type through a select that reads the ref of the type with
   its label beside it, the ref alone staying mute; the share
   inputs of the Other info tab of the owner read twice as wide
@@ -3991,9 +3998,17 @@ Update history:
   property and the owner cards pass their object (the file list
   of the core read a null table element, the warning of
   files.lib.php the user saw), the Quittance button of the
-  receipt card carries the token of its session, and the smoke
+  receipt card carries the token of its session, the validate,
+  regul charge, clone and delete buttons of the same card
+  carrying theirs (a hardened CSRF setup refusing every GET
+  action without its token) and the clone dialog of the receipt
+  filtering its company select through the universal criteria
+  too, and the smoke
   builds the quittance of its seeded receipt through the builddoc
-  link, requiring the generated PDF listed by the documents area;
+  link, requiring the generated PDF listed by the documents area,
+  the walk decoding the entities of its link (a bare ampersand
+  in the replacement of a bash substitution leaves the token
+  unread and the build answers with the refusal);
   the quittance template reads the full name of the renter, the
   payment mode with its number, guarded term dates, equal framed
   titles and the main amounts in bold, its prior balance table
