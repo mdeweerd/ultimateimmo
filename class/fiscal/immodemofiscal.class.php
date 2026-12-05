@@ -25,8 +25,10 @@
  *              its three associes, a SCI at the corporate tax,
  *              a natural person at the micro foncier, four
  *              properties at real addresses with their
- *              valuations, and the receipts and the property
- *              taxes of the previous civil year.
+ *              valuations, the receipts and the property taxes
+ *              of the previous civil year, the amortization
+ *              registers and the loans of the buildings, and
+ *              every receipt paid reading validated.
  *              Every identifier stays dynamic, it depends on the
  *              installation, and every record the case creates
  *              carries the demo extrafield so the demo page and
@@ -62,6 +64,8 @@ dol_include_once('/ultimateimmo/class/immocompteur.class.php');
 dol_include_once('/ultimateimmo/class/immocompteur_cost.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall.class.php');
 dol_include_once('/ultimateimmo/class/immosyndiccall_line.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty_amort.class.php');
+dol_include_once('/ultimateimmo/class/immoloan.class.php');
 
 class ImmoDemoFiscal
 {
@@ -219,12 +223,18 @@ class ImmoDemoFiscal
 		}
 
 		// The natural person of the micro foncier, the owner of the
-		// lodging at the Jardin du Luxembourg.
+		// lodging at the Jardin du Luxembourg. The person carries
+		// an address at a public street, the quittance of its
+		// receipts reading the address of the bailleur, the way
+		// the SCI carry theirs.
 		$proprioid = $this->createDemoOwner($user, array(
 			'ref' => 'ULTIMATEIMMO-DEMO-PROPRIETAIRE',
 			'firstname' => 'Proprietaire',
 			'lastname' => 'Fictif Demo Micro',
 			'email' => 'demo-proprietaire@example.com',
+			'address' => 'Rue de Vaugirard',
+			'zip' => '75006',
+			'town' => 'Paris',
 			'countryid' => $countryid,
 			'classid' => $classppid,
 		));
@@ -585,14 +595,48 @@ class ImmoDemoFiscal
 			}
 		}
 
+		// The amortization registers of the case, one on the
+		// lodging of the natural person and one on the commercial
+		// building of the SCI IS (its 2072-C-SD already carries
+		// the depreciation, so its register reads its double count
+		// guard): the registers store no computed line, the list
+		// states the registers, and the fiscal figures read the
+		// receipts and the costs only, the registers change
+		// nothing of the asserted declarations.
+		$amortid = $this->createDemoAmort($user, 'Amortissement logement', $propertypid, $proprioid, '320000', '0.15', 25, array(2017, 6, 15), 0);
+		if ($amortid <= 0) {
+			return -1;
+		}
+		$amortid = $this->createDemoAmort($user, 'Amortissement commerce Nice', $propertyisid, $sciisid, '450000', '0.10', 25, array(2021, 2, 10), 1);
+		if ($amortid <= 0) {
+			return -1;
+		}
+
+		// The loans of the case, two on the commercial building of
+		// the SCI IS the way a property carries its principal loan
+		// and its works loan (the maintenance chat of the
+		// 2026-12-05): no schedule line is stored, the list states
+		// the loans, and the interests of the declarations read
+		// the stored schedules only, so the asserted figures of
+		// the case stay.
+		$loanid = $this->createDemoLoan($user, 'Pret principal Nice', $propertyisid, $sciisid, '300000', '3.5', '0.12', 240, array(2021, 3, 1));
+		if ($loanid <= 0) {
+			return -1;
+		}
+		$loanid = $this->createDemoLoan($user, 'Pret travaux Nice', $propertyisid, $sciisid, '50000', '4.2', '0.10', 120, array(2023, 1, 5));
+		if ($loanid <= 0) {
+			return -1;
+		}
+
 		return $sciirid;
 	}
 
 	/**
 	 * Remove every demo entry of the module and its dependencies:
-	 * the costs, the receipts, the valuations, the copropriete
-	 * lots, the properties and the owners the demo flag marks,
-	 * dictionary rows staying.
+	 * the costs, the receipts, the valuations, the amortization
+	 * registers and the loans with their stored lines, the
+	 * copropriete lots, the properties and the owners the demo
+	 * flag marks, dictionary rows staying.
 	 *
 	 * @return int The number of demo owners removed, strictly negative on error
 	 */
@@ -638,9 +682,10 @@ class ImmoDemoFiscal
 	/**
 	 * Remove one demo owner and its dependencies: its demo costs,
 	 * its demo receipts, the valuations of its demo properties,
-	 * the copropriete lots it owns or that hang on its demo
-	 * properties, its demo properties, then the owner row itself
-	 * with its demo marker.
+	 * the amortization registers and the loans of its demo
+	 * properties with their stored lines, the copropriete lots it
+	 * owns or that hang on its demo properties, its demo
+	 * properties, then the owner row itself with its demo marker.
 	 *
 	 * @param  int $ownerId The demo owner to remove
 	 * @return int          1 on success, strictly negative on error
@@ -750,6 +795,40 @@ class ImmoDemoFiscal
 		// the case carries the scope.
 		if ($this->deleteDemoSyndicCalls($propertyids) < 0) {
 			return -1;
+		}
+
+		// The amortization registers and the loans of the demo
+		// properties, with their stored lines: no extrafields
+		// table, the properties scope them the way the valuations
+		// read, the lines through their register or their loan.
+		if (count($propertyids) > 0) {
+			$propertylist = join(',', $propertyids);
+			$sqla1 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort_line"
+				. " WHERE fk_property_amort IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort"
+				. " WHERE fk_property IN (" . $propertylist . "))";
+			if (!$this->db->query($sqla1)) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+			$sqla2 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty_amort"
+				. " WHERE fk_property IN (" . $propertylist . ")";
+			if (!$this->db->query($sqla2)) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+			$sqll1 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
+				. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+				. " WHERE fk_property IN (" . $propertylist . "))";
+			if (!$this->db->query($sqll1)) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+			$sqll2 = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+				. " WHERE fk_property IN (" . $propertylist . ")";
+			if (!$this->db->query($sqll2)) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
 		}
 
 		// The demo properties of the owner, then the owner row with
@@ -965,7 +1044,8 @@ class ImmoDemoFiscal
 
 	/**
 	 * Create one receipt of the case and set its demo flag, the
-	 * civil year of a receipt its echeance date.
+	 * civil year of a receipt its echeance date. A paid receipt
+	 * reads validated, the unpaid one stays a draft.
 	 *
 	 * @param  User    $user       The user asking for the case
 	 * @param  string  $ref        The ref of the receipt
@@ -999,6 +1079,10 @@ class ImmoDemoFiscal
 		$receipt->rentamount = $amount;
 		$receipt->chargesamount = $charges;
 		$receipt->paye = $paye;
+		// A paid receipt reads validated, the unpaid december appel
+		// stays a draft (the maintenance chat of the 2026-12-05:
+		// most receipts of the case never stay in brouillon).
+		$receipt->status = $paye == 1 ? ImmoReceipt::STATUS_VALIDATED : ImmoReceipt::STATUS_DRAFT;
 		$receiptid = $receipt->create($user);
 		if (!$receiptid || $receiptid < 0) {
 			$this->error = $receipt->error . ($receiptid < 0 ? ' (' . $receiptid . ')' : '');
@@ -1087,6 +1171,84 @@ class ImmoDemoFiscal
 			return -1;
 		}
 		return (int) $valuationid;
+	}
+
+	/**
+	 * Create one amortization register of the case. The create of
+	 * the module rewrites the ref to the rowid and the register
+	 * carries no extrafields table, so the removals scope it
+	 * through its property the way they scope the valuations; no
+	 * computed line is stored, the register states its parameters.
+	 *
+	 * @param  User           $user       The user asking for the case
+	 * @param  string         $label      The label of the register, the DEMO prefix added
+	 * @param  int            $propertyid The rowid of the property the register amortizes
+	 * @param  int            $ownerid    The rowid of the owner of the property
+	 * @param  string         $price      The acquisition price of the property
+	 * @param  string         $landshare  The share of the price the land carries
+	 * @param  int            $duration   The duration of the amortization, in years
+	 * @param  array<int, int> $date      The start date (year, month, day)
+	 * @param  int            $guard      The double count guard, 1 when another declaration already carries the same depreciation
+	 * @return int                         The rowid of the register, strictly negative on error
+	 */
+	private function createDemoAmort(User $user, string $label, int $propertyid, int $ownerid, string $price, string $landshare, int $duration, array $date, int $guard = 0): int
+	{
+		$amort = new ImmoPropertyAmort($this->db);
+		$amort->label = 'ULTIMATEIMMO-DEMO ' . $label;
+		$amort->fk_property = $propertyid;
+		$amort->fk_owner = $ownerid;
+		$amort->price_acquisition = $price;
+		$amort->land_share = $landshare;
+		$amort->duration_years = $duration;
+		$amort->date_start = dol_mktime(12, 0, 0, $date[1], $date[2], $date[0]);
+		$amort->double_count_guard = $guard;
+		$amort->status = 1;
+		$amortid = $amort->create($user);
+		if (!$amortid || $amortid < 0) {
+			$this->error = $amort->error . ($amortid < 0 ? ' (' . $amortid . ')' : '');
+			return -1;
+		}
+		return (int) $amortid;
+	}
+
+	/**
+	 * Create one loan of the case. The create of the module
+	 * rewrites the ref to the rowid and the loan carries no
+	 * extrafields table, so the removals scope it through its
+	 * property the way they scope the valuations; no schedule
+	 * line is stored, the loan states its parameters and the
+	 * interests of the declarations read the stored schedules
+	 * only.
+	 *
+	 * @param  User           $user           The user asking for the case
+	 * @param  string         $label          The label of the loan, the DEMO prefix added
+	 * @param  int            $propertyid     The rowid of the property the loan finances
+	 * @param  int            $ownerid        The rowid of the owner of the property
+	 * @param  string         $capital        The capital of the loan
+	 * @param  string         $annualrate     The annual rate of the loan, in percent
+	 * @param  string         $insurancerate  The yearly insurance rate, in percent
+	 * @param  int            $durationmonths The duration of the loan, in months
+	 * @param  array<int, int> $date          The start date (year, month, day)
+	 * @return int                             The rowid of the loan, strictly negative on error
+	 */
+	private function createDemoLoan(User $user, string $label, int $propertyid, int $ownerid, string $capital, string $annualrate, string $insurancerate, int $durationmonths, array $date): int
+	{
+		$loan = new ImmoLoan($this->db);
+		$loan->label = 'ULTIMATEIMMO-DEMO ' . $label;
+		$loan->fk_property = $propertyid;
+		$loan->fk_owner = $ownerid;
+		$loan->capital = $capital;
+		$loan->annual_rate = $annualrate;
+		$loan->insurance_rate = $insurancerate;
+		$loan->duration_months = $durationmonths;
+		$loan->date_start = dol_mktime(12, 0, 0, $date[1], $date[2], $date[0]);
+		$loan->status = 1;
+		$loanid = $loan->create($user);
+		if (!$loanid || $loanid < 0) {
+			$this->error = $loan->error . ($loanid < 0 ? ' (' . $loanid . ')' : '');
+			return -1;
+		}
+		return (int) $loanid;
 	}
 
 	/**
