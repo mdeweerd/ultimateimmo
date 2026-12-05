@@ -48,6 +48,10 @@ if (!$htdocs || !file_exists($htdocs . '/master.inc.php')) {
 require_once $htdocs . '/master.inc.php';
 
 dol_include_once('/ultimateimmo/class/immoowner.class.php');
+dol_include_once('/ultimateimmo/class/immorenter.class.php');
+dol_include_once('/ultimateimmo/class/immobuilding.class.php');
+dol_include_once('/ultimateimmo/class/immopayment.class.php');
+dol_include_once('/ultimateimmo/class/immocompteur.class.php');
 dol_include_once('/ultimateimmo/class/immoowner_fiscal_class.class.php');
 dol_include_once('/ultimateimmo/class/immocost.class.php');
 dol_include_once('/ultimateimmo/class/immoloan.class.php');
@@ -2724,6 +2728,381 @@ final class UltimateimmoFiscalTest extends TestCase
 		$this->assertSame(1000, (int) $associes[0]['totaltantiemes'], 'The associe share must read the tantiemes of the copropriete');
 
 		$db->rollback();
+	}
+
+	/**
+	 * Step 42 (PLAN.md): the owner card reads its buildings and its
+	 * renters. The owner class answers the two lists the card
+	 * prints above its latest events: the buildings of the
+	 * properties it owns and the renter records carrying it.
+	 *
+	 * @return void
+	 */
+	public function testOwnerReadsItsBuildingsAndRenters()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run: the buildings and
+		// the renters first, then the properties and the owners.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_building"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous buildings must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent"
+			. " WHERE fk_renter IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE ref LIKE '" . $db->escape($marker) . "%%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous leases must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous renters must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// The owner of the case and the owner without any record.
+		$ownerids = array();
+		foreach (array('CARDS' => 'Cartes', 'EMPTY' => 'Sans record') as $suffix => $lastname) {
+			$owner = new ImmoOwner($db);
+			$owner->ref = $marker . '-CARDS-OWNER-' . $suffix;
+			$owner->civility_id = 3;
+			$owner->firstname = 'Fiches';
+			$owner->lastname = $marker . ' ' . $lastname;
+			$owner->email = strtolower($marker) . '-cards-owner-' . strtolower($suffix) . '@example.com';
+			$owner->status = 1;
+			$ownerid = $owner->create($user);
+			$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+			$ownerids[$suffix] = (int) $ownerid;
+		}
+
+		// The property of the owner and its building.
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-CARDS-BIEN';
+		$property->label = $marker . ' Bien cartes';
+		$property->fk_owner = $ownerids['CARDS'];
+		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
+
+		$building = new ImmoBuilding($db);
+		$building->label = $marker . ' Batiment cartes';
+		$building->fk_property = $propertyid;
+		$buildingid = $building->create($user);
+		$this->assertGreaterThan(0, $buildingid, 'The building create must succeed: ' . $building->error . join(',', $building->errors));
+		$buildingid = (int) $buildingid;
+
+		// The renter of the owner and the renter of nobody.
+		$renter = new ImmoRenter($db);
+		$renter->ref = $marker . '-CARDS-RENTER';
+		$renter->civility_id = 3;
+		$renter->birth = 631152000;
+		$renter->firstname = 'Prenom';
+		$renter->lastname = $marker . ' Locataire cartes';
+		$renter->email = strtolower($marker) . '-cards-renter@example.com';
+		$renter->status = 1;
+		$renterid = $renter->create($user);
+		$this->assertGreaterThan(0, $renterid, 'The renter create must succeed: ' . $renter->error . join(',', $renter->errors));
+
+		// The lease links the renter to the property and the
+		// owner: the renters of the owner read through the
+		// rentals, the fk_owner column of the renter reading
+		// enabled 0, the generic layer never storing it.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type WHERE active = 1 ORDER BY rowid LIMIT 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$this->assertNotNull($obj, 'The lease type dictionary must hold an active row (the activation seed records one)');
+		$cardrent = new ImmoRent($db);
+		$cardrent->fk_property = $propertyid;
+		$cardrent->fk_owner = $ownerids['CARDS'];
+		$cardrent->fk_renter = (int) $renterid;
+		$cardrent->location_type_id = (int) $obj->rowid;
+		$cardrent->rentamount = '650.00';
+		$cardrent->chargesamount = '45.00';
+		$cardrent->totalamount = '695.00';
+		$cardrent->date_start = dol_mktime(12, 0, 0, 1, 1, 2026);
+		$cardrent->date_end = dol_mktime(12, 0, 0, 12, 31, 2026);
+		$cardrent->status = 1;
+		$cardrentid = $cardrent->create($user);
+		$this->assertGreaterThan(0, $cardrentid, 'The lease create must succeed: ' . $cardrent->error . join(',', $cardrent->errors));
+
+		// The buildings of the owner: the one building of its
+		// property, never a building of another owner.
+		$cardowner = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $cardowner->fetch($ownerids['CARDS']), 'The owner must be fetched back');
+		$ownerbuildings = $cardowner->fetchBuildings();
+		$this->assertIsArray($ownerbuildings, 'The buildings query must return an array');
+		$this->assertCount(1, $ownerbuildings, 'The owner must read its one building');
+		$this->assertSame($buildingid, (int) $ownerbuildings[0]['buildingid'], 'The building row must read the building of the property');
+		$this->assertSame($propertyid, (int) $ownerbuildings[0]['propertyid'], 'The building row must read the property of the building');
+
+		// The renters of the owner: the renter carrying it.
+		$ownerrenters = $cardowner->fetchRenters();
+		$this->assertIsArray($ownerrenters, 'The renters query must return an array');
+		$this->assertCount(1, $ownerrenters, 'The owner must read its one renter');
+		$this->assertSame((int) $renterid, (int) $ownerrenters[0]['renterid'], 'The renter row must read the renter of the owner');
+		$this->assertSame('Prenom ' . $marker . ' Locataire cartes', (string) $ownerrenters[0]['rentername'], 'The renter row must read the name of the renter');
+
+		// The owner without any record reads empty lists.
+		$emptyowner = new ImmoOwner($db);
+		$this->assertGreaterThan(0, $emptyowner->fetch($ownerids['EMPTY']), 'The empty owner must be fetched back');
+		$this->assertCount(0, $emptyowner->fetchBuildings(), 'The owner without any building must read no building');
+		$this->assertCount(0, $emptyowner->fetchRenters(), 'The owner without any renter must read no renter');
+
+		$db->rollback();
+	}
+
+	/**
+	 * Step 42 (PLAN.md): the renter card reads its rental context.
+	 * The renter class answers the lists the card prints in its
+	 * right column: the buildings of the leased property, the
+	 * latest receipts and payments, the account sums and the
+	 * meters of the dwelling, a renter without a lease reading
+	 * empty lists and zero sums.
+	 *
+	 * @return void
+	 */
+	public function testRenterReadsItsRentalContext()
+	{
+		global $conf, $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-FISCAL';
+
+		// The payment create of the module opens its own
+		// transaction (the same reason the demo case never runs
+		// inside a wrapping one), so this case cleans its rows
+		// by its marker instead of rolling a transaction back.
+		$cleanups = array(
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment WHERE num_payment LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt WHERE ref LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocompteur WHERE label LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type WHERE ref LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorent WHERE fk_renter IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE ref LIKE '" . $db->escape($marker) . "%%')",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immorenter WHERE ref LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_building WHERE label LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty WHERE label LIKE '" . $db->escape($marker) . "%%'",
+			"DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner WHERE ref LIKE '" . $db->escape($marker) . "%%'"
+		);
+		foreach ($cleanups as $sqlw) {
+			$this->assertTrue((bool) $db->query($sqlw), 'The cleanup must run: ' . $db->lasterror());
+		}
+
+		// The owner, its property and the building of the lease.
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-CONTEXT-OWNER';
+		$owner->civility_id = 3;
+		$owner->firstname = 'Contexte';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-context-owner@example.com';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-CONTEXT-BIEN';
+		$property->label = $marker . ' Bien contexte';
+		$property->fk_owner = $ownerid;
+		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
+
+		$building = new ImmoBuilding($db);
+		$building->label = $marker . ' Batiment contexte';
+		$building->fk_property = $propertyid;
+		$buildingid = $building->create($user);
+		$this->assertGreaterThan(0, $buildingid, 'The building create must succeed: ' . $building->error . join(',', $building->errors));
+		$buildingid = (int) $buildingid;
+
+		// The renter of the case, without any thirdparty: the
+		// card of a renter without societe answers its page.
+		$renter = new ImmoRenter($db);
+		$renter->ref = $marker . '-CONTEXT-RENTER';
+		$renter->civility_id = 3;
+		$renter->birth = 631152000;
+		$renter->firstname = 'Prenom';
+		$renter->lastname = $marker . ' Locataire contexte';
+		$renter->email = strtolower($marker) . '-context-renter@example.com';
+		$renter->status = 1;
+		$renterid = $renter->create($user);
+		$this->assertGreaterThan(0, $renterid, 'The renter create must succeed: ' . $renter->error . join(',', $renter->errors));
+		$renterid = (int) $renterid;
+
+		// The lease of the renter, on the property of the owner.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immorent_type WHERE active = 1 ORDER BY rowid LIMIT 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$this->assertNotNull($obj, 'The lease type dictionary must hold an active row (the activation seed records one)');
+		$renttypeid = (int) $obj->rowid;
+
+		$rent = new ImmoRent($db);
+		$rent->fk_property = $propertyid;
+		$rent->fk_owner = $ownerid;
+		$rent->fk_renter = $renterid;
+		$rent->location_type_id = $renttypeid;
+		$rent->rentamount = '650.00';
+		$rent->chargesamount = '45.00';
+		$rent->totalamount = '695.00';
+		$rent->deposit = '650.00';
+		$rent->date_start = dol_mktime(12, 0, 0, 1, 1, 2026);
+		$rent->date_end = dol_mktime(12, 0, 0, 12, 31, 2026);
+		$rent->status = 1;
+		$rentid = $rent->create($user);
+		$this->assertGreaterThan(0, $rentid, 'The lease create must succeed: ' . $rent->error . join(',', $rent->errors));
+		$rentid = (int) $rentid;
+
+		// The lease carries the renter (its fk_renter row), the
+		// fk_rent column of the renter reading enabled 0, the
+		// generic layer never storing it: the context of the
+		// renter reads through the lease rows.
+
+		// Five receipts of the lease, one per month of the first
+		// half of 2026, and four payments covering the first four.
+		$receiptids = array();
+		for ($i = 1; $i <= 5; $i++) {
+			$receipt = new ImmoReceipt($db);
+			$receipt->ref = $marker . '-CONTEXT-RECEIPT-' . $i;
+			$receipt->label = $marker . ' Quittance contexte ' . $i;
+			$receipt->fk_property = $propertyid;
+			$receipt->fk_owner = $ownerid;
+			$receipt->fk_rent = $rentid;
+			$receipt->fk_renter = $renterid;
+			$receipt->date_echeance = dol_mktime(12, 0, 0, $i, 5, 2026);
+			$receipt->rentamount = '650.00';
+			$receipt->chargesamount = '45.00';
+			$receipt->paye = 1;
+			$receiptid = $receipt->create($user);
+			$this->assertGreaterThan(0, $receiptid, 'The receipt create must succeed: ' . $receipt->error . join(',', $receipt->errors));
+			$receiptids[$i] = (int) $receiptid;
+		}
+
+		$resql = $db->query("SELECT p.id AS rowid FROM " . MAIN_DB_PREFIX . "c_paiement AS p WHERE p.code = 'VIR' AND p.active = 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		$modeid = $obj ? (int) $obj->rowid : 0;
+
+		for ($i = 1; $i <= 4; $i++) {
+			$payment = new ImmoPayment($db);
+			$payment->fk_receipt = $receiptids[$i];
+			$payment->fk_rent = $rentid;
+			$payment->fk_renter = $renterid;
+			$payment->fk_property = $propertyid;
+			$payment->fk_owner = $ownerid;
+			$payment->date_payment = dol_mktime(12, 0, 0, $i + 1, 5, 2026);
+			$payment->amount = '695.00';
+			$payment->amounts = array($receiptids[$i] => 695.0);
+			$payment->fk_mode_reglement = $modeid;
+			$payment->num_payment = $marker . '-TRANSFER-' . $i;
+			$paymentid = $payment->create($user);
+			$this->assertGreaterThan(0, $paymentid, 'The payment create must succeed: ' . $payment->error . join(',', $payment->errors));
+		}
+
+		// The meter of the property with its statement.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type WHERE active = 1 ORDER BY rowid LIMIT 1");
+		$obj = $resql ? $db->fetch_object($resql) : null;
+		if ($obj) {
+			$mimetypeid = (int) $obj->rowid;
+		} else {
+			$this->assertTrue((bool) $db->query(
+				"INSERT INTO " . MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type (ref, entity, label, active)"
+				. " VALUES ('" . $db->escape($marker) . "-TYPE', " . (int) $conf->entity . ", '" . $db->escape($marker) . " Type compteur contexte', 1)"
+			), 'The meter type create must run: ' . $db->lasterror());
+			$mimetypeid = (int) $db->last_insert_id(MAIN_DB_PREFIX . "c_ultimateimmo_immocompteur_type");
+		}
+
+		$compteur = new ImmoCompteur($db);
+		$compteur->ref = $marker . '-CONTEXT-CPT';
+		$compteur->compteur_type_id = $mimetypeid;
+		$compteur->label = $marker . ' Compteur contexte';
+		$compteur->fk_immoproperty = $propertyid;
+		$compteur->date_relever = dol_mktime(12, 0, 0, 1, 31, 2026);
+		$compteur->qty = 123.45;
+		$compteurid = $compteur->create($user);
+		$this->assertGreaterThan(0, $compteurid, 'The meter create must succeed: ' . $compteur->error . join(',', $compteur->errors));
+		$compteurid = (int) $compteurid;
+
+		// The rental context of the renter.
+		$context = new ImmoRenter($db);
+		$this->assertGreaterThan(0, $context->fetch($renterid), 'The renter must be fetched back');
+
+		$contextbuildings = $context->fetchRentBuildings();
+		$this->assertIsArray($contextbuildings, 'The buildings query must return an array');
+		$this->assertCount(1, $contextbuildings, 'The renter must read the one building of its lease');
+		$this->assertSame($buildingid, (int) $contextbuildings[0]['buildingid'], 'The building row must read the building of the leased property');
+
+		$contextreceipts = $context->fetchLastReceipts(4);
+		$this->assertCount(4, $contextreceipts, 'The renter must read its four latest receipts');
+		$this->assertInstanceOf('ImmoReceipt', $contextreceipts[0], 'The latest receipt must be a receipt object');
+		$this->assertSame($marker . '-CONTEXT-RECEIPT-5', (string) $contextreceipts[0]->ref, 'The latest receipt must read the most recent echeance first');
+		$this->assertCount(5, $context->fetchLastReceipts(10), 'The renter must read its five receipts without the limit of the card');
+
+		$contextpayments = $context->fetchLastPayments(4);
+		$this->assertCount(4, $contextpayments, 'The renter must read its four latest payments');
+		$this->assertInstanceOf('ImmoPayment', $contextpayments[0], 'The latest payment must be a payment object');
+
+		$contexttotals = $context->getAccountTotals();
+		$this->assertIsArray($contexttotals, 'The account sums must return an array');
+		$this->assertEqualsWithDelta(3475.0, (float) $contexttotals['receipts'], 0.001, 'The account must sum the five receipts');
+		$this->assertEqualsWithDelta(225.0, (float) $contexttotals['charges'], 0.001, 'The account must sum the charges of the receipts');
+		$this->assertEqualsWithDelta(2780.0, (float) $contexttotals['payments'], 0.001, 'The account must sum the four payments');
+
+		$contextcompteurs = $context->fetchRentCompteurs();
+		$this->assertIsArray($contextcompteurs, 'The meters query must return an array');
+		$this->assertCount(1, $contextcompteurs, 'The renter must read the one meter of its lease');
+		$this->assertSame($compteurid, (int) $contextcompteurs[0]['compteurid'], 'The meter row must read the meter of the leased property');
+		$this->assertEqualsWithDelta(123.45, (float) $contextcompteurs[0]['qty'], 0.001, 'The meter row must read the statement of the meter');
+
+		// The renter without any lease reads empty lists and zero
+		// sums, the way the card of a fresh record does.
+		$free = new ImmoRenter($db);
+		$free->ref = $marker . '-CONTEXT-FREE';
+		$free->civility_id = 3;
+		$free->birth = 631152000;
+		$free->firstname = 'Libre';
+		$free->lastname = $marker . ' Sans bail';
+		$free->email = strtolower($marker) . '-context-free@example.com';
+		$free->status = 1;
+		$freerenterid = $free->create($user);
+		$this->assertGreaterThan(0, $freerenterid, 'The free renter create must succeed: ' . $free->error . join(',', $free->errors));
+
+		$freecountext = new ImmoRenter($db);
+		$this->assertGreaterThan(0, $freecountext->fetch((int) $freerenterid), 'The free renter must be fetched back');
+		$this->assertCount(0, $freecountext->fetchRentBuildings(), 'The renter without a lease must read no building');
+		$this->assertCount(0, $freecountext->fetchLastReceipts(), 'The renter without a lease must read no receipt');
+		$this->assertCount(0, $freecountext->fetchLastPayments(), 'The renter without a lease must read no payment');
+		$this->assertCount(0, $freecountext->fetchRentCompteurs(), 'The renter without a lease must read no meter');
+		$freetotals = $freecountext->getAccountTotals();
+		$this->assertEqualsWithDelta(0.0, (float) $freetotals['receipts'], 0.001, 'The account of a renter without a lease must sum zero');
+		$this->assertEqualsWithDelta(0.0, (float) $freetotals['payments'], 0.001, 'The payments of a renter without a lease must sum zero');
+
+		// The case leaves nothing behind: the same cleanup runs
+		// again, the payment create of the module commits on its
+		// own.
+		foreach ($cleanups as $sqlw) {
+			$this->assertTrue((bool) $db->query($sqlw), 'The cleanup after the case must run: ' . $db->lasterror());
+		}
 	}
 
 	/**
