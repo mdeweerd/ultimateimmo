@@ -198,7 +198,7 @@ class ImmoOwner_Type extends CommonObject
 		$sanitized_keys=array();
 		$sanitized_values = array();
 		foreach ($fieldvalues as $k => $v) {
-			$sanitized_keys[$k] = $k;
+			$sanitized_keys[$k] = $k;  // Safe source @phan-suppress-current-line SqlInjection
 			$value = $this->fields[$k];
 			$sanitized_values[$k] = $this->quote($v, $value);
 		}

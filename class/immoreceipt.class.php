@@ -404,7 +404,7 @@ class ImmoReceipt extends CommonObject
 		$sanitized_keys = array();
 		$sanitized_values = array();
 		foreach ($fieldvalues as $k => $v) {
-			$sanitized_keys[$k] = $k;
+			$sanitized_keys[$k] = $k;  // Safe source @phan-suppress-current-line SqlInjection
 			$value = $this->fields[$k];
 			$sanitized_values[$k] = $this->quote($v, $value);
 		}
@@ -414,7 +414,7 @@ class ImmoReceipt extends CommonObject
 			// If field is an implicit foreign key field
 			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
 			if (!empty($this->fields[$key]['foreignkey']) && $sanitized_values[$key] == '-1') $sanitized_values[$key] = '';
-			if (empty($this->fields[$key]['ref']) && $sanitized_values[$key] == '') $sanitized_values[$key] = '(PROV' . $this->id . ')'; //is that ok ?
+			if (empty($this->fields[$key]['ref']) && $sanitized_values[$key] == '') $sanitized_values[$key] = '(PROV' . ((int) $this->id) . ')'; //is that ok ?
 
 			//var_dump($key.'-'.$sanitized_values[$key].'-'.($this->fields[$key]['notnull'] == 1));
 			if (isset($this->fields[$key]['notnull']) && $this->fields[$key]['notnull'] == 1 && !isset($sanitized_values[$key]) && is_null($this->fields[$key]['default'])) {
@@ -424,7 +424,7 @@ class ImmoReceipt extends CommonObject
 
 			// If field is an implicit foreign key field
 			if (preg_match('/^integer:/i', $this->fields[$key]['type']) && empty($sanitized_values[$key])) {
-				if (isset($this->fields[$key]['default'])) $sanitized_values[$key] = $this->fields[$key]['default'];
+				if (isset($this->fields[$key]['default'])) $sanitized_values[$key] = ((int) $this->fields[$key]['default']);
 				else $sanitized_values[$key] = 'null';
 			}
 			if (!empty($this->fields[$key]['foreignkey']) && empty($sanitized_values[$key])) $sanitized_values[$key] = 'null';
@@ -770,7 +770,7 @@ class ImmoReceipt extends CommonObject
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'ultimateimmo_immopayment as pm ON t.fk_payment = pm.rowid';
 		$sql .= ' LEFT JOIN ' . MAIN_DB_PREFIX . 'c_paiement as cp ON pm.fk_mode_reglement = cp.id';
 
-		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . $id;
+		if (!empty($id)) $sql .= ' WHERE t.rowid = ' . ((int) $id);
 		else $sql .= ' WHERE t.ref = ' . $this->quote((string) $ref, $this->fields['ref']);
 
 		dol_syslog(get_class($this) . "::fetch", LOG_DEBUG);
