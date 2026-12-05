@@ -56,6 +56,47 @@ class ImmoIfiEngine
 	}
 
 	/**
+	 * The value of a property at the end of every year of a range:
+	 * the yearly points the value charts of the fiscal lot read.
+	 *
+	 * @param  array<int, array{date: int, value: float|int|string}> $valuations The valuation series of one property
+	 * @param  int    $firstyear The first year of the range
+	 * @param  int    $lastyear  The last year of the range
+	 * @return array<int, float>  The value at the 31st of December of every year, indexed by year
+	 */
+	public static function yearlyValueSeries(array $valuations, int $firstyear, int $lastyear): array
+	{
+		$series = array();
+		for ($year = $firstyear; $year <= $lastyear; $year++) {
+			$series[$year] = self::valuationAtDate($valuations, (int) dol_mktime(23, 59, 59, 12, 31, $year));
+		}
+		return $series;
+	}
+
+	/**
+	 * Rebase a yearly series to 100 at a reference year: the
+	 * relative evolution the base-100 chart reads. A series whose
+	 * reference value is not positive answers an empty series: it
+	 * carries no ratio to show.
+	 *
+	 * @param  array<int, float> $yearly  The yearly values of one property, indexed by year
+	 * @param  int    $refyear The reference year of the base 100
+	 * @return array<int, float> The series rebased to 100, empty when the reference value is not positive
+	 */
+	public static function base100Series(array $yearly, int $refyear): array
+	{
+		$ref = isset($yearly[$refyear]) ? (float) $yearly[$refyear] : 0.0;
+		if ($ref <= 0.0) {
+			return array();
+		}
+		$series = array();
+		foreach ($yearly as $year => $value) {
+			$series[(int) $year] = (100.0 * (float) $value) / $ref;
+		}
+		return $series;
+	}
+
+	/**
 	 * Freeze the parts of the IFI taxable base at a date: the property
 	 * valuations of that date, the SCPI share values times the fraction
 	 * held, minus the tracked loan balances, interests included. The
