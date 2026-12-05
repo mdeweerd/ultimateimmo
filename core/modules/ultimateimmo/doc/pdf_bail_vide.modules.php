@@ -324,25 +324,6 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 				$curY = $tab_top + 7;
 				$nexY = $tab_top + 7;
 
-				$sql = "SELECT io.rowid, io.fk_owner_type, it.rowid, it.ref, it.label ";
-				$sql .= " FROM " .MAIN_DB_PREFIX."ultimateimmo_immoowner as io";
-				$sql .= " JOIN " .MAIN_DB_PREFIX."ultimateimmo_immoowner_type as it ";
-				$sql .= " WHERE it.rowid = io.fk_owner_type";
-
-				dol_syslog(get_class($this) . ':: pdf_bail_vide', LOG_DEBUG);
-				$resql = $this->db->query($sql);
-
-				if ($resql)
-				{
-					$num = $this->db->num_rows($resql);
-					$i = 0;
-					while ( $i < $num )
-					{
-						$objp = $this->db->fetch_object($resql);
-						$i++;
-					}
-				}
-				//$text .= "\n";
 				//$text .= 'Fait à ' . $owner->town . ' le ' . dol_print_date(dol_now(), 'daytext') . "\n";
 				/*$pdf->SetFont(pdf_getPDFFont($outputlangs), '', 10);
 				$pdf->SetXY($posX, $posY-12);
@@ -352,28 +333,6 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 				$pdf->SetFont(pdf_getPDFFont($outputlangs), '', $default_font_size + 4);
 				$pdf->SetXY($posX, $posY);
 				$pdf->MultiCell($widthbox, 3, $outputlangs->convToOutputCharset('LOCAUX'), 1, 'C');
-
-				$sql = "SELECT ip.rowid, ip.fk_property_type, ip.juridique as juridique, ip.datebuilt, pt.rowid as property_type_id, pt.ref, pt.label as type_habitat, ir.rowid, ir.fk_property, ir.location_type_id, ir.date_start, rt.rowid, rt.label as location_type, ij.rowid ";
-				$sql .= " FROM " .MAIN_DB_PREFIX."ultimateimmo_immoproperty as ip";
-				$sql .= " , " .MAIN_DB_PREFIX."ultimateimmo_immoproperty_type as pt ";
-				$sql .= " , " .MAIN_DB_PREFIX."ultimateimmo_immorent as ir ";
-				$sql .= " , " .MAIN_DB_PREFIX."c_ultimateimmo_immorent_type as rt ";
-				$sql .= " , " .MAIN_DB_PREFIX."c_ultimateimmo_juridique as ij ";
-				$sql .= " WHERE ip.fk_property_type = pt.rowid AND ip.rowid = ir.fk_property AND ir.rowid = ".$object->id;
-
-				dol_syslog(get_class($this) . ':: pdf_bail_vide', LOG_DEBUG);
-				$resql = $this->db->query($sql);
-
-				if ($resql)
-				{
-					$num = $this->db->num_rows($resql);
-					$j = 0;
-					while ( $j < $num )
-					{
-						$objproperty = $this->db->fetch_object($resql);
-						$j++;
-					}
-				}
 
 				$formultimateimmo = new FormUltimateimmo($this->db);
 
