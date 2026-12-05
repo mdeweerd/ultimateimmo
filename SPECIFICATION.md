@@ -3343,3 +3343,16 @@ Update history:
   status), its secondary field specs reading visible -1 the way
   the owner list already reads (PLAN step 44, PHPUnit
   testPropertyListKeepsItsMainColumnsByDefault).
+
+- 2026-12-05: the declarations page states where its drafts live
+  (#98 of demandes.md) and answers its owner parameter: the key
+  ImmoFiscalDraftsWhere reads under the export buttons (fr/en/de,
+  the PDF and ZIP exports produce the draft of the open year and
+  owner, the IFI snapshot reads its own page), and the owner
+  pull-down keeps the fk_owner of the GET preselected, the crawl
+  of the smoke asserting the selected option of the seeded owner
+  (PLAN step 45). The demo tab of `admin/immoreceipt.php` (#14),
+  the concrete example of the cost-adjustment tooltip (#120), the
+  Admin entry last (#112) and the fk_owner preselection itself
+  were already true at the previous head; their backlog cases
+  close checked.

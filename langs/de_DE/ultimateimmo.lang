@@ -753,3 +753,4 @@ ImmoCompteurSourceRegularisation = Abrechnung der Eigentümergemeinschaft
 ImmoCompteurSourceTenant = Ablesewert des Mieters
 ImmoCompteurSourceOwner = Ablesewert des Vermieters
 ImmoCompteurSourceInventory = Ablesewert der Wohnungsübergabe
+ImmoFiscalDraftsWhere = Die Entwürfe der Erklärungen (2042SPE und die anderen Formulare) liegen auf dieser Seite: Die PDF- und ZIP-Exporte des gewählten Jahres und Eigentümers erzeugen den aufzubewahrenden Entwurf, die IFI-Aufnahme liest ihre eigene Seite

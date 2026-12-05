@@ -345,6 +345,18 @@ PHPUnit: the property field specs keep their main columns visible
 and their secondary columns selectable but hidden (TODO requests
 #93 and #94 of demandes.md).
 
+Step 45. The declarations page answers its owner and its drafts
+(SPEC: the draft declarations of the fiscalite lot). The page
+states under its export buttons where the drafts of the fiscal
+declarations (the 2042SPE and the other forms) read: the PDF and
+ZIP exports of the selected year and owner produce the draft to
+keep, the IFI snapshot reads its own page (the key
+ImmoFiscalDraftsWhere, fr/en/de), and the owner pull-down keeps
+the fk_owner of the GET preselected (already the case at the
+previous head), the crawl of the smoke asserting the selected
+option of the seeded owner.
+Smoke: the declarations walk requires its owner preselection.
+
 Fixture rule: every SPEC test-fixture scenario lands as a PHPUnit
 case (or a functional test step) in the same commit as the step
 that makes it possible, never deferred to a batch.

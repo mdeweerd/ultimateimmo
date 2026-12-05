@@ -964,3 +964,4 @@ ImmoCompteurSourceRegularisation = Regularisation des charges (syndic)
 ImmoCompteurSourceTenant = Releve locataire
 ImmoCompteurSourceOwner = Releve bailleur
 ImmoCompteurSourceInventory = Releve etat des lieux
+ImmoFiscalDraftsWhere = Les brouillons des declarations (2042SPE et les autres formulaires) se trouvent sur cette page : les exports PDF et ZIP de l annee et du proprietaire choisis produisent le brouillon a conserver, la photographie IFI lit sa propre page
