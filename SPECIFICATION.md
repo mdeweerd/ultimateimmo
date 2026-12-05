@@ -137,7 +137,14 @@ removed: no page may include it directly anymore. CLI scripts
   `dol_loginmesg` in `core/login/functions_forceuser.php`),
   draft an issue proposal for the Dolibarr/dolibarr project
   with a suggested fix and hyperlinks to the exact lines of the
-  files at the relevant commit (request #31 of demandes.md).
+  files at the relevant commit (request #31 of demandes.md). The
+  draft of the current warnings reads at
+  `doc/dolibarr-core-warnings-issue.md`: the `QUERY_STRING` read
+  at `main.inc.php` line 2354 of 24.0.4 and 2331 of 20.0.4, the
+  `SERVER_ADMIN` read at line 3885 of 20.0.4 only (the block no
+  longer exists later), the `dol_loginmesg` read at
+  `functions_forceuser.php` line 47 of both tags and of the
+  develop head, with the suggested guards on the three reads.
 - External dependency: the `setup-new-project` skill (outside
   this repository) must reference a Dolibarr module and, for
   this project, the link-testing requirements (the generic
@@ -180,10 +187,16 @@ comment.
   rights granted to the CI user, so the walk runs the memo hook
   live; a green matrix leaves the fatal to the two-realpath
   deployment of the report, the class of case 48 in TODO.md.
-- Audit pending of the commit range `5f8dc6a..e05fbc0` on
-  `receipt/immoreceipt_card.php`: report every removed line and
-  its role, flag anything over-deleted (request #71 of
-  demandes.md).
+- Audit of the commit range `5f8dc6a..e05fbc0` on
+  `receipt/immoreceipt_card.php` (request #71 of demandes.md):
+  blocked. Neither sha resolves on the remote, the short-sha
+  resolution returns 404 on every repository checked and neither
+  sha appears in the file history of any branch or pull ref of
+  this fork nor of any fork of Darkjeff/ultimateimmo, so the
+  range lives only in the local checkout; the audit resumes
+  once the two commits read pushed to a branch or the diff of
+  `git diff 5f8dc6a..e05fbc0 -- receipt/immoreceipt_card.php`
+  reads provided.
 
 ## Fixes carried by this fork (upstream PR candidates)
 
@@ -1240,14 +1253,17 @@ owner and for the whole portfolio (request #1 of demandes.md).
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
-## Local LLM prompt (specification recorded 2026-12-05, implementation pending)
+## Local LLM prompt (specification recorded 2026-12-05, implemented 2026-12-05)
 
-A ready-to-use prompt file for a locally executed LLM is provided
-and maintained (the file location is defined at implementation
-time). The prompt states the role, the module context and the
-writing rules (English drafting, repository conventions), so a
-local model produces text consistent with this repository
-(request #43 of demandes.md).
+The ready-to-use prompt file for a locally executed LLM reads at
+the repository root: `PROMPT.md`. It states the role, the module
+context and the writing rules (English drafting, the repository
+conventions: the SPEC updates in the same commit, the TODO case
+closing checked with its implementation, the PLAN steps, the green
+CI of every commit, the phan and phpstan baselines, the smoke of
+the new pages, the byte-identical test copies and the ASCII commit
+messages without apostrophes), so a local model produces text
+consistent with this repository (request #43 of demandes.md).
 
 ## Demandes2 - the open GitHub issues of Darkjeff/ultimateimmo (specification recorded 2026-12-05, pending)
 
@@ -3480,3 +3496,23 @@ Update history:
   with a test-case and fix if confirmed, #42, #54, #26 and #19.
   The matching unchecked cases land in the new backlog section of
   TODO.md and the steps 49 to 54 of PLAN.md.
+
+- 2026-12-05: the draft of the Dolibarr core issue (#31 of
+  demandes.md) reads at `doc/dolibarr-core-warnings-issue.md`, its
+  references verified against the tags 24.0.4 and 20.0.4 and the
+  develop head 72783f8c345007691b3c551321bcdda6404518bc (the
+  `QUERY_STRING` read at `main.inc.php` line 2354 of 24.0.4 and
+  2331 of 20.0.4, the `SERVER_ADMIN` read at line 3885 of 20.0.4
+  only, the `dol_loginmesg` read at `functions_forceuser.php`
+  line 47 of both tags and develop, with the suggested guards on
+  the three reads); the local LLM prompt (#43 of demandes.md)
+  reads at `PROMPT.md` at the repository root, the role, the
+  module context and the writing rules stated there, so the
+  Local LLM prompt section reads implemented; the audit of the
+  range `5f8dc6a..e05fbc0` on `receipt/immoreceipt_card.php`
+  (#71 of demandes.md) stays blocked: neither sha resolves on
+  the remote and neither appears in the file history of any
+  branch or pull ref of this fork nor of any fork of
+  Darkjeff/ultimateimmo, so the range lives only in the local
+  checkout and the audit resumes once the two commits read
+  pushed to a branch or their diff reads provided.
