@@ -737,7 +737,12 @@ if [ -n "${crawlseed}" ]; then
 		echo "ERROR: the receipt card carries no builddoc link with its token, the Quittance button cannot generate"
 		failed=1
 	else
-		builddocurl="/custom/ultimateimmo/receipt/immoreceipt_card.php?${builddochref//&amp;/&}"
+		# The replacement escapes its ampersand: a bare & in the
+		# replacement of a bash pattern substitution expands to
+		# nothing, the entities then traveling whole and the token
+		# reading as an amp;token parameter the CSRF check of the
+		# core sees as missing.
+		builddocurl="/custom/ultimateimmo/receipt/immoreceipt_card.php?${builddochref//&amp;/\&}"
 		if dict_request "${tmp}/builddoc-receipt.html" "the quittance build of the seeded receipt" "${builddocurl}" -b "${crawljar}" -c "${crawljar}"; then
 			if ! grep -qF -- 'UITESTBUTTON-RECEIPT.pdf' "${tmp}/builddoc-receipt.html"; then
 				echo "ERROR: the answer of the quittance build lists no UITESTBUTTON-RECEIPT.pdf, the generation wrote no file"

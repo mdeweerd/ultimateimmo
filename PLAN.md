@@ -594,7 +594,8 @@ Step 61. The owner card answers on its forms too (report of the
   receipt card) instead of a plain input, the render falling
   back on the parent select of the core when the context
   carries no form object (the selector test of the bo review),
-  and their owner type
+  the select filtering its companies through the universal
+  criteria of the field specification, and their owner type
   through a select that reads the ref of the type with its label
   beside it. The share inputs of the Other info tab read
   maxwidth100, twice the width of the first pass. The demo test
@@ -607,9 +608,13 @@ Step 62. The quittance builds clean and the demo case answers
   cards pass their object (the file list of the core read a null
   table element, the warning of files.lib.php the user saw) and
   the Quittance button of the receipt card carries the token of
-  its session; the smoke builds the quittance of its seeded
+  its session, its validate, regul charge, clone and delete
+  buttons theirs and the clone dialog filtering its company
+  select through the universal criteria; the smoke builds the
+  quittance of its seeded
   receipt through the builddoc link and requires the generated
-  PDF listed by the documents area. The quittance template reads
+  PDF listed by the documents area, decoding the entities of
+  the link. The quittance template reads
   the full name of the renter, the payment mode with its number,
   guarded term dates, equal framed titles and the main amounts
   in bold, its prior balance table reading the label its query
