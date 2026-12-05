@@ -1120,7 +1120,11 @@ list of the ownerships of an associe.
   their thirdparty through the searchable company select of the
   core (CommonObjectUltimateImmo::showInputField on fk_soc,
   Form::select_company, the pattern of the receipt card) instead
-  of a plain rowid input, and their owner type through a select
+  of a plain rowid input, the select reading through the form
+  object of its page and falling back on the parent render of
+  the core when none travels (the selector test of the bo
+  review, the phpunit context carrying no form), and their
+  owner type through a select
   that reads the ref of the type with its label beside it (the
   ref alone stays mute), the select building itself from the
   owner type table the way the lists of the core build theirs;
@@ -3970,7 +3974,10 @@ Update history:
   through the searchable company select of the core (the field
   read a plain input before, the fk_soc branch of
   CommonObjectUltimateImmo::showInputField rendering
-  Form::select_company the way the receipt card does) and their
+  Form::select_company the way the receipt card does, the
+  render falling back on the parent select of the core when
+  the context carries no form object, the way the selector
+  test of the bo review reads it) and their
   owner type through a select that reads the ref of the type with
   its label beside it, the ref alone staying mute; the share
   inputs of the Other info tab of the owner read twice as wide
