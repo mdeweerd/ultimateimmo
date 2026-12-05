@@ -4209,3 +4209,18 @@ Update history:
   record carries none, and the PHPUnit suite runs the create,
   fetch, update, fetch, delete round trip of a property
   carrying the three numbers.
+
+- 2026-12-05: PLAN step 71, the specimen of the bail prints its
+  title block apart (report of the maintenance chat of the same
+  day): the two location options of the first page printed at
+  the same height, the second one right aligned inside a cell
+  that wrapped it over the first one, and the Entre les
+  soussignes line of the sender block sat at its fixed height so
+  the wrapped PRINCIPALE cut it; the two options stack one per
+  line now, each with its checkbox at the left margin and its
+  label left aligned across the writable width, and the sender
+  block starts at the larger of its historical height and the
+  bottom of the stacked options plus its gap, so the linked
+  objects of a real record shift nothing under them. The PHPUnit
+  suite guards the stacked layout and the adaptive sender on the
+  source of the template.
