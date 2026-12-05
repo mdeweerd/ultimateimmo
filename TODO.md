@@ -1659,7 +1659,9 @@ makes it possible.
       create and edit forms pick their thirdparty through the
       searchable company select of the core (the render falling
       back on the parent select when the context carries no form
-      object, the way the selector test reads it) and their owner
+      object, the way the selector test reads it, the select
+      filtering its companies through the universal criteria of
+      the field specification) and their owner
       type through a select that reads the ref of the type with its
       label beside it, the share inputs of the Other info tab
       read maxwidth100, and the demo test case leaves the index
@@ -1668,9 +1670,13 @@ makes it possible.
 - [x] Step 62, the quittance builds clean and the demo case
       answers its pages: the showdocuments calls of the receipt,
       property and owner cards pass their object and the
-      Quittance button of the receipt card carries its token, the
+      Quittance button of the receipt card carries its token (its
+      validate, regul charge, clone and delete buttons theirs,
+      the clone dialog filtering its company select through the
+      universal criteria), the
       smoke builds the quittance of its seeded receipt through
-      the builddoc link, the template reads the renter full name,
+      the builddoc link, decoding the entities of its link, the
+      template reads the renter full name,
       the payment mode with its number, equal framed titles and
       the main amounts in bold, the demo receipts read validated
       (the unpaid december appel alone stays a draft), the
