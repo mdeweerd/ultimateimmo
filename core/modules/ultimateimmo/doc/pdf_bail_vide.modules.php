@@ -405,28 +405,46 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset('Dépendances'), 1, 'L',1);
 				$posY = $pdf->getY()+1;
 
+				$garagepresent = !empty($property->garage_num);
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
+				if ($garagepresent) {
+					$pdf->line($posX+2.3, $posY+1.8, $posX+3.7, $posY+3.2);
+					$pdf->line($posX+3.7, $posY+1.8, $posX+2.3, $posY+3.2);
+				}
 				$pdf->SetXY ($posX+2, $posY+1.5);
 				$pdf->SetTextColor(0, 0, 0);
 				$pdf->SetFont('', '', $default_font_size-1);
 				$pdf->SetXY($posX+6, $posY+0.5);
-				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset('Garage n°'), 0, 'L');
+				$text = 'Garage n° '.($garagepresent ? $property->garage_num : '...........');
+				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset($text), 0, 'L');
 				$posY = $pdf->getY();
 
+				$parkingpresent = !empty($property->parkingspot_num);
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
+				if ($parkingpresent) {
+					$pdf->line($posX+2.3, $posY+1.8, $posX+3.7, $posY+3.2);
+					$pdf->line($posX+3.7, $posY+1.8, $posX+2.3, $posY+3.2);
+				}
 				$pdf->SetXY ($posX+2, $posY+1.5);
 				$pdf->SetTextColor(0, 0, 0);
 				$pdf->SetFont('', '', $default_font_size-1);
 				$pdf->SetXY($posX+6, $posY+0.5);
-				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset('Place de stationnement n°'), 0, 'L');
+				$text = 'Place de stationnement n° '.($parkingpresent ? $property->parkingspot_num : '...........');
+				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset($text), 0, 'L');
 				$posY = $pdf->getY();
 
+				$cellarpresent = !empty($property->cellar_num);
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
+				if ($cellarpresent) {
+					$pdf->line($posX+2.3, $posY+1.8, $posX+3.7, $posY+3.2);
+					$pdf->line($posX+3.7, $posY+1.8, $posX+2.3, $posY+3.2);
+				}
 				$pdf->SetXY ($posX+2, $posY+1.5);
 				$pdf->SetTextColor(0, 0, 0);
 				$pdf->SetFont('', '', $default_font_size-1);
 				$pdf->SetXY($posX+6, $posY+0.5);
-				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset('Cave n°'), 0, 'L');
+				$text = 'Cave n° '.($cellarpresent ? $property->cellar_num : '...........');
+				$pdf->MultiCell($widthrecbox/3, 3, $outputlangs->convToOutputCharset($text), 0, 'L');
 				$posY = $pdf->getY();
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);

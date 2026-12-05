@@ -1744,6 +1744,17 @@ makes it possible.
       to the caution), the template closes on its annex page
       ACTE DE CAUTIONNEMENT the caution completes and signs,
       and the PHPUnit suite guards the mentions on the source.
+- [x] Step 70, the dependency numbers of the property: the
+      garage, the parking spot and the cellar numbers are record
+      fields of the property (on the create and edit forms and
+      on the card, the columns carried by the sql file of a
+      fresh installation, the ALTER lines of sql/update.sql
+      and the guarded migration of the descriptor init()), the
+      contract prints the numbers of the record, ticks the box
+      of a carried dependency and keeps its dotted blank when
+      the record carries none, and the PHPUnit suite runs the
+      round trip of a property carrying the three numbers.
+      and the PHPUnit suite guards the mentions on the source.
       only writes itself at the first activation, so the instances
       activated earlier never saw it), and the data page itself
       prints the tab bar with its data tab selected.

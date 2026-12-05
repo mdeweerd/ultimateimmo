@@ -1038,3 +1038,6 @@ ImmoValuationChartNoBase100 = Aucune valeur a l annee de reference, le graphique
 ImmoValuationChartSum = Somme annuelle du perimetre
 ImmoValuationChartWindow = Annees %s a %s
 ImmoValuationChartNoData = Aucune evaluation dans ce perimetre : enregistrez des evaluations sur ses biens, ou recreez le cas de demonstration
+UIGarageNum=N° garage
+UIParkingspotNum=N° place de stationnement
+UICellarNum=N° cave

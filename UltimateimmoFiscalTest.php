@@ -4672,6 +4672,68 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * The property record carries the dependency numbers the bail
+	 * contract enumerates: the garage, the parking spot and the
+	 * cellar numbers store and read back on the property.
+	 *
+	 * @return void
+	 */
+	public function testPropertyCarriesItsDependencyNumbers()
+	{
+		global $db;
+
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-DEPNUM';
+
+		// The property row needs its owner.
+		$resql = $db->query("SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner ORDER BY rowid LIMIT 1");
+		$this->assertNotFalse($resql, 'The owner query must run: ' . $db->lasterror());
+		$obj = $db->fetch_object($resql);
+		$this->assertNotNull($obj, 'The CI instance must carry an owner row for the property');
+		$ownerid = (int) $obj->rowid;
+		$db->free($resql);
+
+		$db->begin();
+
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-PROP';
+		$property->label = $marker . ' Bien avec dependances';
+		$property->fk_owner = $ownerid;
+		$property->property_type_id = 1;
+		$property->status = 1;
+		$property->garage_num = 'G-12';
+		$property->parkingspot_num = 'P-34';
+		$property->cellar_num = 'C-56';
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+
+		$check = new ImmoProperty($db);
+		$this->assertGreaterThan(0, $check->fetch((int) $propertyid), 'The property fetch must succeed');
+		$this->assertSame('G-12', $check->garage_num, 'The garage number must read back');
+		$this->assertSame('P-34', $check->parkingspot_num, 'The parking spot number must read back');
+		$this->assertSame('C-56', $check->cellar_num, 'The cellar number must read back');
+
+		// The card corrects a number the same way: the stored
+		// value follows the update and nothing recomputes it.
+		$check->cellar_num = 'C-78';
+		$this->assertGreaterThan(0, $check->update($user), 'The property update must succeed: ' . $check->error . join(',', $check->errors));
+		$check2 = new ImmoProperty($db);
+		$this->assertGreaterThan(0, $check2->fetch((int) $propertyid), 'The corrected property fetch must succeed');
+		$this->assertSame('C-78', $check2->cellar_num, 'The corrected cellar number must read back');
+
+		$this->assertGreaterThan(0, $check2->delete($user), 'The property delete must succeed: ' . $check2->error . join(',', $check2->errors));
+
+		$db->rollback();
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count
