@@ -730,7 +730,7 @@ if (getDolGlobalInt('ULTIMATEIMMO_USE_GOOGLE') == 1 && ! empty($conf->global->GO
 					position: results[0].geometry.location
 				});
 
-				var infowindow = new google.maps.InfoWindow({ content: '<div style="width:250px; height:80px;" class="divdolibarrgoogleaddress"><?php echo dol_escape_js($object->name); ?><br><?php echo dol_escape_js(dol_string_nospecial($address,'<br>',array("\r\n","\n","\r"))).(empty($url)?'':'<br><a href="'.$url.'">'.$url.'</a>'); ?></div>' });
+				var infowindow = new google.maps.InfoWindow({ content: '<div style="width:250px; height:80px;" class="divdolibarrgoogleaddress"><?php echo dol_escape_js($object->name); ?><br><?php echo dol_escape_js(dol_string_nospecial($address,'<br>',array("\r\n","\n","\r")); ?><?php echo (empty($url)?'':'<br><a href="'.$url.'">'.$url.'</a>'); ?></div>' });
 
 				google.maps.event.addListener(marker, 'click', function() {
 				  infowindow.open(map,marker);

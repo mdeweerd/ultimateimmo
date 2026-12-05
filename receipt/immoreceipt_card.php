@@ -1242,7 +1242,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "bank as b ON p.fk_account = b.rowid";
 	$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "bank_account as ba ON b.fk_account = ba.rowid";
 	$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "c_paiement as c ON p.fk_mode_reglement = c.id";
-	$sql .= " WHERE r.rowid = '" . $id . "'";
+	$sql .= " WHERE r.rowid = '" . ((int) $id) . "'";
 	$sql .= " AND p.fk_receipt = r.rowid";
 	$sql .= " AND r.entity IN (" . getEntity($object->element) . ")";
 	$sql .= ' ORDER BY dp';

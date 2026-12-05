@@ -223,7 +223,7 @@ foreach ($search as $key => $val) {
 		 $sql .= ' OR '.natural_search('t.lastname', $search[$key], $mode_search,1).')';
 	} elseif ($search[$key] != '') $sql .= natural_search('t.'.$key, $search[$key], (($key == 'status') ? 2 : $mode_search));
 }
-if ($search_country_id && $search_country_id != '-1')       $sql .= " AND t.country_id IN (" . $db->escape($search_country_id) . ')';
+if ($search_country_id && $search_country_id != '-1')       $sql .= " AND t.country_id IN (" . $db->sanitize($search_country_id) . ')';
 if ($search_all) $sql .= natural_search(array_keys($fieldstosearchall), $search_all);
 // The owner filter reads through the lease rows: a renter of the
 // owner carries at least one lease of the owner.
