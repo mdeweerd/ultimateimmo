@@ -1928,3 +1928,19 @@ will feed the next PRs.
 - [x] The owner types read seeded at activation (PLAN step 47; the natural person travels through the lang files for every country, the French forms SCI, indivision and societe read their French labels for a French company, the table filling only when still empty) and the fk_owner_type field explains itself through the key ImmoOwnerTypeInfo (fr/en/de). (request #114 of demandes.md)
 - [x] The "Ajustement des coûts" tooltip of `admin/immoreceipt.php` carries its concrete example (already true at the head: the key TypeCostForAdjustHelp reads one, fr/en/de). (request #120 of demandes.md)
 - [ ] Update the `setup-new-project` skill (outside this repo) with the Dolibarr module reference and the link-testing requirements of this project. (request #132 of demandes.md)
+
+## Backlog - demandes2.md (open GitHub issues of Darkjeff/ultimateimmo, SPEC: the Demandes2 section)
+
+- [ ] Property photos on the property card: one main photo plus a gallery of additional photos (issue #73; PLAN step 49).
+- [ ] Loan instalment amount and number of remaining instalments on the property card, built on ImmoLoan (issue #74; PLAN step 50).
+- [ ] Rent card fields: end date, duration, security deposit, guarantee, mandatory fields, owner selectable from a list (issue #10; PLAN step 51).
+- [ ] Multiple renters (joint tenants) per lease (issue #12; PLAN step 52).
+- [ ] Building charges distribution mask over the tenants at end of period, with the balancing payment or refund (issue #84; PLAN step 53).
+- [ ] Manual verification: prefill of the thirdparty legal-form dictionary at activation, e.g. Societe Civile Immobiliere (issue #11; PLAN step 54).
+- [ ] Manual verification: renter legal form and identity document (type, number, issuing country) realizable through the extrafields (llx_ultimateimmo_immorenter_extrafields exists) (issue #14; PLAN step 54).
+- [ ] Document in SPECIFICATION.md the cadastral fields already in the code (section_cadastrale, parcelle_cadastrale of the property) (issue #71; PLAN step 54).
+- [ ] Confirm the case 224 of the 2044 declaration covers the "2240" request (issue #17, Spanish modelo 210 stays unplanned) and that the documents tab of the property covers the floor-plan request (issue #72) (PLAN step 54).
+- [ ] Bug #42: email sent from the receipt card without its attachment - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Bug #54: owner birth date erroring when left empty though not mandatory - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Bug #26: cost card proposing customers instead of suppliers (s.client filter where s.fournisseur belongs) - write the test-case, fix if confirmed (PLAN step 54).
+- [ ] Bug #19: receipt font size off the core design - write the test-case, fix if confirmed (PLAN step 54).

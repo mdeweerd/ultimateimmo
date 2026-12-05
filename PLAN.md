@@ -414,3 +414,55 @@ copyright header of the module, int and decimal reads go through
 GETPOSTINT and GETPOSTFLOAT, phan and phpstan stay clean at the
 committed baselines (no new baseline entry without a written TODO
 reason).
+
+## Lot demandes2 - the open GitHub issues of Darkjeff/ultimateimmo (SPEC: the Demandes2 section)
+
+Source: demandes2.md. These steps follow step 48; the same rules
+(CI green per commit, TODO.md item ticked in the same commit, SPEC
+update-history entry, smoke inventory for new pages) apply.
+
+Step 49. Property photos (issue #73). One main photo plus a
+  gallery of additional photos on the property card, uploaded like
+  the documents of the property, the main photo on the card head
+  and the list, the gallery in its own tab.
+  PHPUnit: upload and readback of the main and additional photos.
+
+Step 50. Loan instalments on the property card (issue #74). Built
+  on the ImmoLoan object and its stored schedule: the monthly
+  instalment amount and the number of remaining instalments read on
+  the property card, the acquisition price already reading through
+  the amortisation register.
+  PHPUnit: the loan fixture extended, the instalment amount and the
+  remaining count asserted.
+
+Step 51. Rent card fields (issue #10). End date of the lease,
+  duration (number + unit), security deposit and guarantee
+  (yes/no, amount or multiple of the rent with or without charges,
+  type from a dictionary, free information), mandatory fields
+  (start date, deposit, guarantee), owner selectable from a list.
+  PHPUnit: create and readback of a lease carrying every field.
+
+Step 52. Multiple renters per lease (issue #12). A lease carries
+  several renters (joint tenants) with their shares instead of the
+  single fk_renter of today.
+  PHPUnit: a lease with two renters, the shares asserted.
+
+Step 53. Building charges distribution mask (issue #84). End of
+  period: enter the actual charges of a whole building, choose a
+  distribution key per rental unit (surface, number of occupants),
+  compute per tenant the due amount and the balancing payment or
+  refund against the provisions paid. Separate from the syndic
+  repartition engine of step 8.
+  PHPUnit: the building-level fixture, the per-tenant amounts and
+  the balancing asserted.
+
+Step 54. Manual verifications and bug test-cases (issues #11,
+  #14, #71, #17, #72, #42, #54, #26, #19). Verify manually the
+  legal-form dictionary prefill (#11) and the renter identity
+  fields through extrafields (#14); document the existing
+  cadastral fields in SPEC (#71); confirm the case 224 of the 2044
+  covers #17 and the documents tab covers #72; write the test-case
+  of each bug (#42 email without attachment from the receipt card,
+  #54 owner birth date error when empty, #26 customers instead of
+  suppliers in the cost card, #19 receipt font size) and fix it
+  only if confirmed.

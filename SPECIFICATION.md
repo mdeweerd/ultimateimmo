@@ -1249,6 +1249,69 @@ writing rules (English drafting, repository conventions), so a
 local model produces text consistent with this repository
 (request #43 of demandes.md).
 
+## Demandes2 - the open GitHub issues of Darkjeff/ultimateimmo (specification recorded 2026-12-05, pending)
+
+Source: demandes2.md, the cross-check of the 24 open issues of
+https://github.com/Darkjeff/ultimateimmo/issues against this
+file and TODO.md. Only the requests neither done nor planned
+elsewhere are specified here.
+
+To implement (issues #73, #74, #10, #12, #84):
+
+- Property photos (#73): the property card carries one main photo
+  of the property plus any number of additional photos (a gallery),
+  uploaded like the documents of the property, the main photo shown
+  on the card head and in the list, the gallery in its own tab.
+- Loan instalments on the property card (#74): built on ImmoLoan
+  (capital, rate, insurance, stored schedule), the property card
+  shows the monthly instalment amount and the number of remaining
+  instalments; the acquisition price already reads through the
+  amortisation register.
+- Rent card fields (#10): the lease card carries the end date of
+  the lease, its duration (number + unit of time), the security
+  deposit (yes/no, amount or multiple of the rent with or without
+  charges, type from a dictionary, free information) and the
+  guarantee (same structure), the mandatory fields being the start
+  date, the deposit and the guarantee, and the owner selectable
+  from a list of the owners. The receipt-side deposit adjustment
+  of the previous section stays unchanged.
+- Multiple renters per lease (#12): a lease supports several
+  renters (joint tenants), each with its share, instead of the
+  single fk_renter of today.
+- Building charges distribution mask (#84): at the end of a period,
+  enter the actual charges of a whole building (e.g. central
+  heating), choose a distribution key per rental unit (surface,
+  number of occupants, ...), and compute per tenant the due amount
+  and the balancing payment or refund against the provisions paid.
+  The repartition engine of the fiscalite lot splits the syndic
+  calls of funds over the owners only; this mask distributes
+  building charges over the tenants and is a separate computation.
+
+Pending manual verification (issues #11, #14): the prefill of the
+thirdparty legal-form dictionary at activation (issue #11, e.g.
+Societe Civile Immobiliere) and the renter legal form / identity
+document (type, number, issuing country) through the extrafields of
+the renter (issue #14, the llx_ultimateimmo_immorenter_extrafields
+table exists) are to be verified manually before any development.
+
+Already in the code, documented here (issue #71): the property
+record carries section_cadastrale and parcelle_cadastrale
+(class/immoproperty.class.php, sql/update.sql).
+
+Covered in substance: issue #17 ("2240") reads as the case 224 of
+the 2044 declaration (deductible repair works), fed by the works
+register of the fiscalite lot; the Spanish equivalent (modelo 210
+IRNR) stays unplanned. Issue #72 (floor plan of the property) is
+covered by the documents tab of the property
+(property/immoproperty_document.php).
+
+Bugs to verify with a test-case and fix if confirmed (#42, #54,
+#26, #19): the email sent from the receipt card without its
+attachment (#42), the owner birth date erroring when left empty
+though not mandatory (#54), the cost card proposing customers
+instead of suppliers (the s.client filter where s.fournisseur
+belongs, #26), the receipt font size off the core design (#19).
+
 ## Upstream state and pickup policy
 
 Fork base: `main` of Darkjeff/ultimateimmo, commit `10d8f6c83a8`
@@ -3400,3 +3463,20 @@ Update history:
   testValuationChartSeriesHelpers), the menu entry
   MenuImmoValuationCharts under the fiscalite family and the fiscal
   index listing the page, the smoke opening it (PLAN step 48).
+
+- 2026-12-05: the open GitHub issues of Darkjeff/ultimateimmo are
+  cross-checked in demandes2.md and specified in the new Demandes2
+  section: to implement, the property photos (#73), the loan
+  instalment amount and remaining instalments on the property card
+  (#74), the rent card fields end date / duration / deposit /
+  guarantee / mandatory fields / owner selector (#10), the multiple
+  renters per lease (#12) and the building charges distribution mask
+  over the tenants (#84); pending manual verification, the
+  legal-form dictionary prefill (#11) and the renter identity
+  fields through extrafields (#14); documented as already in the
+  code, the cadastral section and parcel fields of the property
+  (#71); covered in substance, the case 224 of the 2044 for #17
+  and the documents tab for the floor plan #72; as bugs to verify
+  with a test-case and fix if confirmed, #42, #54, #26 and #19.
+  The matching unchecked cases land in the new backlog section of
+  TODO.md and the steps 49 to 54 of PLAN.md.
