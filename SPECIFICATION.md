@@ -4470,3 +4470,10 @@ Update history:
   the date filter column of their search the way the core list
   template does; the batch leaves the phan baseline at its next
   placeholder dance.
+
+- 2026-12-05: PLAN step 75, the sixteenth fix batch protects
+  the stats pages (task of the maintenance chat of the
+  2026-12-05): the cost, cost renter, payment and receipt stats
+  cast the month number of their monthly sums and the owner
+  identifier of their filters; the batch leaves the phan baseline
+  at its next placeholder dance.
