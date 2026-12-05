@@ -1,0 +1,2 @@
+curl: (7) Failed to connect to 127.0.0.1 port 8081 after 0 ms: Could not connect to server
+  mcp activation smoke: no ai module on this release, skipped (1 call)
