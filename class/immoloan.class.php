@@ -321,9 +321,11 @@ class ImmoLoan extends CommonObject
 	 */
 	public function delete(User $user, $notrigger = 0)
 	{
-		// The schedule lines belong to the loan: they go with it, the
-		// way the core deletes the lines of the objects it owns.
+		// The schedule lines and the payments belong to the loan:
+		// they go with it, the way the core deletes the lines of
+		// the objects it owns.
 		$this->deleteSchedule($user);
+		$this->deletePayments($user);
 		return $this->deleteCommon($user, $notrigger);
 	}
 
@@ -424,6 +426,25 @@ class ImmoLoan extends CommonObject
 	public function deleteSchedule(User $user)
 	{
 		$sql = "DELETE FROM " . $this->db->prefix() . "ultimateimmo_immoloan_schedule"
+			. " WHERE fk_loan = " . ((int) $this->id);
+		if (!$this->db->query($sql)) {
+			$this->errors[] = 'Error ' . $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . join(',', $this->errors), LOG_ERR);
+			return -1;
+		}
+		return 1;
+	}
+
+	/**
+	 * Delete every stored payment of the loan, the delete of the
+	 * loan passes here.
+	 *
+	 * @param  User $user User that deletes
+	 * @return int         Number of deleted payments, <0 if KO
+	 */
+	public function deletePayments(User $user)
+	{
+		$sql = "DELETE FROM " . $this->db->prefix() . "ultimateimmo_immoloan_payment"
 			. " WHERE fk_loan = " . ((int) $this->id);
 		if (!$this->db->query($sql)) {
 			$this->errors[] = 'Error ' . $this->db->lasterror();

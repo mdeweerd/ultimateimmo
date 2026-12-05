@@ -627,6 +627,17 @@ a parallel accounting.
   schedule line read by period, the capital when the loan
   carries no line yet), a PHPUnit case covering the capital
   fallback and the last stored line.
+- Loan payments: the effective payments of a loan are stored rows
+  (llx_ultimateimmo_immoloan_payment, ImmoLoan_Payment): a payment
+  records what the lessor really paid, against a stored schedule
+  line or standing alone (a late penalty, an early repayment fee,
+  mortgage fees, a housing loan charge, another type through the
+  payment_type of the class), its split amounts (principal,
+  interest, insurance) reading the suggestion of the schedule
+  line the user corrects, never a recomputation; the delete of
+  the loan removes its payments with its schedule lines, and a
+  PHPUnit case records a payment against a line and a standalone
+  penalty, corrects the suggested split and reads the rows back.
 - Amortissement: a property-level register (acquisition price
   net of fees, land and building split, start date, option
   record, yearly deduction) driven by the year profile; the
@@ -4071,3 +4082,16 @@ Update history:
   schedule line of the loan (ImmoLoan::getRemainingBalance, the
   capital when the loan carries no line yet), and a PHPUnit case
   covers the capital fallback and the last stored line.
+
+- 2026-12-05: PLAN step 66, the effective payments of a loan are
+  stored rows (report of the maintenance chat of the same day):
+  the table llx_ultimateimmo_immoloan_payment and the class
+  ImmoLoan_Payment record what the lessor really paid, against a
+  stored schedule line or standing alone (a late penalty, an
+  early repayment fee, mortgage fees, a housing loan charge,
+  another type), the split amounts reading the suggestion of the
+  schedule line the user corrects, never a recomputation, the
+  delete of the loan removing its payments with its schedule
+  lines, and a PHPUnit case records a payment against a line and
+  a standalone penalty, corrects the suggested split and reads
+  the rows back.

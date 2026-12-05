@@ -650,6 +650,22 @@ ImmoLoanScheduleGenerated = Schedule generated
 MenuImmoLoan = Loans
 MenuNewImmoLoan = New loan
 
+# Fiscal lot: the effective payments of a loan (llx_ultimateimmo_immoloan_payment)
+ImmoLoanPayment = Loan payment
+ImmoLoanPayments = Effective payments
+ImmoLoanPaymentAmount = Paid amount
+ImmoLoanPaymentType = Payment type
+ImmoLoanPaymentType1 = Installment
+ImmoLoanPaymentType2 = Late penalty
+ImmoLoanPaymentType3 = Early repayment fee
+ImmoLoanPaymentType4 = Mortgage fees
+ImmoLoanPaymentType5 = Housing loan
+ImmoLoanPaymentType6 = Other
+ImmoLoanPaymentAdd = Record a payment
+ImmoLoanPayScheduleLine = Pay
+ImmoLoanSchedulePaid = Paid
+ImmoLoanScheduleUnpaid = To pay
+
 ImmoPropertyAmort = Depreciation register
 ImmoPropertyAmortList = Depreciation registers
 ImmoPropertyAmortPrice = Acquisition price net of fees

@@ -728,6 +728,22 @@ ImmoLoanScheduleGenerated = Échéancier généré
 MenuImmoLoan = Emprunts
 MenuNewImmoLoan = Nouvel emprunt
 
+# Lot fiscal : les paiements effectifs d'un emprunt (llx_ultimateimmo_immoloan_payment)
+ImmoLoanPayment = Paiement d'emprunt
+ImmoLoanPayments = Paiements effectifs
+ImmoLoanPaymentAmount = Montant payé
+ImmoLoanPaymentType = Type de paiement
+ImmoLoanPaymentType1 = Mensualité
+ImmoLoanPaymentType2 = Pénalité de retard
+ImmoLoanPaymentType3 = Indemnité de remboursement anticipé
+ImmoLoanPaymentType4 = Frais d'hypothèque
+ImmoLoanPaymentType5 = Crédit logement
+ImmoLoanPaymentType6 = Autre
+ImmoLoanPaymentAdd = Enregistrer un paiement
+ImmoLoanPayScheduleLine = Payer
+ImmoLoanSchedulePaid = Payée
+ImmoLoanScheduleUnpaid = À payer
+
 ImmoPropertyAmort = Amortissement
 ImmoPropertyAmortList = Amortissements
 ImmoPropertyAmortPrice = Prix d'acquisition net de frais

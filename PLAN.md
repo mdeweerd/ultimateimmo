@@ -652,3 +652,15 @@ Step 65. The loan list reads its rows through their links and its
   (ImmoLoan::getRemainingBalance, the capital when the loan
   carries no line yet), and a PHPUnit case covers the capital
   fallback and the last stored line.
+
+Step 66. The effective payments of a loan are stored rows (report
+  of the maintenance chat of the 2026-12-05): the table
+  llx_ultimateimmo_immoloan_payment and the class ImmoLoan_Payment
+  record what the lessor really paid, against a stored schedule
+  line or standing alone (a late penalty, an early repayment fee,
+  mortgage fees, a housing loan charge, another type), the split
+  amounts reading the suggestion of the schedule line the user
+  corrects, never a recomputation, the delete of the loan removing
+  its payments with its schedule lines, and a PHPUnit case records
+  a payment against a line and a standalone penalty, corrects the
+  suggested split and reads the rows back.
