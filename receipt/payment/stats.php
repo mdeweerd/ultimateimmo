@@ -81,7 +81,7 @@ print '<td align="right"><b>'.$langs->trans("Total").'</b></td></tr>';
 $sql = "SELECT ll.label AS nom_local";
 foreach( $months_list as $month_num => $month_name )
 {
-	$sql .= ', ROUND(SUM(case when MONTH(lp.date_payment)='.$month_num.' then lp.amount else 0 end),2) AS month_'.$month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(lp.date_payment)='.((int) $month_num).' then lp.amount else 0 end),2) AS month_'.((int) $month_num);
 }
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment as lp";
 $sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as ll";
@@ -89,7 +89,7 @@ $sql .= " WHERE lp.date_payment >= '" . $db->idate ( dol_get_first_day ( $y, 1, 
 $sql .= "  AND lp.date_payment <= '" . $db->idate ( dol_get_last_day ( $y, 12, false ) ) . "'";
 $sql .= "  AND lp.fk_property = ll.rowid ";
 /*if ($user->id != 1) {
-	$sql .= " AND ll.fk_owner=".$user->id;
+	$sql .= " AND ll.fk_owner=".((int) $user->id);
 }*/
 
 $sql .= " GROUP BY ll.label";
@@ -138,7 +138,7 @@ print '<td align="right"><b>'.$langs->trans("Total").'</b></td></tr>';
 $sql = "SELECT 'Total loyer' AS Total";
 foreach( $months_list as $month_num => $month_name )
 {
-	$sql .= ', ROUND(SUM(case when MONTH(lp.date_payment)='.$month_num.' then lp.amount else 0 end),2) AS month_'.$month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(lp.date_payment)='.((int) $month_num).' then lp.amount else 0 end),2) AS month_'.((int) $month_num);
 }
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immopayment as lp";
 $sql .= " , " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as ll";
@@ -146,7 +146,7 @@ $sql .= " WHERE lp.date_payment >= '" . $db->idate ( dol_get_first_day ( $y, 1, 
 $sql .= "  AND lp.date_payment <= '" . $db->idate ( dol_get_last_day ( $y, 12, false ) ) . "'";
 $sql .= "  AND lp.fk_property = ll.rowid ";
 /*if ($user->id != 1) {
-	$sql .= " AND ll.fk_owner=".$user->id;
+	$sql .= " AND ll.fk_owner=".((int) $user->id);
 }*/
 
 $resql = $db->query ( $sql );
