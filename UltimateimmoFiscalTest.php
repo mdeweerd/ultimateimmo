@@ -4471,6 +4471,67 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 65 (PLAN.md): the loan list reads its rows through their
+	 * links and its remaining balance. The remaining balance of a
+	 * loan is the one of its last stored schedule line, read by
+	 * period, the capital when the loan carries no line yet. The
+	 * case runs identically on the two jobs of the matrix, the FR
+	 * (24.0.4) and the IN (20.0.4) demo dumps.
+	 *
+	 * @return void
+	 */
+	public function testLoanReadsItsRemainingBalance()
+	{
+		global $db;
+
+		// The admin of the CI instance (user 1) holds the module
+		// rights granted by the activation step of test.yml.
+		$user = new User($db);
+		$this->assertGreaterThan(0, $user->fetch(1), 'The CI admin user must be loaded');
+		$user->loadRights();
+
+		$marker = 'UITEST-BALANCE';
+
+		$db->begin();
+
+		// Wipe the leftovers of a previous run, the schedule
+		// lines first: they point at the loans of the marker.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan_schedule"
+			. " WHERE fk_loan IN (SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%')";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous schedule lines must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoloan"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous runs must run: ' . $db->lasterror());
+
+		$loan = new ImmoLoan($db);
+		$loan->ref = $marker . '-LOAN';
+		$loan->label = $marker . ' Emprunt 50000 sur 12 mois';
+		$loan->capital = 50000;
+		$loan->annual_rate = 3.6;
+		$loan->insurance_rate = 0.12;
+		$loan->duration_months = 12;
+		$loan->date_start = dol_mktime(0, 0, 0, 1, 1, 2026);
+		$loan->status = 1;
+		$loanid = $loan->create($user);
+		$this->assertGreaterThan(0, $loanid, 'The loan create must succeed: ' . $loan->error . join(',', $loan->errors));
+
+		// A loan without any stored line keeps its capital as its
+		// remaining balance.
+		$this->assertSame(50000.0, $loan->getRemainingBalance(), 'A loan without any schedule line must read its capital');
+
+		$this->assertSame(12, $loan->generateSchedule($user), 'The schedule generation must store one line per month');
+
+		// The remaining balance reads the last stored line, the
+		// one of the last period, which closes the loan.
+		$this->assertEqualsWithDelta(0.0, $loan->getRemainingBalance(), 0.05, 'The remaining balance must read the last stored line');
+
+		$this->assertGreaterThan(0, $loan->delete($user), 'The loan delete must succeed and remove its schedule: ' . $loan->error . join(',', $loan->errors));
+
+		$db->rollback();
+	}
+
+	/**
 	 * Count the rows of a table the demo extrafield marks.
 	 *
 	 * @param  string $table The table element to count

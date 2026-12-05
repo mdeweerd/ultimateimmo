@@ -620,6 +620,13 @@ a parallel accounting.
   insurance, stored schedule) produces the yearly interest
   total the 2044 deducts and keeps the principal flows out of
   the charges; the schedule is stored, never recomputed.
+- Loan list: the loan list reads its rows through their links,
+  the label and the property of a row linking their cards, and
+  answers its remaining balance column (ImmoLoan::
+  getRemainingBalance, the remaining balance of the last stored
+  schedule line read by period, the capital when the loan
+  carries no line yet), a PHPUnit case covering the capital
+  fallback and the last stored line.
 - Amortissement: a property-level register (acquisition price
   net of fees, land and building split, start date, option
   record, yearly deduction) driven by the year profile; the
@@ -4054,3 +4061,13 @@ Update history:
   of its evolution graph, and a PHPUnit case draws the same chart
   and reads the placeholder div and the dolgraph class of the
   html its draw built.
+
+- 2026-12-05: PLAN step 65, the loan list reads its rows through
+  their links and its remaining balance (report of the
+  maintenance chat of the same day): the label and the property
+  of a row link their cards (the property reads its getNomUrl,
+  the bare fk property read a number before), the remaining
+  balance column reads the remaining balance of the last stored
+  schedule line of the loan (ImmoLoan::getRemainingBalance, the
+  capital when the loan carries no line yet), and a PHPUnit case
+  covers the capital fallback and the last stored line.

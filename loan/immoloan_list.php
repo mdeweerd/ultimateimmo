@@ -27,6 +27,7 @@ require_once __DIR__ . '/../core/bootstrap.php';
 
 require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
 dol_include_once('/ultimateimmo/class/immoloan.class.php');
+dol_include_once('/ultimateimmo/class/immoproperty.class.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("ultimateimmo@ultimateimmo"));
@@ -68,6 +69,7 @@ print '<td>' . $langs->trans("Ref") . '</td>';
 print '<td>' . $langs->trans("Label") . '</td>';
 print '<td>' . $langs->trans("ImmoProperty") . '</td>';
 print '<td class="right">' . $langs->trans("ImmoLoanCapital") . '</td>';
+print '<td class="right">' . $langs->trans("ImmoLoanRemainingBalance") . '</td>';
 print '<td class="right">' . $langs->trans("ImmoLoanAnnualRate") . '</td>';
 print '<td class="right">' . $langs->trans("ImmoLoanInsuranceRate") . '</td>';
 print '<td class="right">' . $langs->trans("ImmoLoanDurationMonths") . '</td>';
@@ -78,15 +80,27 @@ print '<td></td>';
 print '</tr>';
 
 if (count($loans) == 0) {
-	print '<tr><td colspan="11"><span class="opacitymedium">' . $langs->trans("NoRecordFound") . '</span></td></tr>';
+	print '<tr><td colspan="12"><span class="opacitymedium">' . $langs->trans("NoRecordFound") . '</span></td></tr>';
 }
 
 foreach ($loans as $loan) {
 	print '<tr class="oddeven">';
 	print '<td>' . $loan->getNomUrl(1) . '</td>';
-	print '<td>' . dol_escape_htmltag($loan->label) . '</td>';
-	print '<td>' . (empty($loan->fk_property) ? '' : (int) $loan->fk_property) . '</td>';
+	// The label and the property of a row read as the links to
+	// their cards, the way the ref of the row already does.
+	print '<td><a href="' . dol_buildpath('/ultimateimmo/loan/immoloan_card.php', 1) . '?id=' . (int) $loan->id . '">' . dol_escape_htmltag($loan->label) . '</a></td>';
+	$propertyname = '';
+	if (!empty($loan->fk_property)) {
+		$property = new ImmoProperty($db);
+		if ($property->fetch($loan->fk_property) > 0) {
+			$propertyname = $property->getNomUrl(1);
+		}
+	}
+	print '<td>' . $propertyname . '</td>';
 	print '<td class="right">' . price($loan->capital) . '</td>';
+	// The remaining balance of the last stored schedule line, the
+	// capital when the loan carries no line yet.
+	print '<td class="right">' . price($loan->getRemainingBalance()) . '</td>';
 	print '<td class="right">' . price($loan->annual_rate) . ' %</td>';
 	print '<td class="right">' . price($loan->insurance_rate) . ' %</td>';
 	print '<td class="right">' . (int) $loan->duration_months . '</td>';

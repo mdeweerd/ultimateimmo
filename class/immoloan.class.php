@@ -391,6 +391,30 @@ class ImmoLoan extends CommonObject
 	}
 
 	/**
+	 * The remaining balance of the loan: the remaining balance of
+	 * its last stored schedule line, read by period, the capital
+	 * when the loan carries no schedule line yet.
+	 *
+	 * @return float    The remaining balance, the capital when no line is stored
+	 */
+	public function getRemainingBalance()
+	{
+		$sql = "SELECT remaining_balance FROM " . $this->db->prefix() . "ultimateimmo_immoloan_schedule"
+			. " WHERE fk_loan = " . ((int) $this->id)
+			. " ORDER BY period DESC LIMIT 1";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->errors[] = 'Error ' . $this->db->lasterror();
+			dol_syslog(__METHOD__ . ' ' . join(',', $this->errors), LOG_ERR);
+			return (float) $this->capital;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$balance = ($obj && $obj->remaining_balance !== null ? (float) $obj->remaining_balance : (float) $this->capital);
+		$this->db->free($resql);
+		return $balance;
+	}
+
+	/**
 	 * Delete every stored schedule line of the loan, the edit of the
 	 * parameters of a loan and its regeneration both pass here.
 	 *
