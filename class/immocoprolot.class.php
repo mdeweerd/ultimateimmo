@@ -33,6 +33,13 @@ require_once DOL_DOCUMENT_ROOT . '/core/class/commonobject.class.php';
 class ImmoCoproLot extends CommonObject
 {
 	/**
+	 * The tantiemes total a whole copropriete carries: the millieme
+	 * convention (1000), the sum the associates check of the owner
+	 * card compares the lots of a property against.
+	 */
+	const TANTIEMES_TOTAL = 1000;
+
+	/**
 	 * @var string ID to identify managed object
 	 */
 	public $element = 'immocoprolot';

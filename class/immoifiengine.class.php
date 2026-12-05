@@ -97,6 +97,29 @@ class ImmoIfiEngine
 	}
 
 	/**
+	 * The year window the valuation charts read: the last ten
+	 * civil years at most, so the charts of a record open on the
+	 * recent history instead of the whole series. A series whose
+	 * data ends before the window keeps its own range, the years
+	 * after the window start stay (the future valuations of a
+	 * record read too).
+	 *
+	 * @param  int $firstyear The first year of the data of the scope
+	 * @param  int $lastyear  The last year of the data of the scope
+	 * @param  int $now       The timestamp the current year reads from
+	 * @return array{0: int, 1: int} The first and last year of the chart window
+	 */
+	public static function chartYearWindow(int $firstyear, int $lastyear, int $now): array
+	{
+		$currentyear = (int) dol_print_date($now, '%Y');
+		$windowstart = $currentyear - 9;
+		if ($lastyear >= $windowstart && $firstyear < $windowstart) {
+			return array($windowstart, $lastyear);
+		}
+		return array($firstyear, $lastyear);
+	}
+
+	/**
 	 * Freeze the parts of the IFI taxable base at a date: the property
 	 * valuations of that date, the SCPI share values times the fraction
 	 * held, minus the tracked loan balances, interests included. The
