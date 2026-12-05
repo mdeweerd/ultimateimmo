@@ -3930,15 +3930,44 @@ final class UltimateimmoFiscalTest extends TestCase
 
 		$db->begin();
 
-		// Any property of the demo instance carries the file, the
-		// diagnostic occurrences are what this test creates.
-		$sqlp = "SELECT rowid FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ORDER BY rowid ASC LIMIT 1";
-		$resqlp = $db->query($sqlp);
-		$this->assertTrue((bool) $resqlp, 'The property query must run: ' . $db->lasterror());
-		$objp = $db->fetch_object($resqlp);
-		$this->assertNotFalse($objp, 'The demo instance must carry a property');
-		$propertyid = (int) $objp->rowid;
-		$db->free($resqlp);
+		$marker = 'UITEST-FISCAL';
+
+		// The cleanup of a previous run that would have committed.
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty"
+			. " WHERE label LIKE '" . $db->escape($marker) . " Bien diagnostic%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous properties must run: ' . $db->lasterror());
+		$sqlw = "DELETE FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoowner"
+			. " WHERE ref LIKE '" . $db->escape($marker) . "-DIAG-%'";
+		$this->assertTrue((bool) $db->query($sqlw), 'The cleanup of the previous owners must run: ' . $db->lasterror());
+
+		// The property of the deposited file: the test grows its
+		// own fixture, the CI instance holding no property once
+		// the earlier cases rolled back.
+		$owner = new ImmoOwner($db);
+		$owner->ref = $marker . '-DIAG-OWNER';
+		$owner->firstname = 'Diagnostic';
+		$owner->lastname = $marker . ' Proprietaire';
+		$owner->email = strtolower($marker) . '-diag-owner@example.com';
+		$owner->address = '1 rue du Test';
+		$owner->zip = '75001';
+		$owner->town = 'Paris';
+		$owner->status = 1;
+		$ownerid = $owner->create($user);
+		$this->assertGreaterThan(0, $ownerid, 'The owner create must succeed: ' . $owner->error . join(',', $owner->errors));
+		$ownerid = (int) $ownerid;
+
+		$property = new ImmoProperty($db);
+		$property->ref = $marker . '-DIAG-BIEN';
+		$property->label = $marker . ' Bien diagnostic';
+		$property->fk_owner = $ownerid;
+		$property->property_type_id = 1;
+		$property->address = '1 rue du Test';
+		$property->zip = '75001';
+		$property->town = 'Paris';
+		$property->status = 1;
+		$propertyid = $property->create($user);
+		$this->assertGreaterThan(0, $propertyid, 'The property create must succeed: ' . $property->error . join(',', $property->errors));
+		$propertyid = (int) $propertyid;
 
 		// One document file of the property.
 		$doc = new ImmoDiagnosticDoc($db);
@@ -3969,7 +3998,7 @@ final class UltimateimmoFiscalTest extends TestCase
 		$dpeid = $occurrence->create($user);
 		$this->assertGreaterThan(0, $dpeid, 'The DPE occurrence create must succeed: ' . $occurrence->error . join(',', $occurrence->errors));
 		$dpeid = (int) $dpeid;
-		$this->assertSame('2036-01-15', (string) $occurrence->validity_end, 'The DPE validity end must read its legal ten years');
+		$this->assertSame('2036-01-15', dol_print_date($occurrence->validity_end, 'dayinput', 'tzserver'), 'The DPE validity end must read its legal ten years');
 
 		$occurrence2 = new ImmoDiagnostic($db);
 		$occurrence2->fk_property = $propertyid;
