@@ -4389,3 +4389,13 @@ Update history:
   its setPaymentMethods sanitizes the field name of the update;
   the batch leaves the phan baseline at its next placeholder
   dance.
+
+- 2026-12-05: PLAN step 75, the sixth fix batch protects the
+  property and receipt classes (task of the maintenance chat of
+  the 2026-12-05): the two classes sanitize the select list of
+  their fetchCommon and the filtermode of the fetchAll implode,
+  cast their status, identifier and entity variables, the
+  building fetch casts its active flag, and the receipt
+  createCommon renames its insert fragments the sanitized way
+  of the core; the batch leaves the phan baseline at its next
+  placeholder dance.
