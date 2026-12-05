@@ -137,7 +137,14 @@ removed: no page may include it directly anymore. CLI scripts
   `dol_loginmesg` in `core/login/functions_forceuser.php`),
   draft an issue proposal for the Dolibarr/dolibarr project
   with a suggested fix and hyperlinks to the exact lines of the
-  files at the relevant commit (request #31 of demandes.md).
+  files at the relevant commit (request #31 of demandes.md). The
+  draft of the current warnings reads at
+  `doc/dolibarr-core-warnings-issue.md`: the `QUERY_STRING` read
+  at `main.inc.php` line 2354 of 24.0.4 and 2331 of 20.0.4, the
+  `SERVER_ADMIN` read at line 3885 of 20.0.4 only (the block no
+  longer exists later), the `dol_loginmesg` read at
+  `functions_forceuser.php` line 47 of both tags and of the
+  develop head, with the suggested guards on the three reads.
 - External dependency: the `setup-new-project` skill (outside
   this repository) must reference a Dolibarr module and, for
   this project, the link-testing requirements (the generic
@@ -171,14 +178,25 @@ baselines, the smoke and the functional test. Pages excluded from
 the smoke are listed in `.ci/smoke-pages.txt` with the reason in
 comment.
 
-- Fatal "Cannot declare class ImmoCost, because the name is
+- The fatal "Cannot declare class ImmoCost, because the name is
   already in use" on `cost/immopreadcharges_card.php?action=create`
-  (double class inclusion through the `quickmemo` hook): to fix,
-  with a smoke case (request #47 of demandes.md).
-- Audit pending of the commit range `5f8dc6a..e05fbc0` on
-  `receipt/immoreceipt_card.php`: report every removed line and
-  its role, flag anything over-deleted (request #71 of
-  demandes.md).
+  reads closed on the module side (request #47 of demandes.md): the
+  inclusions go through dol_include_once and the bootstrap stays
+  idempotent, the smoke inventory walks the ?action=create GET, and
+  the CI activation enables modQuickMemo on the covered 24 with its
+  rights granted to the CI user, so the walk runs the memo hook
+  live; a green matrix leaves the fatal to the two-realpath
+  deployment of the report, the class of case 48 in TODO.md.
+- Audit of the commit range `5f8dc6a..e05fbc0` on
+  `receipt/immoreceipt_card.php` (request #71 of demandes.md):
+  blocked. Neither sha resolves on the remote, the short-sha
+  resolution returns 404 on every repository checked and neither
+  sha appears in the file history of any branch or pull ref of
+  this fork nor of any fork of Darkjeff/ultimateimmo, so the
+  range lives only in the local checkout; the audit resumes
+  once the two commits read pushed to a branch or the diff of
+  `git diff 5f8dc6a..e05fbc0 -- receipt/immoreceipt_card.php`
+  reads provided.
 
 ## Fixes carried by this fork (upstream PR candidates)
 
@@ -1210,7 +1228,7 @@ Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
 
-## Valuation graphs (specification recorded 2026-12-05, implementation pending)
+## Valuation graphs (specification recorded 2026-12-05, implemented)
 
 Purpose: the value of the properties and of the whole portfolio
 reads in graphs, for a single property, for the properties of one
@@ -1227,20 +1245,88 @@ owner and for the whole portfolio (request #1 of demandes.md).
 - Graph 2, base 100: the evolution of every property of the
   scope rebased to 100 at a chosen reference year.
 - Graph 3, stacked: the sum of the values of the properties of
-  the scope as a stacked graph.
+  the scope as a stacked graph (the DolGraph of the core carries
+  no stacked multi-series type, so the sum reads as one bar per
+  year).
 - Rendering: the existing Dolibarr graphs of the stats pages.
 
 Implementation conventions: the same as the fiscalite lot; the
 steps land in PLAN.md and TODO.md with this SPEC reference.
 
-## Local LLM prompt (specification recorded 2026-12-05, implementation pending)
+## Local LLM prompt (specification recorded 2026-12-05, implemented 2026-12-05)
 
-A ready-to-use prompt file for a locally executed LLM is provided
-and maintained (the file location is defined at implementation
-time). The prompt states the role, the module context and the
-writing rules (English drafting, repository conventions), so a
-local model produces text consistent with this repository
-(request #43 of demandes.md).
+The ready-to-use prompt file for a locally executed LLM reads at
+the repository root: `PROMPT.md`. It states the role, the module
+context and the writing rules (English drafting, the repository
+conventions: the SPEC updates in the same commit, the TODO case
+closing checked with its implementation, the PLAN steps, the green
+CI of every commit, the phan and phpstan baselines, the smoke of
+the new pages, the byte-identical test copies and the ASCII commit
+messages without apostrophes), so a local model produces text
+consistent with this repository (request #43 of demandes.md).
+
+## Demandes2 - the open GitHub issues of Darkjeff/ultimateimmo (specification recorded 2026-12-05, pending)
+
+Source: demandes2.md, the cross-check of the 24 open issues of
+https://github.com/Darkjeff/ultimateimmo/issues against this
+file and TODO.md. Only the requests neither done nor planned
+elsewhere are specified here.
+
+To implement (issues #73, #74, #10, #12, #84):
+
+- Property photos (#73): the property card carries one main photo
+  of the property plus any number of additional photos (a gallery),
+  uploaded like the documents of the property, the main photo shown
+  on the card head and in the list, the gallery in its own tab.
+- Loan instalments on the property card (#74): built on ImmoLoan
+  (capital, rate, insurance, stored schedule), the property card
+  shows the monthly instalment amount and the number of remaining
+  instalments; the acquisition price already reads through the
+  amortisation register.
+- Rent card fields (#10): the lease card carries the end date of
+  the lease, its duration (number + unit of time), the security
+  deposit (yes/no, amount or multiple of the rent with or without
+  charges, type from a dictionary, free information) and the
+  guarantee (same structure), the mandatory fields being the start
+  date, the deposit and the guarantee, and the owner selectable
+  from a list of the owners. The receipt-side deposit adjustment
+  of the previous section stays unchanged.
+- Multiple renters per lease (#12): a lease supports several
+  renters (joint tenants), each with its share, instead of the
+  single fk_renter of today.
+- Building charges distribution mask (#84): at the end of a period,
+  enter the actual charges of a whole building (e.g. central
+  heating), choose a distribution key per rental unit (surface,
+  number of occupants, ...), and compute per tenant the due amount
+  and the balancing payment or refund against the provisions paid.
+  The repartition engine of the fiscalite lot splits the syndic
+  calls of funds over the owners only; this mask distributes
+  building charges over the tenants and is a separate computation.
+
+Pending manual verification (issues #11, #14): the prefill of the
+thirdparty legal-form dictionary at activation (issue #11, e.g.
+Societe Civile Immobiliere) and the renter legal form / identity
+document (type, number, issuing country) through the extrafields of
+the renter (issue #14, the llx_ultimateimmo_immorenter_extrafields
+table exists) are to be verified manually before any development.
+
+Already in the code, documented here (issue #71): the property
+record carries section_cadastrale and parcelle_cadastrale
+(class/immoproperty.class.php, sql/update.sql).
+
+Covered in substance: issue #17 ("2240") reads as the case 224 of
+the 2044 declaration (deductible repair works), fed by the works
+register of the fiscalite lot; the Spanish equivalent (modelo 210
+IRNR) stays unplanned. Issue #72 (floor plan of the property) is
+covered by the documents tab of the property
+(property/immoproperty_document.php).
+
+Bugs to verify with a test-case and fix if confirmed (#42, #54,
+#26, #19): the email sent from the receipt card without its
+attachment (#42), the owner birth date erroring when left empty
+though not mandatory (#54), the cost card proposing customers
+instead of suppliers (the s.client filter where s.fournisseur
+belongs, #26), the receipt font size off the core design (#19).
 
 ## Upstream state and pickup policy
 
@@ -3332,3 +3418,101 @@ Update history:
   (#98), the "Admin" entry last (#112) and the
   `setup-new-project` skill dependency (#132); the matching
   unchecked cases land in the new backlog section of TODO.md.
+
+- 2026-12-05: the property and owner lists read their action
+  column at the place of the core (#93 and #94 of demandes.md):
+  the column selector and the row checkboxes open the line when
+  MAIN_CHECKBOX_LEFT_COLUMN reads on (the default of the covered
+  24, an older core keeping them on the action column the way its
+  own lists read), and the property list shows only its main
+  columns on first use (ref, label, owner, address, zip, town,
+  status), its secondary field specs reading visible -1 the way
+  the owner list already reads (PLAN step 44, PHPUnit
+  testPropertyListKeepsItsMainColumnsByDefault).
+
+- 2026-12-05: the declarations page states where its drafts live
+  (#98 of demandes.md) and answers its owner parameter: the key
+  ImmoFiscalDraftsWhere reads under the export buttons (fr/en/de,
+  the PDF and ZIP exports produce the draft of the open year and
+  owner, the IFI snapshot reads its own page), and the owner
+  pull-down keeps the fk_owner of the GET preselected, the crawl
+  of the smoke asserting the selected option of the seeded owner
+  (PLAN step 45). The demo tab of `admin/immoreceipt.php` (#14),
+  the concrete example of the cost-adjustment tooltip (#120), the
+  Admin entry last (#112) and the fk_owner preselection itself
+  were already true at the previous head; their backlog cases
+  close checked.
+
+- 2026-12-05: the CI walks the memo hook (#47 of demandes.md): the
+  activation script enables modQuickMemo on the covered 24 (the
+  module class file gates it) and grants its rights to the CI user,
+  so the page smoke reads the module pages with the memo hook of
+  the footer live, the create GET of the preadcharges card among
+  them (PLAN step 46); the Known defects entry of the ImmoCost
+  fatal closes on the module side, a green matrix leaving the
+  fatal to the two-realpath deployment of the report.
+
+- 2026-12-05: the owner answers its thirdparty and its type (#23
+  and #114 of demandes.md): the owner card carries a thirdparty
+  creation button when it holds none yet, the class method
+  ImmoOwner::createThirdparty reading the name and the contact
+  columns of the owner and linking the societe the way the fk_soc
+  selector does (the free-text societe column staying hidden so it
+  never duplicates the thirdparty, PHPUnit
+  testOwnerCreatesAndLinksItsThirdparty); the owner types read
+  seeded at activation the way the cost types read (the natural
+  person through the lang files, the French forms SCI, indivision
+  and societe for a French company, the table filling only when
+  still empty), and the fk_owner_type field explains itself through
+  the key ImmoOwnerTypeInfo (fr/en/de) (PLAN step 47).
+
+- 2026-12-05: the valuation charts read their scope (#1 of
+  demandes.md): the page valuation/immovaluation_charts.php renders
+  the dated valuation records of the whole portfolio, of one owner
+  or of one property as the absolute values (one line per
+  property), the base 100 at a selectable reference year and the
+  yearly sum of the scope in bars (the DolGraph of the core carries
+  no stacked multi-series type, the sum reads as one bar per year),
+  the yearly points and the rebased series reading the pure helpers
+  ImmoIfiEngine::yearlyValueSeries and base100Series (a property
+  without value at the reference year reads out, PHPUnit
+  testValuationChartSeriesHelpers), the menu entry
+  MenuImmoValuationCharts under the fiscalite family and the fiscal
+  index listing the page, the smoke opening it (PLAN step 48).
+
+- 2026-12-05: the open GitHub issues of Darkjeff/ultimateimmo are
+  cross-checked in demandes2.md and specified in the new Demandes2
+  section: to implement, the property photos (#73), the loan
+  instalment amount and remaining instalments on the property card
+  (#74), the rent card fields end date / duration / deposit /
+  guarantee / mandatory fields / owner selector (#10), the multiple
+  renters per lease (#12) and the building charges distribution mask
+  over the tenants (#84); pending manual verification, the
+  legal-form dictionary prefill (#11) and the renter identity
+  fields through extrafields (#14); documented as already in the
+  code, the cadastral section and parcel fields of the property
+  (#71); covered in substance, the case 224 of the 2044 for #17
+  and the documents tab for the floor plan #72; as bugs to verify
+  with a test-case and fix if confirmed, #42, #54, #26 and #19.
+  The matching unchecked cases land in the new backlog section of
+  TODO.md and the steps 49 to 54 of PLAN.md.
+
+- 2026-12-05: the draft of the Dolibarr core issue (#31 of
+  demandes.md) reads at `doc/dolibarr-core-warnings-issue.md`, its
+  references verified against the tags 24.0.4 and 20.0.4 and the
+  develop head 72783f8c345007691b3c551321bcdda6404518bc (the
+  `QUERY_STRING` read at `main.inc.php` line 2354 of 24.0.4 and
+  2331 of 20.0.4, the `SERVER_ADMIN` read at line 3885 of 20.0.4
+  only, the `dol_loginmesg` read at `functions_forceuser.php`
+  line 47 of both tags and develop, with the suggested guards on
+  the three reads); the local LLM prompt (#43 of demandes.md)
+  reads at `PROMPT.md` at the repository root, the role, the
+  module context and the writing rules stated there, so the
+  Local LLM prompt section reads implemented; the audit of the
+  range `5f8dc6a..e05fbc0` on `receipt/immoreceipt_card.php`
+  (#71 of demandes.md) stays blocked: neither sha resolves on
+  the remote and neither appears in the file history of any
+  branch or pull ref of this fork nor of any fork of
+  Darkjeff/ultimateimmo, so the range lives only in the local
+  checkout and the audit resumes once the two commits read
+  pushed to a branch or their diff reads provided.
