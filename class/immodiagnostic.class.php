@@ -107,6 +107,30 @@ class ImmoDiagnostic extends CommonObject
 	);
 
 	/**
+	/**
+	 * The suffix of the setup constant of every diagnostic type, the
+	 * same names the historical diagnostic page of Darkjeff wrote,
+	 * so the setups made before the rewrite survive it. A constant
+	 * set means the type is required for the property: the seller
+	 * section writes ULTIMATE_IMMO_DIAGNOSTIC_<NAME>_<propertyid>,
+	 * the lessor section writes
+	 * ULTIMATE_IMMO_DIAGNOSTIC_LESSOR_<NAME>_<propertyid>.
+	 */
+	public const TYPE_CONSTS = array(
+		'DPE' => 'ENERGY_PERFORMANCE_DIAGNOSIS',
+		'DAPP' => 'CONTAINING_ASBESTOS',
+		'CREP' => 'LEAD_EXPOSURE',
+		'TER' => 'CONTAINING_TERMITES',
+		'ELE' => 'ELECTRICITY_INSTALLATION',
+		'GAZ' => 'GAS_INSTALLATION',
+		'ERP' => 'NATURAL_TECHNOLOGICAL_RISKS',
+		'CARREZ' => 'CARREZ',
+		'SPANC' => 'NON_COLLECTIVE_SANITATION_FACILITIES',
+		'BRUIT' => 'AIRPORT_NOISE',
+		'PISCINE' => 'POOL_SECURITY',
+	);
+
+	/**
 	 * The official reference of every type, opened from the label of
 	 * the page: the ADEME DPE directory for the DPE, the
 	 * service-public fiche of the diagnostic otherwise.
@@ -136,12 +160,14 @@ class ImmoDiagnostic extends CommonObject
 		'date_establishment' => array('type' => 'date', 'label' => 'ImmoDiagnosticDateEstablishment', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 45),
 		'validity_end' => array('type' => 'date', 'label' => 'ImmoDiagnosticValidityEnd', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 50),
 		'filename' => array('type' => 'varchar(255)', 'label' => 'ImmoDiagnosticFile', 'enabled' => 1, 'visible' => 1, 'notnull' => 0, 'position' => 55),
+		'fk_doc' => array('type' => 'integer:ImmoDiagnosticDoc:ultimateimmo/class/immodiagnosticdoc.class.php', 'label' => 'ImmoDiagnosticDoc', 'enabled' => 1, 'visible' => -2, 'notnull' => 0, 'position' => 56),
+		'fk_replaces' => array('type' => 'integer:ImmoDiagnostic:ultimateimmo/class/immodiagnostic.class.php', 'label' => 'ImmoDiagnosticReplaces', 'enabled' => 1, 'visible' => -2, 'notnull' => 0, 'position' => 57),
 		'date_creation' => array('type' => 'datetime', 'label' => 'DateCreation', 'enabled' => 1, 'visible' => -2, 'notnull' => 1, 'position' => 500),
 		'tms' => array('type' => 'timestamp', 'label' => 'DateModification', 'enabled' => 1, 'visible' => -2, 'notnull' => 0, 'position' => 501),
 		'fk_user_creat' => array('type' => 'integer:User:user/class/user.class.php', 'label' => 'UserAuthor', 'enabled' => 1, 'visible' => -2, 'notnull' => 1, 'position' => 510, 'foreignkey' => 'user.rowid'),
 		'fk_user_modif' => array('type' => 'integer:User:user/class/user.class.php', 'label' => 'UserModif', 'enabled' => 1, 'visible' => -2, 'notnull' => -1, 'position' => 511),
 		'import_key' => array('type' => 'varchar(14)', 'label' => 'ImportId', 'enabled' => 1, 'visible' => -2, 'notnull' => -1, 'position' => 1000),
-		'status' => array('type' => 'integer', 'label' => 'Status', 'enabled' => 1, 'visible' => 1, 'notnull' => 1, 'default' => 1, 'index' => 1, 'position' => 1000, 'arrayofkeyval' => array('1' => 'Enabled', '0' => 'Disabled')),
+		'status' => array('type' => 'integer', 'label' => 'Status', 'enabled' => 1, 'visible' => 1, 'notnull' => 1, 'default' => 1, 'index' => 1, 'position' => 1000, 'arrayofkeyval' => array('1' => 'Enabled', '0' => 'Disabled', '2' => 'ImmoDiagnosticReplaced')),
 	);
 	// END MODULEBUILDER PROPERTIES
 
@@ -180,6 +206,14 @@ class ImmoDiagnostic extends CommonObject
 	 * @var string|null Uploaded file name
 	 */
 	public $filename;
+	/**
+	 * @var int|null Document file ID (llx_ultimateimmo_diagnostic_doc), null for the rows created before the split
+	 */
+	public $fk_doc;
+	/**
+	 * @var int|null ID of the occurrence this one replaces, null when it replaces nothing
+	 */
+	public $fk_replaces;
 
 	public $date_creation;
 
@@ -400,6 +434,51 @@ class ImmoDiagnostic extends CommonObject
 		}
 
 		return $labels;
+	}
+
+	/**
+	 * The setup constant that holds the required flag of a
+	 * diagnostic type for one property, null when the section or
+	 * the type carries no constant (the flag never exists then).
+	 *
+	 * @param  string $section    The obligation section ('lessor' or 'seller')
+	 * @param  string $typecode   The diagnostic type code
+	 * @param  int    $propertyid The property ID the constant names
+	 * @return string|null        The constant name, null when the section or the type is unknown
+	 */
+	public static function requiredConstName(string $section, string $typecode, int $propertyid)
+	{
+		$name = self::TYPE_CONSTS[$typecode] ?? null;
+		if ($name === null) {
+			return null;
+		}
+		if ($section === 'lessor') {
+			return 'ULTIMATE_IMMO_DIAGNOSTIC_LESSOR_' . $name . '_' . $propertyid;
+		}
+		if ($section === 'seller') {
+			return 'ULTIMATE_IMMO_DIAGNOSTIC_' . $name . '_' . $propertyid;
+		}
+		return null;
+	}
+
+	/**
+	 * Split a duration in months the way the deposit dialog edits
+	 * it with the core duration picker: whole years when the months
+	 * divide by twelve, months otherwise.
+	 *
+	 * @param  int|null $months The duration in months, null for no duration
+	 * @return array{value:int,unit:string}|null The value with its core unit ('y' or 'm'), null when the duration is null
+	 */
+	public static function monthsDuration($months)
+	{
+		if ($months === null || (int) $months < 0) {
+			return null;
+		}
+		$months = (int) $months;
+		if ($months > 0 && $months % 12 === 0) {
+			return array('value' => (int) ($months / 12), 'unit' => 'y');
+		}
+		return array('value' => $months, 'unit' => 'm');
 	}
 
 	/**
