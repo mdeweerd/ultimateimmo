@@ -141,7 +141,7 @@ if ($type_stats=='cost_type') {
 }
 $sql = 'SELECT '.$fields.' AS label , ib.label AS nom_immeuble, count(ic.rowid) as nbcost';
 foreach ($months_list as $month_num => $month_name) {
-	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)=' . $month_num . ' then ic.amount else 0 end),2) AS month_' . $month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)=' . ((int) $month_num) . ' then ic.amount else 0 end),2) AS month_' . ((int) $month_num);
 }
 $sql .= ", ROUND(SUM(ic.amount),2) as Total";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as ic";
@@ -199,7 +199,7 @@ print '<td class="right">' . $langs->trans("Total") . '</td></tr>';
 
 $sql = "SELECT 'Total charge' AS Total";
 foreach ($months_list as $month_num => $month_name) {
-	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)=' . $month_num . ' then ic.amount else 0 end),2) AS month_' . $month_num;
+	$sql .= ', ROUND(SUM(case when MONTH(ic.date_start)=' . ((int) $month_num) . ' then ic.amount else 0 end),2) AS month_' . ((int) $month_num);
 }
 $sql .= ", ROUND(SUM(ic.amount),2) as Total";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immocost as ic";
