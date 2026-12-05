@@ -13,10 +13,12 @@
 -- You should have received a copy of the GNU General Public License
 -- along with this program. If not, see <https://www.gnu.org/licenses/>.
 
--- The documents of the diagnostics of a property, one row per
--- uploaded document of one diagnostic type (SPECIFICATION.md,
--- diagnostics section), so a type carries as many documents as the
--- reality provides.
+-- The diagnostic occurrences of a property, one row per
+-- diagnostic of one type (SPECIFICATION.md, diagnostics
+-- section): the file itself lives in
+-- llx_ultimateimmo_diagnostic_doc and the occurrences reference it
+-- through fk_doc, so one file serves several types, and fk_replaces
+-- names the occurrence a newer one replaces.
 
 CREATE TABLE llx_ultimateimmo_diagnostic (
 	-- BEGIN MODULEBUILDER FIELDS
@@ -29,6 +31,8 @@ CREATE TABLE llx_ultimateimmo_diagnostic (
 	date_establishment date,
 	validity_end date,
 	filename varchar(255),
+	fk_doc integer,
+	fk_replaces integer,
 	date_creation datetime NOT NULL,
 	tms timestamp DEFAULT CURRENT_TIMESTAMP NOT NULL,
 	fk_user_creat integer NOT NULL,
