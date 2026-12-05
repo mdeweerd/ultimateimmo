@@ -103,10 +103,10 @@ class mod_ultimateimmo_standard extends ModeleNumRefUltimateimmo
         $coyymm = ''; $max = '';
 
 		$posindice = 8;
-		$sql = "SELECT MAX(CAST(SUBSTRING(ref FROM ".$posindice.") AS SIGNED)) as max";
+		$sql = "SELECT MAX(CAST(SUBSTRING(ref FROM ".((int) $posindice).") AS SIGNED)) as max";
         $sql.= " FROM ".MAIN_DB_PREFIX."ultimateimmo_immoreceipt";
 		$sql.= " WHERE ref LIKE '".$db->escape($this->prefix)."____-%'";
-        $sql.= " AND entity = ".$conf->entity;
+        $sql.= " AND entity = ".((int) $conf->entity);
 
         $resql = $db->query($sql);
         if ($resql)
@@ -137,10 +137,10 @@ class mod_ultimateimmo_standard extends ModeleNumRefUltimateimmo
 
 		// D'abord on recupere la valeur max
 		$posindice = 8;
-		$sql = "SELECT MAX(CAST(SUBSTRING(ref FROM ".$posindice.") AS SIGNED)) as max";
+		$sql = "SELECT MAX(CAST(SUBSTRING(ref FROM ".((int) $posindice).") AS SIGNED)) as max";
 		$sql.= " FROM ".MAIN_DB_PREFIX."ultimateimmo_immoreceipt";
 		$sql.= " WHERE ref LIKE '".$db->escape($this->prefix)."____-%'";
-		$sql.= " AND entity = ".$conf->entity;
+		$sql.= " AND entity = ".((int) $conf->entity);
 
 		$resql = $db->query($sql);
 		if ($resql)
