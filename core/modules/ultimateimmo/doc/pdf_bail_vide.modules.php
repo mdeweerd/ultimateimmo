@@ -487,7 +487,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 				$pdf->SetTextColor(0, 0, 0);
 				$pdf->SetFont('', '', $default_font_size-1);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_GARDIENNAGE == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_GARDIENNAGE') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -497,7 +497,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_INTERPHONE == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_INTERPHONE') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -507,7 +507,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_ASCENSEUR == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_ASCENSEUR') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -517,7 +517,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_VIDEORDURES == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_VIDEORDURES') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -527,7 +527,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_ANTENNETVCOLLECTIVE == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_ANTENNETVCOLLECTIVE') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -537,7 +537,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_ESPACESVERTS == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_ESPACESVERTS') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -547,7 +547,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_CHAUFFAGECOLLECTIF == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_CHAUFFAGECOLLECTIF') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -557,7 +557,7 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 
 				$pdf->rect($posX+2, $posY+1.5, 2, 2);
 				$pdf->SetXY ($posX-2, $posY+0.2);
-				if ($conf->global->ULTIMATE_IMMO_EQUIPEMENT_EAUCHAUDECOLLECTIVE == 1)
+				if (getDolGlobalInt('ULTIMATE_IMMO_EQUIPEMENT_EAUCHAUDECOLLECTIVE') == 1)
 				{
 					$pdf->MultiCell($posX, 3, $outputlangs->convToOutputCharset('X'), 0, 'C');
 				}
@@ -1710,7 +1710,9 @@ Il a été convenu ce qui suit :\n\n");
 		}
 		$posy=$pdf->getY()+2;
 
-		if ($object->thirdparty->code_client)
+		// The specimen of a preview carries no thirdparty, and a
+		// lease of a thirdparty holder may carry none either.
+		if (!empty($object->thirdparty->code_client))
 		{
 			$posy+=3;
 			$pdf->SetXY($posx, $posy);
@@ -1908,7 +1910,7 @@ Il a été convenu ce qui suit :\n\n");
 	private function _pagefoot(&$pdf, $object, $outputlangs, $hidefreetext = 0)
 	{
 		global $conf;
-		$showdetails=$conf->global->MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS;
+		$showdetails = getDolGlobalString('MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS');
 		return pdf_ultimate_pagefoot($pdf, $outputlangs, 'INVOICE_FREE_TEXT', $this->emetteur, $this->marge_basse, $this->marge_gauche, $this->page_hauteur, $object, $showdetails, $hidefreetext);
 	}
 

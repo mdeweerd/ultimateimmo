@@ -122,8 +122,12 @@ removed: no page may include it directly anymore. CLI scripts
      a page that emits any of them fails), expected view marker;
      create forms are covered too (the `?action=create` URLs of
      the owner, property, renter, rent, receipt, cost and prepaid
-     charges cards); exclusions are documented there, never
-     silent. The final server-log scan flags only the lines of
+     charges cards), and so are the specimen previews of the
+     document templates (the Apercu URLs of the templates table
+     of the receipt admin page: a preview redirects to the PDF it
+     just built, the smoke follows the redirect and requires the
+     %PDF magic of the target); exclusions are documented there,
+     never silent. The final server-log scan flags only the lines of
      the module and of the router: the CI core instance itself
      warns under the built-in server and the forced
      authentication (`QUERY_STRING`, `SERVER_ADMIN`,
@@ -3801,3 +3805,24 @@ Update history:
   testOwnerOtherInfoCarriesItsCoOwners and
   testOwnerCardMergesItsRentersAndBalances, the sections of this
   file stating the model.
+
+- 2026-12-05: PLAN step 58, the specimen previews of the document
+  templates open without a warning (report of the maintenance
+  chat): the preview of the receipt admin page builds its specimen
+  and hands it to write_file, the specimen carrying no thirdparty,
+  so the CustomerCode block of the quittance and bail vide
+  templates read code_client on null and warned; the reads of the
+  unset setup constants warned too
+  (MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS of the three footers,
+  PRODUCT_USE_UNITS of the quittance column set, the eight
+  ULTIMATE_IMMO_EQUIPEMENT checks of the equipment block of the
+  bail vide, none of them seeded at the activation): the guards
+  read !empty on the thirdparty chain and the getDolGlobal
+  accessors on the constants, the accessors the templates already
+  read elsewhere. The page smoke never saw it because the specimen
+  URLs sat outside its inventory: the Apercu links of the
+  templates table walk it now, the smoke following the redirect of
+  a preview to the PDF it built and requiring the %PDF magic of the
+  target, so a broken build that renders the admin page back fails
+  the run, the smoke contract of the CI section of this file stating
+  the walk.

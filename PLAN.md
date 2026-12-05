@@ -551,3 +551,17 @@ Step 57. The co-owners of the record and the merged card table
   PHPUnit: testOwnerOtherInfoCarriesItsCoOwners,
   testOwnerCardMergesItsRentersAndBalances and
   testValuationChartYearWindow.
+
+Step 58. The specimen previews of the document templates read
+  without a warning (report of the maintenance chat of the
+  2026-12-05). The preview of the receipt admin page builds its
+  specimen (no thirdparty on it) and hands it to write_file: the
+  CustomerCode block of the quittance and bail vide templates
+  guards its thirdparty chain with !empty, and the reads of the
+  unset setup constants go through the getDolGlobal accessors
+  (the foot details of the three footers, the units column of the
+  quittance, the eight equipment checks of the bail vide). The
+  page smoke walks the three Apercu URLs of the templates table:
+  a preview redirects to the PDF it built, the smoke follows the
+  redirect and requires the %PDF magic of the target, so a
+  broken build that renders the admin page back fails the run.

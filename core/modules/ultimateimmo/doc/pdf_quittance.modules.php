@@ -741,7 +741,9 @@ class pdf_quittance extends ModelePDFUltimateimmo
 			$pdf->MultiCell($w, 3, $outputlangs->transnoentities("DateDue") . " : " . dol_print_date($object->date_echeance, "day", false, $outputlangs, true), '', 'R');
 		}
 
-		if ($object->thirdparty->code_client) {
+		// The specimen of a preview carries no thirdparty, and a
+		// receipt of a thirdparty holder may carry none either.
+		if (!empty($object->thirdparty->code_client)) {
 			$posy += 3;
 			$pdf->SetXY($posx, $posy);
 			$pdf->SetTextColor(0, 0, 60);
@@ -859,7 +861,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 	private function _pagefoot(&$pdf, $object, $outputlangs, $hidefreetext = 0)
 	{
 		global $conf;
-		$showdetails=$conf->global->MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS;
+		$showdetails = getDolGlobalString('MAIN_GENERATE_DOCUMENTS_SHOW_FOOT_DETAILS');
 		return pdf_pagefoot($pdf, $outputlangs, 'INVOICE_FREE_TEXT', $this->emetteur, $this->marge_basse, $this->marge_gauche, $this->page_hauteur, $object, $showdetails, $hidefreetext);
 	}
 
@@ -1007,7 +1009,7 @@ class pdf_quittance extends ModelePDFUltimateimmo
 			),
 			'border-left' => true, // add left line separator
 		);
-		if ($conf->global->PRODUCT_USE_UNITS) {
+		if (getDolGlobalInt('PRODUCT_USE_UNITS')) {
 			$this->cols['unit']['status'] = true;
 		}
 

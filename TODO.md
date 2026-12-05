@@ -1634,6 +1634,16 @@ makes it possible.
       three shares; PHPUnit testOwnerOtherInfoCarriesItsCoOwners
       and testOwnerCardMergesItsRentersAndBalances with the root
       copy byte-identical.
+- [x] Step 58, the specimen previews read without their
+      warnings (report of the maintenance chat of the 2026-12-05):
+      the quittance and bail vide templates guard the CustomerCode
+      block on their specimen (no thirdparty on it), the three
+      templates read their setup constants through the getDolGlobal
+      accessors (foot details of the footers, units column of the
+      quittance, the eight equipment checks of the bail vide);
+      the page smoke walks the three Apercu URLs of the receipt
+      admin page, follows the redirect of a preview and requires
+      the %PDF magic of its target.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

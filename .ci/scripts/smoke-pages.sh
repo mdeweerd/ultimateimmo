@@ -75,6 +75,20 @@ tmp=$(mktemp -d)
 failed=0
 for page in "${pages[@]}"; do
 	body="${tmp}/page-$(echo "${page}" | tr '/?=&' '____').html"
+	# The marker every answer of the page must carry: the pages of
+	# the module print the Dolibarr main area (id-right), the css,
+	# js, ajax and public endpoints emit their own payload, and a
+	# specimen preview answers with the redirect to the PDF it
+	# just built, so its followed target must carry the PDF magic.
+	expect='id="id-right"'
+	case "${page}" in
+		/custom/ultimateimmo/css/*|/custom/ultimateimmo/js/*|/custom/ultimateimmo/ajax/*|/custom/ultimateimmo/public/*)
+			expect=''
+			;;
+		*action=specimen*)
+			expect='%PDF'
+			;;
+	esac
 	code=$(curl -sS -o "${body}" -w '%{http_code}' "http://127.0.0.1:${port}${page}")
 	# The built-in server writes the PHP errors to its own log, and
 	# Dolibarr prints them in the page as well when it is not in
@@ -90,7 +104,7 @@ for page in "${pages[@]}"; do
 		# fails the run.
 		if [ "${code}" = "301" ] || [ "${code}" = "302" ] || [ "${code}" = "303" ] || [ "${code}" = "307" ]; then
 			code2=$(curl -sS -L -o "${body}" -w '%{http_code}' "http://127.0.0.1:${port}${page}")
-			if [ "${code2}" = "200" ] && grep -qF -- 'id="id-right"' "${body}"; then
+			if [ "${code2}" = "200" ] && grep -qF -- "${expect}" "${body}"; then
 				echo "  ${code}  ${page}  (${location})"
 				continue
 			fi
@@ -103,18 +117,14 @@ for page in "${pages[@]}"; do
 		failed=1
 	else
 		# A page that answers 200 without its feature is the "200 with
-		# the error inside" failure the CI must catch. The pages of this
-		# module all print the Dolibarr main area (id-right), which a
-		# forbidden zone or an empty shell of main.inc.php does not;
-		# the endpoints that emit CSS/JS/JSON instead of a page (css,
-		# js, ajax, public) carry no such marker and only need the 200
-		# and the no-PHP-error checks above.
-		expect='id="id-right"'
-		case "${page}" in
-			/custom/ultimateimmo/css/*|/custom/ultimateimmo/js/*|/custom/ultimateimmo/ajax/*|/custom/ultimateimmo/public/*)
-				expect=''
-				;;
-		esac
+		# the error inside" failure the CI must catch. The pages of
+		# this module all print the Dolibarr main area, the id-right
+		# marker of the expect computed above, which a forbidden
+		# zone or an empty shell of main.inc.php does not; the
+		# endpoints that emit CSS/JS/JSON instead of a page carry no
+		# marker and only need the 200 and the no-PHP-error checks
+		# above, and a specimen preview that renders its admin page
+		# back instead of the PDF answers without its %PDF marker.
 		if [ -n "${expect}" ] && ! grep -qF -- "${expect}" "${body}"; then
 			# The page text says what the markers cannot: an empty shell
 			# of main.inc.php, a forbidden zone or an unexpected answer all
