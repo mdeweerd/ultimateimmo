@@ -1683,6 +1683,11 @@ makes it possible.
       natural person carries its address and the case seeds two
       amortization registers and two loans on the commercial
       building (no computed line stored).
+- [x] Step 63, the documents card of the renter answers on a
+      renter without thirdparty: the banner guards its thirdparty
+      read before it links the other rents (the reported warning
+      read the id of a null societe) and the seeded card walk
+      opens the documents page of its renter.
 - [x] The justified cases read as debit and credit with named
       formulas: every case detail of the declarations page and of
       the exports shows its pieces in a table with a debit column,

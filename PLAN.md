@@ -623,3 +623,11 @@ Step 62. The quittance builds clean and the demo case answers
   address so its quittances read the bailleur, and the case
   seeds two amortization registers and two loans on the
   commercial building, no computed line stored.
+
+Step 63. The documents card of the renter answers on a renter
+  without thirdparty (report of the maintenance chat of the
+  2026-12-05): the banner guards its thirdparty read before it
+  links the other rents (the page read the id of a null societe,
+  the warning the user saw on the renter of the demo), and the
+  seeded card walk opens the documents page of its renter, so
+  the guard stays visible when it leaves.

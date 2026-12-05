@@ -118,7 +118,11 @@ if ($object->id) {
 
 	// Thirdparty
 	$morehtmlref .= '<br>' . $langs->trans('ThirdParty') . ' : ' . (is_object($object->thirdparty) ? $object->thirdparty->getNomUrl(1) : '');
-	if (empty($conf->global->MAIN_DISABLE_OTHER_LINK) && $object->thirdparty->id > 0) $morehtmlref .= ' (<a href="' . dol_buildpath('/ultimateimmo/rent/immorent_list.php', 1) . '?socid=' . $object->thirdparty->id . '&search_fk_soc=' . urlencode((string) $object->thirdparty->id) . '">' . $langs->trans("OtherRents") . '</a>)';
+	// The renter of the demo carries no thirdparty, the banner
+	// reads the societe through the object guard before it links
+	// the other rents (the reported warning read the id of a null
+	// thirdparty).
+	if (empty($conf->global->MAIN_DISABLE_OTHER_LINK) && is_object($object->thirdparty) && $object->thirdparty->id > 0) $morehtmlref .= ' (<a href="' . dol_buildpath('/ultimateimmo/rent/immorent_list.php', 1) . '?socid=' . $object->thirdparty->id . '&search_fk_soc=' . urlencode((string) $object->thirdparty->id) . '">' . $langs->trans("OtherRents") . '</a>)';
 
 	$morehtmlref .= '</div>';
 
