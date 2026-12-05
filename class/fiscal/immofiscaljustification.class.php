@@ -152,7 +152,7 @@ class ImmoFiscalJustification
 		$sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as r";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON r.fk_property = p.rowid";
 		$sql .= " WHERE r.fk_owner = " . (int) $ownerId;
-		$sql .= " AND r.date_echeance >= '" . $start . "' AND r.date_echeance < '" . $end . "'";
+		$sql .= " AND r.date_echeance >= '" . $this->db->escape($start) . "' AND r.date_echeance < '" . $this->db->escape($end) . "'";
 		$sql .= " ORDER BY p.position, p.ref, r.date_echeance, r.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {
@@ -181,7 +181,7 @@ class ImmoFiscalJustification
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immocost_type as t ON c.fk_cost_type = t.rowid";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON c.fk_property = p.rowid";
 		$sql .= " WHERE c.fk_owner = " . (int) $ownerId;
-		$sql .= " AND c.date_start >= '" . $start . "' AND c.date_start < '" . $end . "'";
+		$sql .= " AND c.date_start >= '" . $this->db->escape($start) . "' AND c.date_start < '" . $this->db->escape($end) . "'";
 		$sql .= " ORDER BY p.position, p.ref, c.date_start, c.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {
@@ -215,7 +215,7 @@ class ImmoFiscalJustification
 		$sql .= " INNER JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoloan as l ON s.fk_loan = l.rowid";
 		$sql .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as p ON l.fk_property = p.rowid";
 		$sql .= " WHERE l.fk_owner = " . (int) $ownerId;
-		$sql .= " AND s.date_payment >= '" . $start . "' AND s.date_payment < '" . $end . "'";
+		$sql .= " AND s.date_payment >= '" . $this->db->escape($start) . "' AND s.date_payment < '" . $this->db->escape($end) . "'";
 		$sql .= " ORDER BY p.position, p.ref, s.date_payment, s.ref";
 		$resql = $this->db->query($sql);
 		if ($resql) {

@@ -4359,3 +4359,14 @@ Update history:
   sanitize of their filtermode implode and the ((int)) casts of
   their rowid, id and entity variables; the batch leaves the
   phan baseline at its next placeholder dance.
+
+- 2026-12-05: PLAN step 75, the third fix batch protects the
+  rent, data and fiscal justification classes (task of the
+  maintenance chat of the 2026-12-05): the immorent fetchCommon
+  sanitizes its select list, the createCommon of the owner type
+  and the importData of immodata rename their insert fragments
+  the sanitized way of the core, the year cost lines rename
+  their escaped year fragment, the cost type class casts its
+  rowid, and the fiscal justification escapes its quoted date
+  bounds; the batch leaves the phan baseline at its next
+  placeholder dance.

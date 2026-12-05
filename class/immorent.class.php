@@ -422,7 +422,7 @@ class ImmoRent extends CommonObject
 		$array = array_splice($array, 0, count($array), $array[0]);
 		$array = implode(', t.', $array);
 
-		$sql = 'SELECT ' . $array . ',';
+		$sql = 'SELECT ' . $this->db->sanitize($array) . ',';
 
 		$sql .= ' soc.rowid as socid, soc.nom as name,';
 		$sql .= ' rentr.lastname as nomlocataire,';
@@ -724,7 +724,7 @@ class ImmoRent extends CommonObject
 		$sql = 'SELECT rowid, date_creation as datec, tms as datem,';
 		$sql .= ' fk_user_creat, fk_user_modif';
 		$sql .= ' FROM ' . MAIN_DB_PREFIX . $this->table_element . ' as t';
-		$sql .= ' WHERE t.rowid = ' . $id;
+		$sql .= ' WHERE t.rowid = ' . ((int) $id);
 		$result = $this->db->query($sql);
 		if ($result) {
 			if ($this->db->num_rows($result)) {
