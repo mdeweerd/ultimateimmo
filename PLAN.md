@@ -712,3 +712,19 @@ Step 69. The caution act of the bail contracts (report of the
   caution on the signatures page points at the annex, and the
   PHPUnit suite guards the legal mentions on the source of
   the template.
+
+Step 70. The dependency numbers of the property (report of the
+  maintenance chat of the 2026-12-05): the Garage n°, Place de
+  stationnement n° and Cave n° lines the Dependances block of
+  the bail contract prints were dotted blanks no record could
+  fill. The property gains garage_num, parkingspot_num and
+  cellar_num (class fields, sql file of a fresh installation,
+  ALTER lines of sql/update.sql, guarded migration
+  ULTIMATEIMMO_PROPERTY_DEPENDENCIES of the descriptor init()),
+  the fields render on the create and edit forms and on the
+  card the way every common field reads, the contract prints
+  the numbers of the record and ticks the box of a carried
+  dependency while its dotted blank stays when the record
+  carries none, and the PHPUnit suite runs the create, fetch,
+  update, fetch, delete round trip of a property carrying the
+  three numbers.

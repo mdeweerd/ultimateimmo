@@ -990,6 +990,21 @@ numbers with dotted blanks to fill in by hand.
   attached to the property and the active tenant(s), the reading
   the card lacks today.
 
+Implemented part (PLAN step 70, the maintenance chat of the
+2026-12-05): the dependency numbers the Dependances block of the
+bail contract enumerates are record fields of the property now,
+garage_num, parkingspot_num and cellar_num, on the create and
+edit forms and on the card of the property the way every common
+field reads; the contract prints the numbers of the record
+(Garage n°, Place de stationnement n°, Cave n°), ticks the box
+of a carried dependency and keeps its dotted blank when the
+record carries none; the columns come with the sql file of a
+fresh installation, the ALTER lines of sql/update.sql and the
+guarded migration ULTIMATEIMMO_PROPERTY_DEPENDENCIES of the
+descriptor init(). The locaux, the emplacement and the
+particular conditions above stay pending.
+
+
 Implementation conventions: the same as the fiscalite lot (new
 tables prefixed llx_ultimateimmo_, GETPOSTINT and GETPOSTFLOAT,
 phan and phpstan clean at the committed baselines); the steps
@@ -4178,3 +4193,19 @@ Update history:
   the template closes on its annex page ACTE DE CAUTIONNEMENT
   the caution completes and signs, and the PHPUnit suite
   guards the legal mentions on the source of the template.
+
+- 2026-12-05: PLAN step 70, the dependency numbers of the
+  property (report of the maintenance chat of the same day): the
+  garage, the parking spot and the cellar numbers the
+  Dependances block of the bail contract enumerates were dotted
+  blanks no record could fill; they are record fields of the
+  property now (garage_num, parkingspot_num, cellar_num on the
+  create and edit forms and on the card, the columns carried by
+  the sql file of a fresh installation, the ALTER lines of
+  sql/update.sql and the guarded migration
+  ULTIMATEIMMO_PROPERTY_DEPENDENCIES of the descriptor init()),
+  the contract prints the numbers of the record, ticks the box
+  of a carried dependency and keeps its dotted blank when the
+  record carries none, and the PHPUnit suite runs the create,
+  fetch, update, fetch, delete round trip of a property
+  carrying the three numbers.

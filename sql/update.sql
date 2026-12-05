@@ -94,3 +94,10 @@ WHERE ur.fk_id = 113051 AND NOT EXISTS (SELECT 1 FROM llx_user_rights x WHERE x.
 INSERT INTO llx_user_rights (entity, fk_user, fk_id)
 SELECT ur.entity, ur.fk_user, 113091 FROM llx_user_rights ur
 WHERE ur.fk_id = 113052 AND NOT EXISTS (SELECT 1 FROM llx_user_rights x WHERE x.entity = ur.entity AND x.fk_user = ur.fk_user AND x.fk_id = 113091);
+
+-- The dependency numbers of the property (SPECIFICATION.md, Bail
+-- premises section): the garage, the parking spot and the cellar
+-- numbers the bail contract enumerates.
+ALTER TABLE llx_ultimateimmo_immoproperty ADD COLUMN garage_num varchar(32) after num_internet_line;
+ALTER TABLE llx_ultimateimmo_immoproperty ADD COLUMN parkingspot_num varchar(32) after garage_num;
+ALTER TABLE llx_ultimateimmo_immoproperty ADD COLUMN cellar_num varchar(32) after parkingspot_num;

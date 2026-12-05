@@ -1856,6 +1856,23 @@ class modUltimateimmo extends DolibarrModules
 			$conf->global->ULTIMATEIMMO_FISCAL_SCHEMA_IMMOCOST_WORKS = 1;
 		}
 
+		// The dependency numbers of the property (SPECIFICATION.md,
+		// Bail premises section): the garage, the parking spot and
+		// the cellar numbers the bail contract enumerates in its
+		// Dependances block. Same rule as above: the sql file
+		// carries the columns on a fresh installation, the
+		// migration adds them to an installation activated with an
+		// older version, guarded by its own const, and the
+		// duplicate column errors of a fresh installation are
+		// ignored.
+		if (empty($conf->global->ULTIMATEIMMO_PROPERTY_DEPENDENCIES)) {
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ADD COLUMN garage_num varchar(32) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ADD COLUMN parkingspot_num varchar(32) NULL");
+			$this->db->query("ALTER TABLE " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty ADD COLUMN cellar_num varchar(32) NULL");
+			dolibarr_set_const($this->db, 'ULTIMATEIMMO_PROPERTY_DEPENDENCIES', 1, 'chaine', 0, '', $conf->entity);
+			$conf->global->ULTIMATEIMMO_PROPERTY_DEPENDENCIES = 1;
+		}
+
 		// The diagnostics read their documents apart
 		// (SPECIFICATION.md, diagnostics section): the uploaded
 		// files move to their own table, one row per file, because
