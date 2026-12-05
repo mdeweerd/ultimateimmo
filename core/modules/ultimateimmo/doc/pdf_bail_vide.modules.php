@@ -1791,27 +1791,32 @@ Il a été convenu ce qui suit :\n\n");
 			$carac_emetteur = pdf_build_address($outputlangs, ultimateimmo_owner_to_societe($this->db, $owner), $object->thirdparty, '', 0, 'source', $object);
 
 			$widthrecbox=!empty($conf->global->MAIN_PDF_USE_ISO_LOCATION) ? 92 : 82;
+			// The two location options stack one per line: a long
+			// label never wraps over the other option nor over the
+			// sender block below.
+			$pdf->SetTextColor(0, 0, 0);
+			$pdf->SetFont('', '', $default_font_size + 3);
 			// HABITATION PRINCIPALE
 			$pdf->rect($this->marge_gauche, $posy, 4, 4);
-			$pdf->SetXY ($this->marge_gauche, $posy);
-			$pdf->SetTextColor(0, 0, 0);
-			$pdf->SetFont('', '', $default_font_size + 3);
 			$pdf->SetXY($this->marge_gauche+6, $posy);
-			$pdf->MultiCell($widthrecbox, 3, $outputlangs->convToOutputCharset('HABITATION PRINCIPALE'), 0, 'L');
+			$pdf->MultiCell($this->page_largeur - $this->marge_gauche - $this->marge_droite - 6, 4, $outputlangs->convToOutputCharset('HABITATION PRINCIPALE'), 0, 'L');
+			$posy = $pdf->getY() + 2;
 
 			// PROFESSIONNEL ET HABITATION PRINCIPALE
-			$pdf->rect($this->marge_gauche+80, $posy, 4, 4);
-			$pdf->SetXY ($this->marge_gauche+80, $posy);
-			$pdf->SetTextColor(0, 0, 0);
-			$pdf->SetFont('', '', $default_font_size + 3);
-			$pdf->SetXY($this->marge_gauche, $posy);
-			$pdf->MultiCell($widthrecbox, 3, $outputlangs->convToOutputCharset('PROFESSIONNEL ET HABITATION PRINCIPALE'), 0, 'R');
+			$pdf->rect($this->marge_gauche, $posy, 4, 4);
+			$pdf->SetXY($this->marge_gauche+6, $posy);
+			$pdf->MultiCell($this->page_largeur - $this->marge_gauche - $this->marge_droite - 6, 4, $outputlangs->convToOutputCharset('PROFESSIONNEL ET HABITATION PRINCIPALE'), 0, 'L');
+			$posy = $pdf->getY() + 2;
 
-			$posy=$pdf->getY()+2;
-
-			// Show sender
-			$posy=!empty($conf->global->MAIN_PDF_USE_ISO_LOCATION) ? 40 : 46;
-			$posy+=$top_shift;
+			// Show sender: the block keeps its place under the
+			// stacked options, whatever the linked objects and the
+			// wrapped lines shifted above.
+			$posysender=!empty($conf->global->MAIN_PDF_USE_ISO_LOCATION) ? 40 : 46;
+			$posysender+=$top_shift;
+			if ($posysender < $posy + 12) {
+				$posysender = $posy + 12;
+			}
+			$posy = $posysender;
 			$posx=$this->marge_gauche;
 			if (! empty($conf->global->MAIN_INVERT_SENDER_RECIPIENT)) $posx=$this->page_largeur-$this->marge_droite-80;
 
