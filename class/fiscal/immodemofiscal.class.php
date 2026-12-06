@@ -933,16 +933,6 @@ class ImmoDemoFiscal
 	}
 
 	/**
-	 * Create one owner of the case and set its demo flag: the
-	 * fictional names carry the fictif marker, the SCIs sit at a
-	 * real public address and the fictional natural persons carry
-	 * none, a fictional person never sits at a real dwelling.
-	 *
-	 * @param  User                      $user The user asking for the case
-	 * @param  array<string, string|int> $spec The fields of the owner (ref, firstname, lastname, email, address, zip, town, countryid, classid)
-	 * @return int         The rowid of the owner, strictly negative on error
-	 */
-	/**
 	 * Create one co-owner share of the case: the share row of a
 	 * holder of the SCI, its bare ownership and usufruct tantiemes
 	 * equal (the full ownership of the case), the row marked by its
@@ -971,6 +961,16 @@ class ImmoDemoFiscal
 		return (int) $associateid;
 	}
 
+	/**
+	 * Create one owner of the case and set its demo flag: the
+	 * fictional names carry the fictif marker, the SCIs sit at a
+	 * real public address and the fictional natural persons carry
+	 * none, a fictional person never sits at a real dwelling.
+	 *
+	 * @param  User                      $user The user asking for the case
+	 * @param  array<string, string|int> $spec The fields of the owner (ref, firstname, lastname, email, address, zip, town, countryid, classid)
+	 * @return int         The rowid of the owner, strictly negative on error
+	 */
 	private function createDemoOwner(User $user, array $spec): int
 	{
 		$owner = new ImmoOwner($this->db);
@@ -1365,8 +1365,7 @@ class ImmoDemoFiscal
 	 * given), and set its demo flag.
 	 *
 	 * @param  User   $user The user asking for the case
-	 * @param  array{ref: string, firstname: string, lastname: string,
-	 *            email: string, birth: array<int, int>, societe?: string} $spec
+	 * @param  array{ref: string, firstname: string, lastname: string, email: string, birth: array<int, int>, societe?: string} $spec
 	 *          The renter fields: ref, firstname, lastname, email,
 	 *                 birth (year, month, day) and the optional societe
 	 * @return int         The rowid of the renter, strictly negative on error
@@ -1402,10 +1401,7 @@ class ImmoDemoFiscal
 	 * amounts the receipts of the chain read.
 	 *
 	 * @param  User   $user The user asking for the case
-	 * @param  array{fk_property: int, fk_owner: int, fk_renter: int,
-	 *            location_type_id: int, rentamount: string,
-	 *            chargesamount: string, deposit: string,
-	 *            date_start: array<int, int>, date_end: array<int, int>} $spec
+	 * @param  array{fk_property: int, fk_owner: int, fk_renter: int, location_type_id: int, rentamount: string, chargesamount: string, deposit: string, date_start: array<int, int>, date_end: array<int, int>} $spec
 	 *          The lease fields: fk_property, fk_owner, fk_renter,
 	 *                 location_type_id, rentamount, chargesamount,
 	 *                 deposit and date_start, date_end (year, month, day)
@@ -1675,10 +1671,9 @@ class ImmoDemoFiscal
 	 * @param  int    $propertyid      The rowid of the copropriete property
 	 * @param  array<int, int> $date   The date of the call (year, month, day)
 	 * @param  string $amountinvoiced  The total invoiced by the syndic
-	 * @param  array<int, array{string, string, string, string,
-	 *            string, int}> $lines The lines of the call: label,
-	 *            amount, syndic class, module class, ai proposal,
-	 *            validated
+	 * @param  array<int, array{0: string, 1: string, 2: string, 3: string, 4: string, 5: int}> $lines
+	 *          The lines of the call: label, amount, syndic class,
+	 *          module class, ai proposal, validated
 	 * @return int                     The rowid of the call, strictly negative on error
 	 */
 	private function createDemoSyndicCall(User $user, string $ref, string $label, int $propertyid, array $date, string $amountinvoiced, array $lines): int

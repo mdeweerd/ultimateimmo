@@ -24,8 +24,6 @@ return [
     // PhanRedefineClass : 4 occurrences
     // PhanParamTooMany : 3 occurrences
     // PhanTypeInvalidLeftOperandOfAdd : 3 occurrences
-    // PhanUnextractableAnnotationElementName : 3 occurrences
-    // PhanUnextractableAnnotationSuffix : 3 occurrences
     // PhanEmptyForeach : 1 occurrence
 
     'file_suppressions' => [
@@ -49,9 +47,7 @@ return [
             'PhanUndeclaredProperty' => ['\\CommonObjectUltimateImmo::showOutputField']
         ],
         'class/fiscal/immodemofiscal.class.php' => [
-            'PhanTypeMismatchProperty' => ['\\ImmoDemoFiscal::createDemoAmort', '\\ImmoDemoFiscal::createDemoLoan'],
-            'PhanUnextractableAnnotationElementName' => ['\\ImmoDemoFiscal'],
-            'PhanUnextractableAnnotationSuffix' => ['\\ImmoDemoFiscal']
+            'PhanTypeMismatchProperty' => ['\\ImmoDemoFiscal::createDemoAmort', '\\ImmoDemoFiscal::createDemoLoan']
         ],
         'class/html.formultimateimmo.class.php' => [
             'PhanTypeMismatchArgument' => ['\\FormUltimateimmo::getJuridique'],
