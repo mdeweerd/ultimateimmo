@@ -496,7 +496,7 @@ class ImmoRenter extends CommonObject
 
 		if (!$error) {
 			// copy internal contacts
-			if ($this->copy_linked_contact($object, 'internal') < 0) {
+			if ($object->copy_linked_contact($this, 'internal') < 0) {
 				$error++;
 			}
 		}
@@ -504,7 +504,7 @@ class ImmoRenter extends CommonObject
 		if (!$error) {
 			// copy external contacts if same company
 			if ($this->fk_soc == $object->fk_soc) {
-				if ($this->copy_linked_contact($object, 'external') < 0)
+				if ($object->copy_linked_contact($this, 'external') < 0)
 					$error++;
 			}
 		}

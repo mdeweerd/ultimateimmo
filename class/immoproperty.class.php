@@ -440,7 +440,7 @@ class ImmoProperty extends CommonObject
 	    if (!$error)
 	    {
 	    	// copy internal contacts
-		$result= $this->copy_linked_contact($object, 'internal');
+		$result= $object->copy_linked_contact($this, 'internal');
 	    	if ($result < 0)
 	    	{
 	    		$error++;
@@ -452,7 +452,7 @@ class ImmoProperty extends CommonObject
 	    	// copy external contacts if same company
 	    	if ($this->fk_soc == $object->fk_soc)
 	    	{
-	    		if ($this->copy_linked_contact($object, 'external') < 0)
+	    		if ($object->copy_linked_contact($this, 'external') < 0)
 	    			$error++;
 	    	}
 	    }
