@@ -1461,6 +1461,8 @@ Warning/Deprecated/Notice now failures):
     entity 1, the civility id declares an int (the rowid of
     c_civility) and the fiscal demo writes its civility ids as
     integers.
+99. Drop the UTF-8 BOM of the renter bilan script (the phpstan
+    whitespace.bom finding) and its baseline row.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the

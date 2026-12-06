@@ -769,12 +769,6 @@ parameters:
 			path: rent/immorent_listx.php
 
 		-
-			message: '#^File begins with UTF\-8 BOM character\. This may cause problems when running the code in the web browser\.$#'
-			identifier: whitespace.bom
-			count: 1
-			path: renter/immorenter_bilan.php
-
-		-
 			message: '#^Property ImmoRenter\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
