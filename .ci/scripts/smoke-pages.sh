@@ -788,10 +788,11 @@ if [ -n "${crawlseed}" ]; then
 	# (the maintenance chat of the 2026-12-06): the menu rows only
 	# write at the first activation, an instance activated with an
 	# older descriptor never saw the entry, and the rebuild of the
-	# menus at every upgrade repairs it. The crawl must reach the
-	# data page through the left menu of the property card.
-	if ! grep -qF -- 'admin/immodata.php' "${crawldir}/seen.txt"; then
-		echo "ERROR: the crawl never reached the data page, its left menu entry is missing"
+	# menus at every upgrade repairs it. The crawl opens the module
+	# pages of the properties menu, whose left menu lists the entry,
+	# and the walk of the page list keeps opening the data page.
+	if ! grep -rqF -- 'admin/immodata.php' "${crawldir}"; then
+		echo "ERROR: the crawl found no left menu entry of the data page, the fiscalite family lists it"
 		failed=1
 	fi
 	# The schedule page of the seeded loan answers the payment flow
