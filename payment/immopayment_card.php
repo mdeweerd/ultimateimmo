@@ -453,6 +453,10 @@ if ($action == 'create') {
 		print '</tr>';
 	}
 
+	// Comment
+	print '<tr><td>' . $langs->trans("Comment") . '</td>';
+	print '<td><input name="note_public" size="30" value="' . dol_escape_htmltag(GETPOST('note_public', 'alpha')) . '"</td></tr>';
+
 	// Other attributes
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_add.tpl.php';
 
@@ -522,6 +526,10 @@ if (($id || $ref) && $action == 'edit') {
 		print '</td>';
 		print '</tr>';
 	}
+
+	// Comment
+	print '<tr><td>' . $langs->trans("Comment") . '</td>';
+	print '<td><input name="note_public" size="30" value="' . dol_escape_htmltag($object->note_public) . '"</td></tr>';
 
 	// Other attributes
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_edit.tpl.php';
@@ -648,6 +656,10 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 		if (!empty($keyforbreak) && $key == $keyforbreak) break;						// key used for break on second column
 	}
+
+	// Comment
+	print '<tr><td class="titlefield">' . $langs->trans("Comment") . '</td>';
+	print '<td>' . $object->showOutputField($object->fields['note_public'], 'note_public', $object->note_public) . '</td></tr>';
 
 	print '</table>';
 
