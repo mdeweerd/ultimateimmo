@@ -484,8 +484,6 @@ class ImmoProperty extends CommonObject
 	        elseif($this->isArray($info))
 	        {
 	            $this->{$field} = @unserialize($obj->{$field});
-	            // Hack for data not in UTF8
-	            if($this->{$field } === FALSE) @unserialize(utf8_decode($obj->{$field}));
 	        }
 	        elseif($this->isInt($info))
 	        {
