@@ -191,7 +191,7 @@ if ($id > 0) {
 		foreach ($local->lines as $local_line) {
 			// Trouve les loyer existant sur cee lieu pour cette période
 			$result = $loyer->fetchByLocalId((int) $local_line->id, array(
-				'insidedateloyer' => $charge->datec
+				'insidedateloyer' => $charge->date_creation
 			));
 			if ($result < 0) {
 				setEventMessages($loyer->error, $loyer->errors, 'errors');
