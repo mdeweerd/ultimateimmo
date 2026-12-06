@@ -4757,3 +4757,17 @@ Update history:
   generated act; the parts to copy by hand read the Courgette
   typeface and a copy box sized for a handwritten reproduction
   (TODO.md case 89).
+
+- 2026-12-06: the rent documents, note and agenda pages read their
+  record without warnings (task of the maintenance chat of the
+  2026-12-06): the note and the agenda addressed the
+  multidir_output array with the entity of the record, a property
+  the fetch of ImmoRent never sets, the document banner printed its
+  societe link without its fetch, and the agenda timeline called
+  ImmoRent::info(), which read fk_user_valid, fk_user_cloture and
+  datev, three columns its query never selects; the upload dirs read
+  the entity of the record or the entity of the configuration, the
+  banner guards its societe, info() reads fk_user_creat and
+  fk_user_modif and fills user_creation and user_modification, and
+  the walk opens the documents, the note and the agenda of the
+  seeded lease (TODO.md case 93).
