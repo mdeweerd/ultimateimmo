@@ -349,17 +349,6 @@ class ImmoCompteur extends CommonObject
 				$error++;
 			}
 		}
-
-		if (!$error)
-		{
-			// copy external contacts if same company
-			if (property_exists($this, 'socid') && $this->socid == $object->socid)
-			{
-				if ($this->copy_linked_contact($object, 'external') < 0)
-					$error++;
-			}
-		}
-
 		unset($object->context['createfromclone']);
 
 		// End
@@ -1046,8 +1035,8 @@ class ImmoCompteur extends CommonObject
 		if (!dol_strlen($modele)) {
 			$modele = 'standard_immocompteur';
 
-			if ($this->modelpdf) {
-				$modele = $this->modelpdf;
+			if ($this->model_pdf) {
+				$modele = $this->model_pdf;
 			} elseif (!empty($conf->global->IMMOCOMPTEUR_ADDON_PDF)) {
 				$modele = $conf->global->IMMOCOMPTEUR_ADDON_PDF;
 			}
