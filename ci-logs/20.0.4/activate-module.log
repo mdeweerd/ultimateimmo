@@ -1,0 +1,15 @@
+Module ultimateimmo activated (1 module(s), 64 permission(s))
+Activation const MAIN_MODULE_ULTIMATEIMMO = 1 (entity 1)
+Syslog file handler enabled at DEBUG level
+CSRF protection enabled at MAIN_SECURITY_CSRF_WITH_TOKEN 3
+Ultimateimmo public interface enabled
+Module modApi activated (0 module(s))
+Module modBanque activated (0 module(s))
+No quickmemo module in this Dolibarr; the memo hook stays off
+Module modAi activated (1 module(s))
+MCP server constants seeded (key ci-ultimateimmo-mcp-key, user 1)
+Api key of user 1 seeded
+Read-only api user created with id 30
+Api key of the read-only api user seeded
+Read-only api user holds the module level read right only
+Granted 64 ultimateimmo right(s) to user 1

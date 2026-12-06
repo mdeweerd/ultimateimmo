@@ -1,0 +1,74 @@
+==== UltimateimmoApiTest.php
+PHPUnit 9.6.29 by Sebastian Bergmann and contributors.
+
+Ultimateimmo Api
+ ✔ Admin holds every route of the map
+ ✔ Read only user holds only the module level read right
+ ✔ Validate refuses a payload without its mandatory fields
+ ✔ Generate refuses a payload without its mandatory fields
+ ✔ Check val for a p i sanitizes values and guards protected properties
+ ✔ Get of a missing id answers 404
+ ✔ Extrafields probe follows the dolibarr version
+ ↩ Mcp tools answer the authorizations matrix
+ ↩ Mcp tools walk one crud round trip
+
+Time: 00:00.014, Memory: 34.89 MB
+
+Summary of non-successful tests:
+
+Ultimateimmo Api
+ ↩ Mcp tools answer the authorizations matrix
+ ↩ Mcp tools walk one crud round trip
+OK, but incomplete, skipped, or risky tests!
+Tests: 9, Assertions: 129, Skipped: 2.
+==== UltimateimmoFiscalTest.php
+PHPUnit 9.6.29 by Sebastian Bergmann and contributors.
+
+Ultimateimmo Fiscal
+ ✔ Lessor cost categories are seeded
+ ✔ Owner fiscal class dictionary seed follows country
+ ✔ Owner fiscal class round trip
+ ✔ Cost line fiscal fields round trip
+ ✔ Loan schedule is stored and summed as data
+ ✔ Property amort table is stored and summed as data
+ ✔ Works class mix is stored per cost line
+ ✔ Copro call and lots are stored per owner
+ ✔ Syndic call split by tantiemes
+ ✔ Taxe fonciere split mid year tenant change
+ ✔ Taxe fonciere commercial clause fixture
+ ✔ Syndic classification validated and error report
+ ✔ Property transfer splits the year charges
+ ✔ Meuble platform statement carries the taxe sejour
+ ✔ Scpi register ifu and cessions are recorded as data
+ ✔ Valuation ifi and indicators
+ ✔ Year profiles fallback and mechanism activation
+ ✔ Fiscal reports through the year profile
+ ✔ Fiscal declaration tabs through the year profile
+ ✔ Demo fiscal case create and delete
+ ✔ Demo case covers the rental families
+ ✔ Owner card selectors read core lists
+ ✔ Syndic call reads under the property record
+ ✔ Owner reads its copropriete shares
+ ✔ Owner reads its buildings and renters
+ ✔ Renter reads its rental context
+ ✔ Compteur carries its own number and reading source
+ ✔ Left menu regroups under its families
+ ✔ Declarations read under the owner record
+ ✔ Declaration rows carry their sources
+ ✔ Justification blocks carry the piece refs
+ ✔ Declaration export sheets
+ ✔ Internal check rebuilds and verdicts
+ ✔ Immo data anonymize blanks the personal columns
+ ✔ Immo data export import round trip
+ ✔ Property list keeps its main columns by default
+ ✔ Owner creates and links its thirdparty
+ ✔ Valuation chart series helpers
+ ✔ Diagnostic docs carry their occurrences
+ ✔ Owner other info carries its co owners
+ ✔ Owner card merges its renters and balances
+ ✔ Valuation chart year window
+
+Time: 00:01.367, Memory: 51.39 MB
+
+OK (42 tests, 1007 assertions)
+2 test file(s) passed

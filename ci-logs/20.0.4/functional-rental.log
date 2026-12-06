@@ -1,0 +1,29 @@
+OK: cleanup wiped 0 leftover row(s) of a previous run
+OK: create ImmoOwner -> id 39
+OK: ImmoOwner fetched back
+OK: create ImmoProperty -> id 18
+OK: ImmoProperty fetched back
+OK: create ImmoBuilding -> id 3
+OK: ImmoBuilding fetched back
+OK: create ImmoRenter -> id 10
+OK: ImmoRenter fetched back
+OK: create ImmoRent -> id 10
+OK: update ImmoRent
+OK: ImmoRent update persisted
+OK: create ImmoReceipt -> id 32
+OK: ImmoReceipt total_amount = rent + charges
+OK: ImmoReceipt fetched back
+OK: create ImmoPayment -> id 14
+OK: ImmoPayment ref follows the (PROVid) pattern
+OK: ImmoPayment fetched back
+OK: create ImmoCost -> id 16
+OK: ImmoCost fetched back
+OK: delete ImmoPayment 14 (row gone)
+OK: delete ImmoReceipt 32 (row gone)
+OK: delete ImmoCost 16 (row gone)
+OK: delete ImmoRent 10 (row gone)
+OK: delete ImmoBuilding 3 (row gone)
+OK: delete ImmoProperty 18 (row gone)
+OK: delete ImmoRenter 10 (row gone)
+OK: delete ImmoOwner 39 (row gone)
+Functional rental test: all usual rental management operations passed
