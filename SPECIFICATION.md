@@ -4684,3 +4684,23 @@ Update history:
   the seeded renter; the note pages of the rent, the receipt and
   the payment carry the same latent patterns and stay to fix
   (TODO.md case 78).
+
+- 2026-12-06: the receipt documents, note and agenda read their
+  record without warnings (task of the maintenance chat of the
+  2026-12-06): the three pages called the getNomUrl of a null
+  thirdparty in their banner (a fatal on the demo SCI receipts,
+  whose rows carry no fk_soc) and the note and agenda addressed
+  the multidir_output array with the entity of the record, a
+  property the fetch of ImmoReceipt never sets; the banners take
+  the is_object guard of the receipt card, the upload dirs read
+  the entity of the record or the entity of the configuration,
+  and the walk opens the documents, the note and the agenda of
+  the seeded receipt (TODO.md case 79).
+
+- 2026-12-06: the receipt agenda timeline reads its record without
+  warnings (task of the maintenance chat of the 2026-12-06): the smoke
+  run of the seeded receipt agenda failed on ImmoReceipt::info(),
+  which read fk_user_author, fk_user_valid, fk_user_cloture and
+  datev, four columns its query never selects; info() reads
+  fk_user_creat and fk_user_modif and fills user_creation and
+  user_modification now.
