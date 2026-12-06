@@ -212,9 +212,9 @@ class ImmoCost_Type extends CommonObject
 	    // Load source object
 	    $object->fetchCommon($fromid);
 	    // Reset some properties
-	    unset($object->id);
-	    unset($object->fk_user_create);
-	    unset($object->import_key);
+	    $object->id = 0;
+	    $object->fk_user_create = 0;
+	    $object->import_key = null;
 
 	    // Clear fields
 	    $object->ref = "copy_of_".$object->ref;
