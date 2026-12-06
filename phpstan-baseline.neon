@@ -373,32 +373,14 @@ parameters:
 			path: core/modules/ultimateimmo/doc/pdf_bail_vide.modules.php
 
 		-
-			message: '#^Parameter \#9 \$showdetails of function pdf_ultimate_pagefoot expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/modules/ultimateimmo/doc/pdf_bail_vide.modules.php
-
-		-
 			message: '#^Method pdf_etatpaiement\:\:_tableau\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
 			path: core/modules/ultimateimmo/doc/pdf_etatpaiement.modules.php
 
 		-
-			message: '#^Parameter \#9 \$showdetails of function pdf_ultimate_pagefoot expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/modules/ultimateimmo/doc/pdf_etatpaiement.modules.php
-
-		-
 			message: '#^Method pdf_quittance\:\:_pagefoot\(\) is unused\.$#'
 			identifier: method.unused
-			count: 1
-			path: core/modules/ultimateimmo/doc/pdf_quittance.modules.php
-
-		-
-			message: '#^Parameter \#9 \$showdetails of function pdf_pagefoot expects int\<0, 3\>, string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: core/modules/ultimateimmo/doc/pdf_quittance.modules.php
 
