@@ -1189,6 +1189,28 @@ Warning/Deprecated/Notice now failures):
     of the seeded property, so the chart path runs on every
     smoke.
 
+76. `class/immoreceipt.class.php` (`ImmoReceipt::fetchCommon()`): the
+    select of one receipt joined the renter, the property and the
+    rent with INNER JOIN, so the fetch of a receipt whose row
+    carries no renter or no rent (the demo SCI receipts, the
+    standalone receipt of the seed) answered not found and the
+    receipt card rendered an empty center behind its error banner.
+    The three joins read LEFT JOIN now (the joined columns
+    already carry their null guards), the seed prints the id of
+    its standalone receipt and the card walk opens its card, so
+    the link-less receipt enters every matrix run.
+
+77. The left menus of the descriptor answer a warning per module
+    entry whose declared parent is never defined: the log of a
+    25.0 beta instance reports about fifty "The parent was not
+    found" lines for the entries of the 1100-1150 positions
+    (owner, property, compteur, renter, rent, receipt, payment,
+    cost, copro, index, loan, amort, transfer, meuble statement,
+    scpi, valuation). The covered versions 20.0.4 and 24.0.4
+    stay silent and the menus stay readable, the warnings
+    pollute the log. Not fixed yet: the parents must be declared
+    before their children, or the entries rewritten.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
