@@ -1220,9 +1220,29 @@ Warning/Deprecated/Notice now failures):
     reads the entity of the record or the entity of the
     configuration now, the banner guards its thirdparty, and the
     walk opens the note of the seeded renter (a renter without
-    thirdparty). The note pages of the rent, the receipt and the
-    payment carry the same latent patterns (the receipt note both
-    of them) and stay to fix.
+    thirdparty). The note pages of the rent and the payment carry
+    the same latent entity key pattern and stay to fix (the
+    receipt pages: case 79).
+
+79. The receipt documents, note and agenda pages: the three pages
+    called the getNomUrl of a null thirdparty in their banner (a
+    fatal on the demo SCI receipts, whose rows carry no fk_soc)
+    and the note and agenda addressed the multidir_output array
+    with the entity of the record, a property the fetch of
+    ImmoReceipt never sets. The banners take the is_object guard
+    of the receipt card, the upload dirs read the entity of the
+    record or the entity of the configuration, and the walk opens
+    the documents, the note and the agenda of the seeded receipt
+    (whose row carries no fk_soc), closing the receipt part of
+    case 78.
+    The first run of the seeded agenda walk failed on the
+    timeline block of the agenda: ImmoReceipt::info() read
+    fk_user_author, fk_user_valid, fk_user_cloture and datev,
+    four columns its query never selects (the pattern the renter
+    round already fixed in ImmoRenter). info() reads fk_user_creat
+    and fk_user_modif and fills user_creation and
+    user_modification now; ImmoRent::info() carries the same
+    pattern until the rent agenda enters the walk.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the

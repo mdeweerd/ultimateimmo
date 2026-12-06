@@ -714,6 +714,11 @@ if [ -n "${crawlseed}" ]; then
 	# The standalone receipt of the seed carries no renter and no
 	# rent: its card reads the fetch of a receipt without its links.
 	seededcard 'receipt card without renter or rent' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlstandalone}"
+	# The documents, the note and the agenda of the seeded receipt
+	# read their banner without its thirdparty (no fk_soc).
+	seededcard 'receipt documents' "/custom/ultimateimmo/receipt/immoreceipt_document.php?id=${crawlreceipt}"
+	seededcard 'receipt note' "/custom/ultimateimmo/receipt/immoreceipt_note.php?id=${crawlreceipt}"
+	seededcard 'receipt agenda' "/custom/ultimateimmo/receipt/immoreceipt_agenda.php?id=${crawlreceipt}"
 	seededcard 'payment card' "/custom/ultimateimmo/payment/immopayment_card.php?id=${crawlpayment}"
 	seededcard 'value evolution graph of the property' "/custom/ultimateimmo/valuation/immovaluation_graph.php?id=${crawlproperty}"
 	# The DolGraph of the core builds the html of its charts
