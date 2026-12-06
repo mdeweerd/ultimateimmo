@@ -4660,3 +4660,15 @@ Update history:
   server log check of the smoke refused; the guard of the renter
   document page (the entity of the record or the entity of the
   configuration) lands on the agenda line.
+
+- 2026-12-06: the fetch of a receipt reads its record without
+  its links (task of the maintenance chat of the 2026-12-06):
+  the select of ImmoReceipt::fetchCommon joined the renter, the
+  property and the rent with INNER JOIN, so a receipt whose row
+  carries no renter or no rent (the demo SCI receipts of the
+  local instance, the standalone receipt of the seed) answered
+  not found and its card rendered an empty center behind its
+  error banner; the three joins read LEFT JOIN, the seed prints
+  the id of its standalone receipt, the walk opens its card, and
+  TODO.md carries the menu parents warnings the Dolibarr 25
+  beta log reports (case 77, not fixed yet).
