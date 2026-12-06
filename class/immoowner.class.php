@@ -340,7 +340,6 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         // Clear fields
         $object->ref   = "copy_of_" . $object->ref;
-        $object->title = $langs->trans("CopyOf") . " " . $object->title;
         // ...
         // Create clone
         $object->context['createfromclone'] = 'createfromclone';
@@ -1050,7 +1049,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
     {
         global $langs;
 
-        $code = ($this->civility_code ? $this->civility_code : (!empty($this->civility_id) ? $this->civility : (!empty($this->civilite) ? $this->civilite : '')));
+        $code = ($this->civility_code ? $this->civility_code : (!empty($this->civility_id) ? $this->civility : ''));
         if (empty($code))
             return '';
 
