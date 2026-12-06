@@ -1244,6 +1244,25 @@ Warning/Deprecated/Notice now failures):
     user_modification now; ImmoRent::info() carries the same
     pattern until the rent agenda enters the walk.
 
+80. The preview links of the documents areas: the core builds the
+    file parameter of its preview anchor (the pictopreview
+    documentpreview link of document.php) from the subdirectory a
+    card passes to showdocuments, and the rent, property, renter
+    and cost cards passed theirs with a leading slash: their
+    anchors read a file parameter starting with an encoded slash
+    (file=%2Frent%2F...), a form the documents tabs and the
+    receipt and payment cards never show. The four cards pass
+    their subdirectory without the leading slash and read their
+    upload dir on the entity of the record or the entity of the
+    configuration (the pattern of the document pages), the
+    quittance build of the walk requires the standard anchor of
+    its generated file, and the crawl refuses any preview link
+    whose file parameter starts with an encoded slash. The
+    disabled document areas of the owner, building, indice, cost
+    detail, owner type and lease location cards keep their
+    commented forms, and the note pages of the rent and the
+    payment stay to fix (case 78).
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

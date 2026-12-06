@@ -421,8 +421,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print '<a name="builddoc"></a>'; // ancre
 
 		// Documents
-		$relativepath = '/cost/' . dol_sanitizeFileName($object->ref);
-		$filedir = $conf->ultimateimmo->dir_output . $relativepath;
+		// The subdirectory travels whole to showdocuments: a leading
+		// slash would show in the file parameter of the preview and
+		// download links of the documents area.
+		$relativepath = 'cost/' . dol_sanitizeFileName($object->ref);
+		$filedir = $conf->ultimateimmo->multidir_output[$object->entity ? $object->entity : $conf->entity] . '/' . $relativepath;
 		$urlsource = $_SERVER["PHP_SELF"] . "?id=" . $object->id;
 		$genallowed = $user->rights->ultimateimmo->read;    // If you can read, you can build the PDF to read content
 		$delallowed = $user->rights->ultimateimmo->write;    // If you can create/edit, you can remove a file on card
