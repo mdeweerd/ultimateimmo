@@ -4717,3 +4717,43 @@ Update history:
   requires the standard anchor of its generated file, and the
   crawl refuses any preview link whose file parameter starts
   with an encoded slash (TODO.md case 80).
+
+- 2026-12-06: the maintenance chat of the 2026-12-06 records its
+  backlog in the TODO (task of the maintenance chat of the
+  2026-12-06): the cases 81 to 92 cover the lists (the country and
+  thirdparty columns off by default, the Target filter reading its
+  options right), the documents built with data in the walk (the
+  bail and the payment state of the seeded lease), the lease with
+  four co-renters, the valuation charts on one line, the loan list
+  and its schedule (the hyperlinks, the remaining principal, the
+  past and upcoming periods, the editable suggested payments with
+  their fee lines, the effective payments), the data export and
+  import menu repair of the old activations, the layout of the bail
+  destination checkboxes on one line, the property card printing
+  its consistance and its dependency numbers, the caution of the 1%
+  logement, and the handwritten copy parts of the contracts; the CI
+  of the repo reads green at the end of every step of the chat (the
+  standing discipline the chat already follows).
+
+- 2026-12-06: the handwritten mention of the caution reads the law
+  in force verified with PISTE (task of the maintenance chat of the
+  2026-12-06): the caution personne physique writes herself, at the
+  pain of the nullity of her engagement, the mention of the article
+  2297 of the code civil (in force since the 1st january 2022,
+  ordonnance 2021-1192 of the 15th september 2021): she engages as
+  caution to pay the creditor what the debtor owes him on his
+  failure, within a limit in principal and accessories expressed in
+  words and in figures, the words prevailing on the figures, and
+  the mention acknowledges that she cannot demand the creditor
+  pursues the debtor first or splits his pursuits between the
+  cautions when the engagement loses the discussion and division
+  benefits; the engagement of the goods of a spouse reads the
+  express consent of the other spouse of the article 1415 of the
+  code civil (the autorisation of cautionnement annex); the literal
+  mentions of the former law (the Bon pour caution solidaire of the
+  abrogated article 1376 of the code civil, the mention of the
+  abrogated L. 341-2 of the code de la consommation) belong to the
+  contracts signed before the 1st january 2022 and never print on a
+  generated act; the parts to copy by hand read the Courgette
+  typeface and a copy box sized for a handwritten reproduction
+  (TODO.md case 89).
