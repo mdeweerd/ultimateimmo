@@ -171,7 +171,10 @@ class ImmoOwner extends CommonObjectUltimateImmo
     public $tantiemes_total;
     public $note_public;
     public $note_private;
-    public $civility_id; // In fact we store civility_code
+    /**
+     * @var int Civility ID (rowid of c_civility)
+     */
+    public $civility_id;
     public $civility_code;
     /**
      * @var string Civility

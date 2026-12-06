@@ -975,7 +975,7 @@ class ImmoDemoFiscal
 	{
 		$owner = new ImmoOwner($this->db);
 		$owner->ref = $spec['ref'];
-		$owner->civility_id = '3';
+		$owner->civility_id = 3;
 		$owner->firstname = $spec['firstname'];
 		$owner->lastname = $spec['lastname'];
 		$owner->email = $spec['email'];
@@ -1374,7 +1374,7 @@ class ImmoDemoFiscal
 	{
 		$renter = new ImmoRenter($this->db);
 		$renter->ref = $spec['ref'];
-		$renter->civility_id = '3';
+		$renter->civility_id = 3;
 		$renter->firstname = $spec['firstname'];
 		$renter->lastname = $spec['lastname'];
 		$renter->email = $spec['email'];
