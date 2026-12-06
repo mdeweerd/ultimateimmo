@@ -744,7 +744,7 @@ class ImmoPayment extends CommonObject
 		$sql .= " t.fk_property,";
 		$sql .= " t.fk_renter,";
 		$sql .= " t.amount,";
-		$sql .= " t.comment,";
+		$sql .= " t.note_public, t.fk_mode_reglement,";
 		$sql .= " t.date_payment,";
 		$sql .= " t.fk_owner,";
 		$sql .= " t.fk_receipt";

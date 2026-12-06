@@ -1071,6 +1071,9 @@ if ($action == 'update') {
 	print '<tr><td>' . $langs->trans("Amount") . '</td>';
 	print '<td><input name="amount" size="30" value="' . round((float) $payment->amount, 2) . '"</td></tr>';
 
+	print '<tr><td>' . $langs->trans("Comment") . '</td>';
+	print '<td><input name="note_public" size="30" value="' . dol_escape_htmltag($payment->note_public) . '"</td></tr>';
+
 
 	print '<tr><td>' . $langs->trans("DatePaiement") . '</td>';
 	print '<td align="left">';
