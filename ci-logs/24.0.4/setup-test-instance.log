@@ -1,0 +1,57 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Loading /home/runner/dolibarr/dev/initdemo/mysqldump_dolibarr_24.0.0.sql into dolibarr
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Pages will be read as: aeinstein
+Retagging the demo database from 24.0.0 to 24.0.4
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Dolibarr installer">
+<link rel="stylesheet" type="text/css" href="default.css">
+<link rel="stylesheet" type="text/css" href="../public/theme/common/fontawesome-5/css/all.min.css?layout=classic">
+<!-- Includes CSS for JQuery -->
+<link rel="stylesheet" type="text/css" href="../public/includes/jquery/css/base/jquery-ui.min.css" />
+<!-- Includes JS for JQuery -->
+<script type="text/javascript" src="../public/includes/jquery/js/jquery.min.js"></script>
+<script type="text/javascript" src="../public/includes/jquery/js/jquery-ui.min.js"></script>
+<title>Dolibarr install or upgrade</title>
+</head>
+<body>
+<div class="divlogoinstall" style="text-align:center"><img class="imglogoinstall" src="../theme/dolibarr_logo.svg" alt="Dolibarr logo" width="300px"><br><span class="opacitymedium">24.0.4</span></div><br><span class="titre">Dolibarr install or upgrade</span>
+<form name="forminstall" id="forminstall" class="centpercent" action="step5.php" method="POST" autocomplete="off">
+<input type="hidden" name="testpost" value="ok">
+<input type="hidden" name="action" value="set">
+<div id="divinstall"><table class="main centpercent"><tr><td>
+<table class="main-inside main-inside-borderbottom no-bottom centpercent"><tr><td>
+<br><img class="valignmiddle inline-block paddingright" src="../public/theme/common/checklist.svg" width="30" alt="Configuration"> <span class="valignmiddle">Dolibarr has been upgraded successfully.</span><br><div class="warning warningbackground">Warning, for security reasons, once the installation process is complete, you must add a file called <b>install.lock</b> into the Dolibarr document directory in order to prevent the accidental/malicious use of the install tools again.</div><br></td></tr></table>
+</td></tr></table>
+<!-- pFooter -->
+<br><div class="center"><a class="buttonGoToupgrade" href="../index.php?mainmenu=home&username="><span class="fas fa-link-alt"></span> Go to Dolibarr...</a></div><br></div><input type="hidden" name="selectlang" value="auto"></form><br>
+
+<!-- Start of log output
+2026-12-06 11:47:40 DEBUG      3354    1001 --- step5: entering step5.php page 24.0.0 24.0.4<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 DoliDBMysqli::connect host=127.0.0.1, port=3306, login=root, passwd=--hidden--, name=<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 DoliDBMysqli::select_db database=dolibarr<br>
+2026-12-06 11:47:40 WARN       3354    1001 DoliDBMysqli::DoliDBMysqli You should set the $dolibarr_main_db_character_set and $dolibarr_main_db_collation for the PHP to the same as the database default, so to utf8mb4 or upgrade database default to utf8.<br>
+2026-12-06 11:47:40 INFO       3354    1001 Conf::setValues<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 step5: set MAIN_VERSION_LAST_UPGRADE const to value 24.0.4<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 sql=DELETE FROM llx_const WHERE name = 'MAIN_VERSION_LAST_UPGRADE'<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 sql=INSERT INTO llx_const(name, value, type, visible, note, entity) VALUES ('MAIN_VERSION_LAST_UPGRADE', '24.0.4', 'chaine', 0, 'Dolibarr version for last upgrade', 0)<br>
+2026-12-06 11:47:40 INFO       3354    1001 dol_delete_file file=/home/runner/dolibarr/documents/upgrade.unlock disableglob=0 nophperrors=0 nohook=0<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 No files to delete found<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 Exit 0<br>
+2026-12-06 11:47:40 DEBUG      3354    1001 --- step5: Dolibarr setup finished<br>
+End of log output -->
+
+</body>
+</html>
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Instance ready: htdocs=/home/runner/dolibarr/htdocs, data=/home/runner/dolibarr/documents
