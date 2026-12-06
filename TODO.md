@@ -1265,13 +1265,11 @@ Warning/Deprecated/Notice now failures):
 
 81. The lists of the owners and the properties hide their country and
     thirdparty columns at first use: the fields of ImmoOwner read
-    fk_soc and country_id at visible 1, so the owner list opens on
-    its Tiers and Pays columns, and the property list already
-    carries both fields at visible -1 but the reporting instance
-    shows them through the column choices its user saved on an
-    older head; the two owner fields read visible -1, a PHPUnit
-    asserts the field specs of the four columns, and the reporting
-    user resets its saved column selection to see the new defaults.
+    fk_soc and country_id at visible -1 like the property specs, a
+    PHPUnit asserts the field specs of the four columns, and the
+    reporting user resets its saved column selection to see the new
+    defaults (the reporting instance showed the columns through the
+    choices its user saved on an older head).
 
 82. The Target filter of the property list reads its options right:
     the filter labelled Cible lists the rent, sale and other options

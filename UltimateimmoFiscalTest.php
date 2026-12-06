@@ -3802,6 +3802,35 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 81 (TODO.md): the lists of the owners and of the properties
+	 * hide their country and thirdparty columns at first use, the four
+	 * field specs stay selectable but read visible -1.
+	 *
+	 * @return void
+	 */
+	public function testOwnerAndPropertyListsHideCountryAndThirdpartyByDefault()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/class/immoowner.class.php');
+		dol_include_once('/ultimateimmo/class/immoproperty.class.php');
+
+		$owner = new ImmoOwner($db);
+		$property = new ImmoProperty($db);
+
+		$hiddencolumns = array(
+			array($owner, 'fk_soc', 'ImmoOwner'),
+			array($owner, 'country_id', 'ImmoOwner'),
+			array($property, 'fk_soc', 'ImmoProperty'),
+			array($property, 'country_id', 'ImmoProperty'),
+		);
+		foreach ($hiddencolumns as $spec) {
+			$this->assertArrayHasKey($spec[1], $spec[0]->fields, 'The ' . $spec[2] . ' fields must carry the column ' . $spec[1]);
+			$this->assertSame(-1, (int) $spec[0]->fields[$spec[1]]['visible'], 'The ' . $spec[2] . ' column ' . $spec[1] . ' must stay selectable but hidden by default');
+		}
+	}
+
+	/**
 	 * Step 47 (PLAN.md): the owner creates and links its thirdparty
 	 * from its own record. The societe reads the name and the
 	 * contact columns of the owner, the free-text societe column
