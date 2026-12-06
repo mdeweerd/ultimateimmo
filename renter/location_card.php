@@ -243,8 +243,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	// Common attributes
 	$keyforbreak='note_private';
 
-	$staticImmoproperty=new ImmoProperty($db);
-	$staticImmoproperty->fetch($object->fk_property);
+	$staticImmoproperty = new ImmoProperty($db);
+	$staticImmorent = new ImmoRent($db);
+	if ($staticImmorent->fetch($object->fk_rent) > 0) {
+		$staticImmoproperty->fetch($staticImmorent->fk_property);
+	}
 	print '<tr><td';
 	print ' class="titlefield';
 	print '<tr><td width="25%">'.$langs->trans('Address').'</td><td>';

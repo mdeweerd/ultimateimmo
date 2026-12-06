@@ -31,7 +31,6 @@ return [
         ],
         'building/immobuilding_card.php' => [
             'PhanTypeMismatchArgumentProbablyReal' => ['building/immobuilding_card.php'],
-            'PhanUndeclaredProperty' => ['building/immobuilding_card.php']
         ],
         'building/immobuilding_list.php' => [
             'PhanTypeMismatchArgument' => ['building/immobuilding_list.php'],
@@ -135,14 +134,12 @@ return [
         ],
         'compteur/immocompteur_card.php' => [
             'PhanTypeMismatchArgumentProbablyReal' => ['compteur/immocompteur_card.php'],
-            'PhanUndeclaredProperty' => ['compteur/immocompteur_card.php']
         ],
         'compteur/stats.php' => [
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['compteur/stats.php']
         ],
         'compteurcost/immocompteur_cost_card.php' => [
             'PhanTypeMismatchArgumentProbablyReal' => ['compteurcost/immocompteur_cost_card.php'],
-            'PhanUndeclaredProperty' => ['compteurcost/immocompteur_cost_card.php']
         ],
         'compteurcost/immocompteur_cost_list.php' => [
             'PhanTypeMismatchArgument' => ['compteurcost/immocompteur_cost_list.php']
@@ -193,10 +190,6 @@ return [
         ],
         'cost/immocost_type_list.php' => [
             'PhanTypePossiblyInvalidDimOffset' => ['cost/immocost_type_list.php'],
-            'PhanUndeclaredProperty' => ['cost/immocost_type_list.php']
-        ],
-        'cost/immopreadcharges_card.php' => [
-            'PhanUndeclaredProperty' => ['cost/immopreadcharges_card.php']
         ],
         'cost/stats.php' => [
             'PhanTypeArraySuspiciousNullable' => ['cost/stats.php']
@@ -204,17 +197,12 @@ return [
         'cost/ventil_cost.php' => [
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['cost/ventil_cost.php'],
             'PhanTypeMismatchArgument' => ['cost/ventil_cost.php'],
-            'PhanUndeclaredProperty' => ['cost/ventil_cost.php']
-        ],
-        'cost_detail/immocost_detail_card.php' => [
-            'PhanUndeclaredProperty' => ['cost_detail/immocost_detail_card.php']
         ],
         'cost_detail/immocost_detail_list.php' => [
             'PhanTypePossiblyInvalidDimOffset' => ['cost_detail/immocost_detail_list.php']
         ],
         'cost_type/immocost_type_list.php' => [
             'PhanTypePossiblyInvalidDimOffset' => ['cost_type/immocost_type_list.php'],
-            'PhanUndeclaredProperty' => ['cost_type/immocost_type_list.php']
         ],
         'dashboard.php' => [
             'PhanUndeclaredProperty' => ['\\UltimateImmoGetBoxesArea']
@@ -230,17 +218,14 @@ return [
         'owner/immoowner_agenda.php' => [
             'PhanDeprecatedProperty' => ['owner/immoowner_agenda.php'],
             'PhanTypeMismatchArgumentNullable' => ['owner/immoowner_agenda.php'],
-            'PhanUndeclaredProperty' => ['owner/immoowner_agenda.php']
         ],
         'owner/immoowner_card.php' => [
             'PhanDeprecatedProperty' => ['owner/immoowner_card.php'],
             'PhanTypeMismatchArgumentNullable' => ['owner/immoowner_card.php'],
-            'PhanUndeclaredProperty' => ['owner/immoowner_card.php']
         ],
         'owner/immoowner_document.php' => [
             'PhanDeprecatedProperty' => ['owner/immoowner_document.php'],
             'PhanTypeMismatchArgumentNullable' => ['owner/immoowner_document.php'],
-            'PhanUndeclaredProperty' => ['owner/immoowner_document.php']
         ],
         'owner/immoowner_list.php' => [
             'PhanTypeMismatchArgument' => ['owner/immoowner_list.php']
@@ -248,10 +233,6 @@ return [
         'owner/immoowner_note.php' => [
             'PhanDeprecatedProperty' => ['owner/immoowner_note.php'],
             'PhanTypeMismatchArgumentNullable' => ['owner/immoowner_note.php'],
-            'PhanUndeclaredProperty' => ['owner/immoowner_note.php']
-        ],
-        'owner_type/immoowner_type_list.php' => [
-            'PhanUndeclaredProperty' => ['owner_type/immoowner_type_list.php']
         ],
         'payment/immopayment_card.php' => [
             'PhanDeprecatedProperty' => ['payment/immopayment_card.php'],
@@ -269,7 +250,6 @@ return [
         'property/immoproperty_card.php' => [
             'PhanTypeMismatchArgument' => ['property/immoproperty_card.php'],
             'PhanTypeMismatchArgumentNullable' => ['property/immoproperty_card.php'],
-            'PhanUndeclaredProperty' => ['property/immoproperty_card.php']
         ],
         'property/immoproperty_compteur.php' => [
             'PhanTypeMismatchArgument' => ['property/immoproperty_compteur.php']
@@ -305,7 +285,6 @@ return [
             'PhanDeprecatedProperty' => ['receipt/payment/paiement.php'],
             'PhanTypeMismatchArgument' => ['receipt/payment/paiement.php'],
             'PhanTypeMismatchArgumentProbablyReal' => ['receipt/payment/paiement.php'],
-            'PhanUndeclaredProperty' => ['receipt/payment/paiement.php']
         ],
         'receipt/payment/stats.php' => [
             'PhanTypeArraySuspiciousNullable' => ['receipt/payment/stats.php']
@@ -335,7 +314,6 @@ return [
             'PhanTypeMismatchArgument' => ['renter/immorenter_card.php'],
             'PhanTypeMismatchArgumentNullable' => ['renter/immorenter_card.php'],
             'PhanTypeMismatchArgumentProbablyReal' => ['renter/immorenter_card.php'],
-            'PhanUndeclaredProperty' => ['renter/immorenter_card.php']
         ],
         'renter/immorenter_list.php' => [
             'PhanTypeMismatchArgument' => ['renter/immorenter_list.php'],
@@ -344,9 +322,6 @@ return [
         'renter/immorenter_stats.php' => [
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['renter/immorenter_stats.php'],
             'PhanTypeMismatchArgument' => ['renter/immorenter_stats.php']
-        ],
-        'renter/location_card.php' => [
-            'PhanUndeclaredProperty' => ['renter/location_card.php']
         ],
         'result/result2.php' => [
             'PhanTypeArraySuspiciousNullable' => ['result/result2.php']
