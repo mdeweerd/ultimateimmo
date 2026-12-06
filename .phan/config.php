@@ -33,8 +33,9 @@
  * Phan >= 5.9, preferably 6.x. The analyse.yml workflow already
  * downloads phan.phar latest (6.x) on PHP 8.3 with the ast
  * extension, so the requirement is documentation, not a workflow
- * change. The plugins are byte-identical copies of the Dolibarr
- * core dev/tools/phan/plugins/ files and load through the
+ * change. The plugins are copies of the Dolibarr core dev/tools/phan/plugins/
+ * files (the local SqlInjectionPlugin adds the fetchAll array
+ * propagation rule over the core version) and load through the
  * 'plugins' key: .phan/plugins/ never joins directory_list.
 
  */
@@ -366,8 +367,9 @@ return [
 	// analysed module.
 	'processes' => 1,
 
-	// The two Dolibarr phan plugins, byte-identical copies of the
-	// core dev/tools/phan/plugins/ files: they are loaded through
+	// The two Dolibarr phan plugins, copies of the core
+	// dev/tools/phan/plugins/ files (the local SqlInjectionPlugin adds
+	// the fetchAll array propagation rule): they are loaded through
 	// this key, they are not analysed module code, so
 	// .phan/plugins/ stays out of directory_list on purpose (see
 	// the header comment for the Phan >= 5.9 requirement).

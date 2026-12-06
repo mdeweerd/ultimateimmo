@@ -4865,3 +4865,10 @@ Update history:
 - 2026-12-06: the clone copies the linked contacts to the new object (task of the maintenance chat of the 2026-12-06): the createFromClone implementations call copy_linked_contact on the clone with the source as argument, the direction used by the core class clones, instead of the inverted call that copied the empty contacts of the new object back to the source (TODO.md case 104).
 - 2026-12-06: the payment comment uses the note field (task of the maintenance chat of the 2026-12-06): the payment edit form writes its comment input to note_public, the field the create and update paths already persist and the payment list already displays, and the payment fetchAll selects note_public and fk_mode_reglement instead of a comment column never written (TODO.md case 105).
 - 2026-12-06: the payment note travels with the whole payment flow (task of the maintenance chat of the 2026-12-06): the single payment create form and the payment edit form both carry the note_public input so the note is written when the payment is recorded and never wiped by an edit, and the payment detail page shows it in its attributes table (TODO.md case 106).
+- 2026-12-06: the fetchAll filters sanitize their keys (task of the
+  maintenance chat of the 2026-12-06): the ten classes with a raw filter
+  key copy it through $this->db->sanitize($key) and cast their numeric
+  keys, the always true immobuilding numeric key guard becomes a real
+  key list, and the SqlInjectionPlugin flags the raw $key/$value
+  elements added to a SQL array inside fetchAll with its rules
+  documented in its header (TODO.md case 103).

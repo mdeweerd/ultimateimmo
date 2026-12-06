@@ -18,8 +18,35 @@ declare(strict_types=1);
 /**
  * Phan plugin to detect unsafe SQL variable usage in Dolibarr codebase.
  *
- * This plugin checks for variables used in $sql or $sql_* assignments that are not
- * properly escaped, cast, or protected by safe methods.
+ * Rules (what the plugin flags with the "SqlInjection" issue):
+ * 1. Every assignment to a SQL variable is checked: the name of the
+ *    variable starts or ends with "sql", or is one of the SQL clause
+ *    names ($from, $join, $sortorder, ... - see isSqlVariable()). Every
+ *    variable of the assigned expression must be protected.
+ * 2. A variable is protected when it comes out of a safe method
+ *    (SAFE_METHODS on a DoliDB object, e.g. sanitize, escape, idate),
+ *    is cast to int or float, is read from a trusted property
+ *    (TRUSTED_PROPERTIES), or carries a safe name (SAFE_SQL_VARIABLES).
+ * 3. Stricter rule for the fetchAll($filter, ...) filter loops (the
+ *    c3138389 pattern): an element added to a SQL array inside a
+ *    fetchAll method ($sqlwhere[] = ..., the elements later reach the
+ *    SQL statement through implode()) loses the safe names of the loop
+ *    variables: the $key and $value of "foreach ($filter as $key =>
+ *    $value)" carry the raw caller filter. The only exception is the
+ *    element that is exactly one raw loop variable
+ *    ($sqlwhere[] = $value): the documented 'customsql' key convention
+ *    for a caller provided SQL fragment.
+ *
+ * Coding solutions (what makes a finding disappear):
+ * - copy the key through $sqlkey = $this->db->sanitize($key) and build
+ *   the element from $sqlkey instead of $key;
+ * - for the numeric keys (rowid, the FK keys) cast the value, e.g.
+ *   $sqlwhere[] = $sqlkey.'='.((int) $value);
+ * - for the date keys keep $this->db->idate($value) between single quotes;
+ * - for the other values keep $this->db->escape($value) between single
+ *   quotes for the LIKE comparisons, or
+ *   $this->db->sanitize($this->db->escape($value)) for the IN (...) lists;
+ * - keep the 'customsql' element as the bare $value.
  */
 
 use ast\Node;
@@ -69,6 +96,9 @@ final class SqlInjectionPlugin extends PluginV3 implements PostAnalyzeNodeCapabi
  * checking an expression and it operates recursively (on nodes).
  * Recursion is stopped when a safe cast, function or method call is found.
  * When a variable is verified, an issue is emitted if it is unsafe.
+ * Inside a fetchAll() method, an element added to a SQL array
+ * ($sqlwhere[] = ..., joined later through implode()) is checked with
+ * the stricter filter rule described in the SqlInjectionPlugin header.
  *
  * @property-read \Phan\CodeBase $code_base
  * @property-read \Phan\Language\Context $context
@@ -87,6 +117,20 @@ class SqlInjectionVisitor extends \Phan\PluginV3\PluginAwarePostAnalysisVisitor
 	 * @var list<Node> - Parent node stack for accessing parent nodes
 	 */
 	protected $parent_node_list;
+
+	/**
+	 * @var bool True while the checked expression adds an element to a
+	 *           SQL array inside fetchAll() ($sqlwhere[] = ...): the
+	 *           elements later reach the SQL statement through implode().
+	 */
+	private $checkingSqlArrayAppend = false;
+
+	/**
+	 * @var bool True when the added element is exactly one raw loop
+	 *           variable ($sqlwhere[] = $value): the 'customsql' key
+	 *           convention for a caller provided SQL fragment.
+	 */
+	private $bareSqlArrayAppendElement = false;
 
 	/**
 	 * List of method names considered safe for SQL values.
@@ -372,9 +416,43 @@ class SqlInjectionVisitor extends \Phan\PluginV3\PluginAwarePostAnalysisVisitor
 			$this->debug("visitAssign: var={$varName}, kind={$var->kind}");
 			$expr = $node->children['expr'] ?? null;
 			if ($expr instanceof Node) {
-				$this->checkExpressionForUnsafeVariables($expr, $node);
+				// Stricter filter rule (see the plugin header): an element
+				// added to a SQL array inside fetchAll() reaches the SQL
+				// statement through implode(), so the loop variables
+				// $key/$value lose their safe names in this expression,
+				// except when the whole element is one raw loop variable
+				// (the 'customsql' escape hatch for caller provided SQL).
+				$wasAppend = $this->checkingSqlArrayAppend;
+				$wasBare = $this->bareSqlArrayAppendElement;
+				$this->checkingSqlArrayAppend = $this->isFetchAll() && $var->kind === \ast\AST_DIM;
+				$this->bareSqlArrayAppendElement = $this->checkingSqlArrayAppend
+					&& $expr->kind === \ast\AST_VAR
+					&& in_array($expr->children['name'] ?? null, ['key', 'value'], true);
+				try {
+					$this->checkExpressionForUnsafeVariables($expr, $node);
+				} finally {
+					$this->checkingSqlArrayAppend = $wasAppend;
+					$this->bareSqlArrayAppendElement = $wasBare;
+				}
 			}
 		}
+	}
+
+	/**
+	 * Check if the visitor is inside a fetchAll method or function (the
+	 * stricter filter rule of the plugin applies there).
+	 *
+	 * @return bool True when the nearest enclosing method/function is fetchAll
+	 */
+	private function isFetchAll(): bool
+	{
+		foreach (array_reverse($this->parent_node_list ?? []) as $parent) {
+			if ($parent instanceof Node && ($parent->kind === \ast\AST_METHOD || $parent->kind === \ast\AST_FUNC_DECL)) {
+				$name = $parent->children['name'] ?? null;
+				return is_string($name) && strtolower($name) === 'fetchall';
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -2232,11 +2310,17 @@ class SqlInjectionVisitor extends \Phan\PluginV3\PluginAwarePostAnalysisVisitor
 				return;
 			}
 			$this->debug("checkVariable: VAR: name={$varName}");
+			// Stricter filter rule for the elements added to a SQL array
+			// inside fetchAll() (see the plugin header): the $key/$value
+			// loop variables carry the raw caller filter.
+			$rawFilterVar = $this->checkingSqlArrayAppend
+				&& in_array($varName, ['key', 'value'], true)
+				&& !$this->bareSqlArrayAppendElement;
 			if (
 				$this->isSqlVariable($varNode)
 				|| strpos($varName, 'SqlList') !== false  // Not checking sanitization
 				|| $this->isProtected($varNode)
-				|| in_array($varName, self::SAFE_SQL_VARIABLES, true)
+				|| (in_array($varName, self::SAFE_SQL_VARIABLES, true) && !$rawFilterVar)
 			) {
 				$this->debug("VAR {$varName} is SAFE");
 				return;
