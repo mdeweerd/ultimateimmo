@@ -4860,3 +4860,4 @@ Update history:
   order mark of renter/immorenter_bilan.php is dropped and its
   whitespace.bom baseline row removed (TODO.md case 99).
 - 2026-12-06: the classes stop writing their undeclared properties (task of the maintenance chat of the 2026-12-06): the clone templates drop the title and label writes and the dead external contact guards, the classes read model_pdf, labelStatus, civility and birth instead of their undeclared variants (TODO.md case 100).
+- 2026-12-06: the pages read the declared fields (task of the maintenance chat of the 2026-12-06): the project and clone links use fk_soc or drop the dead socid parameter, the extrafields arrays use the modern attributes access, the bank select reads fk_account, the charges read date_creation, the renter documents use the thirdparty default_lang and the location card fetches the property through the rent (TODO.md case 101).

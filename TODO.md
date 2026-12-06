@@ -1468,6 +1468,11 @@ Warning/Deprecated/Notice now failures):
     dead contact guards) and type the class property accesses
     (model_pdf, labelStatus, civility fallback, birth)
 
+101. Read the real company and user fields in the pages (fk_soc
+    for the project links, socid for the external users, the
+    thirdparty default_lang, fk_account, date_creation) and drop
+    the dead clone url parameters
+
 103. Teach SqlInjectionPlugin the array propagation of the raw
     filters (the c3138389 pattern), keep it Phan 5 compatible and
     document its rules for LLM consumption
