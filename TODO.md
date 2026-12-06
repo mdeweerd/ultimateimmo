@@ -1263,6 +1263,123 @@ Warning/Deprecated/Notice now failures):
     commented forms, and the note pages of the rent and the
     payment stay to fix (case 78).
 
+81. The lists of the owners and the properties hide their country and
+    thirdparty columns at first use: the fields of ImmoOwner read
+    fk_soc and country_id at visible 1, so the owner list opens on
+    its Tiers and Pays columns, and the property list already
+    carries both fields at visible -1 but the reporting instance
+    shows them through the column choices its user saved on an
+    older head; the two owner fields read visible -1, a PHPUnit
+    asserts the field specs of the four columns, and the reporting
+    user resets its saved column selection to see the new defaults.
+
+82. The Target filter of the property list reads its options right:
+    the filter labelled Cible lists the rent, sale and other options
+    of the target field, and the reporting instance reads Lieu where
+    the module lang reads Location; the French main lang of the core
+    holds no Location key but its agenda lang reads Location=Lieu, so
+    an option label that travels a second time through the
+    translator (a value translated once into Location, then
+    translated again as a key) turns into Lieu; the options keep
+    their ImmoTarget keys rendered through a single translation, and
+    the crawl asserts the option label of the filter on the seeded
+    walk.
+
+83. The walk builds the documents of a lease with data: the quittance
+    of the seeded receipt travels its builddoc generation, but the
+    bail and the payment state never read a generation with real
+    records (the specimen of the admin stays their only build); the
+    walk builds the bail_vide of the seeded lease and the
+    etatpaiement of the same lease through their builddoc links with
+    their tokens, requires the generated file listed with its
+    standard preview anchor, and the reported warnings of the bail
+    build (the code_client of a null thirdparty, the ULTIMATE_IMMO
+    EQUIPEMENT_GARDIENNAGE constant) stay fixed at the head (the
+    empty guard, getDolGlobalInt), the walk keeping them from
+    returning.
+
+84. The lease carries up to four renters and its contract spreads
+    their coordinates: the renter frame of the bail prints one renter
+    today, and the co-renters of the multiple renters backlog (issue
+    12) join the frame in a balanced layout of up to four identities;
+    the demo data gains a lease with four renters, the walk builds
+    its bail contract, and the frame lists the four coordinates of
+    the seeded case.
+
+85. The valuation charts print on one line: the three charts of the
+    scope page (the absolute values, the base 100, the yearly sum)
+    stack vertically while their width allows the three side by side
+    on a wide screen; the page prints them on a single row, and the
+    walk keeps its three chart div assertions for the property scope
+    and gains the portfolio and owner scopes.
+
+86. The loan list links its records: the ref and the label of a loan
+    line open its card, the property name of the line opens the
+    property card, and the line carries its remaining principal (the
+    stored schedule against its recorded payments) next to its
+    borrowed amount.
+
+87. The loan schedule answers its whole life: the schedule page reads
+    empty until a generation runs, the generation button lives on
+    the loan card, the schedule lists its past and upcoming periods
+    with their paid and open amounts, the pay form of a period
+    prefills its suggested amounts (the principal, the interest and
+    the insurance of the stored period) and keeps them editable, a
+    payment records its fee lines (late penalties, early repayment
+    indemnity, mortgage and logement credit fees), and the schedule
+    and the card print the table of the effective payments.
+
+88. The data export and import entry repairs itself on old
+    activations: the left menu entry of the data page only writes at
+    the first activation of the module, so the instances activated
+    earlier never saw it and the reporting user finds the data page
+    only through the setup tab bar (admin/immodata.php); the menu
+    entry rebuilds on the upgrades of the module, and the walk keeps
+    opening the data page.
+
+89. The handwritten copy parts of the contracts read the law in force
+    and a copy box sized for a hand: the mention the caution copies
+    reads the article 2297 of the code civil (in force since the
+    1st january 2022, ordonnance 2021-1192 of the 15th september
+    2021), the caution personne physique writing herself her
+    engagement with its limit in principal and accessories
+    expressed in words and in figures, the words prevailing on the
+    figures, and the solidarity acknowledgment when the engagement
+    loses the discussion and division benefits; the autorisation of
+    cautionnement annex reads the article 1415 of the code civil
+    (the express consent of the spouse, without which only the own
+    goods and revenues of the engaging spouse answer); the literal
+    mentions of the former law (the Bon pour caution solidaire of
+    the abrogated article 1376 of the code civil, the mention of
+    the abrogated L. 341-2 of the code de la consommation) belong to
+    the contracts signed before 2022 and never print on a generated
+    act; the parts to copy by hand read the Courgette typeface and
+    their box answers the height a handwritten reproduction needs.
+
+90. The caution of the 1% logement carries its management: a lease
+    records its guarantee organisme (a caution of the 1% logement
+    instead of a physical caution), the contract prints the matching
+    mention (the constraint of the article 22-1 of the law of the
+    6th july 1989 already stated by the caution box, the student and
+    apprentice exceptions), and the rent card carries its guarantee
+    fields.
+
+91. The destination checkboxes of the bail read on one line: the
+    HABITATION PRINCIPALE and PROFESSIONNEL ET HABITATION
+    PRINCIPALE options must follow each other on the same line of
+    the contract, and the specimen of the admin entangles its text
+    (the PROFESSIONNEL ET HABITATION and HABITATION PRINCIPALE
+    labels crossing the Entre les soussignes block); the destination
+    block prints its cases on one row and the specimen renders its
+    labels without overlap.
+
+92. The property card prints the elements its contract cites: the
+    consistance (the description of the lot) and the dependencies
+    with their numbers (the garage, the parking spot and the cellar
+    numbers the property record already carries) read on the
+    property card, so the contract references a record holding
+    everything it prints.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
