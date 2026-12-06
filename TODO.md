@@ -1481,6 +1481,10 @@ Warning/Deprecated/Notice now failures):
     filters (the c3138389 pattern), keep it Phan 5 compatible and
     document its rules for LLM consumption
 
+104. Copy the linked contacts in the clone direction, like the core
+    createFromClone implementations do (the clone receives the
+    contacts of the source object)
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
