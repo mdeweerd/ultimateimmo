@@ -869,6 +869,44 @@ if [ -n "${crawlseed}" ]; then
 	fi
 fi
 
+# The diagnostics page of the seeded property: the deposit dialog
+# of a section activates its types through hidden active fields its
+# toggle keeps in sync (the reported deposit answered the Type
+# required error: the toggle only colored its row, no active field
+# ever posted), the lessor dialog lists the Carrez superficies
+# line, and one file deposited under two types (the DPE and the
+# CREP of the lessor, the same document) must record both
+# occurrences. The walk opens the page, then posts the deposit the
+# way a browser does, with its file.
+seededcard 'property diagnostics' "/custom/ultimateimmo/property/diagnostic.php?id=${crawlproperty}"
+diagfile="${tmp}/seeded-_custom_ultimateimmo_property_diagnostic.php_id_${crawlproperty}.html"
+if [ -f "${diagfile}" ]; then
+	if ! grep -qF -- 'diagrow_lessor_CARREZ' "${diagfile}"; then
+		echo "ERROR: the lessor dialog of the diagnostics page lists no Carrez line"
+		failed=1
+	fi
+	if ! grep -qF -- 'name="active_lessor_DPE"' "${diagfile}"; then
+		echo "ERROR: the dialog rows of the diagnostics page carry no hidden active field, a deposit never posts its type selection"
+		failed=1
+	fi
+	# The token of the lessor deposit form: the last one printed
+	# before its section hidden input.
+	diagtoken=$(awk '/name="token" value="/{ if (match($0, /name="token" value="[^"]*"/)) { tok = substr($0, RSTART + 20, RLENGTH - 21) } } /name="section" value="lessor"/{ print tok; exit }' "${diagfile}")
+	if [ -z "${diagtoken}" ]; then
+		echo "ERROR: the lessor deposit form of the diagnostics page carries no token"
+		failed=1
+	else
+		printf 'UITEST-DIAG document\n' > "${tmp}/uitest-diag.txt"
+		if dict_request "${tmp}/diag-deposit.html" "the diagnostic deposit of the DPE and the CREP" "/custom/ultimateimmo/property/diagnostic.php?id=${crawlproperty}" -b "${crawljar}" -c "${crawljar}" -F "token=${diagtoken}" -F "action=adddoc" -F "id=${crawlproperty}" -F "section=lessor" -F "source=upload" -F "doc_label=UITEST-DIAG" -F "doc_ref=UITEST-DIAG" -F "dateest_lessor_day=1" -F "dateest_lessor_month=1" -F "dateest_lessor_year=2026" -F "active_lessor_DPE=1" -F "active_lessor_CREP=1" -F "docfile=@${tmp}/uitest-diag.txt"; then
+			diagcount=$(grep -o -- '>UITEST-DIAG<' "${tmp}/diag-deposit.html" | wc -l)
+			if [ "${diagcount}" -lt 2 ]; then
+				echo "ERROR: the deposit answer lists ${diagcount} occurrence row of the deposited document, the DPE and the CREP rows must both carry it"
+				failed=1
+			fi
+		fi
+	fi
+fi
+
 # The REST routes of the module run against the same instance, the
 # way an api client does (the router serves the api entry with the
 # PATH_INFO of its routes): the status of the core api, the
