@@ -1429,6 +1429,13 @@ Warning/Deprecated/Notice now failures):
     calls, the dead loops and the dropped LibStatut arguments, and the
     shrunk baselines must not grow back.
 
+96. The etatpaiement PDF of a receipt card was a blank page: the
+    template only drew the mass generation query and the specimen, a
+    single receipt reached the PDF output without any AddPage; the
+    receipt element now narrows the mass generation query to its own
+    row, so etatpaiement_<ref>.pdf beside the quittance shows the
+    header, the payment status line of the receipt and the footer.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

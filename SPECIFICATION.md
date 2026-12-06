@@ -4832,3 +4832,8 @@ Update history:
   payment validation goes and the index owner status drops its unused
   LibStatut arguments, every removal leaving its baseline entry in the
   same commit (TODO.md case 95).
+- 2026-12-06: the etatpaiement PDF of a receipt card no longer emits
+  a blank page (task of the maintenance chat of the 2026-12-06): a
+  receipt without the mass generation query narrows the same query to
+  its own row, so the file beside the quittance keeps the header, the
+  payment status line and the footer (TODO.md case 96).
