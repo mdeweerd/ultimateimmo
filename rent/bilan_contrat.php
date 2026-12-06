@@ -54,7 +54,7 @@ $contrat = new ImmoRent ( $db );
 $result = ($id > 0) ? $contrat->fetch ( $id ) : -1;
 $head = immorentPrepareHead ( $contrat );
 
-dol_fiche_head ( $head, 'bilan', $langs->trans ( "Bilan" ), 0, 'agreement' );
+print dol_get_fiche_head ( $head, 'bilan', $langs->trans ( "Bilan" ), 0, 'agreement' );
 
 $sql = "(SELECT l.date_start as date , l.total_amount as debit, 0 as credit , l.label as des";
 $sql .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as l";
