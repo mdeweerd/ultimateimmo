@@ -99,3 +99,5 @@ See [COPYING](COPYING) for more information.
 All texts and readmes.
 
 ![GFDL logo](img/gfdl.png)
+
+<!-- diagnostic marker -->
