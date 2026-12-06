@@ -638,8 +638,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		// Show attached files
 		$soc = new Societe($db);
 		$result = $soc->fetch($object->fk_soc);
-		$relativepath = '/property/' . dol_sanitizeFileName($object->ref) ;
-		$filedir = $conf->ultimateimmo->dir_output . $relativepath;
+		// The subdirectory travels whole to showdocuments: a leading
+		// slash would show in the file parameter of the preview and
+		// download links of the documents area.
+		$relativepath = 'property/' . dol_sanitizeFileName($object->ref);
+		$filedir = $conf->ultimateimmo->multidir_output[$object->entity ? $object->entity : $conf->entity] . '/' . $relativepath;
 		$urlsource = $_SERVER["PHP_SELF"] . "?id=" . $object->id;
 		// A property owns no template of its own: the generation form
 		// would offer the receipt and lease families of the other
