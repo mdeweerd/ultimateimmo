@@ -93,6 +93,9 @@ core 24.0.4):
    excluded with the family; previous runs believed them covered by
    the complete `accessforbidden` page, a reading distorted by the 10
    annotations per job cap of GitHub Actions.
+   The seeded walk of the smoke now opens the renter agenda with
+   the id of the seeded renter (a renter without thirdparty), the
+   first covered page of the family.
 8. `scripts/immocost.php:101` and the 9 other `scripts/*.php`: the
    block `if ($result < 0) { $error; dol_print_error($db, ...); }` --
    the `$error;` statement has no effect (`$error++` expected), the
