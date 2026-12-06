@@ -4859,3 +4859,4 @@ Update history:
   (task of the maintenance chat of the 2026-12-06): the leading byte
   order mark of renter/immorenter_bilan.php is dropped and its
   whitespace.bom baseline row removed (TODO.md case 99).
+- 2026-12-06: the classes stop writing their undeclared properties (task of the maintenance chat of the 2026-12-06): the clone templates drop the title and label writes and the dead external contact guards, the classes read model_pdf, labelStatus, civility and birth instead of their undeclared variants (TODO.md case 100).

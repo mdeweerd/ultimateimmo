@@ -1464,6 +1464,14 @@ Warning/Deprecated/Notice now failures):
 99. Drop the UTF-8 BOM of the renter bilan script (the phpstan
     whitespace.bom finding) and its baseline row.
 
+100. Drop the clone writes on the undeclared fields (title, label,
+    dead contact guards) and type the class property accesses
+    (model_pdf, labelStatus, civility fallback, birth)
+
+103. Teach SqlInjectionPlugin the array propagation of the raw
+    filters (the c3138389 pattern), keep it Phan 5 compatible and
+    document its rules for LLM consumption
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

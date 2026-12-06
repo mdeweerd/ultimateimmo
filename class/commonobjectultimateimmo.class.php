@@ -130,7 +130,7 @@ class CommonObjectUltimateImmo extends CommonObject
 				$this->civility = $tmparray['label'];
 			}
 			return (string) $this->civility;
-		} elseif ($val['label']=='MenuImmoOwnerType') {
+		} elseif ($val['label']=='MenuImmoOwnerType' && $this instanceof ImmoOwner) {
 
 			dol_include_once('/ultimateimmo/class/immoowner_type.class.php');
 

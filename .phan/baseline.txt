@@ -39,7 +39,6 @@ return [
         ],
         'class/commonobjectultimateimmo.class.php' => [
             'PhanDeprecatedProperty' => ['\\CommonObjectUltimateImmo::showInputField', '\\CommonObjectUltimateImmo::showOutputField'],
-            'PhanUndeclaredProperty' => ['\\CommonObjectUltimateImmo::showOutputField']
         ],
         'class/html.formultimateimmo.class.php' => [
             'PhanTypeMismatchArgument' => ['\\FormUltimateimmo::getJuridique'],
@@ -48,73 +47,46 @@ return [
         ],
         'class/immobuilding.class.php' => [
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoBuilding::validate'],
-            'PhanUndeclaredProperty' => ['\\ImmoBuilding::createFromClone']
         ],
         'class/immocompteur.class.php' => [
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoCompteur::validate'],
-            'PhanUndeclaredProperty' => ['\\ImmoCompteur::createFromClone', '\\ImmoCompteur::generateDocument']
         ],
         'class/immocompteur_cost.class.php' => [
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoCompteur_Cost::validate'],
-            'PhanUndeclaredProperty' => ['\\ImmoCompteur_Cost::createFromClone']
         ],
         'class/immocompteur_type.class.php' => [
             'PhanDeprecatedProperty' => ['\\ImmoCompteur_Type::createFromClone'],
-            'PhanUndeclaredProperty' => ['\\ImmoCompteur_Type::createFromClone']
-        ],
-        'class/immocost.class.php' => [
-            'PhanUndeclaredProperty' => ['\\ImmoCost::createFromClone']
         ],
         'class/immocost_detail.class.php' => [
             'PhanDeprecatedProperty' => ['\\ImmoCost_Detail::createFromClone'],
-            'PhanUndeclaredProperty' => ['\\ImmoCost_Detail::LibStatut', '\\ImmoCost_Detail::createFromClone']
-        ],
-        'class/immocost_type.class.php' => [
-            'PhanUndeclaredProperty' => ['\\ImmoCost_Type::createFromClone']
         ],
         'class/immoindice.class.php' => [
             'PhanDeprecatedProperty' => ['\\ImmoIndice::createFromClone'],
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoIndice::validate'],
-            'PhanUndeclaredProperty' => ['\\ImmoIndice::createFromClone']
         ],
         'class/immoowner.class.php' => [
             'PhanTypeMismatchArgument' => ['\\ImmoOwner::getCivilityLabel', '\\ImmoOwner::getCountry'],
-            'PhanUndeclaredProperty' => ['\\ImmoOwner::createFromClone', '\\ImmoOwner::getPropertyLabel']
-        ],
-        'class/immoowner_type.class.php' => [
-            'PhanUndeclaredProperty' => ['\\ImmoOwner_Type::createFromClone']
         ],
         'class/immopayment.class.php' => [
             'PhanDeprecatedProperty' => ['\\ImmoPayment::setPaymentMethods'],
             'PhanTypeMismatchArgument' => ['\\ImmoPayment::addPaymentToBank', '\\ImmoPayment::fetchCommon'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\ImmoPayment::addPaymentToBank'],
-            'PhanUndeclaredProperty' => ['\\ImmoPayment::createFromClone']
         ],
         'class/immoproperty.class.php' => [
             'PhanTypeMismatchArgument' => ['\\ImmoProperty::getCountry'],
-            'PhanUndeclaredProperty' => ['\\ImmoProperty::createFromClone']
         ],
         'class/immoproperty_type.class.php' => [
             'PhanDeprecatedProperty' => ['\\ImmoProperty_Type::createFromClone'],
-            'PhanUndeclaredProperty' => ['\\ImmoProperty_Type::createFromClone']
         ],
         'class/immoreceipt.class.php' => [
             'PhanTypeArraySuspiciousNullable' => ['\\ImmoReceipt::initAsSpecimen'],
             'PhanTypeMismatchArgument' => ['\\ImmoReceipt::initAsSpecimen']
         ],
-        'class/immorent.class.php' => [
-            'PhanUndeclaredProperty' => ['\\ImmoRent::createFromClone']
-        ],
         'class/immorenter.class.php' => [
             'PhanTypeMismatchArgument' => ['\\ImmoRenter::getCivilityLabel', '\\ImmoRenter::getCountry'],
-            'PhanUndeclaredProperty' => ['\\ImmoRenter::createFromClone', '\\ImmoRenter::updateCommon']
-        ],
-        'class/immorenter_type.class.php' => [
-            'PhanUndeclaredProperty' => ['\\ImmoRenter_Type::createFromClone']
         ],
         'class/immospreadzone.class.php' => [
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoSpreadZone::validate'],
-            'PhanUndeclaredProperty' => ['\\ImmoSpreadZone::createFromClone']
         ],
         'class/ultimateimmoapi_immobuilding.class.php' => [
             'PhanTypeMismatchArgument' => ['\\UltimateimmoApiImmobuilding::put']
