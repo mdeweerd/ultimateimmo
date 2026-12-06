@@ -758,6 +758,30 @@ if [ -n "${crawlseed}" ]; then
 			echo "ERROR: the valuation charts page holds ${chartscount} chart div, the absolute, base 100 and sum charts must print their DolGraph"
 			failed=1
 		fi
+		# The three charts share one row on the page (the maintenance chat
+		# of the 2026-12-06): the row wrapper answers the layout.
+		if ! grep -qF -- 'valuationcharts-row' "${chartsfile}"; then
+			echo "ERROR: the valuation charts page prints no single row for its three charts"
+			failed=1
+		fi
+	fi
+	seededcard 'valuation charts of the portfolio' "/custom/ultimateimmo/valuation/immovaluation_charts.php?scope=portfolio"
+	chartsfile=$(find "${tmp}" -maxdepth 1 -name 'seeded-_custom_ultimateimmo_valuation_immovaluation_charts.php_scope_portfolio.html' -print -quit 2>/dev/null || true)
+	if [ -n "${chartsfile}" ]; then
+		chartscount=$(grep -o -- 'placeholder_' "${chartsfile}" | wc -l)
+		if [ "${chartscount}" -lt 3 ]; then
+			echo "ERROR: the portfolio valuation charts page holds ${chartscount} chart div, the absolute, base 100 and sum charts must print their DolGraph"
+			failed=1
+		fi
+	fi
+	seededcard 'valuation charts of the owner' "/custom/ultimateimmo/valuation/immovaluation_charts.php?scope=owner&fk_owner=${crawlowner}"
+	chartsfile=$(find "${tmp}" -maxdepth 1 -name 'seeded-_custom_ultimateimmo_valuation_immovaluation_charts.php_scope_owner_fk_owner_*.html' -print -quit 2>/dev/null || true)
+	if [ -n "${chartsfile}" ]; then
+		chartscount=$(grep -o -- 'placeholder_' "${chartsfile}" | wc -l)
+		if [ "${chartscount}" -lt 3 ]; then
+			echo "ERROR: the owner valuation charts page holds ${chartscount} chart div, the absolute, base 100 and sum charts must print their DolGraph"
+			failed=1
+		fi
 	fi
 	# The schedule page of the seeded loan answers the payment flow
 	# the way a user runs it (the maintenance chat of the
