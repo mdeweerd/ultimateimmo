@@ -1436,6 +1436,16 @@ Warning/Deprecated/Notice now failures):
     row, so etatpaiement_<ref>.pdf beside the quittance shows the
     header, the payment status line of the receipt and the footer.
 
+97. The createFromClone resets no longer unset declared properties:
+    each reset assigns the unset-equivalent value of the declared
+    type, 0 for the int identifier and the typed creation user, an
+    empty string for the typed owner import key, null for the untyped
+    creation and import properties, and createCommon keeps filling
+    the current user and the dates like a fresh record; the array and
+    context unsets stay because they remove a key, not a property;
+    the PhanTypeObjectUnsetDeclaredProperty family leaves the phan
+    baseline.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

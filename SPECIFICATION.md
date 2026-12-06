@@ -4837,3 +4837,11 @@ Update history:
   receipt without the mass generation query narrows the same query to
   its own row, so the file beside the quittance keeps the header, the
   payment status line and the footer (TODO.md case 96).
+- 2026-12-06: the createFromClone resets assign the unset-equivalent
+  values instead of unsetting declared properties (task of the
+  maintenance chat of the 2026-12-06): 0 for the int identifier and
+  the typed creation user, an empty string for the typed import key,
+  null for the untyped ones, the createCommon pass filling the user
+  and the dates unchanged, and the PhanTypeObjectUnsetDeclaredProperty
+  family leaving the phan baseline with its eighteen class entries
+  (TODO.md case 97).
