@@ -647,7 +647,7 @@ if ($permissiontoadd) {
 			print '<td><input class="flat minwidth100" type="text" placeholder="YYYY-MM-DD" name="end_' . $key . '" id="end_' . $key . '" value="" onchange="diagEndChanged(\'' . $key . '\')"></td>';
 			print '<td class="center"><input type="checkbox" name="definite_' . $key . '" id="definite_' . $key . '" value="1" onchange="diagDefiniteChanged(\'' . $key . '\')"></td>';
 			print '<td class="center">' . ($hasactive ? '<input type="checkbox" name="replace_' . $key . '" value="1">' : '&nbsp;') . '</td>';
-			print '<td class="center"><button type="button" class="button small" id="diagactivatebtn_' . $key . '" data-labelon="' . dol_escape_htmltag($langs->trans("ImmoDiagnosticActivate")) . '" data-labeloff="' . dol_escape_htmltag($langs->trans("ImmoDiagnosticDeactivate")) . '" onclick="diagToggle(\'' . $key . '\', this)">' . dol_escape_htmltag($langs->trans("ImmoDiagnosticActivate")) . '</button></td>';
+			print '<td class="center"><input type="hidden" name="active_' . $key . '" id="active_' . $key . '" value="0"><button type="button" class="button small" id="diagactivatebtn_' . $key . '" data-labelon="' . dol_escape_htmltag($langs->trans("ImmoDiagnosticActivate")) . '" data-labeloff="' . dol_escape_htmltag($langs->trans("ImmoDiagnosticDeactivate")) . '" onclick="diagToggle(\'' . $key . '\', this)">' . dol_escape_htmltag($langs->trans("ImmoDiagnosticActivate")) . '</button></td>';
 			print '</tr>';
 		}
 		print '</table>';
@@ -748,6 +748,11 @@ function diagToggle(key, btn) {
 	var row = document.getElementById('diagrow_' + key);
 	var active = (row.getAttribute('data-active') === '1');
 	row.setAttribute('data-active', active ? '0' : '1');
+	// The hidden active field of the row travels with the form: the
+	// deposit reads it server side, the toggle keeps it in sync with
+	// the selected state of the row.
+	var activeinput = document.getElementById('active_' + key);
+	if (activeinput) { activeinput.value = active ? '0' : '1'; }
 	btn.textContent = active ? btn.getAttribute('data-labelon') : btn.getAttribute('data-labeloff');
 	if (active) { row.classList.remove('diag-selected-ok', 'diag-selected-warning'); }
 	else {

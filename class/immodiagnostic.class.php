@@ -60,7 +60,7 @@ class ImmoDiagnostic extends CommonObject
 	 * as-is, the sections are views over the same documents.
 	 */
 	public const SECTIONS = array(
-		'lessor' => array('DPE', 'CREP', 'ELE', 'GAZ', 'ERP', 'BRUIT', 'DAPP'),
+		'lessor' => array('DPE', 'CREP', 'ELE', 'GAZ', 'ERP', 'BRUIT', 'DAPP', 'CARREZ'),
 		'seller' => array('DPE', 'CREP', 'DAPP', 'ELE', 'GAZ', 'TER', 'ERP', 'SPANC', 'CARREZ', 'BRUIT', 'PISCINE'),
 	);
 
@@ -84,7 +84,7 @@ class ImmoDiagnostic extends CommonObject
 	 *   security statements.
 	 */
 	public const VALIDITY_MONTHS = array(
-		'lessor' => array('DPE' => 120, 'CREP' => null, 'ELE' => 72, 'GAZ' => 72, 'ERP' => 6, 'BRUIT' => null, 'DAPP' => null),
+		'lessor' => array('DPE' => 120, 'CREP' => null, 'ELE' => 72, 'GAZ' => 72, 'ERP' => 6, 'BRUIT' => null, 'DAPP' => null, 'CARREZ' => null),
 		'seller' => array('DPE' => 120, 'CREP' => null, 'DAPP' => null, 'ELE' => 36, 'GAZ' => 36, 'TER' => 6, 'ERP' => 6, 'SPANC' => 36, 'CARREZ' => null, 'BRUIT' => null, 'PISCINE' => null),
 	);
 
