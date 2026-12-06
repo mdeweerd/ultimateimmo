@@ -1485,6 +1485,10 @@ Warning/Deprecated/Notice now failures):
     createFromClone implementations do (the clone receives the
     contacts of the source object)
 
+105. Restore the payment comment input on the existing note_public
+    field and stop the payment fetchAll from selecting the comment
+    column that no object ever writes
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
