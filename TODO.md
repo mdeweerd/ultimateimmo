@@ -1326,12 +1326,17 @@ Warning/Deprecated/Notice now failures):
     and the card print the table of the effective payments.
 
 88. The data export and import entry repairs itself on old
-    activations: the left menu entry of the data page only writes at
+    activations: the left menu entry of the data page only wrote at
     the first activation of the module, so the instances activated
-    earlier never saw it and the reporting user finds the data page
-    only through the setup tab bar (admin/immodata.php); the menu
-    entry rebuilds on the upgrades of the module, and the walk keeps
-    opening the data page.
+    earlier never saw it and the reporting user found the data page
+    only through the setup tab bar (admin/immodata.php); the menus
+    of the module rebuild at every activation and upgrade (init()
+    deletes the module menu rows before _init() re-creates them
+    from the descriptor of the running version), a PHPUnit repairs
+    the missing data entry the way the rebuild does, and the walk
+    keeps opening the data page itself from its page list (the left
+    menu of the pages opened outside their menu context lists no
+    family, so the walk rests on the page and on the rebuild test).
 
 89. The handwritten copy parts of the contracts read the law in force
     and a copy box sized for a hand: the mention the caution copies
@@ -1405,6 +1410,24 @@ Warning/Deprecated/Notice now failures):
     Carrez line and the hidden fields of the lessor dialog, then
     posts a deposit of one file under the DPE and the CREP and
     requires both occurrence rows on the answer.
+
+95. The voluminous static analysis families stay guarded by the
+    two baselines until their dedicated rounds: the PhanParamTooMany of
+    the payment list and the receipt card (the guarded calls sit in
+    multi-line argument lists, the analyse findings mode locates them),
+    the PhanTypeObjectUnsetDeclaredProperty of the createFromClone
+    copies, the PhanUndeclaredProperty of the core dynamic properties,
+    the PhanTypeArraySuspiciousNullable of the stats pages, the
+    PhanTypeMismatchArgument and PhanTypeMismatchArgumentProbablyReal
+    of the PDF templates and the API put methods, the
+    PhanTypeMismatchArgumentNullable and the numeric left operand
+    families, the PhanDeprecatedProperty of the societe properties
+    (check each against the Dolibarr 20 property first) and the
+    PhanRedefineClass of the doc and pdf template twins; the
+    maintenance of the 2026-12-06 lifted the extractable annotations,
+    the demo value types, the PDF footer argument, the deprecated core
+    calls, the dead loops and the dropped LibStatut arguments, and the
+    shrunk baselines must not grow back.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
