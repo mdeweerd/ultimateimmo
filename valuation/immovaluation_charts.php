@@ -348,8 +348,16 @@ for ($year = $firstyear; $year <= $lastyear; $year++) {
 	}
 	$data[] = $row;
 }
+// The three charts share one row on a wide screen: their width allows
+// the three side by side, the flex row keeps them on one line and lets
+// them stack when the screen narrows (the maintenance chat of the
+// 2026-12-06). Every chart keeps its title in its own cell.
+print '<div class="valuationcharts-row" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;">';
+print '<div style="flex: 1 1 320px; min-width: 300px;">';
 print load_fiche_titre($langs->trans("ImmoValuationChartAbsolute"), '', '');
 printValuationChart('valuationcharts-absolute.png', $langs->trans("ImmoValuationChartAbsolute"), $data, $legend, $types);
+print '</div>';
+
 
 // Graph 2, the base 100 at the reference year: the properties
 // whose reference value is zero carry no ratio and read out.
@@ -377,12 +385,15 @@ for ($year = $firstyear; $year <= $lastyear; $year++) {
 		$data[] = $row;
 	}
 }
+print '<div style="flex: 1 1 320px; min-width: 300px;">';
 if (count($legend) > 0) {
 	print load_fiche_titre($langs->trans("ImmoValuationChartBase100") . ' - ' . $retyear, '', '');
 	printValuationChart('valuationcharts-base100.png', $langs->trans("ImmoValuationChartBase100"), $data, $legend, $types);
 } else {
 	print '<div class="opacitymedium">' . $langs->trans("ImmoValuationChartNoBase100") . '</div>';
 }
+print '</div>';
+
 
 // Graph 3, the yearly sum of the scope: the DolGraph of the core
 // carries no stacked multi-series type, so the sum of the
@@ -395,8 +406,12 @@ for ($year = $firstyear; $year <= $lastyear; $year++) {
 	}
 	$data[] = array((string) $year, $total);
 }
+print '<div style="flex: 1 1 320px; min-width: 300px;">';
 print load_fiche_titre($langs->trans("ImmoValuationChartSum"), '', '');
 printValuationChart('valuationcharts-sum.png', $langs->trans("ImmoValuationChartSum"), $data, array($langs->trans("ImmoValuationChartSum")), array('bars'));
+print '</div>';
+print '</div>';
+
 
 if ($iscardcontext) {
 	print dol_get_fiche_end();

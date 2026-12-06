@@ -1304,10 +1304,10 @@ Warning/Deprecated/Notice now failures):
 
 85. The valuation charts print on one line: the three charts of the
     scope page (the absolute values, the base 100, the yearly sum)
-    stack vertically while their width allows the three side by side
-    on a wide screen; the page prints them on a single row, and the
-    walk keeps its three chart div assertions for the property scope
-    and gains the portfolio and owner scopes.
+    share a single flex row on a wide screen and stack again when
+    the screen narrows, and the walk keeps its three chart div
+    assertions for the property scope, asserts the row wrapper, and
+    opens the portfolio and owner scopes with the same assertions.
 
 86. The loan list links its records: the ref and the label of a loan
     line open its card, the property name of the line opens the
