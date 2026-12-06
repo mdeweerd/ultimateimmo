@@ -4810,3 +4810,13 @@ Update history:
   row wrapper and opens the portfolio and owner scopes with the
   same three chart assertions as the property scope (TODO.md case
   85).
+
+- 2026-12-06: the data export and import entry repairs itself on
+  the old activations (task of the maintenance chat of the
+  2026-12-06): the menu rows only write at the first activation and
+  an instance activated with an older descriptor keeps the rows it
+  wrote, the rebuild of the module menus at every activation and
+  upgrade re-creates them from the running descriptor, a PHPUnit
+  repairs the missing data entry the way the rebuild does and the
+  walk requires the crawl to reach the data page through the left
+  menu (TODO.md case 88).

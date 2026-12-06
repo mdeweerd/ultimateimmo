@@ -1326,12 +1326,16 @@ Warning/Deprecated/Notice now failures):
     and the card print the table of the effective payments.
 
 88. The data export and import entry repairs itself on old
-    activations: the left menu entry of the data page only writes at
+    activations: the left menu entry of the data page only wrote at
     the first activation of the module, so the instances activated
-    earlier never saw it and the reporting user finds the data page
-    only through the setup tab bar (admin/immodata.php); the menu
-    entry rebuilds on the upgrades of the module, and the walk keeps
-    opening the data page.
+    earlier never saw it and the reporting user found the data page
+    only through the setup tab bar (admin/immodata.php); the menus
+    of the module rebuild at every activation and upgrade (init()
+    deletes the module menu rows before _init() re-creates them
+    from the descriptor of the running version), a PHPUnit repairs
+    the missing data entry the way the rebuild does, and the walk
+    requires the crawl to reach the data page through the left
+    menu.
 
 89. The handwritten copy parts of the contracts read the law in force
     and a copy box sized for a hand: the mention the caution copies

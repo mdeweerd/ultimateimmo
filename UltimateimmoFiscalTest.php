@@ -3854,6 +3854,43 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 88 (TODO.md): the data export and import entry repairs
+	 * itself on the old activations. The menu rows only write at
+	 * the first activation, an instance activated with an older
+	 * descriptor keeps the rows it wrote, and the rebuild of the
+	 * module menus at every activation and upgrade repairs the
+	 * missing entry.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuRebuildRepairsTheDataEntry()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/core/modules/modUltimateimmo.class.php');
+
+		$mod = new modUltimateimmo($db);
+
+		// The instance of an old activation: its menu carries the
+		// rows the old descriptor wrote, the data entry missing.
+		$db->query("DELETE FROM " . MAIN_DB_PREFIX . "menu WHERE url LIKE '%admin/immodata.php' AND leftmenu = 'ultimateimmo_immodata'");
+
+		// The upgrade rebuilds the module menu rows the way init()
+		// does at every activation and upgrade: delete_menus()
+		// clears the rows of the descriptor the installation first
+		// activated, insert_menus() writes the entries of the
+		// running version.
+		$mod->delete_menus();
+		$mod->insert_menus();
+
+		$sql = "SELECT COUNT(*) AS nb FROM " . MAIN_DB_PREFIX . "menu WHERE url LIKE '%admin/immodata.php' AND leftmenu = 'ultimateimmo_immodata'";
+		$resql = $db->query($sql);
+		$this->assertTrue((bool) $resql, 'The menu count of the data entry must answer');
+		$obj = $db->fetch_object($resql);
+		$this->assertSame(1, (int) $obj->nb, 'The menu rebuild must repair the data entry the old activation missed, exactly once');
+	}
+
+	/**
 	 * Step 47 (PLAN.md): the owner creates and links its thirdparty
 	 * from its own record. The societe reads the name and the
 	 * contact columns of the owner, the free-text societe column

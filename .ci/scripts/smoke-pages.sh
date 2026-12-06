@@ -783,6 +783,17 @@ if [ -n "${crawlseed}" ]; then
 			failed=1
 		fi
 	fi
+
+	# The data export and import page reads under its left menu entry
+	# (the maintenance chat of the 2026-12-06): the menu rows only
+	# write at the first activation, an instance activated with an
+	# older descriptor never saw the entry, and the rebuild of the
+	# menus at every upgrade repairs it. The crawl must reach the
+	# data page through the left menu of the property card.
+	if ! grep -qF -- 'admin/immodata.php' "${crawldir}/seen.txt"; then
+		echo "ERROR: the crawl never reached the data page, its left menu entry is missing"
+		failed=1
+	fi
 	# The schedule page of the seeded loan answers the payment flow
 	# the way a user runs it (the maintenance chat of the
 	# 2026-12-05): the walk opens the schedule, takes the Pay link
