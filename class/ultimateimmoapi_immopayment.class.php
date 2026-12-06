@@ -440,8 +440,8 @@ class UltimateimmoApiImmopayment extends DolibarrApi
 		// phpcs:enable
 		$object = parent::_cleanObjectDatas($object);
 
-		unset($object->rowid);
-		unset($object->canvas);
+		$object->rowid = 0;
+		$object->canvas = '';
 		// If object has lines, remove nested properties the answer cannot carry
 		if (isset($object->lines) && is_array($object->lines) && count($object->lines) > 0) {
 			$nboflines = count($object->lines);

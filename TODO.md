@@ -1446,6 +1446,12 @@ Warning/Deprecated/Notice now failures):
     the PhanTypeObjectUnsetDeclaredProperty family leaves the phan
     baseline.
 
+97. The API object cleaners unset two declared fields (the rowid
+    and the canvas of the record), a PhanTypeObjectUnsetDeclaredProperty
+    family; the intent of the unset was to read back an unset value, so
+    the cleaners now reset rowid to 0 and canvas to the empty string,
+    the neutral values of their declared types.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

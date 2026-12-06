@@ -4845,3 +4845,8 @@ Update history:
   and the dates unchanged, and the PhanTypeObjectUnsetDeclaredProperty
   family leaving the phan baseline with its eighteen class entries
   (TODO.md case 97).
+- 2026-12-06: the API object cleaners no longer unset the declared
+  rowid and canvas fields of the records they answer (task of the
+  maintenance chat of the 2026-12-06): the reset writes the neutral
+  value of the declared type, 0 for the integer rowid and the empty
+  string for the canvas (TODO.md case 97).
