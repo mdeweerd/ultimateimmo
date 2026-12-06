@@ -4802,3 +4802,11 @@ Update history:
   does, then asserts the option label of the filter on the reopened
   list, never the Lieu a double translation through the core agenda
   dictionary printed (TODO.md case 82).
+
+- 2026-12-06: the valuation charts print on one line (task of the
+  maintenance chat of the 2026-12-06): the absolute, base 100 and
+  yearly sum charts of the scope page share a single flex row that
+  lets them stack when the screen narrows, and the walk asserts the
+  row wrapper and opens the portfolio and owner scopes with the
+  same three chart assertions as the property scope (TODO.md case
+  85).
