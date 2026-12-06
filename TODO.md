@@ -1334,8 +1334,9 @@ Warning/Deprecated/Notice now failures):
     deletes the module menu rows before _init() re-creates them
     from the descriptor of the running version), a PHPUnit repairs
     the missing data entry the way the rebuild does, and the walk
-    requires the crawl to find the left menu entry of the data page
-    (the page list keeps opening the data page itself).
+    keeps opening the data page itself from its page list (the left
+    menu of the pages opened outside their menu context lists no
+    family, so the walk rests on the page and on the rebuild test).
 
 89. The handwritten copy parts of the contracts read the law in force
     and a copy box sized for a hand: the mention the caution copies

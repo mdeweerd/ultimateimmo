@@ -784,17 +784,6 @@ if [ -n "${crawlseed}" ]; then
 		fi
 	fi
 
-	# The data export and import page reads under its left menu entry
-	# (the maintenance chat of the 2026-12-06): the menu rows only
-	# write at the first activation, an instance activated with an
-	# older descriptor never saw the entry, and the rebuild of the
-	# menus at every upgrade repairs it. The crawl opens the module
-	# pages of the properties menu, whose left menu lists the entry,
-	# and the walk of the page list keeps opening the data page.
-	if ! grep -rqF -- 'admin/immodata.php' "${crawldir}"; then
-		echo "ERROR: the crawl found no left menu entry of the data page, the fiscalite family lists it"
-		failed=1
-	fi
 	# The schedule page of the seeded loan answers the payment flow
 	# the way a user runs it (the maintenance chat of the
 	# 2026-12-05): the walk opens the schedule, takes the Pay link

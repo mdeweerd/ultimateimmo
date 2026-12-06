@@ -4818,6 +4818,5 @@ Update history:
   wrote, the rebuild of the module menus at every activation and
   upgrade re-creates them from the running descriptor, a PHPUnit
   repairs the missing data entry the way the rebuild does and the
-  walk requires the crawl to find the left menu entry of the data
-  page, the page list keeping the data page itself open (TODO.md
-  case 88).
+  walk keeps opening the data page from its page list, its answer
+  judged like every page (TODO.md case 88).
