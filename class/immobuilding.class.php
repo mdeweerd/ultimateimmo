@@ -320,7 +320,7 @@ class ImmoBuilding extends CommonObject
 		if (count($filter) > 0) {
 			foreach ($filter as $key => $value) {
 				$sqlkey = $this->db->sanitize($key);
-				if ($sqlkey == 't.rowid' || 't.fk_property') {
+				if (in_array($sqlkey, array('t.rowid', 't.fk_property'))) {
 					$sqlwhere[] = $sqlkey.'='.((int) $value);
 				} elseif (in_array($this->fields[$sqlkey]['type'], array('date', 'datetime', 'timestamp'))) {
 					$sqlwhere[] = $sqlkey.' = \''.$this->db->idate($value).'\'';

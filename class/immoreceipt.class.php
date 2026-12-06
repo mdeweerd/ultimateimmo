@@ -867,17 +867,18 @@ class ImmoReceipt extends CommonObject
 		$sqlwhere = array();
 		if (count($filter) > 0) {
 			foreach ($filter as $key => $value) {
-				if ($key == 't.rowid' || $key=='t.fk_rent') {
-					$sqlwhere[] = $key.'='.$value;
-				} elseif ($key== 'finddate') {
+				$sqlkey = $this->db->sanitize($key);
+				if ($sqlkey == 't.rowid' || $sqlkey=='t.fk_rent') {
+					$sqlwhere[] = $sqlkey.'='.((int) $value);
+				} elseif ($sqlkey== 'finddate') {
 					$sqlwhere[] = 't.date_start>=\''.$this->db->idate($value['dtstart']).'\'';
 					$sqlwhere[] = 't.date_end<=\''.$this->db->idate($value['dtend']).'\'';
-				} elseif (strpos($key, 'date') !== false) {
-					$sqlwhere[] = $key.' = \''.$this->db->idate($value).'\'';
-				} elseif ($key == 'customsql') {
+				} elseif (strpos($sqlkey, 'date') !== false) {
+					$sqlwhere[] = $sqlkey.' = \''.$this->db->idate($value).'\'';
+				} elseif ($sqlkey == 'customsql') {
 					$sqlwhere[] = $value;
 				} else {
-					$sqlwhere[] = $key.' LIKE \'%'.$this->db->escape($value).'%\'';
+					$sqlwhere[] = $sqlkey.' LIKE \'%'.$this->db->escape($value).'%\'';
 				}
 			}
 		}

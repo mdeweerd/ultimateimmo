@@ -568,14 +568,15 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $sqlwhere = array();
         if (count($filter) > 0) {
             foreach ($filter as $key => $value) {
-                if ($key == 't.rowid') {
-                    $sqlwhere[] = $key . '=' . $value;
-                } elseif (strpos($key, 'date') !== false) {
-                    $sqlwhere[] = $key . ' = \'' . $this->db->idate($value) . '\'';
-                } elseif ($key == 'customsql') {
+                $sqlkey = $this->db->sanitize($key);
+                if ($sqlkey == 't.rowid') {
+                    $sqlwhere[] = $sqlkey . '=' . ((int) $value);
+                } elseif (strpos($sqlkey, 'date') !== false) {
+                    $sqlwhere[] = $sqlkey . ' = \'' . $this->db->idate($value) . '\'';
+                } elseif ($sqlkey == 'customsql') {
                     $sqlwhere[] = $value;
                 } else {
-                    $sqlwhere[] = $key . ' LIKE \'%' . $this->db->escape($value) . '%\'';
+                    $sqlwhere[] = $sqlkey . ' LIKE \'%' . $this->db->escape($value) . '%\'';
                 }
             }
         }
