@@ -4651,3 +4651,12 @@ Update history:
   the seeded walk of the smoke opens the agenda of the seeded
   renter (a renter without thirdparty), the first covered page of
   the agenda family (case 7 of TODO.md).
+
+- 2026-12-06: the renter agenda guards the entity of its upload
+  directory (task of the maintenance chat of the 2026-12-06): the
+  page addressed the multidir_output array with the entity of the
+  fetched renter, a property the fetch of ImmoRenter never sets,
+  so the first visit of the seeded walk raised a PHP warning the
+  server log check of the smoke refused; the guard of the renter
+  document page (the entity of the record or the entity of the
+  configuration) lands on the agenda line.
