@@ -575,6 +575,8 @@ if [ -n "${crawlseed}" ]; then
 	crawlrent=${crawlrent%%[!0-9]*}
 	crawlreceipt=${crawlseed##*RECEIPTID=}
 	crawlreceipt=${crawlreceipt%%[!0-9]*}
+	crawlstandalone=${crawlseed##*STANDALONEID=}
+	crawlstandalone=${crawlstandalone%%[!0-9]*}
 	crawlpayment=${crawlseed##*PAYMENTID=}
 	crawlpayment=${crawlpayment%%[!0-9]*}
 	crawlcompteur=${crawlseed##*COMPTEURID=}
@@ -706,6 +708,9 @@ if [ -n "${crawlseed}" ]; then
 	seededcard 'renter agenda' "/custom/ultimateimmo/renter/immorenter_agenda.php?id=${crawlrenter}"
 	seededcard 'lease card' "/custom/ultimateimmo/rent/immorent_card.php?id=${crawlrent}"
 	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
+	# The standalone receipt of the seed carries no renter and no
+	# rent: its card reads the fetch of a receipt without its links.
+	seededcard 'receipt card without renter or rent' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlstandalone}"
 	seededcard 'payment card' "/custom/ultimateimmo/payment/immopayment_card.php?id=${crawlpayment}"
 	seededcard 'value evolution graph of the property' "/custom/ultimateimmo/valuation/immovaluation_graph.php?id=${crawlproperty}"
 	# The DolGraph of the core builds the html of its charts

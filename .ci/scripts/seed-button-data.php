@@ -448,6 +448,7 @@ echo 'PROPERTYID=' . (int) $propertyid . "\n";
 echo 'RENTERID=' . (int) $renterid . "\n";
 echo 'RENTID=' . (int) $rentid . "\n";
 echo 'RECEIPTID=' . (int) $receiptid . "\n";
+echo 'STANDALONEID=' . (int) $standaloneid . "\n";
 echo 'PAYMENTID=' . (int) $paymentid . "\n";
 echo 'COMPTEURID=' . (int) $compteurid . "\n";
 echo 'VALUATIONID=' . (int) $valuationid . "\n";
