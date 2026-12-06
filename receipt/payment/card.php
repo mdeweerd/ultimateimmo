@@ -301,7 +301,7 @@ if ($action == 'createall')
 
 	// Due date
 	print '<td align="center">';
-	print $form->select_date(! empty($date_payment) ? $date_payment : '-1', 'payment', 0, 0, 0, 'card', 1);
+	print $form->selectDate(! empty($date_payment) ? $date_payment : '-1', 'payment', 0, 0, 0, 'card', 1);
 	print '</td>';
 
 	// Comment

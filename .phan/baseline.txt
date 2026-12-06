@@ -18,8 +18,6 @@ return [
     // PhanTypeMismatchArgumentNullable : 25+ occurrences
     // PhanTypeInvalidLeftOperandOfNumericOp : 15+ occurrences
     // PhanTypePossiblyInvalidDimOffset : 15+ occurrences
-    // PhanDeprecatedFunctionInternal : 6 occurrences
-    // PhanDeprecatedFunction : 5 occurrences
     // PhanRedefineClass : 4 occurrences
     // PhanParamTooMany : 3 occurrences
     // PhanTypeInvalidLeftOperandOfAdd : 3 occurrences
@@ -90,7 +88,6 @@ return [
             'PhanUndeclaredProperty' => ['\\ImmoIndice::createFromClone']
         ],
         'class/immoowner.class.php' => [
-            'PhanDeprecatedFunctionInternal' => ['\\ImmoOwner::set_vars_by_db'],
             'PhanTypeMismatchArgument' => ['\\ImmoOwner::getCivilityLabel', '\\ImmoOwner::getCountry'],
             'PhanTypeObjectUnsetDeclaredProperty' => ['\\ImmoOwner::createFromClone'],
             'PhanUndeclaredProperty' => ['\\ImmoOwner::createFromClone', '\\ImmoOwner::getPropertyLabel']
@@ -100,7 +97,6 @@ return [
             'PhanUndeclaredProperty' => ['\\ImmoOwner_Type::createFromClone']
         ],
         'class/immopayment.class.php' => [
-            'PhanDeprecatedFunctionInternal' => ['\\ImmoPayment::set_vars_by_db'],
             'PhanDeprecatedProperty' => ['\\ImmoPayment::setPaymentMethods'],
             'PhanTypeMismatchArgument' => ['\\ImmoPayment::addPaymentToBank', '\\ImmoPayment::fetchCommon'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\ImmoPayment::addPaymentToBank'],
@@ -108,7 +104,6 @@ return [
             'PhanUndeclaredProperty' => ['\\ImmoPayment::createFromClone']
         ],
         'class/immoproperty.class.php' => [
-            'PhanDeprecatedFunctionInternal' => ['\\ImmoProperty::set_vars_by_db'],
             'PhanTypeMismatchArgument' => ['\\ImmoProperty::getCountry'],
             'PhanTypeObjectUnsetDeclaredProperty' => ['\\ImmoProperty::createFromClone'],
             'PhanUndeclaredProperty' => ['\\ImmoProperty::createFromClone']
@@ -119,18 +114,15 @@ return [
             'PhanUndeclaredProperty' => ['\\ImmoProperty_Type::createFromClone']
         ],
         'class/immoreceipt.class.php' => [
-            'PhanDeprecatedFunctionInternal' => ['\\ImmoReceipt::set_vars_by_db'],
             'PhanTypeArraySuspiciousNullable' => ['\\ImmoReceipt::initAsSpecimen'],
             'PhanTypeMismatchArgument' => ['\\ImmoReceipt::initAsSpecimen'],
             'PhanTypeObjectUnsetDeclaredProperty' => ['\\ImmoReceipt::createFromClone']
         ],
         'class/immorent.class.php' => [
-            'PhanDeprecatedFunctionInternal' => ['\\ImmoRent::set_vars_by_db'],
             'PhanTypeObjectUnsetDeclaredProperty' => ['\\ImmoRent::createFromClone'],
             'PhanUndeclaredProperty' => ['\\ImmoRent::createFromClone']
         ],
         'class/immorenter.class.php' => [
-            'PhanDeprecatedFunctionInternal' => ['\\ImmoRenter::set_vars_by_db'],
             'PhanTypeMismatchArgument' => ['\\ImmoRenter::getCivilityLabel', '\\ImmoRenter::getCountry'],
             'PhanTypeObjectUnsetDeclaredProperty' => ['\\ImmoRenter::createFromClone'],
             'PhanUndeclaredProperty' => ['\\ImmoRenter::createFromClone', '\\ImmoRenter::updateCommon']
@@ -239,7 +231,6 @@ return [
             'PhanUndeclaredProperty' => ['\\pdf_quittance,1::write_file']
         ],
         'cost/cost_renter.php' => [
-            'PhanDeprecatedFunction' => ['cost/cost_renter.php'],
             'PhanTypeArraySuspiciousNullable' => ['cost/cost_renter.php']
         ],
         'cost/cost_supplier.php' => [
@@ -356,7 +347,6 @@ return [
             'PhanTypeMismatchArgumentProbablyReal' => ['receipt/immoreceipt_note.php']
         ],
         'receipt/payment/card.php' => [
-            'PhanDeprecatedFunction' => ['receipt/payment/card.php'],
             'PhanDeprecatedProperty' => ['receipt/payment/card.php'],
             'PhanEmptyForeach' => ['receipt/payment/card.php']
         ],
@@ -367,14 +357,12 @@ return [
             'PhanUndeclaredProperty' => ['receipt/payment/paiement.php']
         ],
         'receipt/payment/stats.php' => [
-            'PhanDeprecatedFunction' => ['receipt/payment/stats.php'],
             'PhanTypeArraySuspiciousNullable' => ['receipt/payment/stats.php']
         ],
         'receipt/stats.php' => [
             'PhanTypeArraySuspiciousNullable' => ['receipt/stats.php']
         ],
         'rent/bilan_contrat.php' => [
-            'PhanDeprecatedFunction' => ['rent/bilan_contrat.php'],
             'PhanTypeMismatchArgument' => ['rent/bilan_contrat.php']
         ],
         'rent/immorent_agenda.php' => [
@@ -410,7 +398,6 @@ return [
             'PhanUndeclaredProperty' => ['renter/location_card.php']
         ],
         'result/result2.php' => [
-            'PhanDeprecatedFunction' => ['result/result2.php'],
             'PhanTypeArraySuspiciousNullable' => ['result/result2.php']
         ],
         'ultimateimmoindex.php' => [

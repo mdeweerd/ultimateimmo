@@ -721,8 +721,6 @@ class ImmoReceipt extends CommonObject
 				else $this->{$field} = strtotime($obj->{$field});
 			} elseif ($this->isArray($info)) {
 				$this->{$field} = @unserialize($obj->{$field});
-				// Hack for data not in UTF8
-				if ($this->{$field} === FALSE) @unserialize(utf8_decode($obj->{$field}));
 			} elseif ($this->isInt($info)) {
 				$this->{$field} = (int) $obj->{$field};
 			} elseif ($this->isFloat($info)) {
