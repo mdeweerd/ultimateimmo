@@ -215,8 +215,18 @@ class pdf_etatpaiement extends ModelePDFUltimateimmo
 		}
 		else
 		{
-			$dir = $conf->ultimateimmo->dir_output . "/rentmassgen";
-			$file = $dir . "/" . $file . ".pdf";
+			// The payment status document answers the directory of
+			// the record it describes: a receipt keeps it beside its
+			// quittance under receipt/<ref>, and the payment card
+			// lists the documents of its rentmassgen directory.
+			$objectref = dol_sanitizeFileName($object->ref);
+			if ($object->element == 'immoreceipt') {
+				$dir = $conf->ultimateimmo->dir_output . "/receipt/" . $objectref;
+				$file = $dir . "/etatpaiement_" . $objectref . ".pdf";
+			} else {
+				$dir = $conf->ultimateimmo->dir_output . "/rentmassgen";
+				$file = $dir . "/etatpaiement_" . dol_sanitizeFileName(dol_print_date(dol_now(), 'dayhourlog')) . ".pdf";
+			}
 		}
 
 		if (! file_exists($dir))
