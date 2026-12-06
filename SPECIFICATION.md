@@ -4630,3 +4630,13 @@ Update history:
   so the statements of the method reported nine undeclared class
   properties; the payment object is never a supplier, the branches
   are gone, and the baseline entries follow.
+
+- 2026-12-06: the payment status document answers its record
+  directory (task of the maintenance chat of the 2026-12-06): the
+  etatpaiement template wrote every document to the rentmassgen
+  directory under the name its caller passed, so a generation from
+  the receipt card named the file from an empty string and the
+  card listed nothing beside the quittance; the template now
+  derives the path from the record it describes, a receipt keeps
+  the document beside its quittance under receipt/<ref>, and the
+  payment card finds its documents under rentmassgen again.
