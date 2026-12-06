@@ -1489,6 +1489,9 @@ Warning/Deprecated/Notice now failures):
     field and stop the payment fetchAll from selecting the comment
     column that no object ever writes
 
+106. Enter the payment note on the create and edit screens and
+    show it on the payment detail page
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
