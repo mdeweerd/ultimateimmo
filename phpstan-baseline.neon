@@ -613,6 +613,18 @@ parameters:
 			path: owner/immoowner_card.php
 
 		-
+			message: '#^Property ImmoOwner\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: owner/immoowner_card.php
+
+		-
+			message: '#^Property ImmoOwner\:\:\$civility_id \(string\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: owner/immoowner_otherinfo.php
+
+		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
