@@ -4640,3 +4640,23 @@ Update history:
   derives the path from the record it describes, a receipt keeps
   the document beside its quittance under receipt/<ref>, and the
   payment card finds its documents under rentmassgen again.
+
+- 2026-12-06: the renter agenda page reads its record without
+  warnings (task of the maintenance chat of the 2026-12-06): the
+  banner of the renter agenda tested the id of a null thirdparty,
+  and ImmoRenter::info() read fk_user_author, fk_user_valid,
+  fk_user_cloture and datev, four columns its SELECT never lists;
+  the banner gains the is_object guard of the neighbour line and
+  info() reads only the selected fk_user_creat and fk_user_modif;
+  the seeded walk of the smoke opens the agenda of the seeded
+  renter (a renter without thirdparty), the first covered page of
+  the agenda family (case 7 of TODO.md).
+
+- 2026-12-06: the renter agenda guards the entity of its upload
+  directory (task of the maintenance chat of the 2026-12-06): the
+  page addressed the multidir_output array with the entity of the
+  fetched renter, a property the fetch of ImmoRenter never sets,
+  so the first visit of the seeded walk raised a PHP warning the
+  server log check of the smoke refused; the guard of the renter
+  document page (the entity of the record or the entity of the
+  configuration) lands on the agenda line.
