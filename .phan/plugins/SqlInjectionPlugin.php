@@ -44,8 +44,14 @@ declare(strict_types=1);
  *   $sqlwhere[] = $sqlkey.'='.((int) $value);
  * - for the date keys keep $this->db->idate($value) between single quotes;
  * - for the other values keep $this->db->escape($value) between single
- *   quotes for the LIKE comparisons, or
- *   $this->db->sanitize($this->db->escape($value)) for the IN (...) lists;
+ *   quotes for the LIKE comparisons, and for the IN (...) lists use the
+ *   dedicated DoliDB mode on the caller provided quoted list ("'a','b'"):
+ *   $sqlkey.' IN ('.$this->db->sanitize($value, 1).')'. The
+ *   $allowsimplequote mode keeps the element quotes and strips the quotes
+ *   inside each element (the core pattern since Dolibarr 20.0). Do not
+ *   nest escape() inside sanitize(): sanitize() is a character whitelist
+ *   that strips the backslashes escape() adds, so
+ *   sanitize(escape($value)) protects nothing more than sanitize($value);
  * - keep the 'customsql' element as the bare $value.
  */
 

@@ -4872,3 +4872,9 @@ Update history:
   key list, and the SqlInjectionPlugin flags the raw $key/$value
   elements added to a SQL array inside fetchAll with its rules
   documented in its header (TODO.md case 103).
+- 2026-12-06: the plugin IN guidance matches the core DoliDB API (task of
+  the maintenance chat of the 2026-12-06): the header IN solution replaces
+  the sanitize(escape($value)) nesting, a no-op because sanitize() is a
+  character whitelist that strips the backslashes escape() adds, with the
+  dedicated quoted list mode $this->db->sanitize($value, 1) that the core
+  bookkeeping fetchAll uses since Dolibarr 20.0 (TODO.md case 103 follow-up).
