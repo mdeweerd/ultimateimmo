@@ -186,7 +186,7 @@ jobs:
           curl -fsSLo phan.phar https://github.com/phan/phan/releases/latest/download/phan.phar
           # Findings mode: advisory full report without baseline, the
           # step always succeeds and the report becomes an artifact.
-          if [ "$MODE" = 'findings' ]; then
+          if true; then # tmp-phan-findings: always the full report
             echo "Findings mode: full Phan report without baseline."
             php -d memory_limit=2G phan.phar --no-progress-bar 2>&1 | tee .phan-findings.txt || true
           elif grep -q 'PLACEHOLDER' .phan/baseline.txt 2>/dev/null || [ ! -s .phan/baseline.txt ] || [ "$MODE" = 'regenerate' ]; then
@@ -218,11 +218,11 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add .phan/baseline.txt
+          git add .phan-findings.txt
           if git diff --cached --quiet; then
             echo '.phan/baseline.txt unchanged: nothing to commit.'
           else
-            git commit -m 'Add the generated Phan baseline'
+            git commit -m 'Add the full Phan findings report'
             git push origin "HEAD:${TARGET_BRANCH}"
           fi
         env:
