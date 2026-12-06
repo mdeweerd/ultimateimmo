@@ -830,6 +830,29 @@ if [ -n "${crawlseed}" ]; then
 		done
 	fi
 
+	# The target filter of the property list keeps its ImmoTarget keys:
+	# a value already translated once (Location) travels a second time
+	# through the translator and the French agenda dictionary of the
+	# core turns it into Lieu (the maintenance chat of the 2026-12-06).
+	# The label of the rent option must read the module translation of
+	# the instance, never the Lieu of the double translation; a PHPUnit
+	# guards the keys of the field themselves.
+	seededcard 'property list' "/custom/ultimateimmo/property/immoproperty_list.php"
+	propertylistfile="${tmp}/seeded-_custom_ultimateimmo_property_immoproperty_list.php.html"
+	if [ -f "${propertylistfile}" ]; then
+		targetchunk=$(sed -n '/name="search_target"/,/<\/select>/p' "${propertylistfile}")
+		targetlabel=$(printf '%s' "${targetchunk}" | sed -n 's/.*<option value="1">\([^<]*\)<\/option>.*/\1/p' | head -1)
+		if [ -z "${targetlabel}" ]; then
+			echo "ERROR: the target filter of the property list prints no labeled rent option"
+			failed=1
+		elif [ "${targetlabel}" = "Lieu" ] || [ "${targetlabel}" = "ImmoTargetRent" ]; then
+			echo "ERROR: the target filter of the property list prints ${targetlabel} instead of the translated ImmoTargetRent label"
+			failed=1
+		elif [ "${targetlabel}" != "Location" ] && [ "${targetlabel}" != "Rent" ]; then
+			echo "ERROR: the target filter of the property list prints ${targetlabel}, an unexpected label for the ImmoTargetRent option"
+			failed=1
+		fi
+	fi
 	# The Quittance button of the receipt card builds the PDF the
 	# way a user reads it (the maintenance chat of the 2026-12-05:
 	# the generation of a document never ran in the smoke, its

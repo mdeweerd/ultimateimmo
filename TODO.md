@@ -1272,16 +1272,13 @@ Warning/Deprecated/Notice now failures):
     choices its user saved on an older head).
 
 82. The Target filter of the property list reads its options right:
-    the filter labelled Cible lists the rent, sale and other options
-    of the target field, and the reporting instance reads Lieu where
-    the module lang reads Location; the French main lang of the core
-    holds no Location key but its agenda lang reads Location=Lieu, so
-    an option label that travels a second time through the
-    translator (a value translated once into Location, then
-    translated again as a key) turns into Lieu; the options keep
-    their ImmoTarget keys rendered through a single translation, and
-    the crawl asserts the option label of the filter on the seeded
-    walk.
+    the options keep their ImmoTarget keys rendered through a single
+    translation, a PHPUnit guards the keys of the field themselves,
+    and the crawl asserts the option label of the filter on the
+    seeded walk (the reporting instance read Lieu where the module
+    lang reads Location: the French agenda lang of the core holds
+    Location=Lieu, so an option label that traveled a second time
+    through the translator turned into Lieu).
 
 83. The walk builds the documents of a lease with data: the quittance
     of the seeded receipt travels its builddoc generation, but the

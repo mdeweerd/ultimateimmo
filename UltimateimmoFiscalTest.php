@@ -3831,6 +3831,29 @@ final class UltimateimmoFiscalTest extends TestCase
 	}
 
 	/**
+	 * Step 82 (TODO.md): the target filter of the property list keeps
+	 * the module keys of its arrayofkeyval, its labels travel a
+	 * single translation and never a second one through the core.
+	 *
+	 * @return void
+	 */
+	public function testPropertyTargetFilterKeepsItsModuleKeys()
+	{
+		global $db;
+
+		dol_include_once('/ultimateimmo/class/immoproperty.class.php');
+
+		$property = new ImmoProperty($db);
+
+		$this->assertArrayHasKey('target', $property->fields, 'The property fields must carry the column target');
+		$this->assertSame(
+			array('1' => 'ImmoTargetRent', '2' => 'ImmoTargetSale', '3' => 'ImmoTargetOther'),
+			$property->fields['target']['arrayofkeyval'],
+			'The target filter must keep its ImmoTarget module keys: an already translated label travels a second time through the translator and turns into Lieu'
+		);
+	}
+
+	/**
 	 * Step 47 (PLAN.md): the owner creates and links its thirdparty
 	 * from its own record. The societe reads the name and the
 	 * contact columns of the owner, the free-text societe column
