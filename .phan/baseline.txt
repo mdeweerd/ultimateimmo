@@ -154,7 +154,6 @@ return [
             'PhanTypeMismatchArgument' => ['\\pdf_bail_vide::_pagehead', '\\pdf_bail_vide::_tableau', '\\pdf_bail_vide::write_file'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\pdf_bail_vide::write_file'],
             'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_bail_vide::_tableau'],
-            'PhanUndeclaredProperty' => ['\\pdf_bail_vide::write_file']
         ],
         'core/modules/ultimateimmo/doc/pdf_etatpaiement.modules.php' => [
             'PhanTypeInvalidLeftOperandOfAdd' => ['\\pdf_etatpaiement::_tableau'],
@@ -204,16 +203,12 @@ return [
         'cost_type/immocost_type_list.php' => [
             'PhanTypePossiblyInvalidDimOffset' => ['cost_type/immocost_type_list.php'],
         ],
-        'dashboard.php' => [
-            'PhanUndeclaredProperty' => ['\\UltimateImmoGetBoxesArea']
-        ],
         'indice/immoindice_list.php' => [
             'PhanTypeMismatchArgument' => ['indice/immoindice_list.php'],
             'PhanTypeMismatchArgumentProbablyReal' => ['indice/immoindice_list.php']
         ],
         'lib/ultimateimmo.lib.php' => [
             'PhanTypeMismatchArgument' => ['\\pdf_ultimate_pagefoot'],
-            'PhanUndeclaredProperty' => ['\\pdf_ultimate_pagefoot']
         ],
         'owner/immoowner_agenda.php' => [
             'PhanDeprecatedProperty' => ['owner/immoowner_agenda.php'],

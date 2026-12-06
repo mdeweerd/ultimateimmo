@@ -38,6 +38,16 @@ class UltimateImmoModeleBoxes
     public $max = 5;
 
     /**
+     * @var array Box header of the last showBox call
+     */
+    public $info_box_head = array();
+
+    /**
+     * @var array Box contents of the last showBox call
+     */
+    public $info_box_contents = array();
+
+    /**
      * @var bool|int Condition to have widget enabled
      */
     public $enabled=1;

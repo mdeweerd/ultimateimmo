@@ -1473,6 +1473,10 @@ Warning/Deprecated/Notice now failures):
     thirdparty default_lang, fk_account, date_creation) and drop
     the dead clone url parameters
 
+102. Declare the fields the module reads (property unit numbers,
+    box head and contents) and use the pdf page dimensions in the
+    pagefoot
+
 103. Teach SqlInjectionPlugin the array propagation of the raw
     filters (the c3138389 pattern), keep it Phan 5 compatible and
     document its rules for LLM consumption

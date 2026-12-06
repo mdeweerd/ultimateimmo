@@ -202,6 +202,12 @@ class ImmoProperty extends CommonObject
 	 */
 	public $fk_soc;
 
+	public $garage_num;
+
+	public $parkingspot_num;
+
+	public $cellar_num;
+
 	public $note_public;
 
 	public $note_private;
