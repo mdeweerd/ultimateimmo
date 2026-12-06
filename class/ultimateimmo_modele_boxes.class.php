@@ -38,12 +38,12 @@ class UltimateImmoModeleBoxes
     public $max = 5;
 
     /**
-     * @var array Box header of the last showBox call
+     * @var array<int|string, mixed> Box header of the last showBox call
      */
     public $info_box_head = array();
 
     /**
-     * @var array Box contents of the last showBox call
+     * @var array<int|string, mixed> Box contents of the last showBox call
      */
     public $info_box_contents = array();
 
