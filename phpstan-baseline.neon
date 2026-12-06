@@ -49,54 +49,6 @@ parameters:
 			path: class/actions_ultimateimmo.class.php
 
 		-
-			message: '#^Property ImmoLoan\:\:\$annual_rate \(float\|null\) does not accept string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: class/fiscal/immodemofiscal.class.php
-
-		-
-			message: '#^Property ImmoLoan\:\:\$capital \(float\) does not accept string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: class/fiscal/immodemofiscal.class.php
-
-		-
-			message: '#^Property ImmoLoan\:\:\$insurance_rate \(float\|null\) does not accept string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: class/fiscal/immodemofiscal.class.php
-
-		-
-			message: '#^Property ImmoPropertyAmort\:\:\$land_share \(float\|null\) does not accept string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: class/fiscal/immodemofiscal.class.php
-
-		-
-			message: '#^Property ImmoPropertyAmort\:\:\$price_acquisition \(float\) does not accept string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: class/fiscal/immodemofiscal.class.php
-
-		-
-			message: '#^PHPDoc type string of property ImmoAssociate\:\:\$date_creation is not covariant with PHPDoc type ''''\|int\|null of overridden property CommonObject\:\:\$date_creation\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: class/immoassociate.class.php
-
-		-
-			message: '#^PHPDoc type string of property ImmoAssociate\:\:\$tms is not covariant with PHPDoc type int of overridden property CommonObject\:\:\$tms\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: class/immoassociate.class.php
-
-		-
-			message: '#^Property ImmoAssociate\:\:\$date_creation \(string\) does not accept int\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: class/immoassociate.class.php
-
-		-
 			message: '#^Property ImmoAssociate\:\:\$tantiemes_usu \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1

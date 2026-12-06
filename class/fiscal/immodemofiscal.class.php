@@ -1197,8 +1197,8 @@ class ImmoDemoFiscal
 		$amort->label = 'ULTIMATEIMMO-DEMO ' . $label;
 		$amort->fk_property = $propertyid;
 		$amort->fk_owner = $ownerid;
-		$amort->price_acquisition = $price;
-		$amort->land_share = $landshare;
+		$amort->price_acquisition = (float) $price;
+		$amort->land_share = (float) $landshare;
 		$amort->duration_years = $duration;
 		$amort->date_start = dol_mktime(12, 0, 0, $date[1], $date[2], $date[0]);
 		$amort->double_count_guard = $guard;
@@ -1237,9 +1237,9 @@ class ImmoDemoFiscal
 		$loan->label = 'ULTIMATEIMMO-DEMO ' . $label;
 		$loan->fk_property = $propertyid;
 		$loan->fk_owner = $ownerid;
-		$loan->capital = $capital;
-		$loan->annual_rate = $annualrate;
-		$loan->insurance_rate = $insurancerate;
+		$loan->capital = (float) $capital;
+		$loan->annual_rate = (float) $annualrate;
+		$loan->insurance_rate = (float) $insurancerate;
 		$loan->duration_months = $durationmonths;
 		$loan->date_start = dol_mktime(12, 0, 0, $date[1], $date[2], $date[0]);
 		$loan->status = 1;
