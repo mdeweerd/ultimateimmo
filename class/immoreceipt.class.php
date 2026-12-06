@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: dfb58c6caf0fa24a80fc707c6c632d2e473c844b)<?php
+<?php
 /* Copyright (C) 2017  Laurent Destailleur <eldy@users.sourceforge.net>
  * Copyright (C) 2018-2021 Philippe GRAND  <philippe.grand@atoo-net.com>
  * Copyright (C) 2026 MDW <mdeweerd@users.noreply.github.com>

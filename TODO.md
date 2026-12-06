@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: fabe9037b22042ebfc2f126af81c1ab5945fe4f2)# TODO - current steps only (the rest lives in the git history).
+# TODO - current steps only (the rest lives in the git history).
 
 ## CI - initialization (lint / static analysis / test + per-page smoke)
 

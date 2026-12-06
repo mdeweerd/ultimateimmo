@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: d81b14cdef536b85e19894f44d61ce40339e7cee)# SPECIFICATION.md - ultimateimmo, mdeweerd fork
+# SPECIFICATION.md - ultimateimmo, mdeweerd fork
 
 Living document: every change to the `mdeweerd` branch (pick from
 upstream, feature added or fixed by us, CI change, defect discovery)
