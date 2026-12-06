@@ -463,8 +463,8 @@ class ImmoRenter extends CommonObject
 
 		// Reset some properties
 		$object->id = 0;
-		$object->fk_user_creat = null;
-		$object->import_key = null;
+		$object->fk_user_creat = 0;
+		$object->import_key = '';
 
 		// Clear fields
 		$object->ref = empty($this->fields['ref']['default']) ? "copy_of_" . $object->ref : $this->fields['ref']['default'];
