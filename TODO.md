@@ -1274,8 +1274,9 @@ Warning/Deprecated/Notice now failures):
 82. The Target filter of the property list reads its options right:
     the options keep their ImmoTarget keys rendered through a single
     translation, a PHPUnit guards the keys of the field themselves,
-    and the crawl asserts the option label of the filter on the
-    seeded walk (the reporting instance read Lieu where the module
+    and the crawl checks the target column the way the column
+    selector does, then asserts the option label of the filter on
+    the reopened list (the reporting instance read Lieu where the module
     lang reads Location: the French agenda lang of the core holds
     Location=Lieu, so an option label that traveled a second time
     through the translator turned into Lieu).

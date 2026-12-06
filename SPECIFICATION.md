@@ -4798,6 +4798,7 @@ Update history:
   module keys (task of the maintenance chat of the 2026-12-06): the
   labels of the rent, sale and other options travel a single
   translation, a PHPUnit asserts the ImmoTarget keys of the field
-  and the crawl asserts the option label of the filter on the
-  seeded walk, never the Lieu a double translation through the core
-  agenda dictionary printed (TODO.md case 82).
+  and the crawl checks the target column the way the column selector
+  does, then asserts the option label of the filter on the reopened
+  list, never the Lieu a double translation through the core agenda
+  dictionary printed (TODO.md case 82).
