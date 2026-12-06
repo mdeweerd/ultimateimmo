@@ -673,6 +673,16 @@ if [ -n "${crawlseed}" ]; then
 		echo "ERROR: the crawl found no declarations page with its owner preselected from the fk_owner parameter"
 		failed=1
 	fi
+	# No preview link of the module may start its file parameter
+	# with an encoded slash: the core builds that parameter from
+	# the subdirectory a card passes to its documents area, and a
+	# leading slash in the subdirectory shows in the anchor (the
+	# maintenance chat of the 2026-12-06).
+	if grep -rqF -- 'attachment=0&amp;file=%2F' "${crawldir}"; then
+		echo "ERROR: the crawl found a preview link whose file parameter starts with an encoded slash"
+		failed=1
+	fi
+
 	if [ "${crawlopened}" -lt 8 ]; then
 		echo "ERROR: the button crawl opened only ${crawlopened} page(s) of the module, the walk expects the cards and the exports of the seeded record"
 		failed=1
@@ -835,6 +845,17 @@ if [ -n "${crawlseed}" ]; then
 		if dict_request "${tmp}/builddoc-receipt.html" "the quittance build of the seeded receipt" "${builddocurl}" -b "${crawljar}" -c "${crawljar}"; then
 			if ! grep -qF -- 'UITESTBUTTON-RECEIPT.pdf' "${tmp}/builddoc-receipt.html"; then
 				echo "ERROR: the answer of the quittance build lists no UITESTBUTTON-RECEIPT.pdf, the generation wrote no file"
+				failed=1
+			fi
+			# The generated file travels with the standard preview link
+			# of the core: the pictopreview anchor of document.php, its
+			# file parameter relative to the module root (the
+			# maintenance chat of the 2026-12-06).
+			if ! grep -qF -- 'pictopreview documentpreview' "${tmp}/builddoc-receipt.html"; then
+				echo "ERROR: the documents area of the receipt card carries no standard preview link of its generated file"
+				failed=1
+			elif grep -qF -- 'attachment=0&amp;file=%2F' "${tmp}/builddoc-receipt.html"; then
+				echo "ERROR: a preview link of the documents area starts its file parameter with an encoded slash"
 				failed=1
 			fi
 		fi

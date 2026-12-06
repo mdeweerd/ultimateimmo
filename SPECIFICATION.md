@@ -4704,3 +4704,16 @@ Update history:
   datev, four columns its query never selects; info() reads
   fk_user_creat and fk_user_modif and fills user_creation and
   user_modification now.
+
+- 2026-12-06: the documents areas of the rent, property, renter
+  and cost cards carry the standard preview links (task of the
+  maintenance chat of the 2026-12-06): the four cards passed
+  their subdirectory to showdocuments with a leading slash, so
+  the preview and download anchors of their files read a file
+  parameter starting with an encoded slash, a form the core
+  never builds; the subdirectories lost their leading slash and
+  the upload dirs read the entity of the record or the entity
+  of the configuration, the quittance build of the walk
+  requires the standard anchor of its generated file, and the
+  crawl refuses any preview link whose file parameter starts
+  with an encoded slash (TODO.md case 80).
