@@ -706,6 +706,9 @@ if [ -n "${crawlseed}" ]; then
 	# The seeded renter carries no thirdparty: the agenda family
 	# (case 7 of TODO.md) gets its first covered page.
 	seededcard 'renter agenda' "/custom/ultimateimmo/renter/immorenter_agenda.php?id=${crawlrenter}"
+	# The note of the seeded renter reads its upload dir and its
+	# banner the way its agenda does.
+	seededcard 'renter note' "/custom/ultimateimmo/renter/immorenter_note.php?id=${crawlrenter}"
 	seededcard 'lease card' "/custom/ultimateimmo/rent/immorent_card.php?id=${crawlrent}"
 	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
 	# The standalone receipt of the seed carries no renter and no

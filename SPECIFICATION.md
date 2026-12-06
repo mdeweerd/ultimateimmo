@@ -4672,3 +4672,15 @@ Update history:
   the id of its standalone receipt, the walk opens its card, and
   TODO.md carries the menu parents warnings the Dolibarr 25
   beta log reports (case 77, not fixed yet).
+
+- 2026-12-06: the renter note reads its record without warnings
+  (task of the maintenance chat of the 2026-12-06): the note page
+  addressed the multidir_output array with the entity of the
+  record, a property the fetch of ImmoRenter never sets, and read
+  the id of a null thirdparty in its banner, so the note of the
+  demo renter answered two warnings; the upload dir reads the
+  entity of the record or the entity of the configuration, the
+  banner guards its thirdparty, and the walk opens the note of
+  the seeded renter; the note pages of the rent, the receipt and
+  the payment carry the same latent patterns and stay to fix
+  (TODO.md case 78).
