@@ -720,6 +720,13 @@ if [ -n "${crawlseed}" ]; then
 	# banner the way its agenda does.
 	seededcard 'renter note' "/custom/ultimateimmo/renter/immorenter_note.php?id=${crawlrenter}"
 	seededcard 'lease card' "/custom/ultimateimmo/rent/immorent_card.php?id=${crawlrent}"
+	# The documents, the note and the agenda of the seeded lease read
+	# their upload dir on the entity of the record (the fetch of
+	# ImmoRent never fills its entity) and their timeline the info of
+	# the record (TODO.md case 93).
+	seededcard 'lease documents' "/custom/ultimateimmo/rent/immorent_document.php?id=${crawlrent}"
+	seededcard 'lease note' "/custom/ultimateimmo/rent/immorent_note.php?id=${crawlrent}"
+	seededcard 'lease agenda' "/custom/ultimateimmo/rent/immorent_agenda.php?id=${crawlrent}"
 	seededcard 'receipt card' "/custom/ultimateimmo/receipt/immoreceipt_card.php?id=${crawlreceipt}"
 	# The standalone receipt of the seed carries no renter and no
 	# rent: its card reads the fetch of a receipt without its links.

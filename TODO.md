@@ -1220,8 +1220,8 @@ Warning/Deprecated/Notice now failures):
     reads the entity of the record or the entity of the
     configuration now, the banner guards its thirdparty, and the
     walk opens the note of the seeded renter (a renter without
-    thirdparty). The note pages of the rent and the payment carry
-    the same latent entity key pattern and stay to fix (the
+    thirdparty). The note page of the payment carries
+    the same latent entity key pattern and stays to fix (the
     receipt pages: case 79).
 
 79. The receipt documents, note and agenda pages: the three pages
@@ -1260,8 +1260,8 @@ Warning/Deprecated/Notice now failures):
     whose file parameter starts with an encoded slash. The
     disabled document areas of the owner, building, indice, cost
     detail, owner type and lease location cards keep their
-    commented forms, and the note pages of the rent and the
-    payment stay to fix (case 78).
+    commented forms, and the note page of the payment stays to fix
+    (case 78).
 
 81. The lists of the owners and the properties hide their country and
     thirdparty columns at first use: the fields of ImmoOwner read
@@ -1379,6 +1379,22 @@ Warning/Deprecated/Notice now failures):
     numbers the property record already carries) read on the
     property card, so the contract references a record holding
     everything it prints.
+
+93. The rent documents, note and agenda pages: the three pages carry
+    the latent patterns the receipt family already fixed (the
+    upload dir line of the note and the agenda addressed the
+    multidir_output array with the entity of the record, a property
+    the fetch of ImmoRent never sets, the document banner printed
+    its societe link without its fetch, and the agenda timeline
+    called the broken ImmoRent::info(), which read fk_user_valid,
+    fk_user_cloture and datev, three columns its query never
+    selects). The upload dirs read the entity of the record or the
+    entity of the configuration (the document page already carried
+    its pattern), the banner guards its societe the way the renter
+    documents page does, info() reads fk_user_creat and
+    fk_user_modif and fills user_creation and user_modification
+    now, and the walk opens the documents, the note and the agenda
+    of the seeded lease.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
