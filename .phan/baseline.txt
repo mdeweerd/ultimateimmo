@@ -210,7 +210,7 @@ return [
             'PhanRedefineClass' => ['core/modules/ultimateimmo/doc/pdf_bail_vide.modules.php'],
             'PhanTypeInvalidLeftOperandOfAdd' => ['\\pdf_bail_vide::_tableau'],
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['\\pdf_bail_vide::_tableau'],
-            'PhanTypeMismatchArgument' => ['\\pdf_bail_vide::_pagefoot', '\\pdf_bail_vide::_pagehead', '\\pdf_bail_vide::_tableau', '\\pdf_bail_vide::write_file'],
+            'PhanTypeMismatchArgument' => ['\\pdf_bail_vide::_pagehead', '\\pdf_bail_vide::_tableau', '\\pdf_bail_vide::write_file'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\pdf_bail_vide::write_file'],
             'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_bail_vide::_tableau'],
             'PhanUndeclaredProperty' => ['\\pdf_bail_vide::write_file']
@@ -218,12 +218,12 @@ return [
         'core/modules/ultimateimmo/doc/pdf_etatpaiement.modules.php' => [
             'PhanTypeInvalidLeftOperandOfAdd' => ['\\pdf_etatpaiement::_tableau'],
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['\\pdf_etatpaiement::_tableau'],
-            'PhanTypeMismatchArgument' => ['\\pdf_etatpaiement::_pagefoot', '\\pdf_etatpaiement::_pagehead', '\\pdf_etatpaiement::_tableau', '\\pdf_etatpaiement::write_file'],
+            'PhanTypeMismatchArgument' => ['\\pdf_etatpaiement::_pagehead', '\\pdf_etatpaiement::_tableau', '\\pdf_etatpaiement::write_file'],
             'PhanTypePossiblyInvalidDimOffset' => ['\\pdf_etatpaiement::_tableau']
         ],
         'core/modules/ultimateimmo/doc/pdf_quittance.modules.php' => [
             'PhanRedefineClass' => ['core/modules/ultimateimmo/doc/pdf_quittance.modules.php'],
-            'PhanTypeMismatchArgument' => ['\\pdf_quittance::_pagefoot', '\\pdf_quittance::_pagehead', '\\pdf_quittance::write_file']
+            'PhanTypeMismatchArgument' => ['\\pdf_quittance::_pagehead', '\\pdf_quittance::write_file']
         ],
         'core/modules/ultimateimmo/pdf/pdf_bail_vide.modules.php' => [
             'PhanRedefineClass' => ['core/modules/ultimateimmo/pdf/pdf_bail_vide.modules.php'],
