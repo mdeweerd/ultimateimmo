@@ -830,6 +830,48 @@ if [ -n "${crawlseed}" ]; then
 		done
 	fi
 
+	# The target filter of the property list keeps its ImmoTarget keys:
+	# a value already translated once (Location) travels a second time
+	# through the translator and the French agenda dictionary of the
+	# core turns it into Lieu (the maintenance chat of the 2026-12-06).
+	# The filter row prints its selects for the checked columns only,
+	# so the walk first checks the target column the way the column
+	# selector does (its saved selection), then reopens the list and
+	# reads the label of the rent option: the module translation of
+	# the instance, never the Lieu of the double translation; a
+	# PHPUnit guards the keys of the field themselves.
+	seededcard 'property list' "/custom/ultimateimmo/property/immoproperty_list.php"
+	propertylistfile="${tmp}/seeded-_custom_ultimateimmo_property_immoproperty_list.php.html"
+	if [ -f "${propertylistfile}" ]; then
+		propertytoken=$(grep -o 'name="token" value="[^"]*"' "${propertylistfile}" | head -1 | sed -e 's/.*value="//' -e 's/"$//')
+		if [ -z "${propertytoken}" ]; then
+			echo "ERROR: the property list carries no token for its column selection"
+			failed=1
+		else
+			dict_request "${tmp}/property-columns.html" "the column selection of the property list" "/custom/ultimateimmo/property/immoproperty_list.php" -b "${crawljar}" -c "${crawljar}" \
+				--data-urlencode "token=${propertytoken}" \
+				--data-urlencode "formfilteraction=listafterchangingselectedfields" \
+				--data-urlencode "selectedfields=t.ref,t.label,t.fk_owner,t.address,t.zip,t.town,t.status,t.target"
+			if [ ! -f "${tmp}/property-columns.html" ] || grep -qi 'refused by CSRF protection' "${tmp}/property-columns.html"; then
+				echo "ERROR: the column selection of the property list refused the target column"
+				failed=1
+			else
+				dict_request "${tmp}/property-list-target.html" "the property list with its target column" "/custom/ultimateimmo/property/immoproperty_list.php" -b "${crawljar}" -c "${crawljar}"
+				targetchunk=$(sed -n '/name="search_target"/,/<\/select>/p' "${tmp}/property-list-target.html")
+				targetlabel=$(printf '%s' "${targetchunk}" | sed -n 's/.*<option value="1">\([^<]*\)<\/option>.*/\1/p' | head -1)
+				if [ -z "${targetlabel}" ]; then
+					echo "ERROR: the target filter of the property list prints no labeled rent option"
+					failed=1
+				elif [ "${targetlabel}" = "Lieu" ] || [ "${targetlabel}" = "ImmoTargetRent" ]; then
+					echo "ERROR: the target filter of the property list prints ${targetlabel} instead of the translated ImmoTargetRent label"
+					failed=1
+				elif [ "${targetlabel}" != "Location" ] && [ "${targetlabel}" != "Rent" ]; then
+					echo "ERROR: the target filter of the property list prints ${targetlabel}, an unexpected label for the ImmoTargetRent option"
+					failed=1
+				fi
+			fi
+		fi
+	fi
 	# The Quittance button of the receipt card builds the PDF the
 	# way a user reads it (the maintenance chat of the 2026-12-05:
 	# the generation of a document never ran in the smoke, its

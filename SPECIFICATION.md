@@ -4793,3 +4793,12 @@ Update history:
   selectable but hidden by default and a PHPUnit asserts them, the
   reporting user resets its saved column selection to see the new
   defaults (TODO.md case 81).
+
+- 2026-12-06: the target filter of the property list keeps its
+  module keys (task of the maintenance chat of the 2026-12-06): the
+  labels of the rent, sale and other options travel a single
+  translation, a PHPUnit asserts the ImmoTarget keys of the field
+  and the crawl checks the target column the way the column selector
+  does, then asserts the option label of the filter on the reopened
+  list, never the Lieu a double translation through the core agenda
+  dictionary printed (TODO.md case 82).
