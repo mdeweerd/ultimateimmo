@@ -1211,6 +1211,19 @@ Warning/Deprecated/Notice now failures):
     pollute the log. Not fixed yet: the parents must be declared
     before their children, or the entries rewritten.
 
+78. `renter/immorenter_note.php`: the note page of a renter carried
+    the two warnings the agenda round already fixed on its agenda
+    (the upload dir line addressed the multidir_output array with
+    the entity of the record, a property the fetch of ImmoRenter
+    never sets, and the banner read the id of a null thirdparty),
+    so the note of the demo renter answered both. The upload dir
+    reads the entity of the record or the entity of the
+    configuration now, the banner guards its thirdparty, and the
+    walk opens the note of the seeded renter (a renter without
+    thirdparty). The note pages of the rent, the receipt and the
+    payment carry the same latent patterns (the receipt note both
+    of them) and stay to fix.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
