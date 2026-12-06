@@ -104,3 +104,9 @@ parameters:
 		# (fk_parent, positionfull) that even core descriptors do not
 		# provide. The core baselines this report, this mirrors it.
 		- '#^Property DolibarrModules::\$menu \(#'
+		# The deprecated CommonObject::$civility_id phpdoc says the
+		# civility code (a string); the module records store the rowid of
+		# c_civility (an int) and their classes redeclare the field with
+		# that real type, so the phpdoc covariance report of the
+		# redeclaration mirrors the core quirk.
+		- '#^PHPDoc type int of property Immo(Renter|Owner)::\$civility_id is not covariant with PHPDoc type string of overridden property CommonObject::\$civility_id\.$#'
