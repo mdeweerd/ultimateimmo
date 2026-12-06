@@ -4771,3 +4771,17 @@ Update history:
   fk_user_modif and fills user_creation and user_modification, and
   the walk opens the documents, the note and the agenda of the
   seeded lease (TODO.md case 93).
+
+- 2026-12-06: the deposit dialog of the diagnostics page posts its
+  type selection and the lessor section lists the Carrez superficies
+  (task of the maintenance chat of the 2026-12-06): the toggle
+  button of a dialog row only colored its row, no active field ever
+  traveled with the form and every deposit answered the Type
+  required error of the handler; every row now prints its hidden
+  active field and the toggle keeps it in sync with the selected
+  state of the row, the lessor section lists the Carrez superficies
+  line (unlimited validity, the seller section already carried it),
+  and the walk opens the diagnostics page of the seeded property,
+  asserts the Carrez line and the hidden fields, then posts a
+  deposit of one file under the DPE and the CREP and requires both
+  occurrence rows on the answer (TODO.md case 94).

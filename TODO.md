@@ -1396,6 +1396,20 @@ Warning/Deprecated/Notice now failures):
     now, and the walk opens the documents, the note and the agenda
     of the seeded lease.
 
+94. The deposit dialog of the diagnostics page never posted its
+    type selection: the toggle button of a dialog row only colored
+    its row and renamed its button, no active field ever traveled
+    with the form, so every deposit answered the Type required
+    error of the handler (the reported upload of one file under
+    the DPE and the CREP). Every row now prints its hidden active
+    field and the toggle keeps it in sync, the lessor section
+    lists the Carrez superficies line the reported dialog missed
+    (the seller section already carried it), and the walk opens
+    the diagnostics page of the seeded property, asserts the
+    Carrez line and the hidden fields of the lessor dialog, then
+    posts a deposit of one file under the DPE and the CREP and
+    requires both occurrence rows on the answer.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
