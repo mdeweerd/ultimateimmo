@@ -4845,3 +4845,17 @@ Update history:
   and the dates unchanged, and the PhanTypeObjectUnsetDeclaredProperty
   family leaving the phan baseline with its eighteen class entries
   (TODO.md case 97).
+- 2026-12-06: the API object cleaners no longer unset the declared
+  rowid and canvas fields of the records they answer (task of the
+  maintenance chat of the 2026-12-06): the reset writes the neutral
+  value of the declared type, 0 for the integer rowid and the empty
+  string for the canvas (TODO.md case 97).
+- 2026-12-06: the owner entity and civility id carry their real types
+  (task of the maintenance chat of the 2026-12-06): the upload
+  directory of the owner card reads the entity with empty() and falls
+  back to 1, the civility id of an owner declares an int and the
+  fiscal demo writes its civility ids as integers (TODO.md case 98).
+- 2026-12-06: the renter bilan script loads without its UTF-8 BOM
+  (task of the maintenance chat of the 2026-12-06): the leading byte
+  order mark of renter/immorenter_bilan.php is dropped and its
+  whitespace.bom baseline row removed (TODO.md case 99).

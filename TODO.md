@@ -1446,6 +1446,24 @@ Warning/Deprecated/Notice now failures):
     the PhanTypeObjectUnsetDeclaredProperty family leaves the phan
     baseline.
 
+97. The API object cleaners unset two declared fields (the rowid
+    and the canvas of the record), a PhanTypeObjectUnsetDeclaredProperty
+    family; the intent of the unset was to read back an unset value, so
+    the cleaners now reset rowid to 0 and canvas to the empty string,
+    the neutral values of their declared types.
+
+98. The owner card read the entity of the record with isset()
+    although the declared property is never null (an isset.property
+    phpstan finding) and the civility id of an owner carried no
+    declared type while the code writes integers (an
+    assign.propertyType phpstan finding): the upload directory of the
+    card now reads the entity with empty() and falls back to the
+    entity 1, the civility id declares an int (the rowid of
+    c_civility) and the fiscal demo writes its civility ids as
+    integers.
+99. Drop the UTF-8 BOM of the renter bilan script (the phpstan
+    whitespace.bom finding) and its baseline row.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
