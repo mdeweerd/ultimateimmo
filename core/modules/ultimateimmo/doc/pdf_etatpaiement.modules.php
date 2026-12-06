@@ -291,7 +291,20 @@ class pdf_etatpaiement extends ModelePDFUltimateimmo
 
 			$resql = null;
 
-			if (! empty($object->sqlquerymassgen))
+			// The receipt card generates the payment status of its own
+			// record: the mass generation query narrowed to the current
+			// row feeds the layout below.
+			$sqlquery = $object->sqlquerymassgen;
+			if (empty($sqlquery) && empty($object->specimen) && $object->element == 'immoreceipt')
+			{
+				$sqlquery = "SELECT rec.label as receiptname, loc.lastname as nom, prop.label as local, rec.total_amount as total, rec.partial_payment, rec.balance";
+				$sqlquery .= " FROM " . MAIN_DB_PREFIX . "ultimateimmo_immoreceipt as rec";
+				$sqlquery .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immorenter as loc ON loc.rowid = rec.fk_renter";
+				$sqlquery .= " LEFT JOIN " . MAIN_DB_PREFIX . "ultimateimmo_immoproperty as prop ON prop.rowid = rec.fk_property";
+				$sqlquery .= " WHERE rec.rowid = " . (int) $object->id;
+			}
+
+			if (! empty($sqlquery))
 			{
 				// New page
 				$pdf->AddPage();
@@ -304,7 +317,7 @@ class pdf_etatpaiement extends ModelePDFUltimateimmo
 				$posX = $this->marge_gauche;
 
 				dol_syslog(get_class($this), LOG_DEBUG);
-				$resql = $this->db->query($object->sqlquerymassgen);
+				$resql = $this->db->query($sqlquery);
 				$posY = $curY;
 				$h=10;
 
