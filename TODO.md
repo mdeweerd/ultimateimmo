@@ -1,4 +1,4 @@
-# TODO - current steps only (the rest lives in the git history).
+successfully downloaded text file (SHA: fabe9037b22042ebfc2f126af81c1ab5945fe4f2)# TODO - current steps only (the rest lives in the git history).
 
 ## CI - initialization (lint / static analysis / test + per-page smoke)
 
@@ -1235,6 +1235,14 @@ Warning/Deprecated/Notice now failures):
     the documents, the note and the agenda of the seeded receipt
     (whose row carries no fk_soc), closing the receipt part of
     case 78.
+    The first run of the seeded agenda walk failed on the
+    timeline block of the agenda: ImmoReceipt::info() read
+    fk_user_author, fk_user_valid, fk_user_cloture and datev,
+    four columns its query never selects (the pattern the renter
+    round already fixed in ImmoRenter). info() reads fk_user_creat
+    and fk_user_modif and fills user_creation and
+    user_modification now; ImmoRent::info() carries the same
+    pattern until the rent agenda enters the walk.
 
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the

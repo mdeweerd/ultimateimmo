@@ -1,4 +1,4 @@
-# SPECIFICATION.md - ultimateimmo, mdeweerd fork
+successfully downloaded text file (SHA: d81b14cdef536b85e19894f44d61ce40339e7cee)# SPECIFICATION.md - ultimateimmo, mdeweerd fork
 
 Living document: every change to the `mdeweerd` branch (pick from
 upstream, feature added or fixed by us, CI change, defect discovery)
@@ -4696,3 +4696,11 @@ Update history:
   the entity of the record or the entity of the configuration,
   and the walk opens the documents, the note and the agenda of
   the seeded receipt (TODO.md case 79).
+
+- 2026-12-06: the receipt agenda timeline reads its record without
+  warnings (task of the maintenance chat of the 2026-12-06): the smoke
+  run of the seeded receipt agenda failed on ImmoReceipt::info(),
+  which read fk_user_author, fk_user_valid, fk_user_cloture and
+  datev, four columns its query never selects; info() reads
+  fk_user_creat and fk_user_modif and fills user_creation and
+  user_modification now.
