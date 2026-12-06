@@ -162,6 +162,9 @@ class ImmoRenter extends CommonObject
 
 	public $note_private;
 
+	/**
+	 * @var int Civility ID (rowid of c_civility)
+	 */
 	public $civility_id;
 	public $civility_code;
 	/**
