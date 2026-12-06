@@ -104,12 +104,12 @@ class ImmoAssociate extends CommonObject
 	 */
 	public $tantiemes_usu;
 	/**
-	 * @var string Creation date
+	 * @var ''|int|null Creation date
 	 */
 	public $date_creation;
 
 	/**
-	 * @var string Modification timestamp
+	 * @var int Modification timestamp
 	 */
 	public $tms;
 	/**
