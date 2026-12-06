@@ -4785,3 +4785,11 @@ Update history:
   asserts the Carrez line and the hidden fields, then posts a
   deposit of one file under the DPE and the CREP and requires both
   occurrence rows on the answer (TODO.md case 94).
+
+- 2026-12-06: the owner and the property lists hide their country and
+  thirdparty columns at first use (task of the maintenance chat of
+  the 2026-12-06): the fields fk_soc and country_id of ImmoOwner
+  join the property specs at visible -1, the four column specs stay
+  selectable but hidden by default and a PHPUnit asserts them, the
+  reporting user resets its saved column selection to see the new
+  defaults (TODO.md case 81).
