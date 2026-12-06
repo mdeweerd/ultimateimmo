@@ -4820,3 +4820,15 @@ Update history:
   repairs the missing data entry the way the rebuild does and the
   walk keeps opening the data page from its page list, its answer
   judged like every page (TODO.md case 88).
+- 2026-12-06: the two static analysis baselines shrink with the easy
+  low-risk phan and phpstan families (task of the maintenance chat of
+  the 2026-12-06): the fiscal demo keeps its phpdoc extractable and
+  its array shapes readable, the demo amounts carry their float casts
+  and the associate creation dates match the core phpdoc, the three
+  PDF templates pass the footer show details as an int clamped for the
+  core pdf_pagefoot, the six fetch helpers drop the dead utf8_decode
+  retries, the deprecated core page calls switch to selectDate,
+  load_fiche_titre and dol_get_fiche_head, the dead empty loop of the
+  payment validation goes and the index owner status drops its unused
+  LibStatut arguments, every removal leaving its baseline entry in the
+  same commit (TODO.md case 95).

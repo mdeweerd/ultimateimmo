@@ -99,23 +99,6 @@ if ($action == 'confirm_valide' && $confirm == 'yes' && $usercancreate)
 	{
 		$db->commit();
 
-		$receipts=array();	// TODO Get all id of receipts linked to this payment
-		foreach($receipts as $id)
-		{
-			$rec = new ImmoReceipt($db);
-			$rec->fetch($id);
-
-			$outputlangs = $langs;
-			if (! empty($_REQUEST['lang_id']))
-			{
-				$outputlangs = new Translate("", $conf);
-				$outputlangs->setDefaultLang($_REQUEST['lang_id']);
-			}
-			if (empty($conf->global->MAIN_DISABLE_PDF_AUTOUPDATE)) {
-				$rec->generateDocument($rec->model_pdf, $outputlangs);
-			}
-		}
-
 		header('Location: card.php?id='.$object->id);
 		exit;
 	}

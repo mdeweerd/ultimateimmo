@@ -323,7 +323,7 @@ if ($resql)
 			print '<td>'.$staticowner->getNomUrl(1,32).'</td>';
 			print '<td>'.$statictype->getNomUrl(1,32).'</td>';
 			print '<td>'.dol_print_date($db->jdate($obj->datem),'dayhour').'</td>';
-			print '<td align="right">'.$staticowner->LibStatut($obj->status,($obj->phone_mobile=='yes'?1:0),$db->jdate($obj->date_end_subscription),5).'</td>';
+			print '<td align="right">'.$staticowner->LibStatut($obj->status, 0).'</td>';
 			print '</tr>';
 			$i++;
 		}

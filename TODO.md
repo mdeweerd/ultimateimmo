@@ -1411,6 +1411,24 @@ Warning/Deprecated/Notice now failures):
     posts a deposit of one file under the DPE and the CREP and
     requires both occurrence rows on the answer.
 
+95. The voluminous static analysis families stay guarded by the
+    two baselines until their dedicated rounds: the PhanParamTooMany of
+    the payment list and the receipt card (the guarded calls sit in
+    multi-line argument lists, the analyse findings mode locates them),
+    the PhanTypeObjectUnsetDeclaredProperty of the createFromClone
+    copies, the PhanUndeclaredProperty of the core dynamic properties,
+    the PhanTypeArraySuspiciousNullable of the stats pages, the
+    PhanTypeMismatchArgument and PhanTypeMismatchArgumentProbablyReal
+    of the PDF templates and the API put methods, the
+    PhanTypeMismatchArgumentNullable and the numeric left operand
+    families, the PhanDeprecatedProperty of the societe properties
+    (check each against the Dolibarr 20 property first) and the
+    PhanRedefineClass of the doc and pdf template twins; the
+    maintenance of the 2026-12-06 lifted the extractable annotations,
+    the demo value types, the PDF footer argument, the deprecated core
+    calls, the dead loops and the dropped LibStatut arguments, and the
+    shrunk baselines must not grow back.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

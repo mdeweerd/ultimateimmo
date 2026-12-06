@@ -19,9 +19,8 @@ return [
     // PhanTypeInvalidLeftOperandOfNumericOp : 15+ occurrences
     // PhanTypePossiblyInvalidDimOffset : 15+ occurrences
     // PhanRedefineClass : 4 occurrences
-    // PhanParamTooMany : 3 occurrences
+    // PhanParamTooMany : 2 occurrences
     // PhanTypeInvalidLeftOperandOfAdd : 3 occurrences
-    // PhanEmptyForeach : 1 occurrence
 
     'file_suppressions' => [
         'admin/immopayment.php' => [
@@ -347,8 +346,7 @@ return [
             'PhanTypeMismatchArgumentProbablyReal' => ['receipt/immoreceipt_note.php']
         ],
         'receipt/payment/card.php' => [
-            'PhanDeprecatedProperty' => ['receipt/payment/card.php'],
-            'PhanEmptyForeach' => ['receipt/payment/card.php']
+            'PhanDeprecatedProperty' => ['receipt/payment/card.php']
         ],
         'receipt/payment/paiement.php' => [
             'PhanDeprecatedProperty' => ['receipt/payment/paiement.php'],
@@ -401,7 +399,6 @@ return [
             'PhanTypeArraySuspiciousNullable' => ['result/result2.php']
         ],
         'ultimateimmoindex.php' => [
-            'PhanParamTooMany' => ['ultimateimmoindex.php'],
             'PhanTypeMismatchArgument' => ['ultimateimmoindex.php']
         ],
     ],
