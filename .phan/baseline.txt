@@ -19,7 +19,6 @@ return [
     // PhanTypeInvalidLeftOperandOfNumericOp : 15+ occurrences
     // PhanTypePossiblyInvalidDimOffset : 15+ occurrences
     // PhanDeprecatedFunctionInternal : 6 occurrences
-    // PhanTypeMismatchProperty : 6 occurrences
     // PhanDeprecatedFunction : 5 occurrences
     // PhanRedefineClass : 4 occurrences
     // PhanParamTooMany : 3 occurrences
@@ -46,16 +45,10 @@ return [
             'PhanDeprecatedProperty' => ['\\CommonObjectUltimateImmo::showInputField', '\\CommonObjectUltimateImmo::showOutputField'],
             'PhanUndeclaredProperty' => ['\\CommonObjectUltimateImmo::showOutputField']
         ],
-        'class/fiscal/immodemofiscal.class.php' => [
-            'PhanTypeMismatchProperty' => ['\\ImmoDemoFiscal::createDemoAmort', '\\ImmoDemoFiscal::createDemoLoan']
-        ],
         'class/html.formultimateimmo.class.php' => [
             'PhanTypeMismatchArgument' => ['\\FormUltimateimmo::getJuridique'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\FormUltimateimmo::select_type_property'],
             'PhanUndeclaredProperty' => ['\\FormUltimateimmo::getPropertyTypeLabel']
-        ],
-        'class/immoassociate.class.php' => [
-            'PhanTypeMismatchProperty' => ['\\ImmoAssociate::create']
         ],
         'class/immobuilding.class.php' => [
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoBuilding::validate'],
