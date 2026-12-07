@@ -226,6 +226,7 @@ class ImmoOwner_Type extends CommonObject
 
 		$this->db->begin();
 
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (! $error)
 		{
 			$sql = 'INSERT INTO '.MAIN_DB_PREFIX.$this->table_element;

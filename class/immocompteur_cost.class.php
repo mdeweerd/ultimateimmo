@@ -500,6 +500,7 @@ class ImmoCompteur_Cost extends CommonObject
 		$this->db->begin();
 
 		// Define new ref
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error && (preg_match('/^[\(]?PROV/i', $this->ref) || empty($this->ref))) { // empty should not happened, but when it occurs, the test save life
 			$num = $this->getNextNumRef();
 		} else {
@@ -1002,6 +1003,7 @@ class ImmoCompteur_Cost extends CommonObject
 
 		$modelpath = "core/modules/ultimateimmo/doc/";
 
+		// @phpstan-ignore booleanAnd.leftAlwaysFalse
 		if ($includedocgeneration && !empty($modele)) {
 			$result = $this->commonGenerateDocument($modelpath, $modele, $outputlangs, $hidedetails, $hidedesc, $hideref, $moreparams);
 		}
