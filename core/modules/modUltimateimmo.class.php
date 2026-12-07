@@ -72,10 +72,8 @@ class modUltimateimmo extends DolibarrModules
 		$this->description = "ModuleUltimateimmoDesc";
 		// Used only if file README.md and README-LL.md not found.
 		$this->descriptionlong = "Solution logicielle très puissante pour toutes les agences immobilières et autres professionnels de l'immobilier";
-		$editors = array('ATOO.NET', 'Jeffinfo SARL');
-		$this->editor_name = implode(',', $editors);
-		$editor_url = array('https://www.atoo-net.com', 'https://www.jeffinfo.com/');
-		$this->editor_url = implode(', &nbsp;', $editor_url);
+		$this->editor_name = 'mdeweerd';
+		$this->editor_url = 'https://github.com/mdeweerd/ultimateimmo';
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated' or a version string like 'x.y.z'
 		$this->version = '15.0.0';

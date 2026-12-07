@@ -17,6 +17,15 @@ separate product and does not cover this fork.
 The module requires Dolibarr 20.0 or later and its static analysis
 CI checks it against Dolibarr 24.0.4.
 
+## Credits
+
+The original Ultimateimmo module was published by ATOO.NET and Jeffinfo
+SARL (https://www.atoo-net.com, https://www.jeffinfo.com/). Its current
+maintained version is sold on Dolistore:
+https://www.dolistore.com/product.php?id=2488
+This fork is derived from their work and is neither published nor
+supported by them.
+
 ## Features
 Dolibarr module for rental property management: buildings and units,
 owners, leases, rent receipts and payments, costs and meters, loans,
