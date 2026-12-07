@@ -175,18 +175,6 @@ parameters:
 			path: cost_type/immocost_type_list.php
 
 		-
-			message: '#^Offset ''url_add'' on array\{name\: string, color\: ''\#C19875'', icon\: ''fa\-money\-bill\-alt'', url\: mixed, right\: mixed, lines\: list\<array\{title\: mixed, value\: mixed, url\: non\-falsy\-string\}\>\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: dashboard.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 2
-			path: dashboard.php
-
-		-
 			message: '#^Left side of && is always false\.$#'
 			identifier: booleanAnd.leftAlwaysFalse
 			count: 1
