@@ -101,6 +101,7 @@ include DOL_DOCUMENT_ROOT.'/core/actions_fetchobject.inc.php'; // Must be includ
 // overrode them with 1 was removed.
 $permissiontoread = $user->rights->ultimateimmo->immoindice->read;
 $permissiontoadd = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
+// @phpstan-ignore booleanAnd.rightAlwaysTrue
 $permissiontodelete = $user->rights->ultimateimmo->immoindice->delete || ($permissiontoadd && isset($object->status) && $object->status == $object::STATUS_DRAFT);
 $permissionnote = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_setnotes.inc.php
 $permissiondellink = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_dellink.inc.php
