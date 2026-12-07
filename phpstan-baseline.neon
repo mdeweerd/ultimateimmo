@@ -397,12 +397,6 @@ parameters:
 			path: indice/immoindice_list.php
 
 		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
-			count: 4
-			path: lib/ultimateimmo.lib.php
-
-		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
 			count: 1
