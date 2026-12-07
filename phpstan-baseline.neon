@@ -127,12 +127,6 @@ parameters:
 			path: class/ultimateimmo_modele_boxes.class.php
 
 		-
-			message: '#^Variable \$moreforfilter in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: compteur/stats_by_year.php
-
-		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
 			count: 1
@@ -311,36 +305,6 @@ parameters:
 			identifier: empty.variable
 			count: 1
 			path: indice/immoindice_card.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: indice/immoindice_list.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: indice/immoindice_list.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: indice/immoindice_list.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: owner/immoowner_card.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: owner/immoowner_card.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
