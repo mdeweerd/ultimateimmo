@@ -417,7 +417,7 @@ $topicmail = "SendImmoPaymentRef";
 $modelmail = "immopayment";
 $bank_id = GETPOSTINT('bank_id');
 $objecttmp = new ImmoPayment($db);
-$objecttmp->fetch(0, 0, $bank_id);
+$objecttmp->fetch(0, 0);
 $trackid = 'xxxx' . $object->id;
 include DOL_DOCUMENT_ROOT . '/core/tpl/massactions_pre.tpl.php';
 

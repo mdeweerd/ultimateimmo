@@ -18,7 +18,6 @@ return [
     // PhanTypeInvalidLeftOperandOfNumericOp : 15+ occurrences
     // PhanTypePossiblyInvalidDimOffset : 15+ occurrences
     // PhanRedefineClass : 4 occurrences
-    // PhanParamTooMany : 2 occurrences
     // PhanTypeInvalidLeftOperandOfAdd : 3 occurrences
 
     'file_suppressions' => [
@@ -236,7 +235,6 @@ return [
             'PhanUndeclaredProperty' => ['payment/immopayment_card.php']
         ],
         'payment/immopayment_list.php' => [
-            'PhanParamTooMany' => ['payment/immopayment_list.php'],
             'PhanTypeMismatchArgument' => ['payment/immopayment_list.php']
         ],
         'payment/stats.php' => [
@@ -256,7 +254,6 @@ return [
             'PhanTypeMismatchArgument' => ['receipt/immoreceipt_agenda.php']
         ],
         'receipt/immoreceipt_card.php' => [
-            'PhanParamTooMany' => ['receipt/immoreceipt_card.php'],
             'PhanTypeInvalidLeftOperandOfNumericOp' => ['receipt/immoreceipt_card.php'],
             'PhanTypeMismatchArgument' => ['receipt/immoreceipt_card.php'],
             'PhanTypeMismatchArgumentProbablyReal' => ['receipt/immoreceipt_card.php']
