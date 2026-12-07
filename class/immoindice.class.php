@@ -500,6 +500,7 @@ class ImmoIndice extends CommonObject
 		$this->db->begin();
 
 		// Define new ref
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error && (preg_match('/^[\(]?PROV/i', $this->ref) || empty($this->ref))) { // empty should not happened, but when it occurs, the test save life
 			$num = $this->getNextNumRef();
 		} else {
@@ -698,6 +699,7 @@ class ImmoIndice extends CommonObject
 			if ($save_lastsearch_value == -1 && preg_match('/list\.php/', $_SERVER["PHP_SELF"])) {
 				$add_save_lastsearch_values = 1;
 			}
+			// @phpstan-ignore booleanAnd.leftAlwaysTrue
 			if ($url && $add_save_lastsearch_values) {
 				$url .= '&save_lastsearch_values=1';
 			}
@@ -715,12 +717,14 @@ class ImmoIndice extends CommonObject
 			$linkclose = ($morecss ? ' class="'.$morecss.'"' : '');
 		}
 
+		// @phpstan-ignore empty.variable
 		if ($option == 'nolink' || empty($url)) {
 			$linkstart = '<span';
 		} else {
 			$linkstart = '<a href="'.$url.'"';
 		}
 		$linkstart .= $linkclose.'>';
+		// @phpstan-ignore empty.variable
 		if ($option == 'nolink' || empty($url)) {
 			$linkend = '</span>';
 		} else {
@@ -1003,6 +1007,7 @@ class ImmoIndice extends CommonObject
 
 		$modelpath = "core/modules/ultimateimmo/doc/";
 
+		// @phpstan-ignore booleanAnd.leftAlwaysFalse
 		if ($includedocgeneration && !empty($modele)) {
 			$result = $this->commonGenerateDocument($modelpath, $modele, $outputlangs, $hidedetails, $hidedesc, $hideref, $moreparams);
 		}
