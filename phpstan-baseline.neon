@@ -24,7 +24,6 @@ parameters:
 			count: 1
 			path: building/immobuilding_list.php
 
-
 		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
@@ -49,11 +48,6 @@ parameters:
 			count: 1
 			path: class/immoassociate.class.php
 
-
-
-
-
-
 		-
 			message: '#^Left side of && is always false\.$#'
 			identifier: booleanAnd.leftAlwaysFalse
@@ -63,12 +57,6 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: class/immobuilding.class.php
-
-		-
-			message: '#^Right side of \|\| is always true\.$#'
-			identifier: booleanOr.rightAlwaysTrue
 			count: 1
 			path: class/immobuilding.class.php
 
@@ -84,10 +72,6 @@ parameters:
 			count: 1
 			path: class/immocompteur.class.php
 
-
-
-
-
 		-
 			message: '#^Left side of && is always false\.$#'
 			identifier: booleanAnd.leftAlwaysFalse
@@ -99,10 +83,6 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: class/immocompteur_cost.class.php
-
-
-
-
 
 		-
 			message: '#^Left side of && is always false\.$#'
@@ -147,12 +127,6 @@ parameters:
 			path: class/immopayment.class.php
 
 		-
-			message: '#^Loose comparison using \=\= between class\-string\<\$this\(ImmoPayment\)\> and ''Fournisseur'' will always evaluate to false\.$#'
-			identifier: equal.alwaysFalse
-			count: 2
-			path: class/immopayment.class.php
-
-		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 1
@@ -187,10 +161,6 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 3
 			path: class/immorenter.class.php
-
-
-
-
 
 		-
 			message: '#^Left side of && is always false\.$#'
@@ -240,25 +210,11 @@ parameters:
 			count: 1
 			path: compteur/immocompteur_card.php
 
-
 		-
 			message: '#^Variable \$moreforfilter in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1
 			path: compteur/stats_by_year.php
-
-
-		-
-			message: '#^Loose comparison using \=\= between ''ImmoCompteur'' and ''ImmoCompteur'' will always evaluate to true\.$#'
-			identifier: equal.alwaysTrue
-			count: 1
-			path: core/modules/modUltimateimmo.class.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: core/modules/modUltimateimmo.class.php
 
 		-
 			message: '#^If condition is always false\.$#'
@@ -285,18 +241,6 @@ parameters:
 			path: core/modules/ultimateimmo/doc/pdf_quittance.modules.php
 
 		-
-			message: '#^Method pdf_bail_vide\:\:_tableau\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: core/modules/ultimateimmo/pdf/pdf_bail_vide.modules.php
-
-		-
-			message: '#^Method pdf_quittance\:\:_pagefoot\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: core/modules/ultimateimmo/pdf/pdf_quittance.modules.php
-
-		-
 			message: '#^Loose comparison using \=\= between 1 and 0 will always evaluate to false\.$#'
 			identifier: equal.alwaysFalse
 			count: 1
@@ -314,13 +258,11 @@ parameters:
 			count: 2
 			path: cost/immocost_list.php
 
-
 		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
 			count: 3
 			path: cost/immocost_type_list.php
-
 
 		-
 			message: '#^If condition is always false\.$#'
@@ -370,13 +312,11 @@ parameters:
 			count: 4
 			path: cost_detail/immocost_detail_list.php
 
-
 		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
 			count: 3
 			path: cost_type/immocost_type_list.php
-
 
 		-
 			message: '#^Offset ''url_add'' on array\{name\: string, color\: ''\#C19875'', icon\: ''fa\-money\-bill\-alt'', url\: mixed, right\: mixed, lines\: list\<array\{title\: mixed, value\: mixed, url\: non\-falsy\-string\}\>\} in empty\(\) does not exist\.$#'
@@ -474,7 +414,6 @@ parameters:
 			count: 1
 			path: indice/immoindice_list.php
 
-
 		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
@@ -493,13 +432,11 @@ parameters:
 			count: 1
 			path: owner/immoowner_card.php
 
-
 		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
 			count: 3
 			path: owner_type/immoowner_type_list.php
-
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'
@@ -519,7 +456,6 @@ parameters:
 			count: 1
 			path: payment/immopayment_card.php
 
-
 		-
 			message: '#^Property ImmoProperty\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
@@ -537,7 +473,6 @@ parameters:
 			identifier: empty.variable
 			count: 2
 			path: property/immoproperty_card.php
-
 
 		-
 			message: '#^Variable \$resultDataBilan in empty\(\) always exists and is not falsy\.$#'
@@ -575,13 +510,6 @@ parameters:
 			count: 1
 			path: receipt/immoreceipt_card.php
 
-
-		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
-			count: 1
-			path: receipt/payment/card.php
-
 		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
@@ -600,20 +528,17 @@ parameters:
 			count: 1
 			path: rent/immorent_card.php
 
-
 		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
 			count: 2
 			path: rent/immorent_listx.php
 
-
 		-
 			message: '#^Property ImmoRenter\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
 			path: renter/immorenter_card.php
-
 
 		-
 			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
