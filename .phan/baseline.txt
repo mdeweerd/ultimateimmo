@@ -16,7 +16,6 @@ return [
     // PhanTypeMismatchArgumentNullable : 25+ occurrences
     // PhanTypeInvalidLeftOperandOfNumericOp : 15+ occurrences
     // PhanTypePossiblyInvalidDimOffset : 10+ occurrences
-    // PhanUndeclaredProperty : 4 occurrences
     // PhanTypeInvalidLeftOperandOfAdd : 2 occurrences
 
     'file_suppressions' => [
@@ -40,7 +39,6 @@ return [
         'class/html.formultimateimmo.class.php' => [
             'PhanTypeMismatchArgument' => ['\\FormUltimateimmo::getJuridique'],
             'PhanTypeMismatchArgumentProbablyReal' => ['\\FormUltimateimmo::select_type_property'],
-            'PhanUndeclaredProperty' => ['\\FormUltimateimmo::getPropertyTypeLabel']
         ],
         'class/immobuilding.class.php' => [
             'PhanTypeMismatchArgumentNullable' => ['\\ImmoBuilding::validate']
@@ -216,7 +214,6 @@ return [
             'PhanDeprecatedProperty' => ['payment/immopayment_card.php'],
             'PhanTypeMismatchArgument' => ['payment/immopayment_card.php'],
             'PhanTypeMismatchArgumentNullable' => ['payment/immopayment_card.php'],
-            'PhanUndeclaredProperty' => ['payment/immopayment_card.php']
         ],
         'payment/immopayment_list.php' => [
             'PhanTypeMismatchArgument' => ['payment/immopayment_list.php']

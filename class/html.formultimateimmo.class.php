@@ -38,6 +38,11 @@ class FormUltimateimmo extends Form
 	public $error='';
 
 	/**
+	 * @var string ImmoProperty_Type code whose label getPropertyTypeLabel() prints
+	 */
+	public $type_property_id;
+
+	/**
 	 * Constructor
 	 *
 	 * @param DoliDB $db handler

@@ -326,7 +326,6 @@ if (empty($reshook)) {
 		$date_payment = dol_mktime(12, 0, 0, GETPOSTINT("paymentmonth"), GETPOSTINT("paymentday"), GETPOSTINT("paymentyear"));
 
 		$payment = new ImmoPayment($db);
-		$date_echeance = dol_mktime(12, 0, 0, GETPOSTINT("date_echeancemonth"), GETPOSTINT("date_echeanceday"), GETPOSTINT("date_echeanceyear"));
 
 		$result = $payment->fetch($id);
 
@@ -340,7 +339,6 @@ if (empty($reshook)) {
 		$payment->fk_renter 	= GETPOSTINT("fk_renter");
 		$payment->fk_soc 		= GETPOSTINT("fk_soc");
 		$payment->fk_owner 		= GETPOSTINT("fk_owner");
-		$payment->date_echeance = $date_echeance;
 		$payment->note_public 	= GETPOST("note_public", 'restricthtml');
 		$payment->status 		= GETPOSTINT("status");
 		$payment->date_payment 	= $date_payment;
@@ -1064,7 +1062,6 @@ if ($action == 'update') {
 
 	print '<table class="border" width="100%">';
 
-	print '<input type="hidden" name="fk_contract" size="10" value="' . $receipt->fk_contract . '">';
 	print '<input type="hidden" name="fk_property" size="10" value="' . $receipt->fk_property . '">';
 	print '<input type="hidden" name="fk_renter" size="10" value="' . $receipt->fk_renter . '">';
 	print '<input type="hidden" name="fk_receipt" size="10" value="' . $id . '">';

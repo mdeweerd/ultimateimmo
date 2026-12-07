@@ -313,6 +313,16 @@ class ImmoReceipt extends CommonObject
 	public $status;
 	// END MODULEBUILDER PROPERTIES
 
+	/**
+	 * @var string Name of the local (label join alias, populated on the receipt line objects)
+	 */
+	public $nomlocal;
+
+	/**
+	 * @var string Name of the renter (join alias, populated on the receipt line objects)
+	 */
+	public $nomlocataire;
+
 
 
 	// If this object has a subtable with lines
