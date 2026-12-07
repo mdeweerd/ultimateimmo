@@ -169,6 +169,7 @@ if ($action == 'add_payment') {
 			$payment->num_payment  = GETPOST('num_payment', 'alpha');
 			$payment->note_public  = GETPOST('note_public', 'restricthtml');
 
+			// @phpstan-ignore booleanNot.alwaysTrue
 			if (!$error) {
 				$paymentid = $payment->create($user);
 				if ($paymentid < 0) {

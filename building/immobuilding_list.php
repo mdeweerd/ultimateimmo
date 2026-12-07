@@ -150,6 +150,7 @@ $arrayfields = dol_sort_array($arrayfields, 'position');
 // There is several ways to check permission.
 // Set $enablepermissioncheck to 1 to enable a minimum low level of checks
 $enablepermissioncheck = 0;
+// @phpstan-ignore if.alwaysFalse
 if ($enablepermissioncheck) {
 	$permissiontoread = $user->rights->ultimateimmo->immobuilding->read;
 	$permissiontoadd = $user->rights->ultimateimmo->immobuilding->write;
@@ -167,6 +168,7 @@ if ($user->socid > 0) accessforbidden();
 //$isdraft = (($object->status == $object::STATUS_DRAFT) ? 1 : 0);
 //restrictedArea($user, $object->element, $object->id, $object->table_element, '', 'fk_soc', 'rowid', $isdraft);
 if (empty($conf->ultimateimmo->enabled)) accessforbidden('Moule not enabled');
+// @phpstan-ignore booleanNot.alwaysFalse
 if (!$permissiontoread) accessforbidden();
 
 
@@ -432,6 +434,7 @@ $arrayofmassactions = array(
 	//'builddoc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("PDFMerge"),
 	//'presend'=>img_picto('', 'email', 'class="pictofixedwidth"').$langs->trans("SendByMail"),
 );
+// @phpstan-ignore if.alwaysTrue
 if ($permissiontodelete) {
 	$arrayofmassactions['predelete'] = img_picto('', 'delete', 'class="pictofixedwidth"').$langs->trans("Delete");
 }
