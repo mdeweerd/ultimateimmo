@@ -313,12 +313,10 @@ class ImmoRent extends CommonObject
 		}
 
 		// Translate some data of arrayofkeyval
-		if (is_object($langs)) {
-			foreach ($this->fields as $key => $val) {
-				if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
-					foreach ($val['arrayofkeyval'] as $key2 => $val2) {
-						$this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
-					}
+		foreach ($this->fields as $key => $val) {
+			if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
+				foreach ($val['arrayofkeyval'] as $key2 => $val2) {
+					$this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
 				}
 			}
 		}
@@ -381,7 +379,6 @@ class ImmoRent extends CommonObject
 
 		// Clear fields
 		$object->ref = "copy_of_" . $object->ref;
-		$object->title = $langs->trans("CopyOf") . " " . $object->title;
 		// ...
 
 		// Create clone
@@ -445,6 +442,7 @@ class ImmoRent extends CommonObject
 
 		if ($res) {
 			if ($obj = $this->db->fetch_object($res)) {
+				// @phpstan-ignore if.alwaysTrue
 				if ($obj) {
 					$this->id = $id;
 					$this->set_vars_by_db($obj);

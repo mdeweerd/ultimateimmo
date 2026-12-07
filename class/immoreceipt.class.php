@@ -661,7 +661,7 @@ class ImmoReceipt extends CommonObject
 
 		if (!$error) {
 			// copy internal contacts
-			if ($this->copy_linked_contact($object, 'internal') < 0) {
+			if ($object->copy_linked_contact($this, 'internal') < 0) {
 				$error++;
 			}
 		}
@@ -669,7 +669,7 @@ class ImmoReceipt extends CommonObject
 		if (!$error) {
 			// copy external contacts if same company
 			if (!empty($object->fk_soc) && $this->fk_soc == $object->fk_soc) {
-				if ($this->copy_linked_contact($object, 'external') < 0)
+				if ($object->copy_linked_contact($this, 'external') < 0)
 					$error++;
 			}
 		}
@@ -775,6 +775,7 @@ class ImmoReceipt extends CommonObject
 		$res = $this->db->query($sql);
 		if ($res) {
 			if ($obj = $this->db->fetch_object($res)) {
+				// @phpstan-ignore if.alwaysTrue
 				if ($obj) {
 					$this->id = $id;
 					$this->set_vars_by_db($obj);
@@ -867,17 +868,18 @@ class ImmoReceipt extends CommonObject
 		$sqlwhere = array();
 		if (count($filter) > 0) {
 			foreach ($filter as $key => $value) {
-				if ($key == 't.rowid' || $key=='t.fk_rent') {
-					$sqlwhere[] = $key.'='.$value;
-				} elseif ($key== 'finddate') {
+				$sqlkey = $this->db->sanitize($key);
+				if ($sqlkey == 't.rowid' || $sqlkey=='t.fk_rent') {
+					$sqlwhere[] = $sqlkey.'='.((int) $value);
+				} elseif ($sqlkey== 'finddate') {
 					$sqlwhere[] = 't.date_start>=\''.$this->db->idate($value['dtstart']).'\'';
 					$sqlwhere[] = 't.date_end<=\''.$this->db->idate($value['dtend']).'\'';
-				} elseif (strpos($key, 'date') !== false) {
-					$sqlwhere[] = $key.' = \''.$this->db->idate($value).'\'';
-				} elseif ($key == 'customsql') {
+				} elseif (strpos($sqlkey, 'date') !== false) {
+					$sqlwhere[] = $sqlkey.' = \''.$this->db->idate($value).'\'';
+				} elseif ($sqlkey == 'customsql') {
 					$sqlwhere[] = $value;
 				} else {
-					$sqlwhere[] = $key.' LIKE \'%'.$this->db->escape($value).'%\'';
+					$sqlwhere[] = $sqlkey.' LIKE \'%'.$this->db->escape($value).'%\'';
 				}
 			}
 		}

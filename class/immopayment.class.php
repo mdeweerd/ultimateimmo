@@ -247,12 +247,10 @@ class ImmoPayment extends CommonObject
 		}
 
 		// Translate some data of arrayofkeyval
-		if (is_object($langs)) {
-			foreach ($this->fields as $key => $val) {
-				if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
-					foreach ($val['arrayofkeyval'] as $key2 => $val2) {
-						$this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
-					}
+		foreach ($this->fields as $key => $val) {
+			if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
+				foreach ($val['arrayofkeyval'] as $key2 => $val2) {
+					$this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
 				}
 			}
 		}
@@ -550,7 +548,6 @@ class ImmoPayment extends CommonObject
 
 	    // Clear fields
 	    $object->ref = "copy_of_".$object->ref;
-	    $object->title = $langs->trans("CopyOf")." ".$object->title;
 	    // ...
 
 	    // Create clone
@@ -662,6 +659,7 @@ class ImmoPayment extends CommonObject
 		$res = $this->db->query($sql);
 		if ($res) {
 			if ($obj = $this->db->fetch_object($res)) {
+				// @phpstan-ignore if.alwaysTrue
 				if ($obj) {
 					$this->id = $obj->rowid;
 					$this->set_vars_by_db($obj);
@@ -745,7 +743,7 @@ class ImmoPayment extends CommonObject
 		$sql .= " t.fk_property,";
 		$sql .= " t.fk_renter,";
 		$sql .= " t.amount,";
-		$sql .= " t.comment,";
+		$sql .= " t.note_public, t.fk_mode_reglement,";
 		$sql .= " t.date_payment,";
 		$sql .= " t.fk_owner,";
 		$sql .= " t.fk_receipt";
@@ -760,7 +758,8 @@ class ImmoPayment extends CommonObject
 		$sqlwhere = array();
 		if (count($filter) > 0) {
 			foreach ($filter as $key => $value) {
-				$sqlwhere[] = $key . ' LIKE \'%' . $this->db->escape($value) . '%\'';
+				$sqlkey = $this->db->sanitize($key);
+				$sqlwhere[] = $sqlkey . ' LIKE \'%' . $this->db->escape($value) . '%\'';
 			}
 		}
 		if (count($sqlwhere) > 0) {

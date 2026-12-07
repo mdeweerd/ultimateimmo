@@ -290,12 +290,10 @@ class ImmoOwner extends CommonObjectUltimateImmo
         }
 
         // Translate some data of arrayofkeyval
-        if (is_object($langs)) {
-            foreach ($this->fields as $key => $val) {
-                if (array_key_exists('arrayofkeyval', $val) && is_array($val['arrayofkeyval'])) {
-                    foreach ($val['arrayofkeyval'] as $key2 => $val2) {
-                        $this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
-                    }
+        foreach ($this->fields as $key => $val) {
+            if (array_key_exists('arrayofkeyval', $val) && is_array($val['arrayofkeyval'])) {
+                foreach ($val['arrayofkeyval'] as $key2 => $val2) {
+                    $this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
                 }
             }
         }
@@ -340,7 +338,6 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         // Clear fields
         $object->ref   = "copy_of_" . $object->ref;
-        $object->title = $langs->trans("CopyOf") . " " . $object->title;
         // ...
         // Create clone
         $object->context['createfromclone'] = 'createfromclone';
@@ -444,6 +441,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         if ($res) {
             if ($obj = $this->db->fetch_object($res)) {
+                // @phpstan-ignore if.alwaysTrue
                 if ($obj) {
                     $this->id = $obj->rowid;
                     $this->set_vars_by_db($obj);
@@ -569,14 +567,15 @@ class ImmoOwner extends CommonObjectUltimateImmo
         $sqlwhere = array();
         if (count($filter) > 0) {
             foreach ($filter as $key => $value) {
-                if ($key == 't.rowid') {
-                    $sqlwhere[] = $key . '=' . $value;
-                } elseif (strpos($key, 'date') !== false) {
-                    $sqlwhere[] = $key . ' = \'' . $this->db->idate($value) . '\'';
-                } elseif ($key == 'customsql') {
+                $sqlkey = $this->db->sanitize($key);
+                if ($sqlkey == 't.rowid') {
+                    $sqlwhere[] = $sqlkey . '=' . ((int) $value);
+                } elseif (strpos($sqlkey, 'date') !== false) {
+                    $sqlwhere[] = $sqlkey . ' = \'' . $this->db->idate($value) . '\'';
+                } elseif ($sqlkey == 'customsql') {
                     $sqlwhere[] = $value;
                 } else {
-                    $sqlwhere[] = $key . ' LIKE \'%' . $this->db->escape($value) . '%\'';
+                    $sqlwhere[] = $sqlkey . ' LIKE \'%' . $this->db->escape($value) . '%\'';
                 }
             }
         }
@@ -1050,7 +1049,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
     {
         global $langs;
 
-        $code = ($this->civility_code ? $this->civility_code : (!empty($this->civility_id) ? $this->civility : (!empty($this->civilite) ? $this->civilite : '')));
+        $code = ($this->civility_code ? $this->civility_code : (!empty($this->civility_id) ? $this->civility : ''));
         if (empty($code))
             return '';
 

@@ -202,6 +202,21 @@ class ImmoProperty extends CommonObject
 	 */
 	public $fk_soc;
 
+	/**
+	 * @var string garage_num
+	 */
+	public $garage_num;
+
+	/**
+	 * @var string parkingspot_num
+	 */
+	public $parkingspot_num;
+
+	/**
+	 * @var string cellar_num
+	 */
+	public $cellar_num;
+
 	public $note_public;
 
 	public $note_private;
@@ -322,12 +337,10 @@ class ImmoProperty extends CommonObject
 		}
 
 		// Translate some data of arrayofkeyval
-		if (is_object($langs)) {
-			foreach ($this->fields as $key => $val) {
-				if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
-					foreach ($val['arrayofkeyval'] as $key2 => $val2) {
-						$this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
-					}
+		foreach ($this->fields as $key => $val) {
+			if (!empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
+				foreach ($val['arrayofkeyval'] as $key2 => $val2) {
+					$this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
 				}
 			}
 		}
@@ -425,7 +438,7 @@ class ImmoProperty extends CommonObject
 	    if (!$error)
 	    {
 	    	// copy internal contacts
-		$result= $this->copy_linked_contact($object, 'internal');
+		$result= $object->copy_linked_contact($this, 'internal');
 	    	if ($result < 0)
 	    	{
 	    		$error++;
@@ -435,9 +448,9 @@ class ImmoProperty extends CommonObject
 	    if (!$error)
 	    {
 	    	// copy external contacts if same company
-	    	if (property_exists($this, 'socid') && $this->socid == $object->socid)
+	    	if ($this->fk_soc == $object->fk_soc)
 	    	{
-	    		if ($this->copy_linked_contact($object, 'external') < 0)
+	    		if ($object->copy_linked_contact($this, 'external') < 0)
 	    			$error++;
 	    	}
 	    }
@@ -542,6 +555,7 @@ class ImmoProperty extends CommonObject
 		$res = $this->db->query($sql);
 		if ($res) {
 			if ($obj = $this->db->fetch_object($res)) {
+				// @phpstan-ignore if.alwaysTrue
 				if ($obj) {
 					$this->id = $id;
 					$this->set_vars_by_db($obj);
