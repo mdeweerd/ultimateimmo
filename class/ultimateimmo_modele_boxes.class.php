@@ -113,6 +113,7 @@ class UltimateImmoModeleBoxes
      * @param DoliDB    $db         Database handler
      * @param string    $param      More parameters
      */
+    // @phpstan-ignore constructor.unusedParameter
     public function __construct($db, $param = '')
     {
         $this->db=$db;
@@ -469,31 +470,28 @@ class UltimateImmoModeleBoxes
             }
 
             $objMod = new $modName($db);
-            if (is_object($objMod))
-            {
-                // Define disabledbyname and disabledbymodule
-                $disabledbyname=0;
-                $module='';
+            // Define disabledbyname and disabledbymodule
+            $disabledbyname=0;
+            $module='';
 
-                // Check if widget file is disabled by name
-                if (preg_match('/NORUN$/i', $files[$key])) $disabledbyname=1;
+            // Check if widget file is disabled by name
+            if (preg_match('/NORUN$/i', $files[$key])) $disabledbyname=1;
 
-                // We set info of modules
-                $widget[$j]['picto'] = $objMod->picto?img_object('', $objMod->picto):img_object('', 'generic');
-                $widget[$j]['file'] = $files[$key];
-                $widget[$j]['fullpath'] = $fullpath[$key];
-                $widget[$j]['relpath'] = $relpath[$key];
-                $widget[$j]['iscoreorexternal'] = $iscoreorexternal[$key];
-                //$widget[$j]['version'] = $objMod->getVersion();
-                $widget[$j]['status'] = img_picto($langs->trans("Active"), 'tick');
-                if ($disabledbyname > 0) $widget[$j]['status'] = '';
+            // We set info of modules
+            $widget[$j]['picto'] = $objMod->picto?img_object('', $objMod->picto):img_object('', 'generic');
+            $widget[$j]['file'] = $files[$key];
+            $widget[$j]['fullpath'] = $fullpath[$key];
+            $widget[$j]['relpath'] = $relpath[$key];
+            $widget[$j]['iscoreorexternal'] = $iscoreorexternal[$key];
+            //$widget[$j]['version'] = $objMod->getVersion();
+            $widget[$j]['status'] = img_picto($langs->trans("Active"), 'tick');
+            if ($disabledbyname > 0) $widget[$j]['status'] = '';
 
-                $text ='<b>'.$langs->trans("Description").':</b><br>';
-                $text.=$objMod->boxlabel.'<br>';
-                $text.='<br><b>'.$langs->trans("Status").':</b><br>';
+            $text ='<b>'.$langs->trans("Description").':</b><br>';
+            $text.=$objMod->boxlabel.'<br>';
+            $text.='<br><b>'.$langs->trans("Status").':</b><br>';
 
-                $widget[$j]['info'] = $text;
-            }
+            $widget[$j]['info'] = $text;
             $j++;
         }
         return $widget;
