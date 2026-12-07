@@ -156,6 +156,7 @@ if (empty($reshook)) {
 
 		$db->begin();
 
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error) {
 			$result = $object->setPaymentTerms(GETPOSTINT('cond_reglement_id'));
 			if ($result < 0) {
@@ -829,12 +830,6 @@ if ($action == 'createall') {
 
 	if ($createpdf=='createpdf') {
 
-		if (empty($diroutputmassaction))
-		{
-			dol_print_error(null, 'include of actions_massactions.inc.php is done but var $diroutputmassaction was not defined');
-			exit;
-		}
-
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/pdf.lib.php';
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/date.lib.php';
@@ -854,7 +849,7 @@ if ($action == 'createall') {
 		}
 		$outputlangs = $langs;
 		$newlang = '';
-		if ($conf->global->MAIN_MULTILANGS && empty($newlang) && GETPOST('lang_id', 'aZ09')) $newlang = GETPOST('lang_id', 'aZ09');
+		if ($conf->global->MAIN_MULTILANGS && GETPOST('lang_id', 'aZ09')) $newlang = GETPOST('lang_id', 'aZ09');
 		//if ($conf->global->MAIN_MULTILANGS && empty($newlang)) $newlang = $objecttmp->thirdparty->default_lang;
 		if (!empty($newlang)) {
 			$outputlangs = new Translate("", $conf);

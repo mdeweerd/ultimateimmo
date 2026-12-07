@@ -421,24 +421,6 @@ parameters:
 			path: owner_type/immoowner_type_list.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: payment/immopayment_card.php
-
-		-
-			message: '#^Variable \$diroutputmassaction in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: payment/immopayment_card.php
-
-		-
-			message: '#^Variable \$newlang in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: payment/immopayment_card.php
-
-		-
 			message: '#^Property ImmoProperty\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
@@ -469,22 +451,10 @@ parameters:
 			path: receipt/immoreceipt_card.php
 
 		-
-			message: '#^Variable \$newlang in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: receipt/immoreceipt_card.php
-
-		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: receipt/payment/paiement.php
-
-		-
-			message: '#^Variable \$upload_dir in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: rent/immorent_card.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
