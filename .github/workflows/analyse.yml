@@ -99,8 +99,11 @@ jobs:
           # Baseline bootstrap: the committed placeholder means no
           # snapshot exists yet. Generate it, then analyse from it so
           # the job is green once the step below has committed it.
-          # 2>&1 on purpose: the annotations step below needs a crash
-          # report in the log, not only on the raw console.
+          # --error-format=github on the guard run: every NEW finding
+          # surfaces as a native inline annotation (file, line, message)
+          # of the step, readable in the GitHub UI without any API
+          # call. 2>&1 on purpose: the fallback step below needs a
+          # crash report in the log, not only on the raw console.
           if grep -q 'PLACEHOLDER' phpstan-baseline.neon 2>/dev/null || [ "$MODE" = 'regenerate' ]; then
             echo "No PHPStan baseline yet: generating it."
             # --generate-baseline exits 1 on a clean analysis ("No
@@ -115,7 +118,7 @@ jobs:
               printf 'parameters:\n\tignoreErrors: []\n' > phpstan-baseline.neon
             fi
           else
-            php phpstan.phar analyse -c phpstan.neon.dist --no-progress --memory-limit=2G 2>&1 | tee /tmp/phpstan.log
+            php phpstan.phar analyse -c phpstan.neon.dist --no-progress --memory-limit=2G --error-format=github 2>&1 | tee /tmp/phpstan.log
           fi
       - name: Surface the PHPStan failure as annotations
         if: failure()
@@ -123,6 +126,14 @@ jobs:
           set -uo pipefail
           if [ ! -s /tmp/phpstan.log ]; then
             echo "::error::PHPStan produced no readable output; see the raw log of the run"
+            exit 0
+          fi
+          # The guard run reports its findings natively through
+          # --error-format=github; this fallback only fires when the
+          # log carries no annotation line (a crash, or a failure of
+          # the baseline bootstrap).
+          if grep -q '::error' /tmp/phpstan.log; then
+            echo 'PHPStan already reported inline annotations for its findings.'
             exit 0
           fi
           tail -12 /tmp/phpstan.log | cut -c1-400 | while IFS= read -r line; do printf '::error::%s\n' "${line}"; done
