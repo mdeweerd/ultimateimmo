@@ -869,7 +869,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		// We verifie whether the object is provisionally numbering
 		$ref = substr($object->ref, 1, 4);
 		if ($ref == 'PROV') {
-			$numref = $object->getNextNumRef($soc);
+			$numref = $object->getNextNumRef();
 			if (empty($numref)) {
 				$error++;
 				setEventMessages(null, $object->errors, 'errors');
