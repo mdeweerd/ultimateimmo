@@ -493,12 +493,6 @@ parameters:
 			path: receipt/immoreceipt_card.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 3
-			path: receipt/immoreceipt_card.php
-
-		-
 			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 2
