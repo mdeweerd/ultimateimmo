@@ -1,1 +1,3 @@
-PLACEHOLDER: reset for the regeneration dance, the analyse workflow snapshots the current findings and commits the fresh baselines
+# PLACEHOLDER: reset for the regeneration dance
+parameters:
+	ignoreErrors: []
