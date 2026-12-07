@@ -4859,3 +4859,30 @@ Update history:
   (task of the maintenance chat of the 2026-12-06): the leading byte
   order mark of renter/immorenter_bilan.php is dropped and its
   whitespace.bom baseline row removed (TODO.md case 99).
+- 2026-12-06: the classes stop writing their undeclared properties (task of the maintenance chat of the 2026-12-06): the clone templates drop the title and label writes and the dead external contact guards, the classes read model_pdf, labelStatus, civility and birth instead of their undeclared variants (TODO.md case 100).
+- 2026-12-06: the pages read the declared fields (task of the maintenance chat of the 2026-12-06): the project and clone links use fk_soc or drop the dead socid parameter, the extrafields arrays use the modern attributes access, the bank select reads fk_account, the charges read date_creation, the renter documents use the thirdparty default_lang and the location card fetches the property through the rent (TODO.md case 101).
+- 2026-12-06: the module declares the fields it reads (task of the maintenance chat of the 2026-12-06): ImmoProperty declares garage_num, parkingspot_num and cellar_num, the local box model declares info_box_head and info_box_contents and the pdf pagefoot computes its free text cell from the page dimensions instead of the undeclared tcpdf properties (TODO.md case 102).
+- 2026-12-06: the clone copies the linked contacts to the new object (task of the maintenance chat of the 2026-12-06): the createFromClone implementations call copy_linked_contact on the clone with the source as argument, the direction used by the core class clones, instead of the inverted call that copied the empty contacts of the new object back to the source (TODO.md case 104).
+- 2026-12-06: the payment comment uses the note field (task of the maintenance chat of the 2026-12-06): the payment edit form writes its comment input to note_public, the field the create and update paths already persist and the payment list already displays, and the payment fetchAll selects note_public and fk_mode_reglement instead of a comment column never written (TODO.md case 105).
+- 2026-12-06: the payment note travels with the whole payment flow (task of the maintenance chat of the 2026-12-06): the single payment create form and the payment edit form both carry the note_public input so the note is written when the payment is recorded and never wiped by an edit, and the payment detail page shows it in its attributes table (TODO.md case 106).
+- 2026-12-06: the fetchAll filters sanitize their keys (task of the
+  maintenance chat of the 2026-12-06): the ten classes with a raw filter
+  key copy it through $this->db->sanitize($key) and cast their numeric
+  keys, the always true immobuilding numeric key guard becomes a real
+  key list, and the SqlInjectionPlugin flags the raw $key/$value
+  elements added to a SQL array inside fetchAll with its rules
+  documented in its header (TODO.md case 103).
+- 2026-12-06: the plugin IN guidance matches the core DoliDB API (task of
+  the maintenance chat of the 2026-12-06): the header IN solution replaces
+  the sanitize(escape($value)) nesting, a no-op because sanitize() is a
+  character whitelist that strips the backslashes escape() adds, with the
+  dedicated quoted list mode $this->db->sanitize($value, 1) that the core
+  bookkeeping fetchAll uses since Dolibarr 20.0 (TODO.md case 103 follow-up).
+- 2026-12-07: the two baselines shrink again on the now locatable
+  findings (task of the maintenance chat of the 2026-12-07): the
+  payment list mass action template stops passing the bank id the
+  fetch ignores and the receipt validation stops passing the society
+  the number ref ignores, the sixteen list pages keep only the live
+  contextpage checks and the four cloneable classes reset their clone
+  fields without the always true property exists guards, every removal
+  leaving its baseline entry in the same commit (TODO.md case 96).

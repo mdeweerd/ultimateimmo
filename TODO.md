@@ -1464,6 +1464,42 @@ Warning/Deprecated/Notice now failures):
 99. Drop the UTF-8 BOM of the renter bilan script (the phpstan
     whitespace.bom finding) and its baseline row.
 
+100. Drop the clone writes on the undeclared fields (title, label,
+    dead contact guards) and type the class property accesses
+    (model_pdf, labelStatus, civility fallback, birth)
+
+101. Read the real company and user fields in the pages (fk_soc
+    for the project links, socid for the external users, the
+    thirdparty default_lang, fk_account, date_creation) and drop
+    the dead clone url parameters
+
+102. Declare the fields the module reads (property unit numbers,
+    box head and contents) and use the pdf page dimensions in the
+    pagefoot
+
+103. Teach SqlInjectionPlugin the array propagation of the raw
+    filters (the c3138389 pattern), keep it Phan 5 compatible and
+    document its rules for LLM consumption
+
+104. Copy the linked contacts in the clone direction, like the core
+    createFromClone implementations do (the clone receives the
+    contacts of the source object)
+
+105. Restore the payment comment input on the existing note_public
+    field and stop the payment fetchAll from selecting the comment
+    column that no object ever writes
+
+106. Enter the payment note on the create and edit screens and
+    show it on the payment detail page
+
+96. The phan and phpstan baselines of the 2026-12-07 round: the
+    payment list fetch and the receipt number ref drop their extra
+    arguments, the list pages simplify their always decided contextpage
+    empty checks and the four cloneable classes drop their always true
+    property exists guards; the remaining families stay guarded until
+    their dedicated rounds and the stale occurrence headers of the phan
+    baseline refresh at the next save.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.
