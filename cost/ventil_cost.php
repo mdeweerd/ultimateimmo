@@ -207,23 +207,21 @@ if ($id > 0) {
 		$millieme_not_rent_allocate=0;
 		$millieme_not_rent_allocate_cnt=0;
 		$spreadData = new ImmoSpreadZone($db);
-		if (count($local->lines) > 0) {
-			foreach ($local->lines as $local_line) {
-				$data = $spreadData->fetchAll('', '', 0, 0, array('t.fk_property_parent' => $local->id, 't.fk_property_child' => $local_line->id));
-				if (!is_array($data) && $data < 0) {
-					setEventMessages($spreadData->error, $spreadData->errors, 'errors');
-				} elseif (count($data) > 1) {
-					setEventMessages('ProblemInTableSpread', null, 'errors');
-				} elseif (!empty($data)) {
-					$millieme_value_all[$local_line->id] = reset($data)->percent_application;
-					if (array_key_exists($local_line->id, $loc_array)) {
-						//building is rent so we get the millieme
-						$millieme_value[$local_line->id] = reset($data)->percent_application;
-					} else {
-						//building is not rent so we get it to affect this millieme to all other that are rented
-						$millieme_not_rent_allocate += (int) reset($data)->percent_application;
-						$millieme_not_rent_allocate_cnt++;
-					}
+		foreach ($local->lines as $local_line) {
+			$data = $spreadData->fetchAll('', '', 0, 0, array('t.fk_property_parent' => $local->id, 't.fk_property_child' => $local_line->id));
+			if (!is_array($data) && $data < 0) {
+				setEventMessages($spreadData->error, $spreadData->errors, 'errors');
+			} elseif (count($data) > 1) {
+				setEventMessages('ProblemInTableSpread', null, 'errors');
+			} elseif (!empty($data)) {
+				$millieme_value_all[$local_line->id] = reset($data)->percent_application;
+				if (array_key_exists($local_line->id, $loc_array)) {
+					//building is rent so we get the millieme
+					$millieme_value[$local_line->id] = reset($data)->percent_application;
+				} else {
+					//building is not rent so we get it to affect this millieme to all other that are rented
+					$millieme_not_rent_allocate += (int) reset($data)->percent_application;
+					$millieme_not_rent_allocate_cnt++;
 				}
 			}
 		}
