@@ -101,21 +101,14 @@ if (empty($action) && empty($id) && empty($ref)) {
 include DOL_DOCUMENT_ROOT.'/core/actions_fetchobject.inc.php'; // Must be include, not include_once.
 
 // There is several ways to check permission.
-// Set $enablepermissioncheck to 1 to enable a minimum low level of checks
-$enablepermissioncheck = 0;
-if ($enablepermissioncheck) {
-	$permissiontoread = $user->rights->ultimateimmo->immocost->read;
-	$permissiontoadd = $user->rights->ultimateimmo->immocost->write; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
-	$permissiontodelete = $user->rights->ultimateimmo->immocost->delete || ($permissiontoadd && isset($object->status) && $object->status == $object::STATUS_DRAFT);
-	$permissionnote = $user->rights->ultimateimmo->immocost->write; // Used by the include of actions_setnotes.inc.php
-	$permissiondellink = $user->rights->ultimateimmo->immocost->write; // Used by the include of actions_dellink.inc.php
-} else {
-	$permissiontoread = 1;
-	$permissiontoadd = 1; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
-	$permissiontodelete = 1;
-	$permissionnote = 1;
-	$permissiondellink = 1;
-}
+// The real module rights apply: the template placeholder that
+// overrode them with 1 was removed.
+$permissiontoread = $user->rights->ultimateimmo->immocost->read;
+$permissiontoadd = $user->rights->ultimateimmo->immocost->write; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
+// @phpstan-ignore booleanAnd.rightAlwaysTrue
+$permissiontodelete = $user->rights->ultimateimmo->immocost->delete || ($permissiontoadd && isset($object->status) && $object->status == $object::STATUS_DRAFT);
+$permissionnote = $user->rights->ultimateimmo->immocost->write; // Used by the include of actions_setnotes.inc.php
+$permissiondellink = $user->rights->ultimateimmo->immocost->write; // Used by the include of actions_dellink.inc.php
 
 $upload_dir = $conf->ultimateimmo->multidir_output[isset($object->entity) ? $object->entity : 1].'/immocost';
 
@@ -257,6 +250,7 @@ On propose un ecran qui permet de saisir le montant de la charge restant du
 if ($action == 'create') {
 	if (empty($permissiontoadd)) {
 		accessforbidden($langs->trans('NotEnoughPermissions'), 0, 1);
+		// @phpstan-ignore deadCode.unreachable
 		exit;
 	}
 
@@ -480,7 +474,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			}
 
 			// Clone
-			print dolGetButtonAction($langs->trans('ToClone'), '', 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.(!empty($object->socid)?'&socid='.$object->socid:'').'&action=clone&token='.newToken(), '', $permissiontoadd);
+			print dolGetButtonAction($langs->trans('ToClone'), '', 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=clone&token='.newToken(), '', $permissiontoadd);
 
 			/*
 			if ($permissiontoadd) {

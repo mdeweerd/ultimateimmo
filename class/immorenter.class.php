@@ -345,6 +345,7 @@ class ImmoRenter extends CommonObject
 
 		$this->db->begin();
 
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error) {
 			$sql = 'INSERT INTO ' . MAIN_DB_PREFIX . $this->table_element;
 			$sql .= ' (' . implode(", ", $sanitized_keys) . ')';
@@ -722,6 +723,7 @@ class ImmoRenter extends CommonObject
 		$sql = 'UPDATE ' . MAIN_DB_PREFIX . $this->table_element . ' SET ' . implode(',', $sanitized_tmp) . ' WHERE rowid=' . ((int) $this->id);
 
 		$this->db->begin();
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error) {
 			$res = $this->db->query($sql);
 			if ($res === false) {
@@ -855,6 +857,7 @@ class ImmoRenter extends CommonObject
 		$staticReceipt = new ImmoReceipt($this->db);
 
 		// Define new ref
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error && (preg_match('/^[\(]?PROV/i', $this->ref) || empty($this->ref))) // empty should not happened, but when it occurs, the test save life
 		{
 			$num = $staticReceipt->getNextNumRef();

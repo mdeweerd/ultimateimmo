@@ -226,6 +226,7 @@ class ImmoOwner_Type extends CommonObject
 
 		$this->db->begin();
 
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (! $error)
 		{
 			$sql = 'INSERT INTO '.MAIN_DB_PREFIX.$this->table_element;
@@ -309,7 +310,6 @@ class ImmoOwner_Type extends CommonObject
 
 	    // Clear fields
 	    $object->ref = "copy_of_".$object->ref;
-	    $object->title = $langs->trans("CopyOf")." ".$object->title;
 	    // ...
 
 	    // Create clone

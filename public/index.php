@@ -391,7 +391,6 @@ dol_include_once('/ultimateimmo/class/immorenter.class.php');
                                     </thead>
                                     <tbody>
                                         <?php
-                                        if (!empty($resultDataCompteur)) {
                                             foreach ($resultDataCompteur as $propertyId => $dataByProperty) {
                                                 foreach ($dataByProperty as $yearRelever => $dataByYear) {
                                                     foreach ($dataByYear as $counterType => $dataByCounterType) {
@@ -407,7 +406,6 @@ dol_include_once('/ultimateimmo/class/immorenter.class.php');
                                                     }
                                                 }
                                             }
-                                        }
 
                                         ?>
                                     </tbody>
@@ -417,7 +415,6 @@ dol_include_once('/ultimateimmo/class/immorenter.class.php');
                 </div>
             </div>
         <?php } ?>
-        <?php if (!empty($resultDataBilan)) { ?>
             <div class="container mb-4" id="dataBilan">
                 <div class="row">
                     <div class="card">
@@ -462,7 +459,6 @@ dol_include_once('/ultimateimmo/class/immorenter.class.php');
                         </div>
                     </div>
                 </div>
-            <?php } ?>
 
             <!-- Input Compteur Modal -->
             <div class="modal fade" id="inputCompteurModal" tabindex="-1"

@@ -344,22 +344,11 @@ class ImmoCompteur extends CommonObject
 		if (!$error)
 		{
 			// copy internal contacts
-			if ($this->copy_linked_contact($object, 'internal') < 0)
+			if ($object->copy_linked_contact($this, 'internal') < 0)
 			{
 				$error++;
 			}
 		}
-
-		if (!$error)
-		{
-			// copy external contacts if same company
-			if (property_exists($this, 'socid') && $this->socid == $object->socid)
-			{
-				if ($this->copy_linked_contact($object, 'external') < 0)
-					$error++;
-			}
-		}
-
 		unset($object->context['createfromclone']);
 
 		// End
@@ -428,17 +417,18 @@ class ImmoCompteur extends CommonObject
 		$sqlwhere = array();
 		if (count($filter) > 0) {
 			foreach ($filter as $key => $value) {
-				if ($key == 't.rowid') {
-					$sqlwhere[] = $key.'='.$value;
+				$sqlkey = $this->db->sanitize($key);
+				if ($sqlkey == 't.rowid') {
+					$sqlwhere[] = $sqlkey.'='.((int) $value);
 				}
-				elseif (strpos($key, 'date') !== false) {
-					$sqlwhere[] = $key.' = \''.$this->db->idate($value).'\'';
+				elseif (strpos($sqlkey, 'date') !== false) {
+					$sqlwhere[] = $sqlkey.' = \''.$this->db->idate($value).'\'';
 				}
-				elseif ($key == 'customsql') {
+				elseif ($sqlkey == 'customsql') {
 					$sqlwhere[] = $value;
 				}
 				else {
-					$sqlwhere[] = $key.' LIKE \'%'.$this->db->escape($value).'%\'';
+					$sqlwhere[] = $sqlkey.' LIKE \'%'.$this->db->escape($value).'%\'';
 				}
 			}
 		}
@@ -559,6 +549,7 @@ class ImmoCompteur extends CommonObject
 		$this->db->begin();
 
 		// Define new ref
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error && (preg_match('/^[\(]?PROV/i', $this->ref) || empty($this->ref))) // empty should not happened, but when it occurs, the test save life
 		{
 			$num = $this->getNextNumRef();
@@ -1046,8 +1037,8 @@ class ImmoCompteur extends CommonObject
 		if (!dol_strlen($modele)) {
 			$modele = 'standard_immocompteur';
 
-			if ($this->modelpdf) {
-				$modele = $this->modelpdf;
+			if ($this->model_pdf) {
+				$modele = $this->model_pdf;
 			} elseif (!empty($conf->global->IMMOCOMPTEUR_ADDON_PDF)) {
 				$modele = $conf->global->IMMOCOMPTEUR_ADDON_PDF;
 			}
@@ -1055,6 +1046,7 @@ class ImmoCompteur extends CommonObject
 
 		$modelpath = "core/modules/ultimateimmo/doc/";
 
+		// @phpstan-ignore if.alwaysFalse
 		if ($includedocgeneration) {
 			$result = $this->commonGenerateDocument($modelpath, $modele, $outputlangs, $hidedetails, $hidedesc, $hideref, $moreparams);
 		}

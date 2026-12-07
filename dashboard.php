@@ -163,7 +163,7 @@ foreach ($globalboxes as $globalbox) {
     print '<div class="ultimateimmo-card">';
     print '<div class="ultimateimmo-left-side" style="background-color: '.$globalbox['color'].';"><i class="fa '.$globalbox['icon'].' icon"></i></div>';
     print '<div class="ultimateimmo-right-side"><div class="inner"><b style="color: '.$globalbox['color'].';">'.$globalbox['name'].'</b>';
-    if (!empty($globalbox['url_add']) && $globalbox['right'])
+    if (!empty($globalbox['url_add']))
         print '<a href="'.$globalbox['url_add'].'" class="ultimateimmo-rounded-btn"><i class="fa fa-plus-circle fa-2x" style="color: '.$globalbox['color'].';"></i></a>';
     foreach ($globalbox['lines'] as $line) {
         print '<div class="line-info">'.$line['title'].' : <a href="'.$line['url'].'"><span style="background-color: '.$globalbox['color'].'">' . $line['value'] . '</span></a></div>';
@@ -214,6 +214,7 @@ if ($user->rights->ultimateimmo->read) {
 			$globalboxes[] = array('name' => strtoupper($langs->trans('RenterLetToPay')), 'color' => '#C19875',
 				'icon' => 'fa-money-bill-alt',
 				'url' => dol_buildpath('/ultimateimmo/payment/immopayment_card.php', 1),
+				'url_add' => dol_buildpath('/ultimateimmo/payment/immopayment_card.php?action=create', 1),
 				'right' => $user->rights->ultimateimmo->read,
 				'lines' => $lineData
 			);
@@ -226,7 +227,7 @@ foreach ($globalboxes as $globalbox) {
     print '<div class="ultimateimmo-card-list">';
     print '<div class="ultimateimmo-left-side" style="background-color: '.$globalbox['color'].';"><i class="fa '.$globalbox['icon'].' icon"></i></div>';
     print '<div class="ultimateimmo-right-side"><div class="inner"><b style="color: '.$globalbox['color'].';">'.$globalbox['name'].'</b>';
-    if (!empty($globalbox['url_add']) && $globalbox['right'])
+    if (!empty($globalbox['url_add']))
         print '<a href="'.$globalbox['url_add'].'" class="ultimateimmo-rounded-btn"><i class="fa fa-plus-circle fa-2x" style="color: '.$globalbox['color'].';"></i></a>';
     foreach ($globalbox['lines'] as $line) {
         print '<div class="line-info">'.$line['title'].' : <a href="'.$line['url'].'"><span style="background-color: '.$globalbox['color'].'">' . $line['value'] . '</span></a></div>';

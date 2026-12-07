@@ -298,7 +298,6 @@ class pdf_bail_vide extends ModelePDFUltimateimmo
 			$paiement = new ImmoPayment($this->db);
 			$result = $paiement->fetch_by_loyer((int) $object->id);
 
-			$resql = null;
 
 			if (! empty($object->id) || ! empty($object->specimen))
 			{
@@ -1592,9 +1591,6 @@ Il a été convenu ce qui suit :\n\n");
 				// Pied de page
 				$this->_pagefoot($pdf,$object,$outputlangs);
 				if (method_exists($pdf,'AliasNbPages')) $pdf->AliasNbPages();  // @phan-suppress-current-line PhanUndeclaredMethod
-			}
-			if ($resql) {
-				$this->db->free($resql);
 			}
 
 			$pdf->Close();
