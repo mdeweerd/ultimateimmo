@@ -1492,6 +1492,14 @@ Warning/Deprecated/Notice now failures):
 106. Enter the payment note on the create and edit screens and
     show it on the payment detail page
 
+96. The phan and phpstan baselines of the 2026-12-07 round: the
+    payment list fetch and the receipt number ref drop their extra
+    arguments, the list pages simplify their always decided contextpage
+    empty checks and the four cloneable classes drop their always true
+    property exists guards; the remaining families stay guarded until
+    their dedicated rounds and the stale occurrence headers of the phan
+    baseline refresh at the next save.
+
 On resolution of each case: remove the matching exceptions from the
 two baselines in the same commit (otherwise they regenerate on the
 next run), then resolve the remaining cases in batch.

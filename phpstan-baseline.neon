@@ -49,35 +49,10 @@ parameters:
 			count: 1
 			path: class/immoassociate.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''date_creation'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immobuilding.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''date_modification'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immobuilding.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''label'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immobuilding.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''ref'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immobuilding.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoBuilding and ''status'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immobuilding.class.php
 
 		-
 			message: '#^Left side of && is always false\.$#'
@@ -109,29 +84,9 @@ parameters:
 			count: 1
 			path: class/immocompteur.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoCompteur_Cost and ''date_creation'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immocompteur_cost.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoCompteur_Cost and ''date_modification'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immocompteur_cost.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoCompteur_Cost and ''ref'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immocompteur_cost.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoCompteur_Cost and ''status'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immocompteur_cost.class.php
 
 		-
 			message: '#^Left side of && is always false\.$#'
@@ -145,29 +100,9 @@ parameters:
 			count: 1
 			path: class/immocompteur_cost.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoIndice and ''date_creation'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immoindice.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoIndice and ''date_modification'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immoindice.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoIndice and ''ref'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immoindice.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoIndice and ''status'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immoindice.class.php
 
 		-
 			message: '#^Left side of && is always false\.$#'
@@ -253,29 +188,9 @@ parameters:
 			count: 3
 			path: class/immorenter.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoSpreadZone and ''date_creation'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immospreadzone.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoSpreadZone and ''date_modification'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immospreadzone.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoSpreadZone and ''ref'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immospreadzone.class.php
 
-		-
-			message: '#^Call to function property_exists\(\) with ImmoSpreadZone and ''status'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/immospreadzone.class.php
 
 		-
 			message: '#^Left side of && is always false\.$#'

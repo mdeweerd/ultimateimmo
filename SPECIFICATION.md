@@ -4878,3 +4878,11 @@ Update history:
   character whitelist that strips the backslashes escape() adds, with the
   dedicated quoted list mode $this->db->sanitize($value, 1) that the core
   bookkeeping fetchAll uses since Dolibarr 20.0 (TODO.md case 103 follow-up).
+- 2026-12-07: the two baselines shrink again on the now locatable
+  findings (task of the maintenance chat of the 2026-12-07): the
+  payment list mass action template stops passing the bank id the
+  fetch ignores and the receipt validation stops passing the society
+  the number ref ignores, the sixteen list pages keep only the live
+  contextpage checks and the four cloneable classes reset their clone
+  fields without the always true property exists guards, every removal
+  leaving its baseline entry in the same commit (TODO.md case 96).
