@@ -22,7 +22,7 @@ CI checks it against Dolibarr 24.0.4.
 The original Ultimateimmo module was published by ATOO.NET and Jeffinfo
 SARL (https://www.atoo-net.com, https://www.jeffinfo.com/). Its current
 maintained version is sold on Dolistore:
-https://www.dolistore.com/product.php?id=2488
+https://www.dolistore.com/product.php?id=3269&title=ultimateimmo-24-0-0&l=fr
 This fork is derived from their work and is neither published nor
 supported by them.
 
