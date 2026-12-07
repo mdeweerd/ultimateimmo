@@ -7,24 +7,6 @@ parameters:
 			path: class/immoassociate.class.php
 
 		-
-			message: '#^Call to function is_object\(\) with object will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: class/ultimateimmo_modele_boxes.class.php
-
-		-
-			message: '#^Constructor of class UltimateImmoModeleBoxes has an unused parameter \$param\.$#'
-			identifier: constructor.unusedParameter
-			count: 1
-			path: class/ultimateimmo_modele_boxes.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/ultimateimmo_modele_boxes.class.php
-
-		-
 			message: '#^Method pdf_bail_vide\:\:_tableau\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
