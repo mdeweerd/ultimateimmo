@@ -357,17 +357,14 @@ if (empty($reshook)) {
 			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentities("DateDue")), null, 'errors');
 			header("Location: " . $_SERVER["PHP_SELF"]);
 			exit;
-			$error++;
 		} elseif (empty($dateperiod)) {
 			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentities("Periode_du")), null, 'errors');
 			header("Location: " . $_SERVER["PHP_SELF"]);
 			exit;
-			$error++;
 		} elseif (empty($dateperiodend)) {
 			setEventMessages($langs->trans("ErrorFieldRequired", $langs->transnoentities("Periode_au")), null, 'errors');
 			header("Location: " . $_SERVER["PHP_SELF"]);
 			exit;
-			$error++;
 		} else {
 			$mesLignesCochees = GETPOST('mesCasesCochees', 'array:alpha');
 			if (is_array($mesLignesCochees) && !empty($mesLignesCochees)) {

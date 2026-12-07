@@ -94,7 +94,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immoowner':
                 case 'ImmoOwner':
@@ -107,7 +106,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
                 case 'immoproperty':
                 case 'ImmoProperty':
                     $elementProperties['module']        = 'ultimateimmo';
@@ -119,7 +117,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'ImmoProperty_Type':
                 case 'immoproperty_type':
@@ -132,7 +129,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immocompteur';
                 case 'ImmoCompteur':
@@ -145,7 +141,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immocompteur_type':
                 case 'ImmoCompteur_Type':
@@ -158,7 +153,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immocompteur_cost':
                 case 'ImmoCompteur_Cost':
@@ -171,7 +165,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immorenter':
                 case 'ImmoRenter':
@@ -184,7 +177,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immorent':
                 case 'ImmoRent':
@@ -197,7 +189,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immoreceipt':
                 case 'ImmoReceipt':
@@ -210,7 +201,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immoreceipt':
                 case 'ImmoReceipt':
@@ -223,7 +213,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 case 'immocost':
                 case 'ImmoCost':
@@ -236,7 +225,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
                 
                 case 'immocost_type':
                 case 'ImmoCost_Type':
@@ -249,7 +237,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'ultimateimmo/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 // yes the core doesn't know where his class is ...
                 case 'account':
@@ -263,7 +250,6 @@ class ActionsUltimateimmo
                     $elementProperties['classpath']     = 'compta/bank/class';
                     $this->results                      = $elementProperties;
                     return 1; //replace (0 overwrite)
-                    break;
 
                 default:
                     break;
@@ -294,6 +280,7 @@ class ActionsUltimateimmo
             // You can for example call global vars like $fieldstosearchall to overwrite them, or update database depending on $action and $_POST values.
         }
 
+        // @phpstan-ignore booleanNot.alwaysTrue
         if (!$error) {
             $this->results   = array('myreturn' => 999);
             $this->resprints = 'A text to show';
@@ -326,6 +313,7 @@ class ActionsUltimateimmo
             }
         }
 
+        // @phpstan-ignore booleanNot.alwaysTrue
         if (!$error) {
             $this->results   = array('myreturn' => 999);
             $this->resprints = 'A text to show';
@@ -353,6 +341,7 @@ class ActionsUltimateimmo
 
         /* print_r($parameters); print_r($object); echo "action: " . $action; */
 
+        // @phpstan-ignore booleanNot.alwaysTrue
         if (!$error) {
             return 0;                                    // or return 1 to replace standard code
         } else {
@@ -455,7 +444,7 @@ class ActionsUltimateimmo
             if (in_array($parameters['currentcontext'], array('globalcard', 'searchform', 'leftblock'))) {  // do something only for the context 'somecontext1' or 'somecontext2'
                 $langs->load("ultimateimmo@ultimateimmo");
                 $this->results = [
-                    ['position' => 200, 'shortcut' => 'U', 'img' => 'immorenter.png@ultimateimmo', 'label' => $langs->trans("Renter"), 'text' => img_picto('', 'immorenter@ultimateimmo', 'class="pictofixedwidth"') . ' ' . $langs->trans("Renter", $search_boxvalue), 'url' => dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1) . ($search_boxvalue ? '?search_all=' . urlencode($search_boxvalue) : '')],
+                    ['position' => 200, 'shortcut' => 'U', 'img' => 'immorenter.png@ultimateimmo', 'label' => $langs->trans("Renter"), 'text' => img_picto('', 'immorenter@ultimateimmo', 'class="pictofixedwidth"') . ' ' . $langs->trans("Renter", $search_boxvalue), 'url' => dol_buildpath('/ultimateimmo/renter/immorenter_list.php', 1)],
                     ['position' => 200,
                         'shortcut' => 'U',
                         'img' => 'immoproperty.png@ultimateimmo',
@@ -463,9 +452,8 @@ class ActionsUltimateimmo
                         'text' => img_picto('', 'immoproperty@ultimateimmo', 'class="pictofixedwidth"')
                         . ' ' . $langs->trans("Property", $search_boxvalue),
                         'url' => dol_buildpath('/ultimateimmo/property/immoproperty_list.php', 1)
-                        . ($search_boxvalue ? '?search_all=' . urlencode($search_boxvalue) : '')
                     ],
-                    ['position' => 200, 'shortcut' => 'U', 'img' => 'immoowner.png@ultimateimmo', 'label' => $langs->trans("Owner"), 'text' => img_picto('', 'immoowner@ultimateimmo', 'class="pictofixedwidth"') . ' ' . $langs->trans("Owner", $search_boxvalue), 'url' => dol_buildpath('/ultimateimmo/owner/immoowner_list.php', 1) . ($search_boxvalue ? '?search_all=' . urlencode($search_boxvalue) : '')],
+                    ['position' => 200, 'shortcut' => 'U', 'img' => 'immoowner.png@ultimateimmo', 'label' => $langs->trans("Owner"), 'text' => img_picto('', 'immoowner@ultimateimmo', 'class="pictofixedwidth"') . ' ' . $langs->trans("Owner", $search_boxvalue), 'url' => dol_buildpath('/ultimateimmo/owner/immoowner_list.php', 1)],
                 ];
             }
         }
