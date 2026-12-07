@@ -1,16 +1,30 @@
 # 
 ULTIMATEIMMO FOR <a href="https://www.dolibarr.org">DOLIBARR ERP CRM</a>
 
+## Status of this fork
+
+This repository is a private fork of the Ultimateimmo module, based on
+a code base from around 2021. It has evolved on its own since and is
+not compatible with the Ultimateimmo version distributed on Dolistore:
+features, database schema and updates differ, and the two versions
+must not be mixed on one installation or one database.
+
+This version comes with no support. It is maintained for internal
+needs only, with no documentation, no guarantee, and no assistance
+for installation, upgrade or migration. The Dolistore offering is a
+separate product and does not cover this fork.
+
+The module requires Dolibarr 20.0 or later and its static analysis
+CI checks it against Dolibarr 24.0.4.
+
 ## Features
-Description...
+Dolibarr module for rental property management: buildings and units,
+owners, leases, rent receipts and payments, costs and meters, loans,
+amortization, and the related French rental tax outputs.
 
 <!--
 ![Screenshot ultimateimmo](img/screenshot_ultimateimmo.png?raw=true "Ultimateimmo"){imgmd}
 -->
-
-Other modules are available on <a href="https://www.dolistore.com" target="_new">Dolistore.com</a>.
-
-
 
 ### Translations
 
