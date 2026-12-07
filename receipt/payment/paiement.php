@@ -169,6 +169,7 @@ if ($action == 'add_payment') {
 			$payment->num_payment  = GETPOST('num_payment', 'alpha');
 			$payment->note_public  = GETPOST('note_public', 'restricthtml');
 
+			// @phpstan-ignore booleanNot.alwaysTrue
 			if (!$error) {
 				$paymentid = $payment->create($user);
 				if ($paymentid < 0) {
@@ -317,7 +318,7 @@ if (GETPOST('action', 'aZ09') == 'create') {
 		print '<tr>';
 		print '<td class="fieldrequired">' . $langs->trans('AccountToCredit') . '</td>';
 		print '<td colspan="2">';
-		$form->select_comptes(isset($_POST["accountid"]) ? $_POST["accountid"] : $paymentstatic->accountid, "accountid", 0, '', 1);  // Show open bank account list
+		$form->select_comptes(isset($_POST["accountid"]) ? $_POST["accountid"] : $paymentstatic->fk_account, "accountid", 0, '', 1);  // Show open bank account list
 		print '</td></tr>';
 
 		// Cheque number
