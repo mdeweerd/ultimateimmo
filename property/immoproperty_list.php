@@ -344,7 +344,7 @@ llxHeader('', $title, $help_url);
 $arrayofselected = is_array($toselect) ? $toselect : array();
 
 $param = '';
-if (!empty($contextpage) && $contextpage != $_SERVER["PHP_SELF"]) {
+if ($contextpage != $_SERVER["PHP_SELF"]) {
 	$param .= '&contextpage=' . urlencode($contextpage);
 }
 if ($limit > 0 && $limit != $conf->liste_limit) {
@@ -435,7 +435,7 @@ if (!empty($moreforfilter)) {
 	print '</div>';
 }
 
-$varpage = empty($contextpage) ? $_SERVER["PHP_SELF"] : $contextpage;
+$varpage = $contextpage;
 $checkboxleftcolumn = (int) (isset($conf->main_checkbox_left_column) ? $conf->main_checkbox_left_column : 0);
 	// The core display setting MAIN_CHECKBOX_LEFT_COLUMN (the
 	// default of the covered 24) reads the column selector and the

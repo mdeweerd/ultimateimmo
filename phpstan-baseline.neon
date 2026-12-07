@@ -24,11 +24,6 @@ parameters:
 			count: 1
 			path: building/immobuilding_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: building/immobuilding_list.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'
@@ -330,11 +325,6 @@ parameters:
 			count: 1
 			path: compteur/immocompteur_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: compteur/immocompteur_list.php
 
 		-
 			message: '#^Variable \$moreforfilter in empty\(\) always exists and is not falsy\.$#'
@@ -342,11 +332,6 @@ parameters:
 			count: 1
 			path: compteur/stats_by_year.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: compteurcost/immocompteur_cost_list.php
 
 		-
 			message: '#^Loose comparison using \=\= between ''ImmoCompteur'' and ''ImmoCompteur'' will always evaluate to true\.$#'
@@ -414,11 +399,6 @@ parameters:
 			count: 2
 			path: cost/immocost_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: cost/immocost_list.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
@@ -426,11 +406,6 @@ parameters:
 			count: 3
 			path: cost/immocost_type_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: cost/immocost_type_list.php
 
 		-
 			message: '#^If condition is always false\.$#'
@@ -480,11 +455,6 @@ parameters:
 			count: 4
 			path: cost_detail/immocost_detail_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: cost_detail/immocost_detail_list.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
@@ -492,11 +462,6 @@ parameters:
 			count: 3
 			path: cost_type/immocost_type_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: cost_type/immocost_type_list.php
 
 		-
 			message: '#^Offset ''url_add'' on array\{name\: string, color\: ''\#C19875'', icon\: ''fa\-money\-bill\-alt'', url\: mixed, right\: mixed, lines\: list\<array\{title\: mixed, value\: mixed, url\: non\-falsy\-string\}\>\} in empty\(\) does not exist\.$#'
@@ -594,11 +559,6 @@ parameters:
 			count: 1
 			path: indice/immoindice_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: indice/immoindice_list.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
@@ -618,11 +578,6 @@ parameters:
 			count: 1
 			path: owner/immoowner_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: owner/immoowner_list.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
@@ -630,11 +585,6 @@ parameters:
 			count: 3
 			path: owner_type/immoowner_type_list.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: owner_type/immoowner_type_list.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'
@@ -654,11 +604,6 @@ parameters:
 			count: 1
 			path: payment/immopayment_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: payment/immopayment_list.php
 
 		-
 			message: '#^Property ImmoProperty\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
@@ -678,11 +623,6 @@ parameters:
 			count: 2
 			path: property/immoproperty_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: property/immoproperty_list.php
 
 		-
 			message: '#^Variable \$resultDataBilan in empty\(\) always exists and is not falsy\.$#'
@@ -720,11 +660,6 @@ parameters:
 			count: 1
 			path: receipt/immoreceipt_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: receipt/immoreceipt_list.php
 
 		-
 			message: '#^Empty array passed to foreach\.$#'
@@ -750,11 +685,6 @@ parameters:
 			count: 1
 			path: rent/immorent_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: rent/immorent_list.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
@@ -762,11 +692,6 @@ parameters:
 			count: 2
 			path: rent/immorent_listx.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: rent/immorent_listx.php
 
 		-
 			message: '#^Property ImmoRenter\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
@@ -774,11 +699,6 @@ parameters:
 			count: 1
 			path: renter/immorenter_card.php
 
-		-
-			message: '#^Variable \$contextpage in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: renter/immorenter_list.php
 
 		-
 			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
