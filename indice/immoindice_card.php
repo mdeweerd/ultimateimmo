@@ -97,21 +97,13 @@ if (empty($action) && empty($id) && empty($ref)) {
 include DOL_DOCUMENT_ROOT.'/core/actions_fetchobject.inc.php'; // Must be include, not include_once.
 
 // There is several ways to check permission.
-// Set $enablepermissioncheck to 1 to enable a minimum low level of checks
-$enablepermissioncheck = 0;
-if ($enablepermissioncheck) {
-	$permissiontoread = $user->rights->ultimateimmo->immoindice->read;
-	$permissiontoadd = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
-	$permissiontodelete = $user->rights->ultimateimmo->immoindice->delete || ($permissiontoadd && isset($object->status) && $object->status == $object::STATUS_DRAFT);
-	$permissionnote = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_setnotes.inc.php
-	$permissiondellink = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_dellink.inc.php
-} else {
-	$permissiontoread = 1;
-	$permissiontoadd = 1; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
-	$permissiontodelete = 1;
-	$permissionnote = 1;
-	$permissiondellink = 1;
-}
+// The real module rights apply: the template placeholder that
+// overrode them with 1 was removed.
+$permissiontoread = $user->rights->ultimateimmo->immoindice->read;
+$permissiontoadd = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_addupdatedelete.inc.php and actions_lineupdown.inc.php
+$permissiontodelete = $user->rights->ultimateimmo->immoindice->delete || ($permissiontoadd && isset($object->status) && $object->status == $object::STATUS_DRAFT);
+$permissionnote = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_setnotes.inc.php
+$permissiondellink = $user->rights->ultimateimmo->immoindice->write; // Used by the include of actions_dellink.inc.php
 
 $upload_dir = $conf->ultimateimmo->multidir_output[isset($object->entity) ? $object->entity : 1].'/immoindice';
 
@@ -217,6 +209,7 @@ llxHeader('', $title, $help_url);
 if ($action == 'create') {
 	if (empty($permissiontoadd)) {
 		accessforbidden($langs->trans('NotEnoughPermissions'), 0, 1);
+		// @phpstan-ignore deadCode.unreachable
 		exit;
 	}
 
