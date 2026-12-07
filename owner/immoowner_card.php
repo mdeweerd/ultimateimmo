@@ -171,6 +171,7 @@ llxHeader('', $langs->trans('ImmoOwner'), '');
 if ($action == 'create') {
 	if (empty($permissiontoadd)) {
 		accessforbidden($langs->trans('NotEnoughPermissions'), 0, 1);
+		// @phpstan-ignore deadCode.unreachable
 		exit;
 	}
 	print load_fiche_titre($langs->trans("NewObject", $langs->transnoentitiesnoconv("ImmoOwner")), '', 'object_' . $object->picto);
@@ -566,6 +567,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 		$includedocgeneration = 0;
 
+		// @phpstan-ignore if.alwaysFalse
 		if ($includedocgeneration) {
 			$objref = dol_sanitizeFileName($object->ref);
 			$relativepath = 'owner/'.$objref.'.pdf';

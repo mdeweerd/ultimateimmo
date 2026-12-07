@@ -91,11 +91,9 @@ $moreforfilter.= $langs->trans('Year') . ': ';
 $moreforfilter.= $formImmo->selectYearCompteur($search['year'],'search_year');
 $moreforfilter.= '</div>';
 
-if (!empty($moreforfilter)) {
-	print '<div class="liste_titre liste_titre_bydiv centpercent">';
-	print $moreforfilter;
-	print '</div>';
-}
+print '<div class="liste_titre liste_titre_bydiv centpercent">';
+print $moreforfilter;
+print '</div>';
 
 print '<table class="tagtable nobottomiftotal liste">'."\n";
 
