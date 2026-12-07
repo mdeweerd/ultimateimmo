@@ -331,7 +331,7 @@ class UltimateImmoModeleBoxes
                             $maxlength=$MAXLENGTHBOX;
                             if (! empty($contents[$i][$j]['maxlength'])) $maxlength=$contents[$i][$j]['maxlength'];
 
-                            if ($maxlength) $textwithnotags=dol_trunc($textwithnotags, $maxlength);
+                            $textwithnotags=dol_trunc($textwithnotags, $maxlength);
                             if (preg_match('/^<img/i', $text) || preg_match('/^<div/i', $text) || ! empty($contents[$i][$j]['asis'])) $out.= $text;   // show text with no html cleaning
                             else $out.= $textwithnotags;                // show text with html cleaning
 
