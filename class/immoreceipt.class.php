@@ -775,6 +775,7 @@ class ImmoReceipt extends CommonObject
 		$res = $this->db->query($sql);
 		if ($res) {
 			if ($obj = $this->db->fetch_object($res)) {
+				// @phpstan-ignore if.alwaysTrue
 				if ($obj) {
 					$this->id = $id;
 					$this->set_vars_by_db($obj);

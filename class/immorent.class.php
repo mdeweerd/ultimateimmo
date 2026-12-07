@@ -442,6 +442,7 @@ class ImmoRent extends CommonObject
 
 		if ($res) {
 			if ($obj = $this->db->fetch_object($res)) {
+				// @phpstan-ignore if.alwaysTrue
 				if ($obj) {
 					$this->id = $id;
 					$this->set_vars_by_db($obj);

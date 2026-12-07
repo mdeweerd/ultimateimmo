@@ -441,6 +441,7 @@ class ImmoOwner extends CommonObjectUltimateImmo
 
         if ($res) {
             if ($obj = $this->db->fetch_object($res)) {
+                // @phpstan-ignore if.alwaysTrue
                 if ($obj) {
                     $this->id = $obj->rowid;
                     $this->set_vars_by_db($obj);
