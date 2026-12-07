@@ -243,8 +243,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	// Common attributes
 	$keyforbreak='note_private';
 
-	$staticImmoproperty=new ImmoProperty($db);
-	$staticImmoproperty->fetch($object->fk_property);
+	$staticImmoproperty = new ImmoProperty($db);
+	$staticImmorent = new ImmoRent($db);
+	if ($staticImmorent->fetch($object->fk_rent) > 0) {
+		$staticImmoproperty->fetch($staticImmorent->fk_property);
+	}
 	print '<tr><td';
 	print ' class="titlefield';
 	print '<tr><td width="25%">'.$langs->trans('Address').'</td><td>';
@@ -278,7 +281,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print '</td>';
 		print '</tr>';
 
-		if (! empty($keyforbreak) && $key == $keyforbreak) break;						// key used for break on second column
+		if ($key == $keyforbreak) break;						// key used for break on second column
 	}
 	print '</table>';
 	print '</div>';
@@ -292,7 +295,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	{
 		if ($alreadyoutput)
 		{
-			if (! empty($keyforbreak) && $key == $keyforbreak) $alreadyoutput = 0;		// key used for break on second column
+			if ($key == $keyforbreak) $alreadyoutput = 0;		// key used for break on second column
 			continue;
 		}
 

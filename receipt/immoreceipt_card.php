@@ -225,7 +225,7 @@ if (empty($reshook)) {
 				// Define output language
 				$outputlangs = $langs;
 				$newlang = '';
-				if ($conf->global->MAIN_MULTILANGS && empty($newlang) && GETPOST('lang_id', 'aZ09')) $newlang = GETPOST('lang_id', 'aZ09');
+				if ($conf->global->MAIN_MULTILANGS && GETPOST('lang_id', 'aZ09')) $newlang = GETPOST('lang_id', 'aZ09');
 				if ($conf->global->MAIN_MULTILANGS && empty($newlang)) $newlang = $object->thirdparty->default_lang;
 				if (!empty($newlang)) {
 					$outputlangs = new Translate("", $conf);
@@ -1039,7 +1039,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	$keyforbreak = 'date_echeance';
 
 	foreach ($object->fields as $key => $val) {
-		if (!empty($keyforbreak) && $key == $keyforbreak) break; // key used for break on second column
+		if ($key == $keyforbreak) break; // key used for break on second column
 
 		// Discard if extrafield is a hidden field on form
 		if (abs($val['visible']) != 1 && abs($val['visible']) != 3 && abs($val['visible']) != 4 && abs($val['visible']) != 5) continue;
@@ -1105,7 +1105,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	$alreadyoutput = 1;
 	foreach ($object->fields as $key => $val) {
 		if ($alreadyoutput) {
-			if (!empty($keyforbreak) && $key == $keyforbreak) {
+			if ($key == $keyforbreak) {
 				$alreadyoutput = 0; // key used for break on second column
 			} else {
 				continue;

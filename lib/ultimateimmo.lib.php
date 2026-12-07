@@ -174,7 +174,7 @@ function pdf_ultimate_pagefoot(&$pdf, $outputlangs, $paramfreetext, $fromcompany
 	if ($showdetails == 1 || $showdetails == 3) {
 		// Company name
 		if ($fromcompany->name) {
-			$line1 .= ($line1 ? " - " : "") . $outputlangs->transnoentities("RegisteredOffice") . ": " . $fromcompany->name;
+			$line1 .= $outputlangs->transnoentities("RegisteredOffice") . ": " . $fromcompany->name;
 		}
 		// Address
 		if ($fromcompany->address) {
@@ -190,7 +190,7 @@ function pdf_ultimate_pagefoot(&$pdf, $outputlangs, $paramfreetext, $fromcompany
 		}
 		// Phone
 		if ($fromcompany->phone) {
-			$line2 .= ($line2 ? " - " : "") . $outputlangs->transnoentities("Phone") . ": " . $fromcompany->phone;
+			$line2 .= $outputlangs->transnoentities("Phone") . ": " . $fromcompany->phone;
 		}
 		// Fax
 		if ($fromcompany->fax) {
@@ -216,7 +216,7 @@ function pdf_ultimate_pagefoot(&$pdf, $outputlangs, $paramfreetext, $fromcompany
 	// Line 3 of company infos
 	// Juridical status
 	if ($fromcompany->forme_juridique_code) {
-		$line3 .= ($line3 ? " - " : "") . $outputlangs->convToOutputCharset(getFormeJuridiqueLabel((string) $fromcompany->forme_juridique_code));
+		$line3 .= $outputlangs->convToOutputCharset(getFormeJuridiqueLabel((string) $fromcompany->forme_juridique_code));
 	}
 	// Capital
 	if ($fromcompany->capital) {
@@ -242,7 +242,7 @@ function pdf_ultimate_pagefoot(&$pdf, $outputlangs, $paramfreetext, $fromcompany
 	if ($fromcompany->idprof3) {
 		$field = $outputlangs->transcountrynoentities("ProfId3", $fromcompany->country_code);
 		if (preg_match('/\((.*)\)/i', $field, $reg)) $field = $reg[1];
-		$line4 .= ($line4 ? " - " : "") . $field . ": " . $outputlangs->convToOutputCharset($fromcompany->idprof3);
+		$line4 .= $field . ": " . $outputlangs->convToOutputCharset($fromcompany->idprof3);
 	}
 	// Prof Id 4
 	if ($fromcompany->idprof4) {
@@ -300,7 +300,7 @@ function pdf_ultimate_pagefoot(&$pdf, $outputlangs, $paramfreetext, $fromcompany
 		{
 			$pdf->MultiCell(0, 3, $line, 0, $align, 0);
 		} else {
-			$pdf->writeHTMLCell($pdf->page_largeur - $pdf->margin_left - $pdf->margin_right, $freetextheight, $dims['lm'], $dims['hk'] - $marginwithfooter, dol_htmlentitiesbr($line, 1, 'UTF-8', 0));
+			$pdf->writeHTMLCell($dims['wk'] - $dims['lm'] - $dims['rm'], $freetextheight, $dims['lm'], $dims['hk'] - $marginwithfooter, dol_htmlentitiesbr($line, 1, 'UTF-8', 0));
 		}
 		$posy -= $freetextheight;
 	}

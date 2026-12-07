@@ -156,6 +156,7 @@ if (empty($reshook)) {
 
 		$db->begin();
 
+		// @phpstan-ignore booleanNot.alwaysTrue
 		if (!$error) {
 			$result = $object->setPaymentTerms(GETPOSTINT('cond_reglement_id'));
 			if ($result < 0) {
@@ -165,7 +166,6 @@ if (empty($reshook)) {
 		}
 
 		if (!$error) {
-			if ($object->date_echeance < $object->date) $object->date_echeance = $object->date;
 			$result = $object->update($user);
 			if ($result < 0) {
 				$error++;
@@ -454,6 +454,10 @@ if ($action == 'create') {
 		print '</tr>';
 	}
 
+	// Comment
+	print '<tr><td>' . $langs->trans("Comment") . '</td>';
+	print '<td><input name="note_public" size="30" value="' . dol_escape_htmltag(GETPOST('note_public', 'alpha')) . '"</td></tr>';
+
 	// Other attributes
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_add.tpl.php';
 
@@ -523,6 +527,10 @@ if (($id || $ref) && $action == 'edit') {
 		print '</td>';
 		print '</tr>';
 	}
+
+	// Comment
+	print '<tr><td>' . $langs->trans("Comment") . '</td>';
+	print '<td><input name="note_public" size="30" value="' . dol_escape_htmltag($object->note_public) . '"</td></tr>';
 
 	// Other attributes
 	include DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_edit.tpl.php';
@@ -649,6 +657,10 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
 		if (!empty($keyforbreak) && $key == $keyforbreak) break;						// key used for break on second column
 	}
+
+	// Comment
+	print '<tr><td class="titlefield">' . $langs->trans("Comment") . '</td>';
+	print '<td>' . $object->showOutputField($object->fields['note_public'], 'note_public', $object->note_public) . '</td></tr>';
 
 	print '</table>';
 
@@ -818,12 +830,6 @@ if ($action == 'createall') {
 
 	if ($createpdf=='createpdf') {
 
-		if (empty($diroutputmassaction))
-		{
-			dol_print_error(null, 'include of actions_massactions.inc.php is done but var $diroutputmassaction was not defined');
-			exit;
-		}
-
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/pdf.lib.php';
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/date.lib.php';
@@ -843,7 +849,7 @@ if ($action == 'createall') {
 		}
 		$outputlangs = $langs;
 		$newlang = '';
-		if ($conf->global->MAIN_MULTILANGS && empty($newlang) && GETPOST('lang_id', 'aZ09')) $newlang = GETPOST('lang_id', 'aZ09');
+		if ($conf->global->MAIN_MULTILANGS && GETPOST('lang_id', 'aZ09')) $newlang = GETPOST('lang_id', 'aZ09');
 		//if ($conf->global->MAIN_MULTILANGS && empty($newlang)) $newlang = $objecttmp->thirdparty->default_lang;
 		if (!empty($newlang)) {
 			$outputlangs = new Translate("", $conf);
@@ -1073,7 +1079,8 @@ if ($action == 'update') {
 	print '<td><input name="amount" size="30" value="' . round((float) $payment->amount, 2) . '"</td></tr>';
 
 	print '<tr><td>' . $langs->trans("Comment") . '</td>';
-	print '<td><input name="comment" size="10" value="' . $payment->comment . '"</td></tr>';
+	print '<td><input name="note_public" size="30" value="' . dol_escape_htmltag($payment->note_public) . '"</td></tr>';
+
 
 	print '<tr><td>' . $langs->trans("DatePaiement") . '</td>';
 	print '<td align="left">';

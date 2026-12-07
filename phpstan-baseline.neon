@@ -91,52 +91,16 @@ parameters:
 			path: class/immoindice.class.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immoowner.class.php
-
-		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: class/immoowner_type.class.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immopayment.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immoproperty.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immoreceipt.class.php
-
-		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 2
 			path: class/immoreceipt.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immorent.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immorenter.class.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'
@@ -397,12 +361,6 @@ parameters:
 			path: indice/immoindice_list.php
 
 		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
-			count: 4
-			path: lib/ultimateimmo.lib.php
-
-		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
 			count: 1
@@ -421,24 +379,6 @@ parameters:
 			path: owner_type/immoowner_type_list.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: payment/immopayment_card.php
-
-		-
-			message: '#^Variable \$diroutputmassaction in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: payment/immopayment_card.php
-
-		-
-			message: '#^Variable \$newlang in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: payment/immopayment_card.php
-
-		-
 			message: '#^Property ImmoProperty\:\:\$entity \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
@@ -448,12 +388,6 @@ parameters:
 			message: '#^Variable \$address in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1
-			path: property/immoproperty_card.php
-
-		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
 			path: property/immoproperty_card.php
 
 		-
@@ -475,34 +409,10 @@ parameters:
 			path: receipt/immoreceipt_card.php
 
 		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: receipt/immoreceipt_card.php
-
-		-
-			message: '#^Variable \$newlang in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: receipt/immoreceipt_card.php
-
-		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: receipt/payment/paiement.php
-
-		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: rent/immorent_card.php
-
-		-
-			message: '#^Variable \$upload_dir in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: rent/immorent_card.php
 
 		-
 			message: '#^Ternary operator condition is always false\.$#'
@@ -515,12 +425,6 @@ parameters:
 			identifier: isset.property
 			count: 1
 			path: renter/immorenter_card.php
-
-		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: renter/location_card.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'
