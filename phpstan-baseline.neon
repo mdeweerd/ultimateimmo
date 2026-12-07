@@ -25,24 +25,6 @@ parameters:
 			path: building/immobuilding_list.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 3
-			path: class/actions_ultimateimmo.class.php
-
-		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
-			count: 3
-			path: class/actions_ultimateimmo.class.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 14
-			path: class/actions_ultimateimmo.class.php
-
-		-
 			message: '#^Property ImmoAssociate\:\:\$tantiemes_usu \(int\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
