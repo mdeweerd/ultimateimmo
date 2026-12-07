@@ -91,28 +91,10 @@ parameters:
 			path: class/immoindice.class.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immoowner.class.php
-
-		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: class/immoowner_type.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immopayment.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immoproperty.class.php
 
 		-
 			message: '#^If condition is always true\.$#'
@@ -125,18 +107,6 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 2
 			path: class/immoreceipt.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immorent.class.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: class/immorenter.class.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'

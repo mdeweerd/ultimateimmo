@@ -290,12 +290,10 @@ class ImmoOwner extends CommonObjectUltimateImmo
         }
 
         // Translate some data of arrayofkeyval
-        if (is_object($langs)) {
-            foreach ($this->fields as $key => $val) {
-                if (array_key_exists('arrayofkeyval', $val) && is_array($val['arrayofkeyval'])) {
-                    foreach ($val['arrayofkeyval'] as $key2 => $val2) {
-                        $this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
-                    }
+        foreach ($this->fields as $key => $val) {
+            if (array_key_exists('arrayofkeyval', $val) && is_array($val['arrayofkeyval'])) {
+                foreach ($val['arrayofkeyval'] as $key2 => $val2) {
+                    $this->fields[$key]['arrayofkeyval'][$key2] = $langs->trans($val2);
                 }
             }
         }
