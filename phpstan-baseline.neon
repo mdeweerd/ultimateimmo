@@ -451,12 +451,6 @@ parameters:
 			path: property/immoproperty_card.php
 
 		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: property/immoproperty_card.php
-
-		-
 			message: '#^Variable \$resultDataBilan in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1
@@ -475,12 +469,6 @@ parameters:
 			path: receipt/immoreceipt_card.php
 
 		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: receipt/immoreceipt_card.php
-
-		-
 			message: '#^Variable \$newlang in empty\(\) always exists and is always falsy\.$#'
 			identifier: empty.variable
 			count: 1
@@ -491,12 +479,6 @@ parameters:
 			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: receipt/payment/paiement.php
-
-		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: rent/immorent_card.php
 
 		-
 			message: '#^Variable \$upload_dir in empty\(\) always exists and is not falsy\.$#'
@@ -515,12 +497,6 @@ parameters:
 			identifier: isset.property
 			count: 1
 			path: renter/immorenter_card.php
-
-		-
-			message: '#^Variable \$keyforbreak in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 2
-			path: renter/location_card.php
 
 		-
 			message: '#^Negated boolean expression is always true\.$#'

@@ -281,7 +281,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		print '</td>';
 		print '</tr>';
 
-		if (! empty($keyforbreak) && $key == $keyforbreak) break;						// key used for break on second column
+		if ($key == $keyforbreak) break;						// key used for break on second column
 	}
 	print '</table>';
 	print '</div>';
@@ -295,7 +295,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	{
 		if ($alreadyoutput)
 		{
-			if (! empty($keyforbreak) && $key == $keyforbreak) $alreadyoutput = 0;		// key used for break on second column
+			if ($key == $keyforbreak) $alreadyoutput = 0;		// key used for break on second column
 			continue;
 		}
 
